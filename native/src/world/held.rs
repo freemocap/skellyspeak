@@ -5,6 +5,7 @@ use super::{
         self, ResolvedPlace,
         holds::{Land, MarkRow, PlaceRecord},
     },
+    range::{self, Change, Standing},
     ring, store,
 };
 use crate::{configuration::Registry, model::Result};
@@ -27,37 +28,64 @@ pub struct HeldLand {
     pub until: Option<String>,
 }
 
-/// What makes the land around a place larger without a mark: a patch cleared at one of a camp's tents, or a higher rank of
-/// its town on SkellyNet.
-struct Grew {
-    place: String,
-    slot: Option<String>,
-    rank: Option<u32>,
-    at: String,
+/// What makes the land around a place larger without a mark: a higher rank of its town on SkellyNet, or something that was
+/// cleared or built there. In a camp it is the patches at each of its tents that count.
+enum Grew {
+    Rank(u32),
+    Changed(Change),
 }
 
-fn read_grown(db: &Connection, learner: &str) -> Result<Vec<Grew>> {
-    Ok(db
+/// The place that it happened at, when that was, and what it was.
+type Growth = (String, String, Grew);
+
+fn read_grown(db: &Connection, learner: &str) -> Result<Vec<Growth>> {
+    let rows: Vec<(String, Option<String>, Option<String>, String)> = db
         .prepare(
             "SELECT v.region_id,d.slot_id,NULL,d.created_at AS at,d.sequence FROM village_dewdrops d
              JOIN villages v ON v.id=d.village_id
-             WHERE v.learner_id=?1 AND v.archived=0 AND v.kind='flag' AND d.slot_id IS NOT NULL
+             WHERE v.learner_id=?1 AND v.archived=0 AND v.kind<>'sight' AND d.slot_id IS NOT NULL
              UNION ALL
-             SELECT v.region_id,NULL,json_extract(l.metadata_json,'$.rank'),l.created_at,0 FROM currency_ledger l
+             SELECT v.region_id,NULL,l.metadata_json,l.created_at,l.sequence FROM currency_ledger l
              JOIN villages v ON v.id=l.village_id
-             WHERE l.learner_id=?1 AND v.archived=0 AND l.source_kind='transaction'
-               AND json_extract(l.metadata_json,'$.kind')='skellynet_node'
+             WHERE l.learner_id=?1 AND v.archived=0 AND (l.reason='building_upgrade'
+               OR (l.source_kind='transaction' AND json_extract(l.metadata_json,'$.kind')='skellynet_node'))
              ORDER BY at,5",
         )?
         .query_map([learner], |r| {
-            Ok(Grew {
-                place: r.get(0)?,
-                slot: r.get(1)?,
-                rank: r.get(2)?,
-                at: r.get(3)?,
-            })
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))
         })?
-        .collect::<rusqlite::Result<_>>()?)
+        .collect::<rusqlite::Result<_>>()?;
+    let mut grown = Vec::with_capacity(rows.len());
+    for (place, slot, paid, at) in rows {
+        let grew = match (slot, paid) {
+            (Some(slot), _) => Some(Grew::Changed(Change::Cleared(slot))),
+            (None, paid) => {
+                let paid: serde_json::Value = serde_json::from_str(&paid.unwrap_or_default())?;
+                paid_for(&paid)
+            }
+        };
+        grown.extend(grew.map(|grew| (place, at, grew)));
+    }
+    Ok(grown)
+}
+
+/// What was bought for a town, by its line in the ledger.
+fn paid_for(paid: &serde_json::Value) -> Option<Grew> {
+    let text = |key: &str| paid[key].as_str().map(str::to_owned);
+    let number = |key: &str| u32::try_from(paid[key].as_u64()?).ok();
+    match paid["kind"].as_str() {
+        Some("skellynet_node") => Some(Grew::Rank(number("rank")?)),
+        Some("gymEquipment") => Some(Grew::Changed(Change::Added)),
+        Some(_) => None,
+        None if paid["fromArchetype"].is_string() => Some(Grew::Changed(Change::Built {
+            slot: text("slotId")?,
+            archetype: text("archetypeId")?,
+        })),
+        None => Some(Grew::Changed(Change::Improved {
+            slot: text("slotId")?,
+            tier: number("toTier")?,
+        })),
+    }
 }
 
 /// What is known about one place up to a moment.
@@ -67,12 +95,17 @@ struct Until<'a> {
     /// How many patches are cleared at each tent of a camp.
     cleared: BTreeMap<&'a str, u32>,
     rank: u32,
+    /// What stands in it, if it is a town.
+    standing: Option<Standing>,
 }
 
 impl Until<'_> {
-    fn reach(&self, place: &ResolvedPlace) -> f64 {
+    fn reach(&self, config: &Registry, place: &ResolvedPlace) -> f64 {
         let patches = self.cleared.values().map(|&count| count.min(3)).sum();
-        self.record.reach(place, (patches / 3, patches), self.rank)
+        let standing = self.standing.as_ref();
+        let times = standing.map_or(1.0, |standing| standing.range(config).times());
+        self.record
+            .reach(place, (patches / 3, patches), self.rank, times)
     }
 }
 
@@ -85,12 +118,31 @@ pub(super) fn held_land(db: &Connection, config: &Registry) -> Result<Vec<HeldLa
 
     let mut held = Vec::new();
     let mut open: BTreeMap<String, HeldLand> = BTreeMap::new();
-    let mut known: HashMap<&str, Until<'_>> = HashMap::new();
+    let towns = range::towns(db, &learner, config)?;
+    // Every town as it was before anybody had cleared or built anything in it.
+    let mut known: HashMap<&str, Until<'_>> = towns
+        .iter()
+        .map(|town| {
+            let changes: Vec<&Change> = grown
+                .iter()
+                .filter(|(place, ..)| *place == town.place)
+                .filter_map(|(_, _, grew)| match grew {
+                    Grew::Changed(change) => Some(change),
+                    Grew::Rank(_) => None,
+                })
+                .collect();
+            let until = Until {
+                standing: Some(town.standing.before(&changes)),
+                ..Until::default()
+            };
+            (town.place.as_str(), until)
+        })
+        .collect();
     let mut step = |id: &str, at: &str, now: &Until<'_>| {
         let Some(place) = land.place(config, id) else {
             return;
         };
-        let reach_km = now.reach(&place);
+        let reach_km = now.reach(config, &place);
         if open.get(id).map_or(0.0, |before| before.reach_km) == reach_km {
             return;
         }
@@ -114,14 +166,19 @@ pub(super) fn held_land(db: &Connection, config: &Registry) -> Result<Vec<HeldLa
     };
     let mut grown = grown.iter().peekable();
     for mark in land.marks.iter().map(Some).chain([None]) {
-        while let Some(one) = grown.next_if(|one| mark.is_none_or(|mark| one.at < mark.created_at))
+        while let Some((place, at, grew)) =
+            grown.next_if(|(_, at, _)| mark.is_none_or(|mark| *at < mark.created_at))
         {
-            let now = known.entry(one.place.as_str()).or_default();
-            if let Some(slot) = &one.slot {
-                *now.cleared.entry(slot.as_str()).or_default() += 1;
+            let now = known.entry(place.as_str()).or_default();
+            match (grew, &mut now.standing) {
+                (Grew::Rank(rank), _) => now.rank = *rank,
+                (Grew::Changed(change), Some(standing)) => standing.change(config, change),
+                (Grew::Changed(Change::Cleared(slot)), None) => {
+                    *now.cleared.entry(slot.as_str()).or_default() += 1;
+                }
+                (Grew::Changed(_), None) => {}
             }
-            now.rank = one.rank.unwrap_or(now.rank);
-            step(&one.place, &one.at, now);
+            step(place, at, now);
         }
         if let Some(mark) = mark {
             let now = known.entry(mark.place_id.as_str()).or_default();

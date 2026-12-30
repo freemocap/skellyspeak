@@ -10,6 +10,8 @@ import { ConversationDirectionSettings } from './session/ConversationDirectionSe
 import type { CoachControl, ConversationStartConfig } from '../../generated/contracts'
 import { AskCoachContext } from '../../components/learning/AskCoachButton'
 import { useI18n } from '../../components/localization/i18n'
+import { TargetPhrase } from '../../components/reading/TargetPhrase'
+import { TargetText } from '../../components/reading/TargetText'
 import { TranscriptionInspector } from './speech/TranscriptionInspector'
 import { useSpokenTake } from './speech/useSpokenTake'
 import { useVillageReading } from './session/useVillageReading'
@@ -33,7 +35,7 @@ import { AnswerComposer } from './composer/ways/AnswerComposer'
 import { AnswerSwitch } from './composer/ways/AnswerSwitch'
 import { IdeasKey } from '../../components/controls/IdeasKey'
 import { answersIn } from '../../domain/conversation/answer-lines'
-import { HelpSwitches } from './composer/HelpSwitches'
+import { HelpSwitches } from '../../components/reading/HelpSwitches'
 import { useAnswering } from './composer/ways/useAnswering'
 import type { TakeLine } from '../../domain/conversation/answer-ways'
 import { ShownHelp, useLineHelpStore, useShownHelp } from '../../state/settings/line-help'
@@ -54,6 +56,8 @@ import { useSkillNavigationStore } from '../../state/navigation/skill-navigation
 import { aiTraySlot } from '../../state/navigation/ai-tray'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { openOverlay } from '../../domain/input/back'
+import { noteFault } from '../../platform/diagnostics/faults'
+import { dropGardenSeed } from '../../platform/ipc/garden'
 import { createContact as createContactRequest, executeAction, executeFor, readWorkspace, nativeError } from '../../platform/ipc/workspace'
 import type { Settings, StoredTurn } from '../../types'
 import type { PersonaDetails } from '../../generated/contracts'
@@ -528,7 +532,11 @@ export default function ConversationPage({
   const myTurn = pendingMessage?.text && !pendingMessage.editing ? saidTurns.length : latest(turn => turn.user !== null)
   const theirText = theirTurn < 0 ? null : spokenBy(saidTurns[theirTurn])
   const myText = myTurn < 0 ? null : saidTurns[myTurn]?.user ?? pendingMessage?.text ?? null
-  const looked = useLookedUp(visiting ? theirText : null)
+  const looked = useLookedUp(visiting ? theirText : null, (text, start) => {
+    // Whatever somebody looks up in the words of a villager is planted, and comes up again in the garden.
+    const messageId = saidTurns.find(turn => spokenBy(turn) === text)?.assistant?.messageId
+    if (messageId) dropGardenSeed({ messageId, start }).catch((error: unknown) => noteFault('Garden', error))
+  })
   // Until the first line of somebody walked up to is on record, the chat still looks as
   // if nobody had begun it, and a message would try to begin it a second time.
   const occupied = sending || arriving
@@ -778,7 +786,7 @@ export default function ConversationPage({
   // A new conversation's voice panel suggests the authored greeting to say.
   const greeting = turns.length === 0 && snapshot && !snapshot.opening ? snapshot.starterGreeting : null
   const greetingPrompt = greeting ? tr.rich('Say {greeting}', { greeting: <>
-    <b className="target-word" lang={targetLanguage?.languageTag}><bdi dir={rtl ? 'rtl' : 'ltr'}>{greeting.text}</bdi></b>
+    <b className="target-word"><bdi dir={rtl ? 'rtl' : 'ltr'}><TargetText text={greeting.text} /></bdi></b>
     {greeting.romanized && <> (<bdi dir="ltr">{greeting.romanized}</bdi>)</>}
   </> }) : undefined
   const composerActivity = (
@@ -1005,7 +1013,7 @@ export default function ConversationPage({
           </> : turns.length === 0 && !readError && !error && !pendingMessage && (
             snapshot && (snapshot.opening || arriving ? <OpeningStatus snapshot={snapshot} starting={arriving} onActivity={() => useNavigationStore.getState().showOverlay('activity')} /> : startConfiguration && <ConversationStart conversationId={snapshot.conversationId} value={startConfiguration} onChange={value => setStartDraft({ id: snapshot.conversationId, value })} partnerSymbol={contactChoices.find(choice => choice.id === activeContactId)?.symbol} partnerName={details.persona ? personaName(details.persona.details) : undefined} key={snapshot.conversationId} topics={snapshot.topicChoices} busy={sending || pendingReply} onStart={startConversation} targetTag={targetLanguage?.languageTag ?? undefined} targetDir={rtl ? 'rtl' : 'ltr'} recording={mic.recording} transcribing={mic.transcribing} canPartnerStart={!input.trim() && !mic.recording && !mic.transcribing} onChangePartner={() => setPartnerMenuOpen(true)} onAboutPartner={details.persona ? () => setEditingPersonaId(details.persona!.id) : undefined} />)
           )}
-          {snapshot?.phraseSeed && !visiting && <details><summary>{tr('Starting phrase')}</summary><p dir="auto">{snapshot.phraseSeed}</p></details>}
+          {snapshot?.phraseSeed && !visiting && <details><summary>{tr('Starting phrase')}</summary><p><TargetPhrase text={snapshot.phraseSeed} /></p></details>}
           {activeTurns.map(turn => <Fragment key={turn.turnId ? turnDisplayKeys.get(turn.turnId) ?? turn.turnId : turn.id}>{renderTurn(turn)}</Fragment>)}
           {pendingMessage && !pendingMessage.editing && <PendingTurn key={pendingMessage.key} message={pendingMessage} rtl={rtl} onOpenSettings={onOpenSettings}
             onDismiss={() => releasePending(pendingMessage.key)} />}

@@ -1,24 +1,18 @@
 //! What stands in the gym of a village, and how things are there.
-use super::super::{guests, store};
+use super::super::games::town_with;
+use super::super::store;
 use super::{
-    GymLength, GymLineView, GymMedals, GymStation, GymView, GymWord, judge, lines, refuse,
+    GymLength, GymLineView, GymMedals, GymStation, GymView, GymWord, challenge, judge, lines,
+    refuse,
 };
 use crate::configuration::Registry;
-use crate::configuration::gym::LAMPS;
+use crate::configuration::gym::{GymPolicy, LAMPS};
 use crate::configuration::world::LocationRole;
 use crate::model::Result;
 use crate::world::people::Speaker;
 use rusqlite::{Connection, params};
 
-pub(super) struct Town {
-    pub language: String,
-    pub variety: String,
-}
-
-/// The learner's day, which is the same as everywhere else in a village.
-pub(super) fn today(db: &Connection) -> Result<i64> {
-    Ok(db.query_row(guests::DAY, [], |r| r.get(0))?)
-}
+pub(super) use super::super::games::{Town, today};
 
 /// Whether there is a gym in a village of the learner's, and which language is spoken there.
 pub(super) fn stands(
@@ -27,28 +21,8 @@ pub(super) fn stands(
     learner: &str,
     village: &str,
 ) -> Result<Town> {
-    store::village_exists(db, learner, village)?;
-    let built: Vec<String> = db
-        .prepare("SELECT archetype_id FROM village_buildings WHERE village_id=?1 AND tier>0")?
-        .query_map([village], |r| r.get(0))?
-        .collect::<rusqlite::Result<_>>()?;
-    let is_gym = |id: &String| {
-        let place = config.village_templates().archetype(id);
-        place.is_some_and(|place| place.role == LocationRole::Gym)
-    };
-    if !built.iter().any(is_gym) {
-        return Err(refuse("There is no gym here yet."));
-    }
-    Ok(db.query_row(
-        "SELECT language_id,variety_id FROM villages WHERE id=?1",
-        [village],
-        |r| {
-            Ok(Town {
-                language: r.get(0)?,
-                variety: r.get(1)?,
-            })
-        },
-    )?)
+    town_with(db, config, learner, village, LocationRole::Gym)?
+        .ok_or_else(|| refuse("There is no gym here yet."))
 }
 
 impl GymStation {
@@ -65,6 +39,19 @@ impl GymStation {
             .into_iter()
             .find(|station| station.key() == key)
     }
+}
+
+/// Rounds at the bar in which four fifths of everything had its turn, as a condition on `gym_rounds`. What somebody has broken off
+/// is paid as well, but it is not the best that they can do.
+pub(super) const WHOLE_ROUND: &str = "(SELECT COUNT(*) FROM gym_lifts f WHERE f.round_id=gym_rounds.id)*5>=json_array_length(lines_json)*lifts_per_line*4";
+
+/// The same for bouts, on `gym_bouts`. One without an end is whole once it was as long as the shortest that has one.
+pub(super) fn whole_bout(policy: &GymPolicy) -> String {
+    format!(
+        "(SELECT COUNT(*) FROM gym_combos c WHERE c.bout_id=gym_bouts.id)*5
+           >=COALESCE(combos,CASE station WHEN 'bag' THEN {} ELSE {} END)*4",
+        policy.bag.combos_to_choose[0], policy.speed_bag.words_to_choose[0]
+    )
 }
 
 /// What one can train at in the gym of a village, the bar first and the rest in the order in which it is offered.
@@ -104,16 +91,22 @@ pub(super) fn view(
         |r| r.get(0),
     )?;
     let (rounds, bronze, silver, gold, best_round) = db.query_row(
-        "SELECT COUNT(*),COUNT(*) FILTER (WHERE medal='bronze'),COUNT(*) FILTER (WHERE medal='silver'),
-                COUNT(*) FILTER (WHERE medal='gold'),MAX(score) FILTER (WHERE score>0)
-         FROM gym_rounds WHERE learner_id=?1 AND language_id=?2 AND finished_at IS NOT NULL",
+        &format!(
+            "SELECT COUNT(*),COUNT(*) FILTER (WHERE medal='bronze'),COUNT(*) FILTER (WHERE medal='silver'),
+                    COUNT(*) FILTER (WHERE medal='gold'),MAX(score) FILTER (WHERE score>0 AND {WHOLE_ROUND})
+             FROM gym_rounds WHERE learner_id=?1 AND language_id=?2 AND finished_at IS NOT NULL"
+        ),
         [learner, language],
         |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
     )?;
+    let whole = whole_bout(&config.behavioral_shaping().gym);
     let (bouts, best_bag, best_speed) = db.query_row(
-        "SELECT COUNT(*) FILTER (WHERE score>0),MAX(score) FILTER (WHERE score>0 AND station='bag'),
-                MAX(words_per_minute) FILTER (WHERE words_per_minute>0 AND station='speed_bag')
-         FROM gym_bouts WHERE learner_id=?1 AND language_id=?2 AND finished_at IS NOT NULL",
+        &format!(
+            "SELECT COUNT(*) FILTER (WHERE score>0),
+                    MAX(score) FILTER (WHERE score>0 AND station='bag' AND {whole}),
+                    MAX(words_per_minute) FILTER (WHERE words_per_minute>0 AND station='speed_bag' AND {whole})
+             FROM gym_bouts WHERE learner_id=?1 AND language_id=?2 AND finished_at IS NOT NULL"
+        ),
         [learner, language],
         |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
     )?;
@@ -145,6 +138,7 @@ pub(super) fn view(
         bouts,
         best_bag,
         best_speed,
+        follows: challenge::follows(db, config, learner, language)?,
     })
 }
 
@@ -155,7 +149,7 @@ pub(super) fn read(db: &Connection, config: &Registry, village: &str) -> Result<
 }
 
 /// Where the parts of a text stand in it.
-pub(super) fn words(text: &str) -> Vec<GymWord> {
+pub(in crate::world) fn words(text: &str) -> Vec<GymWord> {
     let units = |bytes: usize| u32::try_from(text[..bytes].encode_utf16().count()).unwrap_or(0);
     judge::parts(text)
         .iter()
@@ -176,23 +170,23 @@ pub(super) fn best(db: &Connection, config: &Registry, line: i64) -> Result<(Opt
     )?)
 }
 
-/// A card of Practice as it is said in the gym.
-pub(super) fn line(
-    db: &Connection,
-    config: &Registry,
-    item: &str,
-    who: Option<Speaker>,
-    rested: bool,
-) -> Result<GymLineView> {
-    let (text, variety_id): (String, String) = db.query_row(
-        "SELECT text,variety_id FROM drill_items WHERE id=?1",
-        [item],
-        |r| Ok((r.get(0)?, r.get(1)?)),
-    )?;
+/// Something that is said in the gym.
+pub(super) struct Said {
+    /// Its card in Practice.
+    pub item: String,
+    pub text: String,
+    pub variety: String,
+    pub meaning: Option<String>,
+    pub who: Option<Speaker>,
+    pub rested: bool,
+}
+
+/// The same with all that is known of it from before.
+pub(super) fn line(db: &Connection, config: &Registry, said: Said) -> Result<GymLineView> {
     let known: Option<(i64, bool)> = {
         let mut lines =
             db.prepare("SELECT id,rested_on IS NULL FROM gym_lines WHERE drill_item_id=?1")?;
-        let mut rows = lines.query([item])?;
+        let mut rows = lines.query([&said.item])?;
         rows.next()?
             .map(|r| Ok::<_, rusqlite::Error>((r.get(0)?, r.get(1)?)))
             .transpose()?
@@ -202,14 +196,15 @@ pub(super) fn line(
         None => (None, 0),
     };
     Ok(GymLineView {
-        item_id: item.to_owned(),
-        words: words(&text),
-        variety_id,
-        who,
-        rested,
+        item_id: said.item,
+        words: words(&said.text),
+        text: said.text,
+        variety_id: said.variety,
+        meaning: said.meaning,
+        who: said.who,
+        rested: said.rested,
         fresh: known.is_some_and(|(_, never)| never),
         best,
         held,
-        text,
     })
 }

@@ -5,6 +5,8 @@ import { Resizable } from '../../../components/layout/Resizable'
 import { useI18n } from '../../../components/localization/i18n'
 import type { VoiceMode } from '../../../components/media/VoicePanel'
 import { useStoredChoice } from '../../../components/persistence/useStoredChoice'
+import { HelpSwitches } from '../../../components/reading/HelpSwitches'
+import { LookingUpContext, type LookingUp } from '../../../components/reading/looking-up'
 import { ReadingScopeContext } from '../../../components/reading/ReadingContext'
 import { openOverlay } from '../../../domain/input/back'
 import { seedFrom } from '../../../domain/world/noise'
@@ -18,20 +20,28 @@ import { errorMessage } from '../../../platform/diagnostics/error-details'
 import { languageFor } from '../../../platform/ipc/tauri'
 import { useSettingsStore } from '../../../state/settings/settings'
 import { Coins } from '../Counters'
+import { usePresence } from '../going'
 import { flyCoins } from '../gym/flying-coins'
 import { GymRecorder } from '../gym/GymRecorder'
 import { useTakes } from '../gym/useTakes'
+import { useChallenge } from '../lines/Difficulty'
+import { HeardInstead } from '../lines/HeardInstead'
+import { LineRow } from '../lines/Line'
+import type { Known } from '../lines/useAbout'
 import { Glyph } from '../PixelArt'
 import { SoundButton } from '../SoundButton'
-import { Bubble } from './Bubble'
+import { Bubble, canRead } from './Bubble'
 import { CafeDoor, useServing } from './CafeDoor'
 import { CafeResult } from './CafeResult'
+import { goodLine } from './goods'
 import { Shelf } from './Shelf'
 import { createCafeStage, type CafeStage, type Spot } from './stage'
 import { HOLDS, useCafe } from './useCafe'
+import { useLines } from './useLines'
 
 const MODES = ['auto', 'tap', 'hold'] as const
 const WORDS = ['shown', 'hidden'] as const
+const nothing = () => {}
 
 /** Behind the counter of the café. Guests say what they would like, and whoever serves them has to have understood it. */
 export function CafeScreen({ village, catalog, snapshot, active, now, onClose }: {
@@ -49,24 +59,26 @@ export function CafeScreen({ village, catalog, snapshot, active, now, onClose }:
   const [chosen, onMode] = useStoredChoice<VoiceMode>('skellyspeak_gym_microphone', MODES)
   const [reads, onReads] = useStoredChoice<typeof WORDS[number]>('skellyspeak_cafe_words', WORDS)
   const mode = chosen ?? 'auto', words = reads === 'shown'
-  const takes = useTakes(mode)
+  const present = usePresence(active), takes = useTakes(mode, present)
   const settings = useSettingsStore(state => state.settings)
   const language = languageFor(village.languageId, village.varietyId)
   if (!language) throw new Error(`${village.name} speaks a language this app no longer has.`)
   const scope = useMemo(() => ({ language: village.languageId, variety: village.varietyId, explanation: settings?.native_language ?? 'english', explanationVariety: settings?.native_variety ?? null }), [village.languageId, village.varietyId, settings?.native_language, settings?.native_variety])
-  const thanks = useMemo(() => phrasesFor(catalog.phrasebook, village.languageId, village.varietyId)?.phrase('thank-you')?.text ?? null, [catalog.phrasebook, village.languageId, village.varietyId])
+  const thanks = useMemo(() => phrasesFor(catalog.phrasebook, village.languageId, village.varietyId)?.phrase('thank-you') ?? null, [catalog.phrasebook, village.languageId, village.varietyId])
 
   /** What has been earned here and is not in the purse yet. */
-  const [flown, setFlown] = useState(0)
+  const [flown, setFlown] = useState(0), booked = useRef(false)
   const paid = useCallback((coins: number, seat: number) => {
     const [host, to, from] = [screen.current, purse.current, stage.current?.purse(seat)]
-    const landed = () => { setFlown(sum => sum + coins); if (to) playRewardSound({ kind: 'xp', xp: coins }, to) }
+    const landed = () => { if (!booked.current) setFlown(sum => sum + coins); if (to) playRewardSound({ kind: 'xp', xp: coins }, to) }
     if (!host || !to || !from || still) landed(); else flyCoins(host, from, to.getBoundingClientRect(), coins, landed)
   }, [still])
-  const cafe = useCafe({ village, active, stage, takes, words, onPaid: paid })
-  const { phase, shift, scene, tray, result, saying, trouble, hand, again, put, back } = cafe
+  const [step, onStep] = useChallenge('cafe', village.languageId)
+  const cafe = useCafe({ village, active, present, stage, takes, words, step, onPaid: paid })
+  const { phase, shift, scene, tray, result, saying, trouble, hand, again, put, back, reads: onLook } = cafe
   // Once the shift has paid it is in the purse, and nothing is counted twice.
   const over = result !== null
+  booked.current = over
   useEffect(() => { if (over) { setFlown(0); if (result?.served && screen.current) playRewardSound({ kind: 'milestone' }, screen.current) } }, [over]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const [spots, setSpots] = useState<readonly Spot[]>([])
@@ -121,6 +133,20 @@ export function CafeScreen({ village, catalog, snapshot, active, now, onClose }:
 
   const said = saying && scene.standing.find(({ guest }) => guest.nth === saying.nth)?.guest
   const canSay = during && shift.seconds === null && first?.guest.itemId != null
+
+  const { varietyId } = village, busy = (shift?.atOnce ?? 1) > 1
+  /** Guests can be read by whoever wants to, and by everybody if they cannot be heard. */
+  const written = words || cafe.mute !== null
+  /** An order is said from memory, unless it is there to read. */
+  const order: Known | null = said && (words || saying.heard) ? { text: said.back, varietyId } : null
+  const inSight: Known[] = phase === 'over' ? (result?.newly ?? []).map(good => goodLine(good, varietyId)) : !during ? (cafe.view?.menu ?? []).map(good => goodLine(good, varietyId)) : [
+    ...(words ? shift.menu.map(good => goodLine(good, varietyId)) : []),
+    ...waiting.filter(one => canRead(one, written, busy, scene.speaking === one.guest.nth)).map(({ guest }): Known => ({ text: guest.text, varietyId })),
+    ...(order ? [order] : []),
+  ]
+  const { unread, ...lines } = useLines({ village, language, scope, active, inSight }), { shown } = lines.help
+  const lookingUp = useMemo((): LookingUp => ({ word: nothing, translation: nothing, allWords: nothing, units: nothing, reads: onLook }), [onLook])
+  const mute = unread != null && <ErrorNotice as="p" error={unread}>{errorMessage(unread)}</ErrorNotice>
   // Whoever serves for the first time is told what comes next, until somebody has got what they wanted.
   const steps = useServing(), beginner = during && cafe.view?.shifts === 0 && scene.served === 0 && first !== undefined && !saying
   const next = tray.length > 0 ? 2 : scene.speaking !== null || !first?.told ? 0 : 1
@@ -135,43 +161,44 @@ export function CafeScreen({ village, catalog, snapshot, active, now, onClose }:
       <SoundButton />
       <span ref={purse} className="world-chip"><span className="sr-only">{tr('Coins')}</span><Coins amount={snapshot.coinBalance + flown} /></span>
     </header>
+    <ReadingScopeContext value={scope}><LookingUpContext value={lookingUp}>
     <div className="gym-room">
       <canvas ref={canvas} className="pixel-art gym-stage" aria-hidden="true" />
-      <ReadingScopeContext value={scope}>
-        {during && spots.map(({ nth, x, y }) => {
-          const standing = scene.standing.find(({ guest }) => guest.nth === nth)
-          return standing && <Bubble key={nth} standing={standing} x={x} y={y} language={language} speaking={scene.speaking === nth} busy={shift.atOnce > 1}
-            words={words || cafe.mute !== null} thanks={thanks} canHand={tray.length > 0} onAgain={() => again(nth)} onHand={() => void hand(nth)} />
-        })}
-      </ReadingScopeContext>
+      {during && spots.map(({ nth, x, y }) => {
+        const standing = scene.standing.find(({ guest }) => guest.nth === nth)
+        return standing && <Bubble key={nth} standing={standing} x={x} y={y} lines={lines} speaking={scene.speaking === nth} busy={busy}
+          words={written} thanks={thanks} canHand={tray.length > 0} onAgain={() => again(nth)} onHand={() => void hand(nth)} />
+      })}
       {beginner && <p className="gym-notice how-to-next world-chip" role="status"><b>{tr.number(next + 1)}</b>{steps[next].text}</p>}
-      {phase === 'door' && !trouble && <CafeDoor view={cafe.view} policy={catalog.behavioralShaping.cafe} language={language} onName={cafe.name} onBegin={rush => void cafe.begin(rush)} />}
-      {phase === 'over' && result && <CafeResult result={result} language={language} onName={cafe.name} onAgain={rush => void cafe.begin(rush)} onLeave={() => out.current()} />}
+      {phase === 'door' && !trouble && <CafeDoor view={cafe.view} policy={catalog.behavioralShaping.cafe} challenge={{ value: step, onChange: onStep }} lines={lines} trouble={mute} onBegin={rush => void cafe.begin(rush)} />}
+      {phase === 'over' && result && <CafeResult result={result} ordered={cafe.ordered} lines={lines} trouble={mute} onAgain={rush => void cafe.begin(rush)} onLeave={() => out.current()} />}
       {(phase === 'getting' || phase === 'paying') && !trouble && <p className="gym-notice world-chip" role="status">{phase === 'getting' ? tr('Opening…') : tr('Counting…')}</p>}
       {trouble && <div className="gym-board"><div className="world-frame"><ErrorNotice error={trouble.error} dismissible={false} onRetry={trouble.retry}>{errorMessage(trouble.error)}</ErrorNotice></div></div>}
     </div>
     {during && <Resizable id="cafe" label={tr('Resize panel')} min={150} className="gym-panel cafe-panel world-frame">
-      {cafe.mute !== null && <ErrorNotice as="p" error={cafe.mute}>{errorMessage(cafe.mute)}</ErrorNotice>}
+      {cafe.mute !== null ? <ErrorNotice as="p" error={cafe.mute}>{errorMessage(cafe.mute)}</ErrorNotice> : mute}
       <div className="cafe-hands">
-      <Shelf menu={shift.menu} tray={tray} words={words} full={tray.length >= HOLDS} away={said !== null && said !== undefined} language={language} onPut={put} />
+      <Shelf menu={shift.menu} tray={tray} words={words} full={tray.length >= HOLDS} away={said !== null && said !== undefined} lines={lines} onPut={put} />
       {said && <div className="cafe-says">
-        <p className="cafe-back" role="status">
-          <b lang={language.languageTag} dir={language.direction}>{words || saying.heard ? said.back : tr('Say what they want')}</b>
-          {saying.heard && !saying.heard.understood && <small>{saying.heard.transcript.trim() ? <>{tr('Heard:')} <q lang={language.languageTag} dir={language.direction}>{saying.heard.transcript}</q></> : tr('Not heard. Say it again.')}</small>}
-          {saying.heard?.understood && <small>{tr('Understood')}</small>}
-        </p>
+        <div className="cafe-back" role="status">
+          {order ? <LineRow line={order} about={lines.about(order)} shown={shown} language={language} voice={lines.voice(order)} /> : <b>{tr('Say what they want')}</b>}
+          {saying.heard && <small>{saying.heard.understood ? tr('Understood') : <HeardInstead text={saying.heard.transcript} language={language} varietyId={varietyId} />}</small>}
+        </div>
         {takes.mic.failure !== null && <ErrorNotice as="p" error={takes.mic.failure} onRetry={takes.press}>{errorMessage(takes.mic.failure)}</ErrorNotice>}
         <GymRecorder takes={takes} mode={mode} onMode={onMode} turn={saying.heard === null} onGoOn={() => saying.heard?.understood ? cafe.quiet() : void cafe.sayBack(said)} />
       </div>}
       </div>
       <div className="cafe-keys one-row">
         <button type="button" className="world-button" aria-pressed={words} onClick={() => onReads(words ? 'hidden' : 'shown')}><Glyph name="book" /><span>{tr('Words')}</span></button>
+        {/* Without anything to read there is nothing that these would be for. */}
+        {written && <HelpSwitches {...lines.help} />}
         {canSay && <button type="button" className="world-button cafe-back-key" aria-pressed={saying !== null} disabled={!first.told && saying === null} title={tr('Say the order back, for a tip')} onClick={() => saying ? cafe.quiet() : void cafe.sayBack(first.guest)}><ToolbarIcon name="mic" size={18} /><span>{tr('Say it back')}</span></button>}
         <span className="gym-gap" />
         <button type="button" className="world-button icon" disabled={tray.length === 0} aria-label={tr('Take one back')} title={tr('Take one back')} onClick={back}><ToolbarIcon name="back" size={18} /></button>
         <button type="button" className="world-button primary" disabled={tray.length === 0 || waiting.length === 0} onClick={() => void hand()}>{tr('Serve')}</button>
       </div>
     </Resizable>}
+    </LookingUpContext></ReadingScopeContext>
   </section>
 }
 

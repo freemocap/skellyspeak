@@ -8,5 +8,5 @@
     "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["check-fast.ts", "check-fast.test.ts", "check-languages.ts", "ci/*.ts", "village-talks.ts", "village-talks.test.ts", "../ui/tools/localization/*.ts", "../ui/tools/check-rows.ts", "../ui/tools/check-rows.test.ts", "../ui/tools/space/*.ts"]
+  "include": ["check-fast.ts", "check-fast.test.ts", "check-languages.ts", "ci/*.ts", "village-talks.ts", "village-talks.test.ts", "../ui/tools/localization/*.ts", "../ui/tools/check-rows.ts", "../ui/tools/check-rows.test.ts", "../ui/tools/check-target-text.ts", "../ui/tools/check-target-text.test.ts", "../ui/tools/space/*.ts"]
 }

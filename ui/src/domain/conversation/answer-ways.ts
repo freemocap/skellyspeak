@@ -51,5 +51,7 @@ export const LINE_USES = {
 
 /** What is known about a line that somebody else wrote. */
 export interface LineAbout { romanized: string | null; meaning: string }
+/** What of that is shown with it. */
+export interface Shown { meanings: boolean; sounds: boolean }
 /** Takes such a line for the learner's next message: all of it, or only its start. */
 export type TakeLine = (text: string, whole: boolean, about?: LineAbout) => void

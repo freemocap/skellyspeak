@@ -441,6 +441,9 @@
   --dur-slow: 320ms;
   --dur-deliberate: 800ms;
   --dur-passage: 2.6s;        /* The name of a place, over the way down to it; LONG in dive.ts */
+  --dur-stagger: 40ms;        /* From one card that is dealt to the next one */
+  --dur-blink: 700ms;         /* On and off again, for something that gives itself away */
+  --dur-stamp: 1500ms;        /* What came of something, for as long as a glance takes */
   --dur-xp-payout: 650ms;     /* One point burst; XP_PAYOUT_LIFETIME_MS in RewardPresentation.tsx */
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);

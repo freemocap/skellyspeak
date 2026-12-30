@@ -1,3 +1,4 @@
+import { PinnedLayer } from './PinnedLayer'
 import { WordHelpContent } from './WordHelpContent'
 import { isSentenceBlank } from '../../domain/reading/sentence-blanks'
 import { useUiDirection } from '../localization/useUiDirection'
@@ -5,7 +6,7 @@ import { ErrorNotice } from '../feedback/ErrorNotice'
 import { positionWordHelp, wordHelpLayer } from './word-help-layer'
 import { errorMessage, errorDetails } from '../../platform/diagnostics/error-details'
 import { useSavedReading } from './SavedReadingProvider'
-import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { useI18n } from '../localization/i18n'
 import { ResponseDetails } from '../feedback/ResponseDetails'
@@ -13,9 +14,11 @@ import { ReadingCompletionsContext, useReadingLookup, useReadingPeek, type Readi
 import type { ReadingHelpResult as ReadingResult } from '../../domain/reading/reading-result'
 
 /** A separate top-layer card never replaces or participates in source text layout. */
-export function WordHoverHelp({ selection, anchor, pinned, onEnter, onLeave, onClose }: {
+export function WordHoverHelp({ selection, anchor, pinned, onEnter, onLeave, onClose, children }: {
   selection: ReadingSelection; anchor: RefObject<HTMLSpanElement | null>; pinned: boolean
   onEnter: () => void; onLeave: () => void; onClose: () => void
+  /** What else there is to say about it where it stands. */
+  children?: ReactNode
 }) {
   const tr = useI18n()
   const Completions = useContext(ReadingCompletionsContext)
@@ -85,11 +88,13 @@ export function WordHoverHelp({ selection, anchor, pinned, onEnter, onLeave, onC
   const parts = localParts.length && attempt === 0 ? localParts : result?.gloss?.segments.filter(part => part.start < selection.end && part.end > selection.start && part.kind === 'gloss') ?? []
   const content = <div ref={helper} dir={direction} popover={layer.popover ? "manual" : undefined} data-word-help-layer={!layer.popover ? "portal" : undefined} className="saved-word-help reading-word-help" role="group" aria-label={tr(blank ? 'Suggested replies' : 'Word help')} data-reading-tools
     onPointerEnter={onEnter} onPointerLeave={() => { if (!pinned) onLeave() }} onClick={event => event.stopPropagation()}>
+    {pinned && <PinnedLayer host={helper} onClose={onClose} />}
     <WordHelpContent text={selection.text} start={selection.start} end={selection.end} selection={selection} parts={parts} blank={blank} onClose={onClose}>
     {!parts.length && !result && !failure && <span role="status">{tr(blank ? 'Writing reply ideas…' : 'Finding word meanings…')}</span>}
     {blank && result?.explanations && Completions && <Completions cards={result.explanations.cards} />}
     {failure != null && <ErrorNotice error={failure}>{errorMessage(failure)}<ResponseDetails value={errorDetails(failure)} /></ErrorNotice>}
     {(failure != null || result && (blank ? !result.explanations?.cards.length : !parts.length)) && <button className="reading-help-action" onClick={() => setAttempt(value => value + 1)}>{tr(blank ? 'Retry' : 'Retry word meanings')}</button>}
+    {children}
     </WordHelpContent>
   </div>
   return createPortal(content, layer.host)

@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
+import { OwnName } from '../../../components/localization/OwnName'
 import type { Phrase } from '../../../domain/world/phrasebook'
 import { talkIn } from '../../../domain/world/talk'
 import { translatedName } from '../../../domain/localization'
@@ -12,8 +13,8 @@ import { ScenePanel } from '../ScenePanel'
 import { PaceGauge } from '../pace/PaceGauge'
 import { Friendship, ThornsLeft } from '../Signs'
 import { pitchOf } from '../sound/voices'
-import { SpokenLine } from '../SpokenLine'
 import type { Covered } from '../covered'
+import { Says } from './Says'
 
 /** Standing in front of somebody: who they are, what is going on with them, and what to do next.
  * The conversation itself opens from here, and so does giving them something, which is said to them
@@ -44,20 +45,15 @@ export function Dialogue({ npc, inside, village, now, language, welcome, catalog
   const [speaking, setSpeaking] = useState(true)
   const [giving, setGiving] = useState(false)
   const finished = useCallback(() => setSpeaking(false), [])
-  const { greeting, languageTag, direction } = language
-  const line = welcome ?? greeting
-  const sense = [line.romanized, welcome && tr(welcome.meaning)].filter(Boolean).join(' · ')
   const talk = talkIn(npc, inside)
   const occupation = village.kind === 'village' ? occupationOf(catalog, npc) : ''
   const home = homeOfGuest(catalog, npc)
   return <ScenePanel label={calledIn(language.code, npc, tr.locale)} shape="talk" onClose={onClose} onCover={onCover} picture={
-    <Room catalog={catalog} village={village} npc={npc} now={now} speaking={speaking && !giving}>{!giving && <>
-      <SpokenLine text={line.text} language={languageTag} direction={direction} voice={pitchOf(catalog, village, npc)} onSpoken={finished} />
-      {sense && <small>{sense}</small>}
-    </>}</Room>}>
+    <Room catalog={catalog} village={village} npc={npc} now={now} speaking={speaking && !giving}>{!giving &&
+      <Says line={welcome ?? language.greeting} meaning={welcome && tr(welcome.meaning)} language={language} varietyId={village.varietyId} voice={pitchOf(catalog, village, npc)} onSpoken={finished} />}</Room>}>
     <div className="dialogue">
       <header className="dialogue-who one-row">
-        <h2 className="world-heading" title={occupation ? tr(occupation) : undefined}><span {...home ? { dir: 'auto' } : { lang: languageTag, dir: direction }}>{npc.displayName}</span>{npc.romanizedName && <small>{npc.romanizedName}</small>}</h2>
+        <h2 className="world-heading" title={occupation ? tr(occupation) : undefined}><OwnName lang={home ? undefined : language.languageTag} dir={home ? 'auto' : language.direction}>{npc.displayName}</OwnName>{npc.romanizedName && <small>{npc.romanizedName}</small>}</h2>
         <Friendship npc={npc} name={calledIn(language.code, npc, tr.locale)} policy={catalog.behavioralShaping} />
         {!giving && <PaceGauge pace={village.pace} talk={talk} />}
       </header>

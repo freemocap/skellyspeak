@@ -7,6 +7,8 @@ import { useI18n } from '../../../components/localization/i18n'
 import { InfoTip } from '../../../components/controls/InfoTip'
 import { ErrorNotice } from '../../../components/feedback/ErrorNotice'
 import { LanguageTable } from '../../../components/learning/LanguageTable'
+import { ReadingLanguageScope } from '../../../components/reading/ReadingLanguageScope'
+import { TargetPhrase } from '../../../components/reading/TargetPhrase'
 import { useVisibleEffort } from '../../../state/learning/EffortProgressContext'
 import { useLanguageTotals } from '../../../state/learning/useLanguageTotals'
 import { useSettingsStore } from '../../../state/settings/settings'
@@ -48,12 +50,12 @@ export function EffortReport({ target, languageName, revision }: { target: strin
       </select></label></div>
       <div className="effort-history-scroll" tabIndex={0} role="region" aria-label={tr('Effort history')}>
         {!report.entries.length && <p>{tr('No effort recorded yet.')}</p>}
-        <ol className="effort-history-list">{report.entries.map(entry => {
+        <ReadingLanguageScope language={target}><ol className="effort-history-list">{report.entries.map(entry => {
           const kind = effortDimensions.find(item => item.dimension === entry.dimension)!
           return <li key={entry.id} data-unit={kind.field}><header className="one-row"><span className="effort-history-kind"><ToolbarIcon name={kind.icon} size={14} />{tr(kind.label)}</span><strong>+{tr.number(1)}</strong><time dateTime={entry.createdAt}>{tr.dateTime(new Date(entry.createdAt))}</time></header>
-            {entry.sourceText ? <blockquote dir="auto">{entry.sourceText}</blockquote> : ['explorations', 'bot'].includes(entry.dimension) ? null : <small>{tr('History deleted, credit kept')}</small>}
+            {entry.sourceText ? <blockquote dir="auto"><TargetPhrase text={entry.sourceText} /></blockquote> : ['explorations', 'bot'].includes(entry.dimension) ? null : <small>{tr('History deleted, credit kept')}</small>}
           </li>
-        })}</ol>
+        })}</ol></ReadingLanguageScope>
         {report.next && <button className="btn" type="button" disabled={loading} onClick={() => void more()}>{tr(loading ? 'Loading…' : 'Load more')}</button>}
       </div>
       </section>

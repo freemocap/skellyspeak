@@ -49,6 +49,7 @@ export function LanguageDetails({ report }: { report: LanguageInspection }) {
       </article>)}
       </div>
     </section>
+    {/* These are about the language, for the AI, and in English. */}
     {report.rules.length > 0 && <section><h3>{tr('Language-specific guidance')}</h3>{report.rules.map((rule,index) => <p key={index}>{rule.text}</p>)}</section>}
     <section><h3>{tr('Default conversation partner')}</h3><h4>{report.partner.name}</h4><p>{[report.partner.location, report.partner.occupation].filter(Boolean).join(' · ')}</p><p>{report.partner.background}</p><p>{report.partner.currentSituation}</p></section>
     <section className="language-definition"><h3>{tr('Full definition')}</h3>

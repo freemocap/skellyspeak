@@ -46,7 +46,8 @@
 .drill-items li { display: flex; align-items: stretch; gap: var(--space-2); }
 .drill-item { flex: 1 1 auto; min-width: 0; display: grid; gap: var(--space-1); padding: var(--space-3) var(--space-4); text-align: start; background: var(--sheet); color: var(--ink); border: var(--border-width) solid var(--line-soft); border-radius: var(--radius-sm); }
 .drill-item[aria-current="true"] { border-color: var(--interaction-ink); border-width: var(--border-width-thick); }
-.drill-item-text { font-size: var(--type-body); overflow-wrap: anywhere; }
+.drill-item-text { font-size: calc(var(--type-body) * var(--reading-scale) * var(--script-scale)); overflow-wrap: anywhere; }
+.drill-item-text :is(.target-text, .w) { font-size: inherit; line-height: var(--leading-snug); }
 .drill-item-meta { color: var(--ink-2); font-family: var(--font-mono); font-size: var(--type-meta); }
 .drill-remove { align-self: center; padding: var(--space-2); }
 
@@ -219,17 +220,22 @@
 .drill-word-row-cells { display: grid; align-self: center; align-items: stretch; min-width: 0; height: 20px; gap: 0; }
 .drill-word-cell { display: grid; place-items: center; min-width: 0; overflow: hidden; padding: 0; text-align: center; font-family: var(--font-serif); background: var(--chrome); color: var(--ink); border-bottom: var(--border-width-thick) solid var(--line); border-radius: var(--radius-xs); box-sizing: border-box; container-type: inline-size; }
 /* Keep readable prefixes; narrow cells retain only their outcome color. */
-.drill-word-cell bdi { display: block; width: 100%; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: start; font-size: var(--type-ui); }
-/* Hide the label when there is no room for a useful prefix. */
-@container (max-width: 20px) { .drill-word-cell bdi { display: none; } }
+.drill-word-label { display: block; width: 100%; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: start; font-size: var(--type-ui); }
+.drill-word-label :is(.target-text, .w) { font: inherit; line-height: inherit; white-space: inherit; }
+/* Hide the label when there is no room for a useful prefix. The word is still there for a pointer. */
+@container (max-width: 20px) { .drill-word-label { color: transparent; } }
+/* What was heard instead of a word, in its card. */
+.saved-word-help > .drill-word-heard { display: flex; align-items: baseline; gap: var(--space-3); width: fit-content; max-width: 100%; margin-top: var(--space-2); padding-inline: var(--space-3); border-bottom: var(--border-width-thick) solid var(--line); border-radius: var(--radius-xs); }
+.drill-word-heard > small { font: var(--type-meta) var(--font-sans); }
+.drill-word-heard :is(.target-text, .w) { font-size: calc(var(--type-body) * var(--script-scale)); line-height: var(--leading-snug); }
 /* A take arriving moves the takes it displaces rather than replacing them: the
    rows already in the list step down by exactly one row to make room, and the
    new row fades into the place they left at the top. */
 @keyframes drill-row-make-room { from { transform: translateY(calc(-1 * var(--control-height-sm))); } }
 .drill-word-grid[data-arriving] .drill-history-entry:not([data-arrival]) { animation: drill-row-make-room var(--dur-slow) var(--ease-out); }
-[data-outcome="same"]:is(.drill-word-cell, .drill-word-preview) { background: var(--success-tint); color: var(--success-ink); border-bottom-color: var(--success-line); }
-[data-outcome="substituted"]:is(.drill-word-cell, .drill-word-preview) { background: var(--warning-tint); color: var(--warning-ink); border-bottom-color: var(--warning-line); }
-[data-outcome="missing"]:is(.drill-word-cell, .drill-word-preview) { background: var(--danger-tint); color: var(--danger-ink); border-bottom-color: var(--danger-line); }
+[data-outcome="same"]:is(.drill-word-cell, .drill-word-heard) { background: var(--success-tint); color: var(--success-ink); border-bottom-color: var(--success-line); }
+[data-outcome="substituted"]:is(.drill-word-cell, .drill-word-heard) { background: var(--warning-tint); color: var(--warning-ink); border-bottom-color: var(--warning-line); }
+[data-outcome="missing"]:is(.drill-word-cell, .drill-word-heard) { background: var(--danger-tint); color: var(--danger-ink); border-bottom-color: var(--danger-line); }
 .drill-history-footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
 .drill-word-legend { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; color: var(--ink-2); font-size: var(--type-meta); }
 .drill-word-legend span { display: inline-flex; align-items: center; gap: var(--space-2); }
@@ -414,8 +420,6 @@
 .drill-comparison-panel > .error-notice { position: absolute; inset: auto 0 0; z-index: var(--z-popover); }
 
 
-/* Expanded words float over adjacent cells without shifting any history rows. */
-.drill-word-preview { position: fixed; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--space-2) var(--space-4); width: max-content; box-sizing: border-box; z-index: var(--z-popover); pointer-events: none; padding: var(--space-3) var(--space-4); overflow-wrap: anywhere; font-family: var(--font-serif); font-size: var(--type-body); line-height: var(--leading-normal); background: var(--chrome); color: var(--ink); border: var(--border-width) solid currentColor; border-radius: var(--radius-xs); box-shadow: var(--shadow-floating); }
 
 /* Keep both timing choices together when the media toolbar wraps. */
 .drill-timing-controls { display: flex; align-items: center; gap: var(--space-2); flex-wrap: nowrap; }
@@ -442,7 +446,6 @@
 .drill-dropdown-actions { padding: var(--space-2); border-top: var(--border-width) solid var(--line-soft); }
 
 
-.drill-word-preview-label { font-family: var(--font-sans); font-size: var(--type-meta); }
 .drill-word-cell:hover { outline: var(--border-width) solid currentColor; outline-offset: calc(-1 * var(--border-width)); }
 
 

@@ -2,8 +2,9 @@ use super::*;
 use crate::world::{
     BuildOnLotInput, WorldPlaceKind, WorldSnapshot, economy,
     overland::{
-        EnterPlaceInput, EnterPlaceResult, OverlandPlaceView, PlantFlagInput, choose_open_language,
-        enter_place, everywhere, plant_flag, resolve_place, set_ring_pace, settle_at,
+        EnterPlaceInput, EnterPlaceResult, OverlandPlaceView, OverlandTold, PlantFlagInput,
+        choose_open_language, enter_place, everywhere, plant_flag, resolve_place, set_ring_pace,
+        settle_at,
     },
 };
 
@@ -387,6 +388,37 @@ fn everybody_stays_who_they_are_when_somebody_has_been_talked_with() {
     }
 }
 
+/// In which language something was told, and which one is spoken in a village.
+fn spoken_in(told: &OverlandTold) -> (Option<&str>, Option<&str>) {
+    (told.language_id.as_deref(), told.variety_id.as_deref())
+}
+fn speaks(village: &VillageView) -> (Option<&str>, Option<&str>) {
+    (Some(&village.language_id), Some(&village.variety_id))
+}
+
+/// It is a line to learn from, so whoever reads it has to know that. Nothing is left here of the talks in which it was said.
+#[test]
+fn what_was_told_says_in_which_language() {
+    let (_dir, workspace) = world();
+    let entered = enter(&workspace, "copan", None, Some(false));
+    let village = village_of(&entered.snapshot, &entered.village_id);
+    let learner = crate::world::store::learner_id(&workspace.connection).unwrap();
+    for (place, town) in [("suchitoto", "Copán"), ("valladolid", "Atlantis")] {
+        let mark =
+            "INSERT INTO place_marks(learner_id,place_id,kind,heart,told_by,told_where,told_text)
+             VALUES(?1,?2,'told',0,'Inés',?3,'Saluda a mi amiga.')";
+        let of = rusqlite::params![learner, place, town];
+        workspace.connection.execute(mark, of).unwrap();
+    }
+    let places = look_around(&workspace).overland.places;
+    let told = |id: &str| {
+        let place = places.iter().find(|place| place.id == id).unwrap();
+        place.told.as_ref().unwrap()
+    };
+    assert_eq!(spoken_in(told("suchitoto")), speaks(&village));
+    assert_eq!(spoken_in(told("valladolid")), (None, None));
+}
+
 #[test]
 fn whoever_is_freed_first_has_a_friend_elsewhere_who_knows_about_it() {
     let (_dir, workspace) = world();
@@ -437,6 +469,7 @@ fn whoever_is_freed_first_has_a_friend_elsewhere_who_knows_about_it() {
         (neighbor.display_name.as_str(), "Copán")
     );
     assert_eq!(mark.turn_id.as_deref(), Some(turn.as_str()));
+    assert_eq!(spoken_in(mark), speaks(&village));
 
     // One friend is enough for one place, however many are freed there.
     let shopkeeper = role(&village, "shopkeeper");

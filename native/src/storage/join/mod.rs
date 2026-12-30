@@ -4,6 +4,9 @@
 //! transaction. Joining is additive, commutative, and idempotent: repeating a join
 //! changes nothing, and failures roll back completely with stage diagnostics.
 pub(crate) mod after;
+mod garden;
+mod news;
+mod practice;
 #[cfg(test)]
 pub(crate) mod rules;
 pub(crate) mod small;
@@ -111,9 +114,10 @@ pub(crate) fn join(store: &mut Store, theirs: &Small) -> Result<Joined> {
         stage = "npcs";
         total_rows += towns::merge_npcs(&tx, &src, &mut map)?;
 
-        // 5. Practice items, gym lines/equipment/sessions, café shifts, world ledgers, board, SkellyNet.
+        // 5. Practice items, gym lines/equipment/sessions, café shifts, gardens, world ledgers, board, SkellyNet.
         stage = "world_and_practice";
         total_rows += merge_practice_and_gym(&tx, &src, &learner_id, &merged_deleted, &mut map)?;
+        total_rows += garden::merge(&tx, &src, &learner_id, &mut map)?;
         total_rows += merge_world_records(
             &tx,
             &src,
@@ -131,7 +135,7 @@ pub(crate) fn join(store: &mut Store, theirs: &Small) -> Result<Joined> {
 
         // 7. Post-join reconciliation: streaks, fading, duplicate refunds, floor, settle_world.
         stage = "reconcile";
-        after::reconcile(&tx, &learner_id, &config, &map)?;
+        after::reconcile(&tx, &learner_id, &config)?;
 
         Ok((total_rows, new_talks, new_towns))
     })();
@@ -485,47 +489,7 @@ fn merge_practice_and_gym(
 ) -> Result<u32> {
     let mut rows = 0u32;
 
-    // drill_items: match by (language_id, variety_id, text)
-    {
-        let mut stmt = src.prepare(
-            "SELECT id, source, language_id, variety_id, explanation_language, explanation_variety_id, text, archived, created_at FROM drill_items",
-        )?;
-        for row in stmt.query_map([], |r| {
-            Ok((
-                r.get::<_, String>(0)?,
-                r.get::<_, String>(1)?,
-                r.get::<_, String>(2)?,
-                r.get::<_, String>(3)?,
-                r.get::<_, String>(4)?,
-                r.get::<_, String>(5)?,
-                r.get::<_, String>(6)?,
-                r.get::<_, i64>(7)?,
-                r.get::<_, String>(8)?,
-            ))
-        })? {
-            let (id, source, lang, var, elang, evar, text, arch, created) = row?;
-            if deleted.contains_key(&("card".into(), id.clone())) {
-                continue;
-            }
-            let existing: Option<String> = dst
-                .query_row(
-                    "SELECT id FROM drill_items WHERE id=?1 OR (language_id=?2 AND variety_id=?3 AND text=?4) LIMIT 1",
-                    params![id, lang, var, text],
-                    |r| r.get(0),
-                )
-                .optional()?;
-            if let Some(lid) = existing {
-                map.drill_items.insert(id, lid);
-            } else {
-                map.drill_items.insert(id.clone(), id.clone());
-                dst.execute(
-                    "INSERT INTO drill_items(id, source, language_id, variety_id, explanation_language, explanation_variety_id, text, archived, created_at) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9)",
-                    params![id, source, lang, var, elang, evar, text, arch, created],
-                )?;
-                rows += 1;
-            }
-        }
-    }
+    rows += practice::merge_cards(dst, src, deleted, map)?;
 
     // drill_sessions (ended only)
     {
@@ -667,7 +631,7 @@ fn merge_practice_and_gym(
         }
     }
 
-    // gym_lines (match by language_id + view; keep one lifted last)
+    // gym_lines (match by language_id + view; as far as either has got, and gone if either has thrown it out)
     {
         let mut stmt = src.prepare(
             "SELECT id, language_id, view, drill_item_id, npc_id, step, rested_on, left_out, created_at FROM gym_lines",
@@ -686,21 +650,30 @@ fn merge_practice_and_gym(
             ))
         })? {
             let (their_id, lang, view, item_id, npc_id, step, rested_on, left_out, created) = row?;
-            let existing: Option<(i64, i64, Option<i64>)> = dst
+            let existing: Option<(i64, i64, Option<i64>, i64)> = dst
                 .query_row(
-                    "SELECT id, step, rested_on FROM gym_lines WHERE learner_id=?1 AND language_id=?2 AND view=?3",
+                    "SELECT id, step, rested_on, left_out FROM gym_lines WHERE learner_id=?1 AND language_id=?2 AND view=?3",
                     params![learner_id, lang, view],
-                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
                 )
                 .optional()?;
-            if let Some((local_id, l_step, l_rested)) = existing {
+            if let Some((local_id, l_step, l_rested, l_left_out)) = existing {
                 map.gym_lines.insert(their_id, local_id);
-                if rested_on.unwrap_or(-1) > l_rested.unwrap_or(-1) || step > l_step {
+                let ours = (l_step, l_rested, l_left_out);
+                let both = (
+                    l_step.max(step),
+                    l_rested.max(rested_on),
+                    l_left_out.max(left_out),
+                );
+                if both != ours {
                     dst.execute(
-                        "UPDATE gym_lines SET step=MAX(step,?2), rested_on=MAX(COALESCE(rested_on,0),COALESCE(?3,0)) WHERE id=?1",
-                        params![local_id, step, rested_on],
+                        "UPDATE gym_lines SET step=?2, rested_on=?3, left_out=?4 WHERE id=?1",
+                        params![local_id, both.0, both.1, both.2],
                     )?;
                     rows += 1;
+                }
+                if let Some(theirs) = item_id.as_deref().map(|i| map.drill_item(i)) {
+                    rows += practice::bring_back(dst, local_id, theirs)?;
                 }
             } else {
                 let mapped_item = item_id
@@ -756,10 +729,10 @@ fn merge_practice_and_gym(
         }
     }
 
-    // gym_rounds & gym_lifts
+    // gym_rounds, gym_lifts & gym_peeks
     {
         let mut stmt = src.prepare(
-            "SELECT id, village_id, language_id, session_id, lines_json, lifts_per_line, started_at, finished_at, score, lamps, medal, coins FROM gym_rounds",
+            "SELECT id, village_id, language_id, session_id, lines_json, lifts_per_line, started_at, finished_at, score, lamps, medal, coins, challenge, chosen, purse, purse_paid FROM gym_rounds",
         )?;
         for row in stmt.query_map([], |r| {
             Ok((
@@ -775,6 +748,12 @@ fn merge_practice_and_gym(
                 r.get::<_, Option<i64>>(9)?,
                 r.get::<_, Option<String>>(10)?,
                 r.get::<_, Option<i64>>(11)?,
+                (
+                    r.get::<_, Option<i64>>(12)?,
+                    r.get::<_, i64>(13)?,
+                    r.get::<_, i64>(14)?,
+                    r.get::<_, i64>(15)?,
+                ),
             ))
         })? {
             let (
@@ -790,6 +769,7 @@ fn merge_practice_and_gym(
                 lamps,
                 medal,
                 coins,
+                (challenge, chosen, purse, purse_paid),
             ) = row?;
             if !exists_id(dst, "drill_sessions", &sid)? {
                 continue;
@@ -798,10 +778,10 @@ fn merge_practice_and_gym(
                 .as_deref()
                 .map(|v| map.village(v).to_owned())
                 .filter(|v| exists_id(dst, "villages", v).unwrap_or(false));
-            let remapped_lines = remap_gym_lines_json(&lines_json, &map.gym_lines)?;
+            let remapped_lines = remap_ids(&lines_json, "line", &map.gym_lines)?;
             let n = dst.execute(
-                "INSERT OR IGNORE INTO gym_rounds(id, learner_id, village_id, language_id, session_id, lines_json, lifts_per_line, started_at, finished_at, score, lamps, medal, coins) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13)",
-                params![id, learner_id, mapped_vid, lang, sid, remapped_lines, lpl, started, finished, score, lamps, medal, coins],
+                "INSERT OR IGNORE INTO gym_rounds(id, learner_id, village_id, language_id, session_id, lines_json, lifts_per_line, started_at, finished_at, score, lamps, medal, coins, challenge, chosen, purse, purse_paid) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17)",
+                params![id, learner_id, mapped_vid, lang, sid, remapped_lines, lpl, started, finished, score, lamps, medal, coins, challenge, chosen, purse, purse_paid],
             )?;
             rows += n as u32;
         }
@@ -837,12 +817,36 @@ fn merge_practice_and_gym(
             )?;
             rows += n as u32;
         }
+
+        let mut pstmt = src
+            .prepare("SELECT round_id, peek, line_id, nth, word, cost, peeked_at FROM gym_peeks")?;
+        for row in pstmt.query_map([], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, i64>(1)?,
+                r.get::<_, i64>(2)?,
+                r.get::<_, i64>(3)?,
+                r.get::<_, Option<i64>>(4)?,
+                r.get::<_, i64>(5)?,
+                r.get::<_, String>(6)?,
+            ))
+        })? {
+            let (rid, peek, lid, nth, word, cost, at) = row?;
+            if !exists_id(dst, "gym_rounds", &rid)? {
+                continue;
+            }
+            let n = dst.execute(
+                "INSERT OR IGNORE INTO gym_peeks(round_id, peek, line_id, nth, word, cost, peeked_at) VALUES(?1,?2,?3,?4,?5,?6,?7)",
+                params![rid, peek, map.gym_line(lid), nth, word, cost, at],
+            )?;
+            rows += n as u32;
+        }
     }
 
     // gym_bouts & gym_combos
     {
         let mut stmt = src.prepare(
-            "SELECT id, village_id, language_id, session_id, station, kind, items_json, combos, started_at, finished_at, score, words_per_minute, coins FROM gym_bouts",
+            "SELECT id, village_id, language_id, session_id, station, kind, items_json, combos, started_at, finished_at, score, words_per_minute, coins, drill_item_id, own_card, challenge, chosen FROM gym_bouts",
         )?;
         for row in stmt.query_map([], |r| {
             Ok((
@@ -859,6 +863,9 @@ fn merge_practice_and_gym(
                 r.get::<_, Option<i64>>(10)?,
                 r.get::<_, Option<i64>>(11)?,
                 r.get::<_, Option<i64>>(12)?,
+                r.get::<_, Option<String>>(13)?,
+                r.get::<_, i64>(14)?,
+                (r.get::<_, Option<i64>>(15)?, r.get::<_, i64>(16)?),
             ))
         })? {
             let (
@@ -875,6 +882,9 @@ fn merge_practice_and_gym(
                 score,
                 wpm,
                 coins,
+                card,
+                own,
+                (challenge, chosen),
             ) = row?;
             if !exists_id(dst, "drill_sessions", &sid)? {
                 continue;
@@ -884,9 +894,13 @@ fn merge_practice_and_gym(
                 .map(|v| map.village(v).to_owned())
                 .filter(|v| exists_id(dst, "villages", v).unwrap_or(false));
             let items_rewritten = map.rewrite_text(&items_json);
+            let mapped_card = card
+                .as_deref()
+                .map(|i| map.drill_item(i).to_owned())
+                .filter(|i| exists_id(dst, "drill_items", i).unwrap_or(false));
             let n = dst.execute(
-                "INSERT OR IGNORE INTO gym_bouts(id, learner_id, village_id, language_id, session_id, station, kind, items_json, combos, started_at, finished_at, score, words_per_minute, coins) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14)",
-                params![id, learner_id, mapped_vid, lang, sid, station, kind, items_rewritten, combos, started, finished, score, wpm, coins],
+                "INSERT OR IGNORE INTO gym_bouts(id, learner_id, village_id, language_id, session_id, station, kind, items_json, combos, started_at, finished_at, score, words_per_minute, coins, drill_item_id, own_card, challenge, chosen) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18)",
+                params![id, learner_id, mapped_vid, lang, sid, station, kind, items_rewritten, combos, started, finished, score, wpm, coins, mapped_card, own, challenge, chosen],
             )?;
             rows += n as u32;
         }
@@ -1617,36 +1631,7 @@ fn merge_board_and_skellynet(
 ) -> Result<u32> {
     let mut rows = 0u32;
 
-    // world_news_ledger
-    {
-        let mut stmt = src.prepare(
-            "SELECT id, event_kind, village_id, npc_id, language_id, summary_key, args_json, salience, times_referenced, created_at FROM world_news_ledger",
-        )?;
-        for row in stmt.query_map([], |r| {
-            Ok((
-                r.get::<_, String>(0)?,
-                r.get::<_, String>(1)?,
-                r.get::<_, Option<String>>(2)?,
-                r.get::<_, Option<String>>(3)?,
-                r.get::<_, Option<String>>(4)?,
-                r.get::<_, String>(5)?,
-                r.get::<_, String>(6)?,
-                r.get::<_, i64>(7)?,
-                r.get::<_, i64>(8)?,
-                r.get::<_, String>(9)?,
-            ))
-        })? {
-            let (id, ek, vid, nid, lang, sk, args, sal, tref, at) = row?;
-            let mvid = vid.as_deref().map(|v| map.village(v).to_owned());
-            let mnid = nid.as_deref().map(|n| map.npc(n).to_owned());
-            let margs = map.rewrite_text(&args);
-            let n = dst.execute(
-                "INSERT OR IGNORE INTO world_news_ledger(id, learner_id, event_kind, village_id, npc_id, language_id, summary_key, args_json, salience, times_referenced, created_at) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)",
-                params![id, learner_id, ek, mvid, mnid, lang, sk, margs, sal, tref, at],
-            )?;
-            rows += n as u32;
-        }
-    }
+    rows += news::merge(dst, src, learner_id, map)?;
 
     // board_state
     {
@@ -2090,14 +2075,15 @@ fn exists_id(db: &Connection, table: &str, id: &str) -> Result<bool> {
     )?)
 }
 
-fn remap_gym_lines_json(raw: &str, map: &BTreeMap<i64, i64>) -> Result<String> {
+/// Puts the numbers that lines or plants have here where a list speaks of them by `key`.
+fn remap_ids(raw: &str, key: &str, map: &BTreeMap<i64, i64>) -> Result<String> {
     let mut val: serde_json::Value = serde_json::from_str(raw)?;
     if let Some(arr) = val.as_array_mut() {
         for item in arr {
-            if let Some(id) = item.get("line").and_then(|v| v.as_i64())
+            if let Some(id) = item.get(key).and_then(|v| v.as_i64())
                 && let Some(&mapped) = map.get(&id)
             {
-                item["line"] = serde_json::json!(mapped);
+                item[key] = serde_json::json!(mapped);
             }
         }
     }

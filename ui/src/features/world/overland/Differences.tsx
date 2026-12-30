@@ -1,6 +1,10 @@
 import { useMemo } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
-import { nameIn, type MapLanguage } from '../../../domain/world/languages'
+import { LineToSay } from '../../../components/reading/LineToSay'
+import { ReadingScopeContext } from '../../../components/reading/ReadingContext'
+import { nameIn, taughtBy, type MapLanguage } from '../../../domain/world/languages'
+import { languageFor } from '../../../platform/ipc/tauri'
+import { SpokenHere } from '../FirstWords'
 
 /** What is worth knowing about a language before its first word, one sentence each. They are put for somebody
  * who comes from a language where it is not so. */
@@ -63,6 +67,15 @@ export function meanings(tr: ReturnType<typeof useI18n>): Record<string, string>
   }
 }
 const MOST = 6
+/** What each of them means is what there is to see in it. */
+const ALL = { meanings: true, sounds: true }
+
+/** An example is a line like any other: it can be heard and its words open, as far as the app speaks that language. */
+function Example({ code, text, romanized, meaning }: { code: string; text: string; romanized: string | null; meaning: string }) {
+  const taught = taughtBy(code), language = taught ? languageFor(taught) : undefined
+  const line = <LineToSay text={text} about={{ romanized, meaning }} shown={ALL} lang={code} />
+  return language ? <SpokenHere language={language.code} variety={language.defaultVariety}>{line}</SpokenHere> : <ReadingScopeContext value={null}>{line}</ReadingScopeContext>
+}
 
 /** Only what is not the same in the language somebody comes from, and only what can be shown in the language itself: first
  * the example, then what there is to see in it. */
@@ -73,7 +86,7 @@ export function Differences({ one, from }: { one: MapLanguage; from: MapLanguage
   if (list.length === 0) return null
   return <section><h3>{from ? tr('What is different from {language}', { language: nameIn(from, tr.locale) }) : tr('What is special about it')}</h3>
     <ul className="atlas-sayings">{list.map(name => <li key={name}>
-      {one.examples[name]?.map(([text, romanized, meaning]) => <p key={text}><strong lang={one.code} dir="auto">{text}</strong>{romanized && <em>{romanized}</em>}{meaning && <span>{means[meaning] ?? meaning}</span>}</p>)}
+      {one.examples[name]?.map(([text, romanized, meaning]) => <p key={text}><Example code={one.code} text={text} romanized={romanized} meaning={meaning ? means[meaning] ?? meaning : ''} /></p>)}
       <small>{says[name]}</small>
     </li>)}</ul>
   </section>

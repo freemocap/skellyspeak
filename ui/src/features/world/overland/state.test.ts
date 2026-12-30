@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { worldCatalog } from '../../../../tests/fixtures/world'
+import { createWorldStandIn, worldCatalog } from '../../../../tests/fixtures/world'
 import { KM } from '../../../domain/world/land'
 import { projectOverlandWorld } from './project'
 import { OverlandWorld, acrossOf, citySize, wayTo, type OverlandPlace } from './state'
@@ -94,6 +94,7 @@ describe('overland state', () => {
         landing: false,
         languages: [],
         told: null,
+        range: null,
         lostAt: null,
         villageId: 'v-flag-1',
       }],
@@ -104,5 +105,15 @@ describe('overland state', () => {
     expect(flag.goal).toBeCloseTo(115 / KM, 5)
     expect(flag.r).toBeCloseTo(45 / KM, 5)
     expect(flag.ring?.flare).toBe(1)
+  })
+
+  it('knows what there is to play in a town, and what its reach is made of', () => {
+    const { snapshot: { overland } } = createWorldStandIn({ villages: ['oaxaca-valley+gym', 'san-cristobal'] })
+    const world = projectOverlandWorld(worldCatalog.places, worldCatalog.regions.regions, overland)
+    const [oaxaca, other] = ['oaxaca-valley', 'san-cristobal'].map(id => world.get(id)!)
+    expect([oaxaca.games, other.games, world.get('city-paris')!.games]).toEqual([['gym'], [], []])
+    expect(oaxaca.range).toBe(overland.places.find(({ id }) => id === 'oaxaca-valley')!.range)
+    expect(oaxaca.goal).toBeGreaterThan(other.goal)
+    expect(world.get('city-paris')!.range).toBeNull()
   })
 })

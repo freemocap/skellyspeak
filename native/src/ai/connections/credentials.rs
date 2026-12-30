@@ -56,6 +56,9 @@ pub fn indexed(index: &Path) -> Result<BTreeSet<String>> {
         .collect())
 }
 
+/// Why a token could not be read that is no longer in the system's store.
+const NOT_THERE: &str = "credential_not_found";
+
 fn unavailable() -> AppError {
     AppError::new(
         ErrorCode::Credential,
@@ -79,7 +82,7 @@ pub(super) fn credential_failure(
                 "platform_failure"
             }
         }
-        Error::NoEntry => "credential_not_found",
+        Error::NoEntry => NOT_THERE,
         Error::BadEncoding(bytes) => {
             details["byte_count"] = serde_json::json!(bytes.len());
             "invalid_secret_encoding"
@@ -130,9 +133,22 @@ pub(super) fn credential_failure(
     };
     error.with_diagnostics(details)
 }
+/// What the app's entries are called in the system's store. A copy that runs apart from the learner's own, to be recorded
+/// or tried, has a name of its own there: it can neither read their tokens nor take them away.
+#[cfg(not(target_os = "android"))]
+fn service(isolated: Option<&str>) -> String {
+    format!(
+        "{}.credentials",
+        isolated.unwrap_or("com.freemocap.skellyspeak")
+    )
+}
 #[cfg(not(target_os = "android"))]
 fn entry(id: &str) -> Result<keyring::Entry> {
-    keyring::Entry::new("com.freemocap.skellyspeak.credentials", id)
+    #[cfg(feature = "workflow-capture")]
+    let isolated = crate::application::isolated_identifier();
+    #[cfg(not(feature = "workflow-capture"))]
+    let isolated: Option<String> = None;
+    keyring::Entry::new(&service(isolated.as_deref()), id)
         .map_err(|cause| credential_failure(&cause, "credential_entry", &[id]))
 }
 #[cfg(target_os = "android")]
@@ -298,6 +314,21 @@ fn read_uncached(id: &str) -> Result<Zeroizing<String>> {
         Err(unavailable())
     }
 }
+/// Somebody can take a token out of the system's store, and then there is none. Every other failure stays one.
+pub fn unless_gone(read: Result<Zeroizing<String>>) -> Result<Option<Zeroizing<String>>> {
+    let gone = |error: &AppError| {
+        let details = error.diagnostics.as_ref();
+        details.is_some_and(|details| details["reason"] == NOT_THERE)
+    };
+    match read {
+        Ok(secret) => Ok(Some(secret)),
+        Err(error) if gone(&error) => {
+            crate::diagnostics::failures::report("credential_gone", &error);
+            Ok(None)
+        }
+        Err(error) => Err(error),
+    }
+}
 pub fn remove(id: &str) -> Result<()> {
     #[cfg(feature = "workflow-capture")]
     if crate::ai::transport::workflow::is_replay() {
@@ -365,6 +396,30 @@ pub fn validate_session_token(key: &str) -> Result<()> {
         ));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod store_tests {
+    use super::*;
+
+    #[test]
+    fn a_token_that_is_gone_is_none_and_every_other_failure_stays_one() {
+        let read = |cause: keyring::Error| {
+            unless_gone(Err(credential_failure(&cause, "credential_read", &[])))
+        };
+        assert!(read(keyring::Error::NoEntry).unwrap().is_none());
+        assert!(read(keyring::Error::TooLong("fixture".into(), 1)).is_err());
+        assert!(unless_gone(Err(unavailable())).is_err());
+        let there = unless_gone(Ok(Zeroizing::new("fixture".into()))).unwrap();
+        assert_eq!(there.unwrap().as_str(), "fixture");
+    }
+
+    #[test]
+    fn a_copy_that_runs_apart_has_entries_of_its_own() {
+        assert_eq!(service(None), "com.freemocap.skellyspeak.credentials");
+        let apart = "com.freemocap.skellyspeak.workflow.0";
+        assert_ne!(service(Some(apart)), service(None));
+    }
 }
 
 #[cfg(test)]

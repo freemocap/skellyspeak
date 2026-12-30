@@ -4,9 +4,10 @@ import { useI18n } from '../../../components/localization/i18n'
 import { heardShare } from '../../../domain/language/language-support'
 import { SERVICES } from '../../../domain/links'
 import { articleOn, nameIn, taughtBy, type MapLanguage } from '../../../domain/world/languages'
-import type { LanguageSupport } from '../../../generated/contracts'
+import type { LanguageSupport, TownRange } from '../../../generated/contracts'
 import { openExternalLink } from '../../../platform/ipc/external-link'
 import { Glyph } from '../PixelArt'
+import { GameSigns } from '../RangeFold'
 import type { Standing } from './Atlas'
 import { Differences } from './Differences'
 
@@ -19,7 +20,7 @@ export function LanguagePage({ one, standing, instead, from, kin, cities, onCity
   /** The language somebody reads the app in: what is the same there is not remarkable. */
   from: MapLanguage | undefined
   kin: readonly MapLanguage[]
-  cities: readonly { id: string; name: string }[]
+  cities: readonly { id: string; name: string; range: TownRange | null }[]
   onCity: (id: string) => void
   onLook: (code: string) => void
   onChat: () => void
@@ -37,7 +38,7 @@ export function LanguagePage({ one, standing, instead, from, kin, cities, onCity
 
     <Ability support={one.support} />
 
-    {cities.length > 0 && <section><h3>{tr('Towns')}</h3><ul className="atlas-cities">{cities.map(({ id, name }) => <li key={id}><button type="button" className="world-button" onClick={() => onCity(id)}>{name}</button></li>)}</ul></section>}
+    {cities.length > 0 && <section><h3>{tr('Towns')}</h3><ul className="atlas-cities">{cities.map(({ id, name, range }) => <li key={id}><button type="button" className="world-button" onClick={() => onCity(id)}>{name}<GameSigns range={range} /></button></li>)}</ul></section>}
     <Differences one={one} from={from} />
     <section><h3>{tr('At a glance')}</h3><dl>
       {one.speakers && <div><dt>{tr('Speakers')}</dt><dd>{tr.number(one.speakers, { notation: 'compact', maximumSignificantDigits: 2 })}</dd></div>}

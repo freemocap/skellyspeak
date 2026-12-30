@@ -116,7 +116,8 @@
 /* They have said goodbye: their words, what that brings, and a moment to stay after all. */
 .talk-leaving { position: relative; flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-8); margin: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-6); overflow: hidden; color: var(--world-gold-ink); background: var(--world-gold); box-shadow: inset 0 var(--world-pixel-fine) var(--world-gold-lit), inset 0 calc(-1 * var(--world-pixel-fine)) var(--world-gold-worn); font-family: var(--font-sans); animation: earned-hop var(--dur-slow) var(--ease-out); }
 .talk-said { display: flex; flex: 1 1 auto; align-items: center; gap: var(--space-5); min-width: 0; font-size: var(--type-ui); }
-.talk-said > strong { min-width: 0; font-size: var(--type-title); line-height: var(--leading-tight); }
+.talk-said .answer-text { font-size: calc(var(--type-title) * var(--reading-scale) * var(--script-scale)); font-weight: var(--weight-bold); line-height: var(--leading-tight); }
+.talk-said .hear-line { color: inherit; }
 .talk-ways-on { flex: none; display: flex; gap: var(--space-6); }
 /* How much of that moment is left. How long it is comes from `Leaving.tsx`. */
 .talk-parting { position: absolute; inset-inline: 0; bottom: 0; height: var(--world-pixel); background: var(--world-gold-ink); transform-origin: 0 0; animation: talk-parting var(--dur-deliberate) linear forwards; }

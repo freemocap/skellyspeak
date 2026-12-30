@@ -1,7 +1,7 @@
 //! The brambles. A reply that was understood is a dewdrop, and every drop makes one patch of thorns
 //! let go, there and then. A place is open once all of its patches have. Nobody pours anything or
 //! saves anything up: what is understood is what clears the way.
-use super::{earnings, guests::GUEST, visits};
+use super::{board::games, earnings, guests::GUEST, visits};
 use crate::configuration::{Registry, world::LocationRole};
 use crate::model::{AppError, ErrorCode, Result};
 use rusqlite::{Connection, params};
@@ -144,17 +144,26 @@ fn let_go(db: &Connection, config: &Registry, drop: &Drop<'_>, clears: bool) -> 
     if let Some(place) = place
         && place.gone + 1 >= place.all
     {
-        open(db, drop.village, &place.slot)?;
+        open(db, drop.learner, config, drop.village, &place.slot)?;
     }
     Ok(())
 }
 
-fn open(db: &Connection, village: &str, slot: &str) -> Result<()> {
-    db.execute(
+fn open(
+    db: &Connection,
+    learner: &str,
+    config: &Registry,
+    village: &str,
+    slot: &str,
+) -> Result<()> {
+    let opened = db.execute(
         "UPDATE village_buildings SET tier=1,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')
          WHERE village_id=?1 AND slot_id=?2 AND tier=0",
         params![village, slot],
     )?;
+    if opened > 0 {
+        games::opened(db, learner, config, (village, slot), false)?;
+    }
     Ok(())
 }
 
@@ -290,7 +299,7 @@ fn settle_places(db: &Connection, learner: &str, config: &Registry) -> Result<()
     for village in &villages {
         for place in places(db, config, village)? {
             if place.closed() && place.gone >= place.all {
-                open(db, village, &place.slot)?;
+                open(db, learner, config, village, &place.slot)?;
             }
         }
     }

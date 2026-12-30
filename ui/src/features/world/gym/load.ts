@@ -13,7 +13,8 @@ const MOST = SHARES.length - 1
 /** Where a line begins and how far it goes, and from which score on it gets more or less. */
 const WAYS: Record<Load, { first: number; last: number; more: number; less: number }> = {
   easy: { first: 0, last: 1, more: 85, less: 60 },
-  normal: { first: 0, last: MOST, more: 80, less: 50 },
+  // Something of it is always there to read, so that it stays about the language and not about how much one can remember.
+  normal: { first: 0, last: MOST - 1, more: 80, less: 50 },
   hard: { first: 2, last: MOST, more: 70, less: 30 },
 }
 

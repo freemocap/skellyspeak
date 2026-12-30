@@ -1,5 +1,7 @@
 import { KM, RAD, kmTo, turned, type At } from '../../../domain/world/land'
+import type { TownRange } from '../../../generated/contracts'
 import type { CityLook, CitySize } from '../art/cityscape'
+import { gamesIn, type GameRole } from '../town-range'
 
 /** What the map shows: every place there is, how far the brambles have let go of the land around it, and which
  * of those lands have grown together into one ring. How far that is, and when it shrinks, is decided by
@@ -38,6 +40,9 @@ export interface ToldMark {
   by: string
   where: string
   said: string
+  /** What it is in, for as long as anybody knows that. */
+  languageId: string | null
+  varietyId: string | null
   day: number
   lat: number
   lon: number
@@ -55,6 +60,9 @@ export interface OverlandSpot {
   lost: number | null
   camp: number | null
   cast: string[]
+  /** What the reach of a town is made of, if somebody has been there, and what there is to play in it. */
+  range: TownRange | null
+  games: readonly GameRole[]
   /** How far around it the land is free, in tiles of 15 km. */
   goal: number
   /** The same as it is seen at the moment, while it still grows or shrinks. */
@@ -129,6 +137,8 @@ export class OverlandWorld {
       lost: null,
       camp: null,
       cast: [],
+      range: null,
+      games: gamesIn(null),
       goal: 0,
       r: 0,
       ring: null,

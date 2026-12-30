@@ -37,3 +37,16 @@ it('accounts for the border and scrolling of an owning dialog', () => {
   expect(card.style.left).toBe('68px')
   expect(card.style.top).toBe('163px')
 })
+
+it('stays inside a dialog, which cuts off whatever goes over its edges', () => {
+  const dialog = document.createElement('dialog'), card = document.createElement('span'), word = document.createElement('span')
+  dialog.style.position = 'fixed'
+  dialog.append(word, card); document.body.append(dialog)
+  vi.spyOn(dialog, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, 300, 380, 320))
+  vi.spyOn(card, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 160, 110))
+  // There is room for it over the word in the window, but none in the dialog.
+  vi.spyOn(word, 'getBoundingClientRect').mockReturnValue(new DOMRect(340, 380, 40, 30))
+  positionWordHelp(card, word)
+  expect([card.style.left, card.style.top]).toEqual(['212px', '114px'])
+  expect([card.style.maxWidth, card.style.maxHeight]).toEqual(['320px', '304px'])
+})

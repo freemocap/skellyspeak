@@ -11,8 +11,8 @@ const finish = (art: Sprite): Sprite => { outline(art, RAMPS.black[0], RAMPS.shi
 /** What the plates are painted in, each another one than its neighbors. */
 export const PLATES: readonly Ramp[] = [RAMPS.red, RAMPS.gold, RAMPS.teal, RAMPS.violet, RAMPS.leaf, RAMPS.orange, RAMPS.cobalt, RAMPS.pink, RAMPS.mint, RAMPS.rose]
 
-/** From where on it is floor, and how far up the boards go, each as a share of the height. */
-const [FLOOR, BOARDS] = [0.8, 0.5]
+/** From where on it is floor, from where on the floor is of wood, and how far up the boards on the wall go, each as a share of the height. */
+const [FLOOR, PLANKS, BOARDS] = [0.8, 0.9, 0.5]
 /** So much of the middle belongs to whoever lifts. */
 const MIDDLE = 118
 const FRAME = { size: 40, apart: 50 }
@@ -34,12 +34,30 @@ export function gymRoom(width: number, height: number, people: readonly Framed[]
   }
   rect(art, 0, floor - 4, width, 4, RAMPS.wood[2]); rect(art, 0, floor - 4, width, 1, RAMPS.wood[5]); rect(art, 0, floor, width, 1, RAMPS.black[0])
   for (let y = 0; y < 8; y += 1) for (let x = 0; x < width; x += 1) { glaze(art, x, y, color('1b1230', 80 - y * 10)); glaze(art, x, floor + y, color('1b1230', 70 - y * 9)) }
+  planks(art, planksFrom(height))
   const beside = Math.max(0, Math.floor((width / 2 - MIDDLE) / FRAME.apart))
   people.slice(0, beside * 2).forEach((person, nth) => {
     const x = Math.round(width / 2 + (nth % 2 ? 1 : -1) * (MIDDLE + 22 + Math.floor(nth / 2) * FRAME.apart)) - FRAME.size / 2
     hang(art, x, Math.round(rail / 2) - 24, person)
   })
   return art
+}
+
+/** The row in which the floor of wood begins, that one lifts and boxes on. */
+export const planksFrom = (height: number): number => Math.round(height * PLANKS)
+/** It lies on the other floor, and the nearer its planks are the wider they look. */
+function planks(art: Sprite, from: number): void {
+  const { width, height } = art, wood = RAMPS.wood
+  rect(art, 0, from - 1, width, 1, RAMPS.black[0]); rect(art, 0, from, width, 1, wood[5]); rect(art, 0, from + 1, width, 1, wood[4])
+  for (let top = from + 2, nth = 0; top < height; nth += 1) {
+    const high = 4 + nth * 2
+    for (let y = top; y < Math.min(height, top + high); y += 1) for (let x = 0; x < width; x += 1) {
+      const along = x + (nth % 2) * 37, plank = Math.floor(along / 68), end = along % 68, edge = y === top + high - 1
+      put(art, x, y, edge || end === 0 ? wood[1] : end === 1 ? wood[4] : shade(wood, 0.52 + (hash2(plank, nth, 14) - 0.5) * 0.14 + (y === top ? 0.12 : 0)))
+      if ((end === 4 || end === 64) && y === top + (high >> 1) - 1) { put(art, x, y, RAMPS.gold[3]); if (nth > 0) put(art, x, y + 1, RAMPS.gold[2]) }
+    }
+    top += high
+  }
 }
 
 function hang(art: Sprite, x: number, y: number, { look, seed }: Framed): void {

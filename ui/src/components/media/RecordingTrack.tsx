@@ -11,7 +11,7 @@ import type { AudibleScrub } from './useAudibleScrub'
  * a message bubble's inspector all draw a recording with this. `duration` is
  * the displayed span; `sourceDuration` is the audio's own length, which differs
  * only while `mapTime` warps the display. */
-export function RecordingTrack({ spectrogram, duration, sourceDuration, scale, mapTime, words, outcomes, time, direction, label, onSeek, onWordSeek, scrub, style, plotRef, attempt }: {
+export function RecordingTrack({ spectrogram, duration, sourceDuration, scale, mapTime, words, text, outcomes, time, direction, label, onSeek, onWordSeek, scrub, style, plotRef, attempt }: {
   spectrogram: InspectionSpectrogram
   duration: number
   sourceDuration: number
@@ -19,6 +19,8 @@ export function RecordingTrack({ spectrogram, duration, sourceDuration, scale, m
   mapTime: ((seconds: number) => number) | undefined
   /** Null hides the word labels while keeping the measured plot. */
   words: InspectionWordTiming | null
+  /** What is said in it, as far as that is known. */
+  text?: string
   /** How each word matched a comparison; undefined for a recording shown alone. */
   outcomes: WordMatch[] | undefined
   time: number
@@ -35,7 +37,7 @@ export function RecordingTrack({ spectrogram, duration, sourceDuration, scale, m
   return <div className="inspection-plot" data-attempt-spectrum={attempt ? '' : undefined} ref={plotRef} style={style}>
     <Spectrogram data={spectrogram} duration={duration} mapTime={mapTime} zoom={1} scale={scale} />
     <SpectrogramFrequencyScale data={spectrogram} count={3} />
-    {words && <TimedWords placement="overlay" timing={words} duration={duration} outcomes={outcomes} mapTime={mapTime} onSeek={onWordSeek} />}
+    {words && <TimedWords placement="overlay" timing={words} text={text} duration={duration} outcomes={outcomes} mapTime={mapTime} onSeek={onWordSeek} />}
     <PlaybackCursor time={time} duration={sourceDuration} displayDuration={duration} mapTime={mapTime} direction={direction} label={label}
       onScrubStart={scrub?.start} onScrub={scrub?.move} onScrubEnd={scrub?.end} onSeek={onSeek} />
   </div>

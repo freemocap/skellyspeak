@@ -92,7 +92,6 @@ impl Adapter {
                 .text("timestamp_granularities[]", "word")
                 .text("timestamp_granularities[]", "segment");
             if let Some(context) = input.context {
-                let context = format!("{tag}\n{context}");
                 let end = (0..=context.len().min(224))
                     .rev()
                     .find(|&n| context.is_char_boundary(n))

@@ -29,8 +29,36 @@ function at(rate: number, { rate: own, samples }: Wave): Float32Array {
   return made
 }
 
+/** So much quieter than its loudest sound is the quiet before and after a voice, and so much of it stays, in seconds. */
+const [QUIET, STAYS] = [0.02, 0.03]
+/** A recording without the quiet before and after it. */
+function tight(samples: Float32Array, rate: number): Float32Array {
+  const loudest = samples.reduce((most, sample) => Math.max(most, Math.abs(sample)), 0), heard = (sample: number) => Math.abs(sample) > loudest * QUIET
+  const first = samples.findIndex(heard)
+  let last = samples.length - 1
+  while (last > first && !heard(samples[last])) last -= 1
+  return first < 0 ? samples : samples.subarray(Math.max(0, first - Math.round(STAYS * rate)), last + 1 + Math.round(STAYS * rate))
+}
+
+/** Several of them close after one another, as somebody calls something out, and when each of them begins, in seconds. */
+export function called(recordings: readonly string[], pause: number): { audioBase64: string; starts: number[] } {
+  const waves = recordings.map(waveOf), rate = Math.max(...waves.map(wave => wave.rate)), quiet = new Float32Array(Math.round(pause * rate)), starts: number[] = []
+  let length = 0
+  const parts = waves.flatMap((wave, nth) => {
+    const part = tight(at(rate, wave), rate), last = nth === waves.length - 1
+    starts.push(length / rate)
+    length += part.length + (last ? 0 : quiet.length)
+    return last ? [part] : [part, quiet]
+  })
+  return { audioBase64: written(parts, rate), starts }
+}
+
 export function joined(recordings: readonly string[]): string {
-  const waves = recordings.map(waveOf), rate = Math.max(...waves.map(wave => wave.rate)), parts = waves.map(wave => at(rate, wave))
+  const waves = recordings.map(waveOf), rate = Math.max(...waves.map(wave => wave.rate))
+  return written(waves.map(wave => at(rate, wave)), rate)
+}
+
+function written(parts: readonly Float32Array[], rate: number): string {
   const count = parts.reduce((sum, { length }) => sum + length, 0), bytes = new Uint8Array(44 + count * 2), view = new DataView(bytes.buffer)
   const write = (offset: number, text: string) => [...text].forEach((sign, nth) => { bytes[offset + nth] = sign.charCodeAt(0) })
   write(0, 'RIFF'); view.setUint32(4, 36 + count * 2, true); write(8, 'WAVEfmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true)

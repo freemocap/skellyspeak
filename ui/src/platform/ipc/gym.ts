@@ -1,6 +1,6 @@
 import type {
-  AddGymEquipmentInput, GymAddedView, GymBoutResultView, GymBoutView, GymComboView, GymLandedView, GymLiftView, GymLineInput, GymPicksInput, GymPicksView, GymResultView, GymRoundView, GymView,
-  LandGymComboInput, LiftGymLineInput, SpeechAudio, StartGymBoutInput, StartGymRoundInput, ThrowGymComboInput,
+  AddGymEquipmentInput, GymAddedView, GymBoutResultView, GymBoutView, GymComboView, GymLandedView, GymLiftView, GymLineInput, GymPeekView, GymPicksInput, GymPicksView, GymResultView, GymRoundView, GymView, GymWordHitView, HitGymWordInput,
+  LandGymComboInput, LiftGymLineInput, PeekGymLineInput, SpeechAudio, StartGymBoutInput, StartGymRoundInput, ThrowGymComboInput,
 } from '../../generated/contracts'
 import { invoke } from './native'
 
@@ -10,6 +10,9 @@ export const startGymRound = (sessionId: string, input: StartGymRoundInput) => i
 
 /** What became of a line that was said into this recording. */
 export const liftGymLine = (sessionId: string, input: LiftGymLineInput) => invoke<GymLiftView>('lift_gym_line', { sessionId, input })
+
+/** Has a look at a covered word of a line, or hears it once more, for a coin out of the purse of the round as long as there is one. */
+export const peekGymLine = (sessionId: string, input: PeekGymLineInput) => invoke<GymPeekView>('peek_gym_line', { sessionId, input })
 
 /** A line that never comes back. As long as nothing was lifted another one takes its place. */
 export const leaveOutGymLine = (sessionId: string, input: GymLineInput) => invoke<GymRoundView>('leave_out_gym_line', { sessionId, input })
@@ -30,6 +33,9 @@ export const throwGymCombo = (sessionId: string, input: ThrowGymComboInput) => i
 
 /** What became of everything that was said into this recording. */
 export const landGymCombo = (sessionId: string, input: LandGymComboInput) => invoke<GymLandedView>('land_gym_combo', { sessionId, input })
+
+/** Something was said at the speed bag that should have been one of these places, the likeliest first. */
+export const hitGymWord = (sessionId: string, input: HitGymWordInput) => invoke<GymWordHitView>('hit_gym_word', { sessionId, input })
 
 /** Ends a bout, whenever it is, and pays for what landed in it. */
 export const finishGymBout = (sessionId: string, boutId: string) => invoke<GymBoutResultView>('finish_gym_bout', { sessionId, boutId })

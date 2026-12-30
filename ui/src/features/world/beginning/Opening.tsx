@@ -206,7 +206,7 @@ export function Opening({ again, busy, catalog, favorites, onLocale, onReady, on
       <Gift><VersionMark /></Gift>
     </footer>}
     {line !== null && <div ref={story} className="world-frame opening-story" data-choosing={choosing && !leaving ? '' : undefined} data-has-sample={sample ? '' : undefined}>
-      <SpokenLine key={says} text={tr(says)} language={tr.browserLocale} direction={UI_LOCALE_METADATA[tr.locale].direction} voice={VOICE} speedMs={INTRO_LETTER_MS} onSpoken={spoken} />
+      <SpokenLine key={says} text={tr(says)} language={tr.browserLocale} direction={UI_LOCALE_METADATA[tr.locale].direction} voice={VOICE} speedMs={INTRO_LETTER_MS} onSpoken={spoken}>{tr(says)}</SpokenLine>
       {sample && <IntroSample kind={sample} />}
       {choosing && !leaving && <Choice ready={all ? offers.ready : first} others={all ? offers.others : []} chosen={chosen} ink={inkOf} onToggle={toggle} />}
       {choosing && !leaving && !all && <button type="button" className="md-term" onClick={() => setMore(true)}>{tr('More languages')}</button>}

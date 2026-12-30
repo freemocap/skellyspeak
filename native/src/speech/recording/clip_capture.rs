@@ -66,7 +66,7 @@ impl ClipCapture {
             self.mode = mode;
         }
         self.detector.tune(settings)?;
-        self.detector.follow_room(mode == ListeningMode::Once);
+        self.detector.follow_room(mode.by_the_room());
         if !mode.by_pauses() {
             // Measure levels while monitoring, without accumulating hidden auto takes
             // or allowing the silence timeout to stop a deliberately live microphone.

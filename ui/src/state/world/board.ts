@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { translatedName, UI_LOCALE_METADATA } from '../../domain/localization'
-import type { PersonLook, SkellyNetNearMissView, SkellyNetRankGain } from '../../generated/contracts'
+import type { PersonLook, SkellyNetNearMissView, SkellyNetRankGain, TownRange } from '../../generated/contracts'
 import { onBoardUpdated } from '../../platform/ipc/board-events'
 import { invoke, isTauri, languageFor, type LanguageInfo } from '../../platform/ipc/tauri'
 import { nativeError } from '../../platform/ipc/workspace'
@@ -157,6 +157,7 @@ export interface SkellyNetNodeView {
   hops: number | null
   reachKm: number
   next: SkellyNetRankGain | null
+  range: TownRange | null
 }
 
 export interface SkellyNetEdgeView {

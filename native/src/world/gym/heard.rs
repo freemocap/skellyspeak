@@ -44,7 +44,7 @@ pub(super) struct Said {
 }
 
 /// Numbers and pictures are read out in ways that nobody can check, so lines are of letters and marks only.
-fn letters_only(text: &str) -> bool {
+pub(in crate::world) fn letters_only(text: &str) -> bool {
     static ELSE: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"[^\p{L}\p{M}\p{P}\p{Z}\p{Cf}]").expect("a valid pattern"));
     !ELSE.is_match(text)
@@ -122,12 +122,12 @@ impl Bounds {
 }
 
 /// How somebody is called is written in too many ways to be heard right.
-struct Names {
+pub(in crate::world) struct Names {
     learner: Vec<String>,
 }
 
 impl Names {
-    fn of(db: &Connection) -> Result<Self> {
+    pub fn of(db: &Connection) -> Result<Self> {
         let name: String = db.query_row("SELECT name FROM learner WHERE singleton=1", [], |r| {
             r.get(0)
         })?;
@@ -139,7 +139,7 @@ impl Names {
         })
     }
 
-    fn are_in(&self, line: &str, speaker: [&str; 2]) -> bool {
+    pub fn are_in(&self, line: &str, speaker: [&str; 2]) -> bool {
         let line = said::words(line);
         let whole = |name: &str| {
             let name = said::words(name);
@@ -150,20 +150,20 @@ impl Names {
 }
 
 /// A message of somebody in a village.
-struct Told {
-    message: String,
+pub(in crate::world) struct Told {
+    pub message: String,
     conversation: String,
     turn: String,
-    text: String,
-    npc: String,
+    pub text: String,
+    pub npc: String,
     names: [String; 2],
     village: String,
-    variety: String,
+    pub variety: String,
     voice: bool,
 }
 
 /// The messages of a language, the newest first.
-fn told(db: &Connection, learner: &str, language: &str) -> Result<Vec<Told>> {
+pub(in crate::world) fn told(db: &Connection, learner: &str, language: &str) -> Result<Vec<Told>> {
     Ok(db
         .prepare(
             "SELECT m.id,m.conversation_id,m.turn_id,m.text,n.id,n.display_name,n.romanized_name,v.id,v.variety_id,
@@ -206,7 +206,7 @@ impl Told {
         }
     }
 
-    fn names(&self) -> [&str; 2] {
+    pub fn names(&self) -> [&str; 2] {
         [&self.names[0], &self.names[1]]
     }
 }
@@ -218,11 +218,26 @@ pub(super) fn lines(
     learner: &str,
     language: &str,
     bounds: Bounds,
-    mut seen: BTreeSet<String>,
+    seen: BTreeSet<String>,
 ) -> Result<Vec<Found>> {
     let names = Names::of(db)?;
+    Ok(lines_of(
+        &told(db, learner, language)?,
+        &names,
+        bounds,
+        seen,
+    ))
+}
+
+/// The same out of these messages.
+pub(super) fn lines_of(
+    told: &[Told],
+    names: &Names,
+    bounds: Bounds,
+    mut seen: BTreeSet<String>,
+) -> Vec<Found> {
     let mut found = Vec::new();
-    for told in told(db, learner, language)? {
+    for told in told {
         for (at, sentence) in told.text.split_sentence_bound_indices() {
             let line = sentence.trim();
             let Some(words) = bounds.words(line) else {
@@ -253,7 +268,7 @@ pub(super) fn lines(
             });
         }
     }
-    Ok(found)
+    found
 }
 
 /// Letters of a word, in any script: what marks put on them does not count, and a sign that is put together out of several
@@ -266,19 +281,41 @@ fn letters(word: &str) -> usize {
         .count()
 }
 
+/// Whether something is long enough to be made out by itself. Where no spaces are written between words, each sign of one is a
+/// syllable mostly and not only a letter.
+pub(in crate::world) fn stands_alone(text: &str) -> bool {
+    let words: Vec<(usize, &str)> = text.unicode_word_indices().collect();
+    let is_sign = |word: &str| word.graphemes(true).nth(1).is_none();
+    let touch = |at: usize| {
+        let ends = |(start, word): (usize, &str)| start + word.len();
+        words
+            .get(at + 1)
+            .is_some_and(|next| next.0 == ends(words[at]))
+    };
+    let long = words.iter().enumerate().map(|(at, (_, word))| {
+        let in_a_run = touch(at) || (at > 0 && touch(at - 1));
+        letters(word) * if is_sign(word) && in_a_run { 2 } else { 1 }
+    });
+    long.sum::<usize>() >= LETTERS
+}
+
+/// In so many of all messages a word can be at most. What is in more of them holds others together.
+pub(in crate::world) fn everywhere(messages: usize) -> usize {
+    (messages / EVERYWHERE).max(3)
+}
+
 /// Single words out of the learner's talks in a language, those from the most talks first. They are found by how often they
 /// come up and by nothing else: what stands in one message of twelve holds sentences together, and what begins with a
 /// capital inside of one is a name in most languages. Where a script does not write spaces, no words can be told apart.
-pub(super) fn words(db: &Connection, learner: &str, language: &str) -> Result<Vec<Found>> {
+pub(super) fn words_of(told: &[Told]) -> Vec<Found> {
     struct Word {
         text: String,
         variety: String,
         said: Said,
         messages: usize,
     }
-    let told = told(db, learner, language)?;
     let mut words: BTreeMap<String, Word> = BTreeMap::new();
-    for message in &told {
+    for message in told {
         let mut here = BTreeSet::new();
         for sentence in message.text.unicode_sentences() {
             for (nth, word) in sentence.unicode_words().enumerate() {
@@ -305,13 +342,13 @@ pub(super) fn words(db: &Connection, learner: &str, language: &str) -> Result<Ve
             }
         }
     }
-    let most = (told.len() / EVERYWHERE).max(3);
+    let most = everywhere(told.len());
     let mut words: Vec<(String, Word)> = words
         .into_iter()
         .filter(|(_, word)| word.messages <= most)
         .collect();
     words.sort_by_key(|(_, word)| std::cmp::Reverse(word.messages));
-    Ok(words
+    words
         .into_iter()
         .map(|(view, word)| Found {
             text: word.text,
@@ -322,7 +359,7 @@ pub(super) fn words(db: &Connection, learner: &str, language: &str) -> Result<Ve
             said: Some(word.said),
             source: DrillSource::Own,
         })
-        .collect())
+        .collect()
 }
 
 #[cfg(test)]
@@ -377,6 +414,30 @@ mod tests {
             ("¿Quieres pan?", ["Lucía", ""], false),
         ] {
             assert_eq!(names.are_in(line, speaker), named, "{line}");
+        }
+    }
+
+    #[test]
+    fn a_word_stands_alone_if_it_is_long_enough_in_any_script() {
+        for (word, alone) in [
+            ("mercado", true),
+            ("cómo", true),
+            ("pan", false),
+            ("l’eau", true),
+            ("por favor", true),
+            ("قَهْوَة", true),
+            ("مِن", false),
+            ("पानी", true),
+            ("커피", true),
+            // Two signs are as long as four letters, and one is not.
+            ("咖啡", true),
+            ("水", false),
+            ("お茶", true),
+            ("コーヒー", true),
+            ("แมว", true),
+            ("ที่", false),
+        ] {
+            assert_eq!(stands_alone(word), alone, "{word}");
         }
     }
 

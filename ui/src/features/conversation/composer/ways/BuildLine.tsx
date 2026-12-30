@@ -5,7 +5,7 @@ import { around, finished, pauseAfter, says, shown as formOf, spoken, timesOf, t
 import type { LineIdea, WordsToBuild } from '../../../../generated/contracts'
 import { playEffect } from '../../../../platform/audio/world/world-sound'
 import { useUiDirection } from '../../../../components/localization/useUiDirection'
-import type { Shown } from '../../../../state/settings/line-help'
+import type { Shown } from '../../../../domain/conversation/answer-ways'
 import { SendPad } from './AnswerPanel'
 import type { Script } from './PickLines'
 import { useCarry } from './useCarry'

@@ -198,9 +198,14 @@ pub async fn get_access_settings(
     };
     let mut previews = std::collections::BTreeMap::new();
     for (provider, id) in ["custom"].into_iter().zip(ids) {
-        if let Some(id) = id {
-            let secret = crate::application::read_secret(id).await?;
-            previews.insert(provider.into(), credentials::preview(&secret));
+        let Some(id) = id else { continue };
+        // Without the token of a server that may not even be in use, everything else still has to load. It can be
+        // entered anew.
+        match credentials::unless_gone(crate::application::read_secret(id).await)? {
+            Some(secret) => {
+                previews.insert(provider.into(), credentials::preview(&secret));
+            }
+            None => settings.custom_key_configured = false,
         }
     }
     if self::settings(&state.lock()?.connection)?.revision != settings.revision {

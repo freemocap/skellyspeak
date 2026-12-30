@@ -41,7 +41,7 @@ const PICTURE_MS = 50
 
 let engine: OverlandEngine, world: OverlandWorld, surface: HTMLElement, tags: HTMLElement
 const callbacks = { onSelect: vi.fn(), onEnter: vi.fn(), onZoomChange: vi.fn(), onNews: vi.fn(), onTooltip: vi.fn(), onLinked: vi.fn() } satisfies OverlandCallbacks
-const words = { water: 'water', onceMore: 'once more', named: spot => spot.place.name, enter: spot => `Enter ${spot.place.name}`, everybody: 'everybody', tongue: (_code: string, own: string) => ({ name: own, own, supported: false }), inTheSky: () => 'a star' } satisfies OverlandWords
+const words = { water: 'water', onceMore: 'once more', named: spot => spot.place.name, enter: spot => `Enter ${spot.place.name}`, games: { cafe: 'Café', gym: 'Gym', garden: 'Garden' }, everybody: 'everybody', tongue: (_code: string, own: string) => ({ name: own, own, supported: false }), inTheSky: () => 'a star' } satisfies OverlandWords
 
 /** A canvas that takes whatever is drawn on it. */
 function paper(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
@@ -182,6 +182,36 @@ describe('the light of a place', () => {
     // Only those that somebody has asked for.
     await show(true, { ...all, among: new Set(['is']) })
     expect([...tags.querySelectorAll<HTMLElement>('.tongue-name')].filter(name => !name.hidden).length).toBeLessThan(2)
+  })
+})
+
+describe('signs for what there is to play', () => {
+  /** The map with a café and a gym in the city that he is not in. */
+  const begin = async () => { await open(); spot('East').games = ['cafe', 'gym'] }
+  const look = async (layers: Partial<typeof FIRST_LAYERS>) => { engine.view({ layers: { ...FIRST_LAYERS, ...layers }, moment: null, clouds: null, lightning: [] }); await seconds(0.3); return names().map(name => name.getAttribute('aria-label') ?? name.textContent).sort() }
+
+  it('stand under a town with the names of cities off, and only as long as their switch is on', async () => {
+    await begin()
+    expect(await look({ names: false })).toEqual(['East, Café, Gym', 'Enter Here'])
+    expect(names().find(name => name.classList.contains('is-bare'))!.querySelectorAll('canvas')).toHaveLength(2)
+    expect(await look({ names: false, games: false })).toEqual(['Enter Here'])
+    expect(await look({ names: true, games: false })).toEqual(['East', 'Enter Here', 'South'])
+    // Where he stands is always written, and so are the signs of that place.
+    Object.assign(spot('East'), { games: [] })
+    Object.assign(spot('Here'), { games: ['garden'] })
+    expect(await look({ names: true })).toEqual(['East', 'Enter Here, Garden', 'South'])
+  })
+
+  it('say what they are to whoever points at the town, and are pressed like a name', async () => {
+    await begin()
+    await look({ names: false })
+    const signs = names().find(name => name.classList.contains('is-bare'))!, box = onScreen(spot('East').place)
+    point('pointermove', { x: box.x, y: box.y }, surface.firstElementChild!, 'mouse')
+    await seconds(0.2)
+    expect(signs).toHaveClass('world-button')
+    expect(signs.firstChild).toHaveTextContent('East')
+    signs.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }))
+    expect(callbacks.onSelect).toHaveBeenLastCalledWith(spot('East'))
   })
 })
 

@@ -1,9 +1,10 @@
 import type { ReadingScope } from '../../../components/reading/ReadingContext'
+import type { Shown } from '../../../domain/conversation/answer-ways'
 import type { GymPolicy, GymStation, GymView, VillageView, WorldSnapshot } from '../../../generated/contracts'
 import type { LanguageInfo } from '../../../platform/ipc/tauri'
 import type { RefObject } from 'react'
 import type { Choices } from './choices'
-import type { useSounds } from './useSounds'
+import type { useSounds } from '../lines/useSounds'
 
 /** What every room of the gym knows of: whose it is, how it was set up, and what stands around it. */
 export interface Room {
@@ -11,10 +12,12 @@ export interface Room {
   snapshot: WorldSnapshot
   active: boolean
   language: LanguageInfo
-  /** How words are read is written under them, for whoever does not know the letters. */
-  letters: boolean
+  /** What stands with every line, the switches for that, and whether the language has letters of its own. */
+  help: { shown: Shown; onShow: (change: Partial<Shown>) => void; letters: boolean }
   scope: ReadingScope
   choices: Choices
+  /** How hard it is at this station: where somebody has set it, or null as long as it follows them. */
+  challenge: { value: number | null; onChange: (value: number | null) => void }
   policy: GymPolicy
   view: GymView | null
   onView: (view: GymView) => void

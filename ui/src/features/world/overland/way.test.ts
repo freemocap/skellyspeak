@@ -43,7 +43,7 @@ const vp = measureViewport(WIDE, HIGH)
 
 let engine: OverlandEngine, world: OverlandWorld, surface: HTMLElement
 const callbacks = { onSelect: vi.fn(), onEnter: vi.fn(), onNear: vi.fn(), onDive: vi.fn(), onZoomChange: vi.fn(), onNews: vi.fn(), onTooltip: vi.fn() }
-const words = { water: 'water', onceMore: 'once more', named: spot => spot.place.name, enter: spot => `Enter ${spot.place.name}`, everybody: 'everybody', tongue: (_code: string, own: string) => ({ name: own, own, supported: false }), inTheSky: () => 'a star' } satisfies OverlandWords
+const words = { water: 'water', onceMore: 'once more', named: spot => spot.place.name, enter: spot => `Enter ${spot.place.name}`, games: { cafe: 'Café', gym: 'Gym', garden: 'Garden' }, everybody: 'everybody', tongue: (_code: string, own: string) => ({ name: own, own, supported: false }), inTheSky: () => 'a star' } satisfies OverlandWords
 
 const VILLAGE = { width: 40 * TILE, height: 30 * TILE }
 const portraitOf = (id: string): Portrait => {

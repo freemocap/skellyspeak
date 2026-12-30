@@ -29,7 +29,7 @@ export function DrillDemo() {
     <section className="drill-page">
       <DrillLayout items={items} empty={false} selectedId={DRILL_PHRASE.id} locked={false} onSelect={noop} attempt={attempt} rtl
         reportResize={<div />}
-        rail={<PhraseRail items={items} selectedId={DRILL_PHRASE.id} busy={false} locked={false}
+        rail={<PhraseRail items={items} directionOf={() => 'rtl'} selectedId={DRILL_PHRASE.id} busy={false} locked={false}
           onSelect={noop} onDelete={asyncNoop} onAddPhrases={noop}>{null}</PhraseRail>}
         onAddPhrases={noop}
         dock={<div className="drill-pane drill-dock-pane"><RecordDock phase="ready" mode="live" onMode={noop} settings={{ pauseMs: 900, thresholdDb: -40, minTakeMs: 400, silenceTimeoutMs: 1800 }}

@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
+import { OwnName } from '../../../components/localization/OwnName'
 import { findLanguages, nameIn, taughtBy, type MapLanguage } from '../../../domain/world/languages'
+import type { TownRange } from '../../../generated/contracts'
 import { useSkyStore } from '../../../state/world/sky'
 import { AmongKeys } from '../Layers'
 import { useMapPane } from '../map-pane'
@@ -26,7 +28,7 @@ export function Atlas({ languages, readIn, favorites, standing, instead, looked,
   looked: string | null
   ink: (code: string) => string | undefined
   /** Where it is spoken: the largest cities, with what pressing one goes to. */
-  cities: (code: string) => { id: string; name: string }[]
+  cities: (code: string) => { id: string; name: string; range: TownRange | null }[]
   onLook: (code: string | null) => void
   onFavorite: (code: string, on: boolean) => void
   onCity: (id: string) => void
@@ -72,7 +74,7 @@ export function Atlas({ languages, readIn, favorites, standing, instead, looked,
     <header className="atlas-head one-row" style={{ '--tongue': one && ink(one.code) } as CSSProperties}>
       {one ? <>
         <button type="button" className="world-button icon atlas-back" aria-label={tr('All languages')} title={tr('All languages')} onClick={() => open(null)}><Glyph name="onward" /></button>
-        <i aria-hidden="true" /><h2 className="world-heading">{nameIn(one, tr.locale)}{nameIn(one, tr.locale) !== one.own && <small dir="auto" lang={one.code}>{one.own}</small>}</h2>
+        <i aria-hidden="true" /><h2 className="world-heading">{nameIn(one, tr.locale)}{nameIn(one, tr.locale) !== one.own && <small><OwnName lang={one.code} dir="auto">{one.own}</OwnName></small>}</h2>
         {taughtBy(one.code) && star(one)}
       </> : <input type="search" className="field atlas-search" value={wanted} placeholder={tr('Find a language')} aria-label={tr('Find a language')} onChange={event => setWanted(event.target.value)} />}
       <button type="button" className="world-button icon atlas-close" aria-label={tr('Close')} onClick={onClose}><Glyph name="cross" /></button>
@@ -81,7 +83,7 @@ export function Atlas({ languages, readIn, favorites, standing, instead, looked,
     <div ref={body} className="map-pane-body">{one ? <LanguagePage one={one} standing={standing(one.code)} instead={instead(one.code)} from={readIn ? languages.get(readIn) : undefined}
       kin={one.kin.flatMap(code => languages.get(code) ?? [])} cities={cities(one.code)} onCity={onCity} onLook={open} onChat={() => onChat(one.code)} /> : <>
       {groups.map(([title, list]) => <section key={title} aria-label={title}>{groups.length > 1 && <h3>{title}</h3>}<ul className="atlas-list">{list.map(language => <li key={language.code} style={{ '--tongue': ink(language.code) } as CSSProperties}>
-        <button type="button" className="atlas-row" onClick={() => open(language.code)}><i aria-hidden="true" data-lit={ink(language.code) ? '' : undefined} data-standing={standing(language.code)} /><strong data-supported={standing(language.code) === 'villages' || undefined}>{nameIn(language, tr.locale)}</strong><span><bdi lang={language.code}>{nameIn(language, tr.locale) === language.own ? '' : language.own}</bdi></span>{language.speakers && <small>{people(language.speakers)}</small>}</button>
+        <button type="button" className="atlas-row" onClick={() => open(language.code)}><i aria-hidden="true" data-lit={ink(language.code) ? '' : undefined} data-standing={standing(language.code)} /><strong data-supported={standing(language.code) === 'villages' || undefined}>{nameIn(language, tr.locale)}</strong><span><OwnName lang={language.code} dir="auto">{nameIn(language, tr.locale) === language.own ? '' : language.own}</OwnName></span>{language.speakers && <small>{people(language.speakers)}</small>}</button>
         {taughtBy(language.code) && star(language)}
       </li>)}</ul></section>)}
       {found.length === 0 && <p className="world-note">{tr('No language found.')}</p>}

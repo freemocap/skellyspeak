@@ -1,4 +1,5 @@
 import { useI18n } from '../../../components/localization/i18n'
+import { OwnName } from '../../../components/localization/OwnName'
 import { talkIn } from '../../../domain/world/talk'
 import type { VillageNpcView, VillageView, WorldCatalog } from '../../../generated/contracts'
 import type { LanguageInfo } from '../../../platform/ipc/tauri'
@@ -10,7 +11,7 @@ export function ResidentRow({ npc, inside, village, catalog, language, busy, onT
   const tr = useI18n()
   return <div className="resident-row">
     <div>
-      <strong><span lang={language.languageTag} dir={language.direction}>{npc.displayName}</span>{npc.romanizedName && <small>{npc.romanizedName}</small>}</strong>
+      <strong><OwnName lang={language.languageTag} dir={language.direction}>{npc.displayName}</OwnName>{npc.romanizedName && <small>{npc.romanizedName}</small>}</strong>
       <span className="world-note">{goingOn(village, npc, tr, inside)}</span>
       <Friendship npc={npc} name={calledIn(language.code, npc, tr.locale)} policy={catalog.behavioralShaping} />
     </div>

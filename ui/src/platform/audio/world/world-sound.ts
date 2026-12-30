@@ -3,6 +3,7 @@ import { countsFor } from '../../diagnostics/resources'
 import { mediaError } from '../media-error'
 import { onVoices } from '../speech'
 import { createBand, type Playing } from './band'
+import { APART_S, LOUD, TAKES, drySound, type Dry } from './dry'
 import { createEffects, type Effect } from './effects'
 import { createSounding, type Sounding } from './sounding'
 import { SILENCE, createOutdoors, type Outdoors, type Surroundings } from './surroundings'
@@ -12,7 +13,8 @@ import { PASSES, type Tune } from './tune'
  * learner, and what they do. Voices always come first. When a conversation begins the music
  * dies away and only a breath of the outdoors is left, so there is nothing to break off when
  * the microphone opens; that last breath goes as well, or it would be recorded. Afterwards
- * all of it comes back as slowly as it went. It begins as soon as there is something to hear.
+ * all of it comes back as slowly as it went. Only a game that one plays with one's voice goes on being heard, with sounds that
+ * the recorder cannot take for one (`dry.ts`). It begins as soon as there is something to hear.
  * The app may do that by itself on every platform; only in a browser does it wait for the first
  * touch or key press. And whenever there is nothing to hear for a while it sleeps, because a
  * phone stays awake for as long as sound is being made, however quiet it is. */
@@ -34,6 +36,9 @@ interface Studio {
   band: Playing
   outdoors: Outdoors
   play: (effect: Effect) => void
+  /** What is heard while the microphone is on. */
+  dry: GainNode
+  knock: (dry: Dry) => void
   sounding: Sounding
 }
 
@@ -44,6 +49,8 @@ const AHEAD = 0.7
 const [STAYS_S, STAYS_FOR_THEM_S] = [3, 12]
 /** What comes later than that is no longer heard with what it belongs to. */
 const LATE_S = 0.4
+/** A dry sound that would have to wait for so long until the one before is over says nothing any more. */
+const DRY_LATE_S = 0.35
 const TICK_MS = 140
 const SUSPEND_AFTER_MS = 450
 /** One page of the world may take the place of another without the music noticing. */
@@ -55,6 +62,8 @@ let allowed = true
 let broken = false
 let volumes = { music: 0.5, effects: 0.5 }
 let voices: 'recording' | 'speaking' | null = null
+/** So many games are being played that are heard while the microphone is on. */
+let games = 0
 let place: Place | null = null
 /** Somebody is being talked with. */
 let inside = false
@@ -79,7 +88,7 @@ const musicWanted = () => allowed && place?.tune !== null && place?.tune !== und
 /** `atOnce`, everything is as loud as it is meant to be from its first note on. */
 function settle(atOnce = false): void {
   if (!studio) return
-  const { context, music, around, doing, all } = studio
+  const { context, music, around, doing, all, dry } = studio
   const ease = (gain: GainNode, to: number, within: number) => {
     gain.gain.cancelScheduledValues(context.currentTime)
     if (atOnce) gain.gain.setValueAtTime(to, context.currentTime); else gain.gain.setTargetAtTime(to, context.currentTime, within)
@@ -91,6 +100,8 @@ function settle(atOnce = false): void {
   ease(music, inside ? 0 : volumes.music * (place?.night ? 0.8 : 1), volumes.music ? (inside ? 0.7 : 1.2) : 0.05)
   ease(around, volumes.effects * (inside ? 0.3 : 1), volumes.effects ? 0.9 : 0.05)
   ease(doing, volumes.effects, 0.05)
+  // Softer into an open microphone, and under a voice as everything else.
+  ease(dry, allowed && games > 0 ? volumes.effects * (voices === 'recording' ? 0.6 : voices === 'speaking' ? 0.35 : 1) : 0, 0.04)
   studio.setReverb(musicWanted())
 }
 
@@ -115,7 +126,7 @@ function build(): Studio {
   limit.threshold.value = -8; limit.ratio.value = 12; limit.attack.value = 0.004; limit.release.value = 0.18
   limit.connect(context.destination)
   const all = gain(limit)
-  const [music, around, doing] = [gain(all), gain(all), gain(all)]
+  const [music, around, doing, dry] = [gain(all), gain(all), gain(all), gain(limit)]
   const wet = gain(music, 0.16)
   const score = context.createGain()
   score.connect(music)
@@ -144,7 +155,20 @@ function build(): Studio {
   }
   const sounding = createSounding()
   const band = createBand(context, score, sounding)
-  return { context, music, around, doing, all, setReverb, band, outdoors: createOutdoors(context, around, band.instruments, sounding), play: createEffects(context, doing, band.instruments, sounding), sounding }
+  let [taken, quietFrom] = [0, 0]
+  const knock = (sound: Dry) => {
+    const { currentTime: now } = context, at = Math.max(now, quietFrom)
+    if (at - now > DRY_LATE_S) return
+    taken = (taken + 1 + Math.floor(Math.random() * (TAKES - 1))) % TAKES
+    const name = sound.kind === 'pop' ? `dry pop ${Math.min(sound.nth, 10)}` : `dry ${sound.kind} ${taken}`
+    const source = context.createBufferSource(), loud = context.createGain()
+    source.buffer = band.instruments.keep(name, () => drySound(sound, sound.kind === 'pop' ? 0 : taken, context.sampleRate))
+    loud.gain.value = LOUD[sound.kind] * (sound.kind === 'knock' ? 0.35 + 0.65 * Math.max(0, Math.min(1, sound.power)) : 1)
+    source.connect(loud).connect(dry)
+    quietFrom = at + source.buffer.duration + APART_S
+    sounding.play(source, at, { done: () => loud.disconnect() })
+  }
+  return { context, music, around, doing, all, dry, knock, setReverb, band, outdoors: createOutdoors(context, around, band.instruments, sounding), play: createEffects(context, doing, band.instruments, sounding), sounding }
 }
 countsFor('sounds', () => studio?.band.instruments.bytes() ?? 0)
 
@@ -203,7 +227,7 @@ function playMusic(now: number): number {
 /** Runs only while there is somebody to hear it. */
 function run(): void {
   const audible = volumes.music > 0 || volumes.effects > 0
-  wanted = seen && allowed && (place !== null || leaving !== null) && !broken && audible && loudness() > 0 && typeof AudioContext !== 'undefined'
+  wanted = seen && allowed && (place !== null || leaving !== null) && !broken && audible && (loudness() > 0 || (games > 0 && volumes.effects > 0)) && typeof AudioContext !== 'undefined'
   const first = wanted && !studio
   if (first) {
     try {
@@ -265,10 +289,20 @@ export function goToPlace(to: Place | null): void {
 
 export function setInside(value: boolean): void { if (inside !== value) { inside = value; run() } }
 
-export function playEffect(effect: Effect): void {
+function sounds(play: (studio: Studio) => void): void {
   if (!studio || !wanted || volumes.effects === 0) return
   const asked = clock()
   stays = asked + STAYS_FOR_THEM_S
-  if (studio.context.state === 'running' && !asleep) studio.play(effect)
-  else void wake().then(() => { if (clock() - asked < LATE_S && studio?.context.state === 'running') studio.play(effect) })
+  if (studio.context.state === 'running' && !asleep) play(studio)
+  else void wake().then(() => { if (clock() - asked < LATE_S && studio?.context.state === 'running') play(studio) })
 }
+
+export function playEffect(effect: Effect): void { sounds(({ play }) => play(effect)) }
+
+/** As long as a game is played with one's voice, its dry sounds are heard while the microphone is on. Gives back what ends that. */
+export function hearDry(): () => void {
+  let on = true
+  games += 1; run()
+  return () => { if (on) { on = false; games -= 1; run() } }
+}
+export function playDry(dry: Dry): void { if (games > 0) sounds(({ knock }) => knock(dry)) }

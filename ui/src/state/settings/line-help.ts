@@ -1,5 +1,6 @@
 import { createContext, useMemo } from 'react'
 import { create } from 'zustand'
+import type { Shown } from '../../domain/conversation/answer-ways'
 
 const KEPT = 'skellyspeak:line-help'
 
@@ -30,9 +31,6 @@ export const useLineHelpStore = create<LineHelp & { show: (change: Partial<LineH
     set({ meanings, sounds, ideas })
   },
 }))
-
-/** What is shown with a line. */
-export interface Shown { meanings: boolean; sounds: boolean }
 
 /** What is shown in the conversation around it, so that everything somebody can say there shows the same. */
 export const ShownHelp = createContext<Shown>({ meanings: true, sounds: true })

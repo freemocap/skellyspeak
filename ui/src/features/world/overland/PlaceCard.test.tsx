@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, expect, it, vi } from 'vitest'
 import { I18nProvider } from '../../../components/localization/i18n'
 import type { UiLang } from '../../../domain/localization'
+import type { TownRange } from '../../../generated/contracts'
 import type { NearMiss, NetNode } from '../board/net'
 import PlaceCard from './PlaceCard'
 import { OverlandWorld, type OverlandPlace, type OverlandSpot } from './state'
@@ -60,9 +61,28 @@ it('says what people speak there in the words of whoever reads it, and marks wha
 
 const HUB: NetNode = {
   villageId: 'village-1', placeId: 'one', name: 'Mérida', lat: 20.97, lon: -89.62, languageId: 'spanish', varietyId: 'spanish-mexico', peopleK: 921,
-  rank: 1, upgradeCost: 60, feederCount: 0, synergyPct: 0, radiusKm: 180, maxLinkKm: 520, clusterId: 'cluster-1', hops: 0, reachKm: 180,
+  rank: 1, upgradeCost: 60, feederCount: 0, synergyPct: 0, radiusKm: 180, maxLinkKm: 520, clusterId: 'cluster-1', hops: 0, reachKm: 180, range: null,
   next: { rank: 2, maxLinkKm: 806, reachKm: 243, links: ['Belize City'], uncovers: 4 },
 }
+const RANGE: TownRange = {
+  percent: 33, cleared: { done: 6, all: 6, percent: 20, most: 20 }, improvements: { done: 0, all: 6, percent: 0, most: 12 },
+  places: [{ role: 'gym', state: 'open', percent: 10, price: null }, { role: 'home', state: 'open', percent: 3, price: null }],
+}
+
+it('says how much farther a town reaches, and with a hub how far that is', () => {
+  const { card } = show({ name: 'Mérida' }, 'english', { range: RANGE }), line = () => screen.getByRole('region').querySelector('.town-range')!
+  expect(line().querySelector('summary')).toHaveTextContent('Range ×1.33')
+  expect(card.getByRole('img', { name: 'Gym' })).toBeInTheDocument()
+  expect(line()).not.toHaveTextContent('km')
+  cleanup()
+  show({ name: 'Mérida' }, 'german', { range: RANGE }, { hub: { ...HUB, range: RANGE } })
+  expect(line()).toHaveTextContent('Land 180 km, Links 520 km')
+  // Nobody has been there yet, or nobody lives there.
+  cleanup()
+  show({ name: 'Mérida' })
+  expect(document.querySelector('.town-range')).toBeNull()
+})
+
 const MISS: NearMiss = { villageId: 'village-1', otherId: 'city-puebla', otherName: 'Puebla', shortKm: 40, rankThatReaches: 2 }
 
 it('says what the next rank of a hub brings, and then what it costs', () => {

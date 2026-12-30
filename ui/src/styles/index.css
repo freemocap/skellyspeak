@@ -96,7 +96,9 @@
 @import './features/world/atlas.css';
 @import './features/world/board.css';
 @import './features/world/skellynet.css';
+@import './features/world/lines.css';
 @import './features/world/gym.css';
+@import './features/world/garden.css';
 @import './features/world/cafe.css';
 
 @import './foundations/motion.css';

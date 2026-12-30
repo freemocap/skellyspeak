@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { faultsOf, type Measured } from './budgets.ts'
 
-const fine: Measured = { rows: [{ name: 'talk-top', height: 44, over: 0 }], covered: [], broken: [], outOfBox: [], cut: [], uneven: [], words: 30, messages: 0.8, picture: { height: 88, share: 0.78 }, over: 0 }
+const fine: Measured = { rows: [{ name: 'talk-top', height: 44, over: 0 }], covered: [], broken: [], outOfBox: [], cut: [], uneven: [], words: 30, texts: [], messages: 0.8, picture: { height: 88, share: 0.78 }, over: 0 }
 
 test('a screen within its budget has no faults', () => {
   assert.deepEqual(faultsOf('talk by voice', 'phone', fine, true), [])
@@ -15,8 +15,8 @@ test('a row that is too high or too narrow is named', () => {
 })
 
 test('words count in English only, the room of the messages in every language', () => {
-  const full = { ...fine, words: 400, messages: 0.4 }
-  assert.deepEqual(faultsOf('talk by voice', 'phone', full, true), ['400 words, 45 at most', 'the messages have 40 % of the talk, at least 72 % is theirs'])
+  const full = { ...fine, words: 400, texts: [{ text: 'Say it', words: 2 }, { text: 'Rested tomorrow', words: 2 }, { text: 'Rested tomorrow', words: 2 }], messages: 0.4 }
+  assert.deepEqual(faultsOf('talk by voice', 'phone', full, true), ['400 words, 45 at most: Rested tomorrow (2 times) | Say it', 'the messages have 40 % of the talk, at least 72 % is theirs'])
   assert.deepEqual(faultsOf('talk by voice', 'phone', full, false), ['the messages have 40 % of the talk, at least 72 % is theirs'])
   assert.deepEqual(faultsOf('talk by voice', 'phone', { ...fine, messages: null }, false), ['no talk to measure'])
 })

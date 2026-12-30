@@ -1,4 +1,6 @@
 //! One live capture feeds bounded utterances into the existing transcription path.
+mod takes;
+
 use super::{
     browser_capture,
     continuous_policy::{ListeningMode, ListeningSettings, POLICY},
@@ -8,7 +10,7 @@ use crate::{application::Application, model::*, speech::recording::owner::Record
 use serde::Serialize;
 use std::sync::{
     Arc, Mutex,
-    atomic::{AtomicBool, AtomicU8, Ordering},
+    atomic::{AtomicBool, AtomicU8, AtomicU32, Ordering},
 };
 use std::time::Instant;
 use ts_rs::TS;
@@ -26,7 +28,7 @@ pub struct ListeningTake {
     /// What was understood, once it was.
     pub text: Option<String>,
 }
-#[derive(Clone, Serialize, TS)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub enum ListeningTakeState {
     Queued,
@@ -70,6 +72,7 @@ pub(crate) struct Session {
         )>,
     >,
     discard: AtomicBool,
+    failed_in_a_row: AtomicU32,
     stop: AtomicU8, // 0 listen, 1 finish current, 2 discard current
     lease: Mutex<Instant>,
 }
@@ -97,6 +100,7 @@ impl Session {
             mode: Mutex::new(ListeningMode::Auto),
             previews: Mutex::new(std::collections::VecDeque::new()),
             discard: AtomicBool::new(false),
+            failed_in_a_row: AtomicU32::new(0),
             stop: AtomicU8::new(0),
             lease: Mutex::new(Instant::now()),
         }
@@ -110,6 +114,13 @@ impl Session {
             status.failure = Some(error);
         }
         self.stop.store(2, Ordering::SeqCst);
+    }
+    /// Whether another run has to wait for this one. Nobody waits any more for the takes of one that was given up, though they
+    /// are still understood. One that went wrong is another thing: whatever it could not keep up with has to be done first.
+    fn holds_up_the_next(&self) -> bool {
+        let status = self.status.lock().expect("listening status");
+        let given_up = self.stop.load(Ordering::SeqCst) == 2 && status.failure.is_none();
+        status.listening || (!given_up && (status.processing || status.queued > 0))
     }
 }
 #[tauri::command]
@@ -154,14 +165,11 @@ fn start(
         .listening
         .lock()
         .map_err(|_| AppError::new(ErrorCode::Conflict, "Listening state unavailable."))?;
-    if let Some(previous) = held.as_ref() {
-        let s = previous.status.lock().expect("listening status");
-        if s.listening || s.processing || s.queued > 0 {
-            return Err(AppError::new(
-                ErrorCode::Conflict,
-                "Wait for the previous takes to finish.",
-            ));
-        }
+    if held.as_ref().is_some_and(|run| run.holds_up_the_next()) {
+        return Err(AppError::new(
+            ErrorCode::Conflict,
+            "Wait for the previous takes to finish.",
+        ));
     }
     let started = voice::start_prepared_capture(state, owner, Some(prepared))?;
     let session = Arc::new(Session::new(started.recording_id.clone(), settings));
@@ -324,53 +332,9 @@ pub fn mic_listen_discard(
 
 async fn listen(state: Arc<Application>, session: Arc<Session>, id: String) {
     use super::{clip_capture::ClipCapture, wav};
-    let (tx, mut rx) = tokio::sync::mpsc::channel::<(voice::Transcription, Vec<u8>)>(
-        POLICY.max_pending_takes as usize,
-    );
-    let consumer_state = state.clone();
-    let consumer_session = session.clone();
-    let consumer = tauri::async_runtime::spawn(async move {
-        while let Some((request, wav)) = rx.recv().await {
-            {
-                let mut status = consumer_session.status.lock().expect("listening status");
-                status.queued -= 1;
-                status.processing = true;
-                if let Some(take) = status
-                    .takes
-                    .iter_mut()
-                    .find(|t| t.recording_id == request.id)
-                {
-                    take.state = ListeningTakeState::Processing;
-                }
-            }
-            let recording_id = request.id.clone();
-            let result = voice::transcribe(consumer_state.clone(), request, wav).await;
-            {
-                let mut status = consumer_session.status.lock().expect("listening status");
-                status.processing = false;
-                // Publication may have succeeded before a cleanup failure. Always refresh.
-                status.completed += 1;
-                if let Some(take) = status
-                    .takes
-                    .iter_mut()
-                    .find(|t| t.recording_id == recording_id)
-                {
-                    take.state = if result.is_ok() {
-                        ListeningTakeState::Completed
-                    } else {
-                        ListeningTakeState::Failed
-                    };
-                    take.failure = result.as_ref().err().cloned();
-                    take.text = result.as_ref().ok().map(|result| result.text.clone());
-                }
-            }
-            // Whoever waits for it asks now, and not when their next look is due.
-            consumer_state.announce("take-finished", recording_id);
-            if let Err(error) = result {
-                consumer_session.error(error);
-            }
-        }
-    });
+    let (tx, rx) = takes::line();
+    let consumer =
+        tauri::async_runtime::spawn(takes::understand(state.clone(), session.clone(), rx));
     let mut detector: Option<ClipCapture> = None;
     // Ignored bursts from detectors already replaced by a discard.
     let mut ignored_before = 0;
@@ -544,14 +508,14 @@ async fn listen(state: Arc<Application>, session: Arc<Session>, id: String) {
             {
                 let mut previews = session.previews.lock().expect("clip previews");
                 previews.push_back((recording_id.clone(), preview));
-                while previews.len() > POLICY.max_pending_takes as usize + 1 {
+                while previews.len() > mode.pending_takes() as usize + 1 {
                     previews.pop_front();
                 }
             }
             let mut status = session.status.lock().expect("listening status");
             // Hold the counter lock while sending so the consumer cannot underflow.
-            if status.queued + u32::from(status.processing) >= POLICY.max_pending_takes
-                || tx.try_send((request, wav)).is_err()
+            if status.pending() >= mode.pending_takes()
+                || tx.try_send(takes::Recorded { request, wav, mode }).is_err()
             {
                 drop(status);
                 session.fail("Processing fell behind. Listening stopped; unqueued audio was discarded. Wait for pending takes, then start again.");

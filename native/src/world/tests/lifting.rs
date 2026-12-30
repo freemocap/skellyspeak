@@ -55,15 +55,20 @@ pub(super) fn raise_a(
     )
 }
 
-fn begin(workspace: &Store, village: &VillageView) -> crate::model::Result<GymRoundView> {
-    begin_with(workspace, village, 4, GymLength::Any)
+/// Four lines, as hard as they get. That is what those are for somebody new that people say in these tests.
+pub(super) fn begin(
+    workspace: &Store,
+    village: &VillageView,
+) -> crate::model::Result<GymRoundView> {
+    begin_with(workspace, village, 4, GymLength::Any, Some(100))
 }
 
-fn begin_with(
+pub(super) fn begin_with(
     workspace: &Store,
     village: &VillageView,
     lines: u32,
     length: GymLength,
+    challenge: Option<u8>,
 ) -> crate::model::Result<GymRoundView> {
     gym::start(
         &workspace.connection,
@@ -72,13 +77,20 @@ fn begin_with(
             village_id: village.id.clone(),
             lines,
             length,
+            challenge,
             explanation: "english".into(),
             explanation_variety: None,
         },
     )
 }
 
-fn take(workspace: &Store, round: &GymRoundView, item: &str, said: &str, reason: &str) -> String {
+pub(super) fn take(
+    workspace: &Store,
+    round: &GymRoundView,
+    item: &str,
+    said: &str,
+    reason: &str,
+) -> String {
     take_in(workspace, &round.session_id, item, said, reason)
 }
 
@@ -132,7 +144,7 @@ pub(super) fn take_in(
 }
 
 /// With more covered every time around: nothing, half of the words, and all of them.
-fn lift(
+pub(super) fn lift(
     workspace: &Store,
     round: &GymRoundView,
     item: &str,
@@ -144,7 +156,7 @@ fn lift(
     lift_with(workspace, round, item, nth, words * nth / 2, recording)
 }
 
-fn lift_with(
+pub(super) fn lift_with(
     workspace: &Store,
     round: &GymRoundView,
     item: &str,
@@ -165,8 +177,25 @@ fn lift_with(
     )
 }
 
+/// Nobody wants any other lines than those that they have been told, or that were in a round already.
+pub(super) fn nothing_else(workspace: &Store) {
+    let phrases = workspace.config.practice_phrases("spanish", None).unwrap();
+    for set in crate::configuration::practice::SETS {
+        for phrase in phrases.phrases(set) {
+            let view = crate::drill::comparison::matching_view(phrase);
+            workspace
+                .connection
+                .execute(
+                    "INSERT OR IGNORE INTO gym_lines(learner_id,language_id,view,left_out) SELECT id,'spanish',?1,1 FROM learner",
+                    [view],
+                )
+                .unwrap();
+        }
+    }
+}
+
 /// Every line three times, with as much of it as `said` leaves.
-fn play(workspace: &Store, round: &GymRoundView, said: impl Fn(&str) -> String) -> u32 {
+pub(super) fn play(workspace: &Store, round: &GymRoundView, said: impl Fn(&str) -> String) -> u32 {
     let mut coins = 0;
     for nth in 0..3 {
         for line in &round.lines {
@@ -184,7 +213,7 @@ fn play(workspace: &Store, round: &GymRoundView, said: impl Fn(&str) -> String) 
     coins
 }
 
-fn finish(workspace: &Store, round: &GymRoundView) -> GymResultView {
+pub(super) fn finish(workspace: &Store, round: &GymRoundView) -> GymResultView {
     gym::finish(
         &workspace.connection,
         &workspace.session_id,
@@ -192,6 +221,12 @@ fn finish(workspace: &Store, round: &GymRoundView) -> GymResultView {
         &round.id,
     )
     .unwrap()
+}
+
+/// The first half of a line.
+pub(super) fn half(line: &str) -> String {
+    let words: Vec<&str> = line.split(' ').collect();
+    words[..words.len() / 2].join(" ")
 }
 
 /// So many days go by.
@@ -202,7 +237,7 @@ fn sleep(workspace: &Store, days: i64) {
     }
 }
 
-const TOLD: [&str; 5] = [
+pub(super) const TOLD: [&str; 5] = [
     "¡Hola! ¿Tienes un poco más de tiempo?",
     "Mi tienda ya está abierta para todos. Ven mañana por la tarde.",
     "Los pescadores traen cosas ricas para la cena.",
@@ -245,17 +280,18 @@ fn a_round_is_four_lines_out_of_ones_own_talks_and_pays_for_what_came() {
     let before = look_around(&workspace).coin_balance;
     let round = begin(&workspace, &village).unwrap();
     let lines: Vec<&str> = round.lines.iter().map(|line| line.text.as_str()).collect();
-    // The newest first, one of each message.
+    // One that is easier, and then the newest first, one of each message.
     assert_eq!(
         lines,
         [
+            "Agua, por favor.",
             "Allí hay una luz en medio del mar.",
             "¿Te gusta la comida con picante?",
             "Los pescadores traen cosas ricas para la cena.",
-            "Mi tienda ya está abierta para todos.",
         ]
     );
-    let first = &round.lines[0];
+    assert!(round.lines[0].who.is_none());
+    let first = &round.lines[1];
     let who = first.who.as_ref().unwrap();
     assert_eq!(who.name, role(&village, "guide").display_name);
     assert_eq!(who.town, village.name);
@@ -274,8 +310,10 @@ fn a_round_is_four_lines_out_of_ones_own_talks_and_pays_for_what_came() {
     assert_eq!((done.score, done.record), (100, false));
     assert_eq!(done.medal, Some(GymMedal::Gold));
     assert_eq!((done.gym.rounds, done.gym.best_round), (1, Some(100)));
-    assert_eq!((done.coins, done.medal_coins), (34, 10));
-    assert_eq!(done.snapshot.coin_balance, before + 34);
+    // Nobody has taken anything out of the purse, so it pays a coin more for every lift.
+    assert_eq!((round.purse, done.purse), (12, 12));
+    assert_eq!((done.coins, done.medal_coins), (42, 6));
+    assert_eq!(done.snapshot.coin_balance, before + 42);
     assert_eq!(
         done.snapshot.recent_ledger[0].metadata["kind"], "gymRound",
         "what was said for it does not pay as practice too"
@@ -288,13 +326,13 @@ fn a_round_is_four_lines_out_of_ones_own_talks_and_pays_for_what_came() {
     assert!(done.lines.iter().all(|line| line.best == Some(100)));
     assert_eq!(
         (done.gym.rested, done.gym.resting, done.gym.fresh),
-        (0, 4, 2)
+        (0, 4, 3)
     );
     assert_eq!((done.gym.from_memory, done.gym.medals.gold), (4, 1));
     // Asking once more pays nothing more.
     let again = finish(&workspace, &round);
-    assert_eq!((again.coins, again.medal_coins), (34, 10));
-    assert_eq!(again.snapshot.coin_balance, before + 34);
+    assert_eq!((again.coins, again.medal_coins), (42, 6));
+    assert_eq!(again.snapshot.coin_balance, before + 42);
 }
 
 #[test]
@@ -302,7 +340,7 @@ fn a_score_is_what_practice_says_of_the_same_recording() {
     let (_dir, workspace) = world();
     let village = with_gym(&workspace, &TOLD);
     let round = begin(&workspace, &village).unwrap();
-    let line = &round.lines[0];
+    let line = &round.lines[1];
     let say = |nth, said: &str, reason: &str| {
         let take = take(&workspace, &round, &line.item_id, said, reason);
         let practice: Option<f64> = workspace
@@ -352,12 +390,13 @@ fn a_score_is_what_practice_says_of_the_same_recording() {
     let done = finish(&workspace, &round);
     // Twelve times there was something to lift, and three times somebody did.
     assert_eq!((done.score, done.medal), (13, None));
-    assert_eq!((done.coins, done.medal_coins), (4, 0));
-    assert_eq!((done.lines[0].score, done.lines[0].best), (52, Some(100)));
-    assert_eq!(done.lines[0].rests_days, 1);
-    assert_eq!(done.lines[1].rests_days, 0, "it was never lifted");
-    assert_eq!((done.lines[1].score, done.lines[1].best), (0, None));
-    assert!(!done.lines[0].from_memory);
+    assert_eq!((done.coins, done.purse, done.medal_coins), (6, 2, 0));
+    let [never, lifted] = [0, 1].map(|nth| &done.lines[nth]);
+    assert_eq!((lifted.score, lifted.best), (52, Some(100)));
+    assert_eq!(lifted.rests_days, 1);
+    assert_eq!(never.rests_days, 0, "it was never lifted");
+    assert_eq!((never.score, never.best), (0, None));
+    assert!(!lifted.from_memory);
 }
 
 #[test]
@@ -365,7 +404,7 @@ fn whoever_says_it_again_keeps_the_better_of_both_and_is_paid_once() {
     let (_dir, workspace) = world();
     let village = with_gym(&workspace, &TOLD);
     let round = begin(&workspace, &village).unwrap();
-    let (one, other) = (&round.lines[0], &round.lines[1]);
+    let (one, other) = (&round.lines[1], &round.lines[2]);
     let say = |said: &str| take(&workspace, &round, &one.item_id, said, "accepted");
     let first = say("allí hay una luz");
     let refused = |result: crate::model::Result<gym::GymLiftView>| result.unwrap_err();
@@ -396,7 +435,7 @@ fn whoever_says_it_again_keeps_the_better_of_both_and_is_paid_once() {
     let refused = refused(lift(&workspace, &round, &one.item_id, 2, &third));
     assert_eq!(refused.code, ErrorCode::Conflict);
     let done = finish(&workspace, &round);
-    assert_eq!((done.lines[0].score, done.coins), (67, 4));
+    assert_eq!((done.lines[1].score, done.coins, done.purse), (67, 6, 2));
     let late = lift(&workspace, &round, &one.item_id, 2, &third);
     assert_eq!(late.unwrap_err().message, "That round is over.");
 }
@@ -405,6 +444,7 @@ fn whoever_says_it_again_keeps_the_better_of_both_and_is_paid_once() {
 fn a_line_begins_where_it_held_the_last_time() {
     let (_dir, workspace) = world();
     let village = with_gym(&workspace, &[TOLD[0], TOLD[2], TOLD[3], TOLD[4]]);
+    nothing_else(&workspace);
     let round = begin(&workspace, &village).unwrap();
     let line = |round: &GymRoundView, item: &str| -> GymLineView {
         let mut lines = round.lines.iter();
@@ -414,10 +454,10 @@ fn a_line_begins_where_it_held_the_last_time() {
     let words = round.lines[0].words.len() as u32;
     assert_eq!((round.lines[0].best, round.lines[0].held), (None, 0));
     for (nth, covered, said) in [
-        (0, 2, round.lines[0].text.as_str()),
-        (1, words, "allí hay una luz"),
+        (0, 2, round.lines[0].text.clone()),
+        (1, words, half(&round.lines[0].text)),
     ] {
-        let take = take(&workspace, &round, &item, said, "accepted");
+        let take = take(&workspace, &round, &item, &said, "accepted");
         lift_with(&workspace, &round, &item, nth, covered, &take).unwrap();
     }
     finish(&workspace, &round);
@@ -428,13 +468,22 @@ fn a_line_begins_where_it_held_the_last_time() {
         (Some(100), 2),
         "with all of it covered it did not hold"
     );
+    // What was broken off is nobody's best.
+    let broken_off = finish(&workspace, &next);
+    assert_eq!((broken_off.score, broken_off.gym.best_round), (0, None));
     // A better round than any before is a record, and the next one like it is not.
-    assert_eq!(finish(&workspace, &next).score, 0);
-    for record in [true, false] {
+    let all: fn(&str) -> String = str::to_owned;
+    for (say, record) in [
+        (half as fn(&str) -> String, None),
+        (all, Some(true)),
+        (all, Some(false)),
+    ] {
         let round = begin(&workspace, &village).unwrap();
-        play(&workspace, &round, str::to_owned);
+        play(&workspace, &round, say);
         let done = finish(&workspace, &round);
-        assert_eq!((done.score, done.record), (100, record));
+        assert_eq!(done.score == 100, record.is_some(), "{}", done.score);
+        assert_eq!(done.record, record == Some(true));
+        assert_eq!(done.gym.best_round, Some(done.score));
     }
 }
 
@@ -442,7 +491,7 @@ fn a_line_begins_where_it_held_the_last_time() {
 fn a_round_has_as_many_lines_of_a_length_as_one_likes() {
     let (_dir, workspace) = world();
     let village = with_gym(&workspace, &TOLD);
-    let refused = begin_with(&workspace, &village, 3, GymLength::Any);
+    let refused = begin_with(&workspace, &village, 3, GymLength::Any, None);
     assert_eq!(
         refused.unwrap_err().message,
         "A round does not have that many lines."
@@ -453,7 +502,7 @@ fn a_round_has_as_many_lines_of_a_length_as_one_likes() {
         (8, GymLength::Middle, 4..=7),
         (2, GymLength::Long, 7..=12),
     ] {
-        let round = begin_with(&workspace, &village, lines, length).unwrap();
+        let round = begin_with(&workspace, &village, lines, length, None).unwrap();
         assert_eq!(round.lines.len(), lines as usize, "{length:?}");
         for line in &round.lines {
             assert!(
@@ -470,7 +519,7 @@ fn a_round_has_as_many_lines_of_a_length_as_one_likes() {
         finish(&workspace, &round);
     }
     // Where there are not enough of one length, others fill it up.
-    let round = begin_with(&workspace, &village, 8, GymLength::Long).unwrap();
+    let round = begin_with(&workspace, &village, 8, GymLength::Long, None).unwrap();
     assert_eq!(round.lines.len(), 8);
     assert!(round.lines.iter().any(|line| line.words.len() >= 7));
 }
@@ -480,6 +529,7 @@ fn lines_rest_longer_every_time_that_they_come_off() {
     let (_dir, workspace) = world();
     // Four lines and no more, so that the same ones come up every time.
     let village = with_gym(&workspace, &[TOLD[0], TOLD[2], TOLD[3], TOLD[4]]);
+    nothing_else(&workspace);
     let words = |line: &str, count: usize| {
         let words: Vec<&str> = line.split(' ').take(count).collect();
         words.join(" ")
@@ -514,14 +564,12 @@ fn a_line_that_is_not_rested_pays_once_for_each_lift_and_three_times_a_day() {
     let village = with_gym(&workspace, &["¿Te gusta la comida con picante?"]);
     let first = begin(&workspace, &village).unwrap();
     assert_eq!(first.lines.len(), 4);
-    assert!(first.lines[0].who.is_some());
-    assert!(
-        first.lines[1..].iter().all(|line| line.who.is_none()),
-        "the rest came with the language"
-    );
+    let told = first.lines.iter().filter(|line| line.who.is_some());
+    assert_eq!(told.count(), 1, "the rest came with the language");
     assert_eq!(play(&workspace, &first, str::to_owned), 24);
-    assert_eq!(finish(&workspace, &first).coins, 34);
+    assert_eq!(finish(&workspace, &first).coins, 42);
     // They are tired now, and there are no others.
+    nothing_else(&workspace);
     let second = begin(&workspace, &village).unwrap();
     let ids = |round: &GymRoundView| {
         let mut ids: Vec<String> = round.lines.iter().map(|l| l.item_id.clone()).collect();
@@ -532,7 +580,8 @@ fn a_line_that_is_not_rested_pays_once_for_each_lift_and_three_times_a_day() {
     assert!(second.lines.iter().all(|line| !line.rested && !line.fresh));
     assert_eq!(play(&workspace, &second, str::to_owned), 0);
     let done = finish(&workspace, &second);
-    assert_eq!((done.coins, done.medal_coins), (10, 10));
+    assert_eq!((done.coins, done.medal_coins), (6, 6));
+    assert_eq!((second.purse, done.purse), (0, 0));
     assert!(
         done.lines.iter().all(|line| line.rests_days == 1),
         "lifting it once more does not change when it is rested"
@@ -553,18 +602,18 @@ fn whatever_was_lifted_counts_however_a_round_ends() {
     // The app was closed, and is opened again.
     crate::drill::sessions::recover(&workspace.connection).unwrap();
     let world = look_around(&workspace);
-    assert_eq!(world.coin_balance, before + 2);
+    assert_eq!(world.coin_balance, before + 3);
     let refused = lift(&workspace, &round, &line.item_id, 1, &recording);
     assert_eq!(refused.unwrap_err().message, "That round is over.");
     // Another round ends the one before it, and begins with the lines that were not lifted in that.
     let second = begin(&workspace, &village).unwrap();
-    let line = &second.lines[0];
+    let line = &second.lines[1];
     assert_eq!(line.text, round.lines[1].text);
     assert!(line.rested && line.fresh);
     let recording = take(&workspace, &second, &line.item_id, &line.text, "accepted");
     lift(&workspace, &second, &line.item_id, 0, &recording).unwrap();
     begin(&workspace, &village).unwrap();
-    assert_eq!(look_around(&workspace).coin_balance, before + 4);
+    assert_eq!(look_around(&workspace).coin_balance, before + 6);
 }
 
 #[test]
@@ -657,6 +706,8 @@ fn the_same_line_pays_three_times_a_day_in_practice() {
         id: String::new(),
         session_id: session,
         lines: Vec::new(),
+        challenge: 0,
+        purse: 0,
     };
     for paid in [3, 6, 9, 9, 9] {
         take(&workspace, &practice, &item, "Quisiera un café", "accepted");
@@ -712,8 +763,8 @@ fn a_gym_takes_lines_of_every_language() {
             .unwrap();
         let round = begin(&workspace, &village).unwrap();
         assert_eq!(round.lines.len(), 4, "{region}");
-        assert_eq!(round.lines[0].text, said[1].1);
-        assert_eq!(round.lines[0].words.len(), words);
+        let line = round.lines.iter().find(|line| line.text == said[1].1);
+        assert_eq!(line.unwrap().words.len(), words);
         assert_eq!(play(&workspace, &round, str::to_owned), 24);
         assert_eq!(finish(&workspace, &round).medal, Some(GymMedal::Gold));
     }

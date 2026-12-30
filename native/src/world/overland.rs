@@ -3,7 +3,7 @@
 pub(super) mod holds;
 pub(super) mod setting;
 
-use super::{earnings, ring, snapshot, store, villagers, visits};
+use super::{earnings, range::TownRange, ring, snapshot, store, villagers, visits};
 use crate::configuration::{
     Registry,
     places::{ChancePlace, LandKind, PlaceKind},
@@ -41,6 +41,9 @@ pub struct OverlandTold {
     pub created_at: String,
     pub from_lat: f64,
     pub from_lon: f64,
+    /// What is spoken where it was said. Nobody knows that any more once the talk and the village are both gone.
+    pub language_id: Option<String>,
+    pub variety_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -68,6 +71,8 @@ pub struct OverlandPlaceView {
     pub done: u32,
     pub cast_total: u32,
     pub village_id: Option<String>,
+    /// What stands in a town that the learner has been to, as far as it reaches farther by it.
+    pub range: Option<TownRange>,
     pub lost_at: Option<String>,
     pub told: Option<OverlandTold>,
     pub languages: Vec<OverlandTongue>,
@@ -2044,6 +2049,16 @@ pub fn enter_place(
     })
 }
 
+/// Where somebody has told the learner about a place, and what is spoken there.
+#[derive(Clone)]
+struct Origin {
+    name: String,
+    lat: f64,
+    lon: f64,
+    language_id: String,
+    variety_id: String,
+}
+
 /// Reads the overland snapshot for `WorldSnapshot`: every place that is free, seen/caught,
 /// told/lost, or a landing place, along with connected rings and spoken languages.
 pub(crate) fn read_overland_snapshot(
@@ -2057,13 +2072,13 @@ pub(crate) fn read_overland_snapshot(
     // Map place_id -> (village_id, last_talked_at, lat, lon) for existing non-archived villages.
     let mut village_by_place: HashMap<String, (String, Option<String>, f64, f64, String)> =
         HashMap::new();
-    let mut village_by_name: HashMap<String, (f64, f64)> = HashMap::new();
+    let mut village_by_name: HashMap<String, Origin> = HashMap::new();
     let mut stmt = db.prepare(
         "SELECT v.id, v.region_id, v.name, v.globe_lat, v.globe_lon,
                 COALESCE(
                     (SELECT MAX(d.created_at) FROM village_dewdrops d WHERE d.village_id=v.id),
                     v.last_visited_at
-                )
+                ), v.language_id, v.variety_id
          FROM villages v
          WHERE v.learner_id=?1 AND v.archived=0",
     )?;
@@ -2075,10 +2090,19 @@ pub(crate) fn read_overland_snapshot(
             r.get::<_, f64>(3)?,
             r.get::<_, f64>(4)?,
             r.get::<_, Option<String>>(5)?,
+            r.get::<_, String>(6)?,
+            r.get::<_, String>(7)?,
         ))
     })? {
-        let (vid, region_id, name, lat, lon, last_talked) = row?;
-        village_by_name.insert(name.clone(), (lat, lon));
+        let (vid, region_id, name, lat, lon, last_talked, language_id, variety_id) = row?;
+        let origin = Origin {
+            name: name.clone(),
+            lat,
+            lon,
+            language_id,
+            variety_id,
+        };
+        village_by_name.insert(name.clone(), origin);
         village_by_place.insert(region_id, (vid, last_talked, lat, lon, name));
     }
 
@@ -2151,7 +2175,7 @@ pub(crate) fn read_overland_snapshot(
                 let origin = match turn_id.as_deref() {
                     Some(tid) => db
                         .query_row(
-                            "SELECT v.name, v.globe_lat, v.globe_lon
+                            "SELECT v.name, v.globe_lat, v.globe_lon, v.language_id, v.variety_id
                              FROM turns t
                              JOIN conversations c ON c.id=t.conversation_id
                              JOIN village_npcs n ON n.contact_id=c.contact_id
@@ -2160,34 +2184,30 @@ pub(crate) fn read_overland_snapshot(
                              LIMIT 1",
                             [tid],
                             |r| {
-                                Ok((
-                                    r.get::<_, String>(0)?,
-                                    r.get::<_, f64>(1)?,
-                                    r.get::<_, f64>(2)?,
-                                ))
+                                Ok(Origin {
+                                    name: r.get(0)?,
+                                    lat: r.get(1)?,
+                                    lon: r.get(2)?,
+                                    language_id: r.get(3)?,
+                                    variety_id: r.get(4)?,
+                                })
                             },
                         )
                         .optional()?,
                     None => None,
-                };
-                let (resolved_where, from_lat, from_lon) = match origin {
-                    Some((vname, lat, lon)) => (vname, lat, lon),
-                    None => {
-                        let (lat, lon) = village_by_name
-                            .get(where_name)
-                            .copied()
-                            .unwrap_or((place.lat, place.lon));
-                        (where_name.clone(), lat, lon)
-                    }
-                };
+                }
+                .or_else(|| village_by_name.get(where_name).cloned());
+                let from = origin.as_ref();
                 Some(OverlandTold {
                     by: by.clone(),
-                    where_name: resolved_where,
+                    where_name: from.map_or(where_name, |from| &from.name).clone(),
                     turn_id: turn_id.clone(),
                     said,
                     created_at: created_at.clone(),
-                    from_lat,
-                    from_lon,
+                    from_lat: from.map_or(place.lat, |from| from.lat),
+                    from_lon: from.map_or(place.lon, |from| from.lon),
+                    language_id: from.map(|from| from.language_id.clone()),
+                    variety_id: from.map(|from| from.variety_id.clone()),
                 })
             }
             None => None,
@@ -2236,6 +2256,7 @@ pub(crate) fn read_overland_snapshot(
             done,
             cast_total,
             village_id: village_by_place.get(&id).map(|v| v.0.clone()),
+            range: land.range(&id).cloned(),
             lost_at,
             told,
             languages,

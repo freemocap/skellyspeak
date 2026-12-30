@@ -61,6 +61,7 @@
 /* The name is target-language text (.target-word in reading.css); a saved topic
    is the learner's own words, in the interface style. */
 .topic-start-target { font-size: calc(var(--type-body) * var(--script-scale)); line-height: var(--leading-snug); }
+:is(.topic-start-target, .topic-chip-target, .start-options-summary, .prompt-topic-summary) :is(.target-text, .w) { font: inherit; line-height: inherit; }
 .topic-start-saved { font-size: var(--type-body); line-height: var(--leading-snug); }
 .topic-start-roman { font-size: var(--type-meta); font-style: italic; color: var(--ink-3); line-height: var(--leading-snug); }
 .topic-start-translation { font-size: var(--type-meta); color: var(--ink-3); line-height: var(--leading-snug); }

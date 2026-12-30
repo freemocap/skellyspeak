@@ -36,6 +36,7 @@ pub struct CafeGoodView {
 #[serde(rename_all = "camelCase")]
 pub struct CafeView {
     pub language_id: String,
+    /// How long orders are the next time, from 1, and how many steps there are.
     pub step: u32,
     pub steps: u32,
     pub menu: Vec<CafeGoodView>,
@@ -81,6 +82,8 @@ pub struct CafeShiftView {
 pub struct StartCafeShiftInput {
     pub village_id: String,
     pub rush: bool,
+    /// How long the orders are, from 1. None goes by itself, and on from the one that was played last.
+    pub step: Option<u8>,
     /// The language things are explained in.
     pub explanation: String,
     pub explanation_variety: Option<String>,

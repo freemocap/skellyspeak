@@ -10,6 +10,7 @@ import { Glyph } from './PixelArt'
 import { tierOf } from './residents'
 import { ScenePanel } from './ScenePanel'
 import { Story } from './Story'
+import { more, placeNames } from './town-range'
 
 type Rule = [label: string, value: ReactNode]
 
@@ -36,8 +37,9 @@ export function WorldRules({ catalog, paceDays = 7, onSetRingPace, onClose }: {
   onClose: () => void
 }) {
   const tr = useI18n()
-  const { economy_rewards: pay, shop_pricing: shop, growth, near_miss: nearMiss, variable_rewards: tips, thorns, visits, difficulty, gym, cafe, policy_id } = catalog.behavioralShaping
+  const { economy_rewards: pay, shop_pricing: shop, growth, near_miss: nearMiss, variable_rewards: tips, thorns, visits, difficulty, gym, cafe, garden, policy_id } = catalog.behavioralShaping
   const own = useSettingsStore(state => state.settings?.pacing)
+  const { town_range: range } = catalog.behavioralShaping, places = placeNames(tr)
   const percent = (share: number, sign: 'always' | 'auto' = 'auto') => tr.number(share / 100, { style: 'percent', signDisplay: sign })
   const patches = (count: number) => tr('{count} patches', { count })
   const points = (count: number) => tr.number(count, { signDisplay: 'always' })
@@ -54,6 +56,11 @@ export function WorldRules({ catalog, paceDays = 7, onSetRingPace, onClose }: {
         [tr('Picked answers for one patch'), tr.number(thorns.picked_lines_per_patch)],
         ...catalog.templates.location_archetypes.filter(place => place.thorns > 0).map((place): Rule => [tr(tierOf(place, 1).name), patches(place.thorns)]),
       ]}>{tr('Talks with guests bring coins, and clear no brambles.')}</RuleTable>
+      <RuleTable title={tr('Range')} rows={[
+        [tr('All brambles cleared'), more(tr, range.cleared)],
+        ...range.places.map(({ role, percent }): Rule => [places[role], more(tr, percent)]),
+        [tr('Each improvement, and each bag'), more(tr, range.improvement)],
+      ]}>{tr('For its land and its links.')}</RuleTable>
       <RuleTable title={tr('Earning coins')} rows={[
         ...byWay(tr, pay.coins_per_message).map(([label, amount]): Rule => [label, <Coins amount={amount} />]),
         [tr('Correct your own message'), <Coins amount={pay.coins_per_self_repair} />],
@@ -76,13 +83,23 @@ export function WorldRules({ catalog, paceDays = 7, onSetRingPace, onClose }: {
         [tr('Lift a line'), <Coins amount={gym.coins_per_lift} />],
         [tr('Lift a new or rested line'), <Coins amount={gym.coins_per_rested_lift} />],
         ...([['Bronze', gym.medals.bronze], ['Silver', gym.medals.silver], ['Gold', gym.medals.gold]] as const).map(([medal, { from_percent, coins }]): Rule => [tr('{medal}, from {share}', { medal: tr(medal), share: percent(from_percent) }), <Coins amount={coins} />]),
+        [tr('Purse for each line'), <Coins amount={gym.purse_per_line} />],
         [tr('Score for each lamp'), gym.lamps_from_percent.map(share => percent(share)).join(' · ')],
         [tr('Days of rest, each time it goes well'), gym.rest_days.map(days => tr.number(days)).join(' · ')],
         [tr('A combination, from {share}', { share: percent(gym.bag.from_percent) }), <Coins amount={gym.bag.coins_per_combo} />],
         [tr('A combination, from {share}', { share: percent(gym.bag.clean_from_percent) }), <Coins amount={gym.bag.coins_per_clean_combo} />],
         [tr('Right words for a coin'), tr.number(gym.speed_bag.right_per_coin)],
         [tr('A new record at a bag'), <Coins amount={gym.bag.coins_for_a_record} />],
-      ]}>{tr('A line pays three times a day. Help is free.')}</RuleTable>
+      ]}>{tr('Looking at covered words empties the purse. The rest is yours.')}</RuleTable>
+      <RuleTable title={tr('Garden')} rows={[
+        [tr('A word that has grown'), <Coins amount={garden.coins.grown} />],
+        [tr('Pick the flower'), <Coins amount={garden.coins.flower} />],
+        [tr('Beetles freed for a coin, slingshot'), tr.number(garden.coins.freed_per_coin.slingshot)],
+        [tr('Beetles freed for a coin, megaphone'), tr.number(garden.coins.freed_per_coin.megaphone)],
+        [tr('A word said right while watering'), <Coins amount={garden.coins.per_watered} />],
+        [tr('More beetles than ever before'), <Coins amount={garden.coins.record} />],
+        [tr('Days of rest, each time it grows'), garden.rest_days.map(days => tr.number(days)).join(' · ')],
+      ]}>{tr('Words you look up in talks are planted.')}</RuleTable>
       <RuleTable title={tr('Café')} rows={[
         [tr('A guest served right at once'), <Coins amount={cafe.coins_at_once} />],
         [tr('A guest served later'), <Coins amount={cafe.coins_later} />],

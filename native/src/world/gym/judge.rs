@@ -4,46 +4,57 @@ use crate::drill::comparison::{matching_view, similarity};
 use unicode_segmentation::UnicodeSegmentation;
 
 /// From here on a word that was written down in another way is nearly the one that was wanted.
-const NEARLY: f64 = 0.6;
+pub(in crate::world) const NEARLY: f64 = 0.6;
 /// Two words that ran together, or one that fell apart, have to be this much alike, and more so than either is by itself. A
 /// long word is still much like itself with a short one behind it.
 const TOGETHER: f64 = 0.8;
 
 /// What of a line comes off as one, and where in it that is.
 #[derive(Debug, Clone, PartialEq)]
-pub(super) struct Part {
+pub(in crate::world) struct Part {
     pub start: usize,
     pub end: usize,
     /// As words are compared.
     words: Vec<String>,
 }
 
-/// The parts of a line, which are its words. A script without spaces between them does not show where one ends, so
-/// there two signs that follow one another are a part, and three at an odd end.
-pub(super) fn parts(line: &str) -> Vec<Part> {
-    let words = line
-        .unicode_word_indices()
-        .map(|(start, word)| (start, word, matching_view(word)))
-        .filter(|(.., view)| !view.is_empty());
-    let mut runs: Vec<Vec<Part>> = Vec::new();
+/// The words of a line as they stand in it, each with where it begins and with what `seen` makes of it, which leaves out those
+/// it makes nothing of. Single signs that follow one another without a space are together.
+pub(in crate::world) fn runs<'l, T>(
+    line: &'l str,
+    mut seen: impl FnMut(&'l str) -> Option<T>,
+) -> Vec<Vec<(usize, &'l str, T)>> {
+    let mut runs: Vec<Vec<(usize, &str, T)>> = Vec::new();
     let mut before = None;
-    for (start, word, view) in words {
-        let sign = word.graphemes(true).nth(1).is_none();
-        let part = Part {
-            start,
-            end: start + word.len(),
-            words: vec![view],
+    for (start, word) in line.unicode_word_indices() {
+        let Some(seen) = seen(word) else {
+            continue;
         };
+        let sign = word.graphemes(true).nth(1).is_none();
         match runs.last_mut() {
-            Some(run) if sign && before == Some(start) => run.push(part),
-            _ => runs.push(vec![part]),
+            Some(run) if sign && before == Some(start) => run.push((start, word, seen)),
+            _ => runs.push(vec![(start, word, seen)]),
         }
         before = sign.then_some(start + word.len());
     }
+    runs
+}
+
+/// The parts of a line, which are its words. A script without spaces between them does not show where one ends, so
+/// there two signs that follow one another are a part, and three at an odd end.
+pub(in crate::world) fn parts(line: &str) -> Vec<Part> {
+    let runs = runs(line, |word| {
+        Some(matching_view(word)).filter(|view| !view.is_empty())
+    });
     let mut parts: Vec<Part> = Vec::new();
     for run in runs {
         let signs = run.len();
-        for (at, sign) in run.into_iter().enumerate() {
+        for (at, (start, word, view)) in run.into_iter().enumerate() {
+            let sign = Part {
+                start,
+                end: start + word.len(),
+                words: vec![view],
+            };
             let ends_odd = at + 1 == signs && signs > 1;
             match parts.last_mut() {
                 Some(part) if at % 2 == 1 || (ends_odd && at > 0) => {
@@ -58,18 +69,18 @@ pub(super) fn parts(line: &str) -> Vec<Part> {
 }
 
 /// What became of one part of a line.
-pub(super) struct Judgement {
+pub(in crate::world) struct Judgement {
     pub outcome: GymOutcome,
     /// How much of it came across, from 0 to 1. What did not come close is nothing.
     pub came: f64,
 }
 
-pub(super) struct Judged {
+pub(in crate::world) struct Judged {
     pub parts: Vec<Judgement>,
 }
 
 /// How much of some parts came across, of a hundred. It is all of them only if every one came.
-pub(super) fn share(parts: &[Judgement]) -> u32 {
+pub(in crate::world) fn share(parts: &[Judgement]) -> u32 {
     if parts.is_empty() {
         return 0;
     }
@@ -100,9 +111,23 @@ impl Judged {
     }
 }
 
-/// What came of every part of a line when this was understood.
-pub(super) fn judge(line: &str, said: &str) -> Judged {
-    let parts = parts(line);
+/// What was understood in the place of one word of a line.
+#[derive(Debug, Clone, PartialEq)]
+pub(in crate::world) struct Heard {
+    /// How much alike the two are, from 0 to 1.
+    pub alike: f64,
+    /// Nothing where nothing was said, or where it ran together with the next word of the line.
+    pub instead: Option<String>,
+}
+
+impl Heard {
+    const NOTHING: Self = Self {
+        alike: 0.0,
+        instead: None,
+    };
+}
+
+fn heard(parts: &[Part], said: &str) -> Vec<Heard> {
     let wanted: Vec<&str> = parts
         .iter()
         .flat_map(|part| part.words.iter().map(String::as_str))
@@ -112,9 +137,24 @@ pub(super) fn judge(line: &str, said: &str) -> Judged {
         .map(matching_view)
         .filter(|word| !word.is_empty())
         .collect();
-    let mut alike = alike(&wanted, &said).into_iter();
+    compare(&wanted, &said)
+}
+
+/// The words of a line as they are compared, and what was understood in the place of each.
+pub(in crate::world) fn words(line: &str, said: &str) -> Vec<(String, Heard)> {
+    let parts = parts(line);
+    let heard = heard(&parts, said);
+    let words = parts.into_iter().flat_map(|part| part.words);
+    words.zip(heard).collect()
+}
+
+/// What came of every part of a line when this was understood.
+pub(in crate::world) fn judge(line: &str, said: &str) -> Judged {
+    let parts = parts(line);
+    let mut heard = heard(&parts, said).into_iter();
     let parts = parts.into_iter().map(|part| {
-        let words: Vec<f64> = alike.by_ref().take(part.words.len()).collect();
+        let words = heard.by_ref().take(part.words.len());
+        let words: Vec<f64> = words.map(|word| word.alike).collect();
         let good = words.iter().filter(|alike| **alike >= NEARLY).count();
         let outcome = if words.iter().all(|alike| *alike >= 1.0) {
             GymOutcome::Came
@@ -153,9 +193,9 @@ fn together(one: &str, two: [&str; 2]) -> Option<f64> {
     (alike >= TOGETHER && alone.into_iter().all(|alone| alone < alike)).then_some(alike)
 }
 
-/// How much alike every word of the line is to what was said in its place, from 0 to 1. Whatever was said besides, such as
-/// a word that was begun twice, takes nothing away.
-fn alike(wanted: &[&str], said: &[String]) -> Vec<f64> {
+/// Finds for every word of the line what was said in its place. Whatever was said besides, such as a word that was begun
+/// twice, takes nothing away.
+fn compare(wanted: &[&str], said: &[String]) -> Vec<Heard> {
     let (rows, columns) = (wanted.len(), said.len());
     let mut costs = vec![vec![0.0_f64; columns + 1]; rows + 1];
     let mut steps = vec![vec![Step::Extra; columns + 1]; rows + 1];
@@ -196,21 +236,26 @@ fn alike(wanted: &[&str], said: &[String]) -> Vec<f64> {
             (costs[row][column], steps[row][column]) = best;
         }
     }
-    let mut result = vec![0.0; rows];
+    let mut result = vec![Heard::NOTHING; rows];
+    let instead = |words: std::ops::Range<usize>, alike| Heard {
+        alike,
+        instead: Some(said[words].concat()),
+    };
     let (mut row, mut column) = (rows, columns);
     while row > 0 || column > 0 {
         match steps[row][column] {
             Step::Same(alike) => {
-                result[row - 1] = alike;
+                result[row - 1] = instead(column - 1..column, alike);
                 (row, column) = (row - 1, column - 1);
             }
             Step::Apart(alike) => {
-                result[row - 1] = alike;
+                result[row - 1] = instead(column - 2..column, alike);
                 (row, column) = (row - 1, column - 2);
             }
             Step::Joined(alike) => {
-                result[row - 1] = alike;
-                result[row - 2] = alike;
+                for word in &mut result[row - 2..row] {
+                    word.alike = alike;
+                }
                 (row, column) = (row - 2, column - 1);
             }
             Step::Missing => row -= 1,

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '../../components/localization/i18n'
+import { OwnName } from '../../components/localization/OwnName'
 import type { TakeLine } from '../../domain/conversation/answer-ways'
 import { hasGap, phrasesFor } from '../../domain/world/phrasebook'
 import { talkIn } from '../../domain/world/talk'
@@ -56,7 +57,7 @@ function Visit({ catalog, village, host, replies, onWrite }: { catalog: WorldCat
         <Glyph name="home" /><span>{back}</span>
       </button>
       <Portrait look={host.look} id={host.id} close scale={1} />
-      <strong className="visit-name" lang={language?.languageTag} dir={language?.direction ?? 'auto'}>{host.displayName}</strong>
+      <strong className="visit-name"><OwnName lang={language?.languageTag} dir={language?.direction ?? 'auto'}>{host.displayName}</OwnName></strong>
       <span className="visit-hearts"><Friendship npc={host} name={name} policy={catalog.behavioralShaping} /></span>
       {!host.free && <ThornsLeft village={village} npc={host} name={name} catalog={catalog} />}
       <span className="visit-hint">{over ? tr('Say goodbye when you go.') : goingOn(village, host, tr, inside)}</span>

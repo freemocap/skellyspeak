@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=../rust-schemas/behavioral-shaping.yaml
 schema_version: 1
-revision: behavioral-shaping-2026-12-29.1
-policy_id: open-book-town-v13
+revision: behavioral-shaping-2026-12-30.1
+policy_id: open-book-town-v14
 transparency:
   open_book: true
   no_deception: true
@@ -98,6 +98,11 @@ gym:
   coins_per_lift: 1
   # Lines rest like muscles do, and pay more after that [@kim_webb2022_spacing].
   coins_per_rested_lift: 2
+  # Coins in the purse of a round for each of its lines. Opening a covered word takes one out, and so does hearing a line of which
+  # some is covered. Once there are none left it goes on for nothing. For every lift that pays, a coin that is left is paid as well.
+  purse_per_line: 3
+  coins_per_opened_word: 1
+  coins_per_hearing: 1
   # How many days a line rests: one more step each time that so much of it came across in the middle of all its lifts.
   rest_days: [1, 2, 4, 8, 16]
   longer_rest_from_percent: 78
@@ -105,21 +110,37 @@ gym:
   same_rest_from_percent: 55
   # How much of a line has to come across for each of the three lamps. Whoever misses one short word of nine still gets all.
   lamps_from_percent: [25, 60, 90]
-  # From this score of a round on, and what it pays on top.
+  # From this score of a round on, and what it pays on top. Whoever opens every word has a high score as well, so a medal must not
+  # bring back what that took out of the purse.
   medals:
-    bronze: { from_percent: 25, coins: 3 }
-    silver: { from_percent: 70, coins: 6 }
-    gold: { from_percent: 90, coins: 10 }
+    bronze: { from_percent: 25, coins: 2 }
+    silver: { from_percent: 70, coins: 4 }
+    gold: { from_percent: 90, coins: 6 }
+  # How hard lines are is worked out for each learner, from 0 to 100, out of what they have said, heard, looked up and got right.
+  # How hard they should be follows the learner too, for each language and each station, and only from one round to the next.
+  challenge:
+    begins_at: { bar: 40, bag: 35, speed_bag: 30 }
+    # Where so much of a hundred comes off, it stays as it is [@kaernbach1991; @wilson_et_al2019].
+    comes_off_percent: 83
+    up: 6
+    down_at_most: 12
+    # So many times as far up, until something has led down for the first time.
+    faster_at_first: 2
+    # One line of so many is easier than that, and by so much.
+    one_easier_in: 6
+    easier_by: 25
   # Boxing at the bag: up to six lines stand on the numbers of the punches, which are jab, cross, left hook, right hook, left
   # uppercut and right uppercut. Combinations are called out, and the learner says what belongs to their numbers.
   bag:
-    combos: 8
-    # Those that are trained in boxing, the short ones first. A bout begins with easy ones and goes on to harder ones.
+    combos: 9
+    combos_to_choose: [9, 15, 24]
+    # Those that are trained in boxing, the short ones first. A bout begins with easy ones and goes on to harder ones. None has
+    # the same punch twice in a row: whatever is said twice in a row, a recognizer writes down once.
     calls:
       - '1 2'
-      - '1 1'
-      - '2 1'
-      - '1 1 2'
+      - '2 3'
+      - '3 2'
+      - '1 6'
       - '1 2 1'
       - '1 2 3'
       - '2 3 2'
@@ -133,7 +154,7 @@ gym:
       - '1 6 3 2'
       - '1 4 5 2'
       - '2 3 6 3'
-      - '1 1 2 3 2'
+      - '1 2 3 2 5'
       - '1 2 3 6 3'
       - '1 2 5 6 3'
       - '1 2 3 4 5 6'
@@ -149,7 +170,7 @@ gym:
     words: 10
     words_to_choose: [10, 20, 30]
     right_from_percent: 70
-    right_per_coin: 4
+    right_per_coin: 2
     coins_for_a_record: 5
 # Behind the counter of a café. Guests say what they would like, and the learner has to have understood it to bring it. What
 # they order gets longer from step to step, by itself and for each language, and shorter again when it was too much. It goes
@@ -176,6 +197,33 @@ cafe:
   coins_for_all_at_once: 3
   # Several guests at a time and a clock, for whoever has done it without. It pays less by the minute than calm shifts do.
   rush: { opens_after_shifts: 1, seconds: 90, at_once: 3, guests: 30, coins_per_guest: 1, coins_for_a_record: 5 }
+# The garden. Words that the learner has met grow there, one step each time that they are known: a seed, a sprout, leaves, a bud
+# and a flower. Those they have looked up in a talk come first. Beetles sit on them, and are freed by whoever knows the words:
+# with a slingshot when a word is called, or with a megaphone by calling it. Watering is the same without any beetles. What was
+# hard is there again tomorrow, and nothing ever withers.
+garden:
+  # So many words there are for a round, and so many new ones at most. In the night another one comes once those before it come
+  # off, so most people meet about half of them. Watering goes through all of them, and through new ones twice.
+  rounds:
+    slingshot: { words: 12, new: 8 }
+    megaphone: { words: 10, new: 6 }
+    watering: { words: 6, new: 4 }
+  # For how many days a word rests once it has come so far, from a seed to a flower [@kim_webb2022_spacing].
+  rest_days: [1, 2, 4, 8, 16]
+  # From so much of it on a word was right that is said aloud while watering.
+  right_from_percent: 60
+  # How hard it is at first in each game, from 0 to 100. From there on that follows the learner, as in the gym (`gym.challenge`).
+  begins_at: { slingshot: 35, megaphone: 30, watering: 35 }
+  coins:
+    grown: 1
+    # For picking a flower. The plant stays, and is a bud again.
+    flower: 5
+    # More beetles freed than in any round before. The first one has nothing to be better than.
+    record: 5
+    # For a word that is said right while watering, once in a round.
+    per_watered: 1
+    # So many freed beetles pay one coin.
+    freed_per_coin: { slingshot: 6, megaphone: 3 }
 # Pointing at something on the shelf always works and costs full price. The language price is for
 # whoever asks the shopkeeper for it in a talk and says that they will take it.
 shop_pricing:
@@ -188,6 +236,21 @@ growth:
   friendship_xp_per_understood_turn: 3
   # With five understood replies, a whole visit is worth one heart.
   friendship_xp_per_finished_visit: 10
+# How far a town reaches. What its people and its rank on SkellyNet give it, on the map and for its links, is multiplied by one
+# and by so many percent more for each of these. Nothing of it is ever taken away, and none of it looks at another town. So
+# whoever talks, builds or pays never loses land by it.
+town_range:
+  # For all patches of brambles that are gone besides those on the square, and less for a part of them.
+  cleared: 20
+  # As soon as one can go in there: the places with a game in them, and then the others that can stand on a lot.
+  places:
+    - { role: cafe, percent: 10 }
+    - { role: gym, percent: 10 }
+    - { role: garden, percent: 10 }
+    - { role: workshop, percent: 3 }
+    - { role: home, percent: 3 }
+  # For each step that a place was improved by, like an orchard in the garden, and for each bag that hangs in the gym.
+  improvement: 2
 near_miss:
   surface_when_within_percent: 35
 # Each message to a villager that got an answer draws once from this table. The draw is computed from

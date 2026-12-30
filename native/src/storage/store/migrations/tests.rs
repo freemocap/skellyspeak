@@ -1099,6 +1099,80 @@ fn the_sync_step_v95_begins_empty_and_rolls_back() {
 }
 
 #[test]
+fn the_garden_v96_begins_empty_keeps_every_bout_and_rolls_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = at(&dir.path().join("garden96"), 95);
+    // A bout in which each combination had its own card, and a round at the bar.
+    db.execute_batch(
+        r#"INSERT INTO drill_items(id,language_id,variety_id,explanation_language,explanation_variety_id,text,archived)
+             VALUES('own','spanish','spanish-mexico','english','english-united-states','la taza. el pan.',1);
+           INSERT INTO drill_sessions(id,language_id,ended_at,end_reason)
+             VALUES('boxed','spanish','2026-12-29T22:14:00.000Z','left'),('lifted','spanish','2026-12-29T22:20:00.000Z','left');
+           INSERT INTO gym_rounds(id,learner_id,language_id,session_id,lines_json,lifts_per_line,finished_at,score,lamps,medal,coins)
+             SELECT 'round',id,'spanish','lifted','[]',3,'2026-12-29T22:20:00.000Z',88,20,'silver',14 FROM learner;
+           INSERT INTO gym_bouts(id,learner_id,language_id,session_id,station,kind,items_json,combos,finished_at,score,coins)
+             SELECT 'bout',id,'spanish','boxed','bag','words','[{"item":"own","own":true}]',8,'2026-12-29T22:14:00.000Z',25,4 FROM learner;
+           INSERT INTO gym_combos(bout_id,nth,order_json,drill_item_id,own_card,recording_id,hits_json,score,coins)
+             VALUES('bout',0,'[0,1]','own',1,'a','[100,100]',100,2);"#,
+    )
+    .unwrap();
+    let kept = [
+        "learner",
+        "drill_items",
+        "gym_lines",
+        "gym_combos",
+        "cafe_shifts",
+        "currency_ledger",
+        "last_changes",
+    ];
+    let before = kept.map(|table| rows(&db, table));
+    // These two have more columns in the end, and are compared by those that they have now.
+    let wider = ["gym_rounds", "gym_bouts"].map(|table| {
+        let columns = "SELECT group_concat('quote('||name||')',',') FROM pragma_table_info(?1)";
+        let columns: String = db.query_row(columns, [table], |r| r.get(0)).unwrap();
+        format!("SELECT json_array({columns}) FROM {table}")
+    });
+    let told = |db: &Connection| {
+        let one = |sql: &String| db.query_row(sql, [], |r| r.get::<_, String>(0)).unwrap();
+        wider.each_ref().map(one)
+    };
+    let played = told(&db);
+    let refused = |_: &Connection| Err(AppError::new(ErrorCode::Storage, "injected"));
+    assert!(run_chain(&mut db, 95, 96, &STEPS[..51], refused).is_err());
+    assert_eq!(version(&db), 95);
+    assert_eq!(told(&db), played);
+    assert!(db.prepare("SELECT id FROM garden_plants").is_err());
+    assert!(db.prepare("SELECT purse FROM gym_rounds").is_err());
+
+    run_chain(&mut db, 95, 96, &STEPS[..51], v96_garden::validate).unwrap();
+    assert_eq!(version(&db), 96);
+    assert_eq!(kept.map(|table| rows(&db, table)), before);
+    assert_eq!(told(&db), played);
+    // There is no card for all of an old bout, nobody knows how hard it was to be, and nothing was in a purse.
+    for (sql, new) in [
+        (
+            "SELECT json_array(drill_item_id,own_card,challenge,chosen) FROM gym_bouts",
+            "[null,0,null,0]",
+        ),
+        (
+            "SELECT json_array(challenge,chosen,purse,purse_paid) FROM gym_rounds",
+            "[null,0,0,0]",
+        ),
+    ] {
+        let now: String = db.query_row(sql, [], |r| r.get(0)).unwrap();
+        assert_eq!(now, new);
+    }
+    for table in [
+        "garden_plants",
+        "garden_rounds",
+        "garden_finds",
+        "gym_peeks",
+    ] {
+        assert!(rows(&db, table).is_empty(), "{table}");
+    }
+}
+
+#[test]
 fn only_what_travels_counts_as_a_change() {
     let dir = tempfile::tempdir().unwrap();
     let store = Store::open(&dir.path().join("sync-triggers.sqlite3")).unwrap();

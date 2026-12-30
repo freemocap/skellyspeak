@@ -3,6 +3,7 @@ import { PracticeCredit } from '../../components/learning/PracticeCredit'
 import { ToolbarIcon } from '../../components/controls/ToolbarIcon'
 import { TakeMeasures } from '../../components/learning/TakeMeasures'
 import { WordPairs } from '../../components/learning/WordPairs'
+import { TargetPhrase } from '../../components/reading/TargetPhrase'
 import type { AudioInspection, DrillAttemptView } from '../../generated/contracts'
 import { facts, match } from './AttemptLog'
 
@@ -47,7 +48,7 @@ export function AttemptInspection({ attempt, audio, reference, rtl, onDelete, de
       </div>
       {recording.note && <p className="drill-inspection-note">{recording.note}</p>}
 
-      {comparison.reliability?.accepted === false ? <bdi>{attempt.transcript}</bdi> : <WordPairs words={words} rtl={rtl} />}
+      {comparison.reliability?.accepted === false ? <TargetPhrase text={attempt.transcript} addToDrill={false} /> : <WordPairs comparison={comparison} rtl={rtl} />}
       {comparison.scriptNote === 'mismatch' && <p role="note">{tr("The transcript uses another script. The score is the same.")}</p>}
 
       <TakeMeasures take={audio} reference={reference} words={counted} />

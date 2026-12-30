@@ -1,47 +1,42 @@
 import { expect, it } from 'vitest'
-import type { GymComboView, GymLandedView } from '../../../generated/contracts'
-import { run, stretches, type Fast, type Tools } from './speed'
+import { candidates, run, type Tools } from './speed'
 
 const all = new AbortController().signal
 function play(change: Partial<Tools> = {}) {
-  const log: string[] = [], scenes: Fast[] = []
-  let time = 0
+  const log: string[] = []
   const tools: Tools = {
-    show: scene => { scenes.push(scene) },
-    prepare: async items => ({ nth: 0, itemId: items.join('-'), text: '', words: [], ends: [] } satisfies GymComboView),
-    open: async combo => { log.push(`opens ${combo.itemId}`) }, said: async () => { time += 600; return true }, close: async () => { log.push('closes'); return { recordingId: 'take', text: '' } },
-    land: async (combo, _, seconds) => { log.push(`lands after ${seconds}`); return { heard: true, transcript: '', hits: combo.itemId.split('-').map((_, nth) => ({ item: nth, score: nth === 1 ? 0 : 100, words: [] })), score: 50, coins: 2 } satisfies GymLandedView },
-    tap: power => { log.push(`tap ${power}`) }, tick: count => { log.push(`${count}`) }, pay: coins => { log.push(`pays ${coins}`) }, now: () => time, wait: async (_, signal) => signal.throwIfAborted(), ...change,
+    count: left => { if (left === null) log.push('begins') }, tick: count => { log.push(`${count}`) }, open: async () => { log.push('opens') }, comes: place => { log.push(`comes ${place}`) },
+    said: async () => true, close: async () => { log.push('closes') }, tap: () => { log.push('tap') }, miss: () => { log.push('miss') }, wait: async (_, signal) => signal.throwIfAborted(), ...change,
   }
-  return { tools, log, scenes }
+  return { tools, log }
 }
 
-it('counts down, shows one word after the other as each is said, and lands what came across', async () => {
-  const { tools, log, scenes } = play()
-  await run(['uno', 'dos', 'tres'], tools, all)
-  expect(log).toEqual(['3', '2', '1', 'opens 0-1-2', 'tap 0.7', 'tap 0.7', 'tap 0.7', 'closes', 'lands after 1.8', 'tap 1', 'tap 1', 'pays 2'])
-  expect(scenes.filter(({ turn }) => turn === 'learner').map(({ at }) => at)).toEqual([0, 1, 2])
-  expect(scenes.at(-1)).toMatchObject({ turn: 'lands', hits: [{ score: 100 }, { score: 0 }, { score: 100 }] })
+it('counts down with the microphone going on, and brings one word after the other as each is said', async () => {
+  const { tools, log } = play()
+  await run(3, tools, all)
+  expect(log).toEqual(['opens', '3', '2', '1', 'begins', 'comes 0', 'tap', 'comes 1', 'tap', 'comes 2', 'tap', 'comes 3', 'closes'])
 })
 
-it('goes on without a voice, which hits nothing and takes no time', async () => {
+it('goes on without a voice, which hits nothing', async () => {
   const { tools, log } = play({ said: async () => false })
-  await run(['uno', 'dos'], tools, all)
-  expect(log.filter(entry => entry === 'tap 0.7')).toEqual([])
-  expect(log).toContain('lands after 0.5')
-})
-
-it('takes no more in one go than fits on a card', () => {
-  expect(stretches(Array.from({ length: 23 }, () => 'sí')).map(part => part.length)).toEqual([10, 10, 3])
-  const long = stretches(Array.from({ length: 9 }, () => 'x'.repeat(90)))
-  expect(long.map(part => part.length)).toEqual([4, 4, 1])
-  expect(long.flat()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8])
-  expect(stretches([])).toEqual([])
+  await run(2, tools, all)
+  expect(log.filter(entry => entry === 'tap')).toEqual([])
+  expect(log.at(-1)).toBe('closes')
 })
 
 it('stops where it is when somebody leaves', async () => {
   const gone = new AbortController()
   const { tools, log } = play({ said: async () => { gone.abort(); return true } })
-  await expect(run(['uno', 'dos'], tools, gone.signal)).rejects.toThrow()
+  await expect(run(2, tools, gone.signal)).rejects.toThrow()
   expect(log).not.toContain('closes')
+})
+
+it('knows which words something can have been', () => {
+  const ups = [{ place: 0, from: 1 }, { place: 1, from: 2.4 }, { place: 2, from: 3.9 }]
+  expect(candidates(ups, 1.2, 10)).toEqual([0, 1])
+  // One can begin a little before one can tell.
+  expect(candidates(ups, 2.2, 10)).toEqual([1, 0, 2])
+  expect(candidates(ups, 9, 3)).toEqual([2, 1])
+  expect(candidates(ups, 0.1, 10)).toEqual([0, 1])
+  expect(candidates([], 1, 10)).toEqual([])
 })

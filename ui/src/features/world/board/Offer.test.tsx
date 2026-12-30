@@ -7,7 +7,7 @@ import { Offer, RankOffer } from './Offer'
 
 const HUB: NetNode = {
   villageId: 'one', placeId: 'one', name: 'Mérida', lat: 21, lon: -89.6, languageId: 'spanish', varietyId: '', peopleK: 921, rank: 1, upgradeCost: 60, feederCount: 0, synergyPct: 0,
-  radiusKm: 180, maxLinkKm: 520, clusterId: '', hops: 0, reachKm: 180, next: { rank: 2, maxLinkKm: 806, reachKm: 243, links: [], uncovers: 0 },
+  radiusKm: 180, maxLinkKm: 520, clusterId: '', hops: 0, reachKm: 180, range: null, next: { rank: 2, maxLinkKm: 806, reachKm: 243, links: [], uncovers: 0 },
 }
 const next = (gain: Partial<NonNullable<NetNode['next']>>, more: Partial<NetNode> = {}): NetNode => ({ ...HUB, ...more, next: { ...HUB.next!, ...gain } })
 
@@ -23,6 +23,8 @@ it('names what a rank brings, and leaves out what it does not bring', () => {
   expect(gains(next({ links: ['Belize City'], uncovers: 1 }))).toEqual(['Links reach 806 km: Belize City', 'Frees 63 km more land, 1 new place'])
   expect(gains(next({ links: ['Puebla', 'Oaxaca Valley', 'Veracruz', 'Tuxtla Gutiérrez', 'Belize City'], uncovers: 12 })))
     .toEqual(['Links reach 806 km: Puebla, Oaxaca Valley, Veracruz, +2', 'Frees 63 km more land, 12 new places'])
+  // Its links are as long as they can get.
+  expect(gains(next({}, { maxLinkKm: 806 }))).toEqual(['Frees 63 km more land'])
   // The brambles have this one back, and hold all of its land until somebody there is understood again.
   expect(gains(next({ reachKm: 0 }, { reachKm: 0 }))).toEqual(['Links reach 806 km'])
 })

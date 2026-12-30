@@ -1,0 +1,78 @@
+/* The garden (features/world/garden). It is a room like the gym's (gym.css), and this is only what is its own. */
+.garden-ground { position: absolute; inset: 0; touch-action: manipulation; }
+.garden[data-phase='night'][data-game='slingshot'] .garden-ground { cursor: crosshair; }
+.garden[data-phase='water'] .garden-ground { cursor: pointer; }
+.gym-room:has(> .gym-board > .garden-hall) > .garden-ground { grid-column: 1; grid-row: 1; position: relative; }
+.garden .gym-room:has(> .gym-board > .garden-hall) > .gym-stage { grid-column: 1; grid-row: 1; }
+
+/* What a beetle carries. The picture moves it along by its transform, so nothing here may. */
+.bug-sign { position: absolute; z-index: var(--z-raised); inset: 0 auto auto 0; display: grid; justify-items: stretch; width: max-content; max-width: 168px; will-change: transform; }
+.bug-sign-key { display: flex; align-items: center; justify-content: center; gap: var(--space-3); min-width: 0; min-height: 34px; padding: var(--space-1) var(--space-4); border: 0; border-radius: 0; color: var(--world-ink); background: var(--world-paper-lit); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-edge); font: var(--weight-semibold) var(--type-body)/var(--leading-tight) var(--font-sans); text-align: start; text-wrap: balance; cursor: pointer; touch-action: manipulation; }
+/* Whether somebody has said it or it came with the language, it is written alike. */
+.bug-sign-key > span { display: inline-block; }
+.bug-sign-key > span::first-letter { text-transform: uppercase; }
+.garden[data-game='slingshot'] .bug-sign-key { cursor: crosshair; }
+/* He looks for another stone, after one that went astray. */
+.garden[data-reloads] .bug-sign-key { opacity: 0.55; cursor: wait; }
+.bug-sign-key:hover { background: var(--world-gold-lit); }
+.bug-sign[data-kind='gold'] > .bug-sign-key { background: var(--world-gold); color: var(--world-gold-ink); }
+/* It is the one that is called, for whoever has looked for it long enough. */
+.bug-sign[data-given] > .bug-sign-key { animation: bug-given var(--dur-blink) steps(2) infinite; }
+@keyframes bug-given { from { background: var(--world-gold); } to { background: var(--world-paper-lit); } }
+.bug-sign-name { padding: 0 var(--space-3); color: var(--world-paper-lit); background: var(--world-ink); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-edge); text-align: center; }
+.bug-sign-name .answer-text { font-size: calc(var(--type-body) * 1.1 * var(--reading-scale) * var(--script-scale)); }
+
+/* How far the night has gone. */
+.garden-night { position: relative; flex: 0 1 180px; min-width: 56px; height: 10px; background: var(--world-paper-worn); box-shadow: inset 0 0 0 1px var(--world-wood-worn); }
+.garden-night > span { display: block; height: 100%; background: var(--world-wood); }
+.garden-night > i { position: absolute; inset-block: 50% auto; translate: -50% -50%; }
+.garden-night > i:dir(rtl) { translate: 50% -50%; }
+.garden-night[data-king] > span { background: var(--world-heart); }
+.garden-freed { display: inline-flex; align-items: center; gap: var(--space-3); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+/* So many in a row, where the last one was. */
+.garden-row { position: absolute; z-index: var(--z-raised); inset: var(--space-7) auto auto 50%; translate: -50% 0; padding: var(--space-1) var(--space-6); color: var(--world-gold-ink); background: var(--world-gold); box-shadow: 0 0 0 var(--world-pixel) var(--world-edge); font-weight: var(--weight-bold); pointer-events: none; animation: ring-stamped var(--dur-stamp) var(--ease-out) both; }
+/* A small scene in the morning. A press anywhere ends it. */
+.garden-scene { position: absolute; z-index: var(--z-popover); inset: 0; display: grid; place-items: end; padding: var(--space-8); }
+.garden-paused { position: absolute; z-index: var(--z-popover); inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--space-6); background: color-mix(in srgb, var(--world-edge) 45%, transparent); }
+
+/* Under the picture: the word that is called, or what was said last. */
+.garden-call { position: relative; z-index: var(--z-raised); gap: var(--space-5); padding: var(--space-4) var(--space-7); box-shadow: 0 calc(-1 * var(--world-pixel)) var(--world-wood), 0 calc(-2 * var(--world-pixel)) var(--world-edge); }
+.garden-call > .world-button { flex: none; }
+.garden-again[data-speaking] { background: var(--world-gold); color: var(--world-gold-ink); }
+.garden-called { flex: 1 1 0; display: flex; align-items: center; min-width: 0; min-height: 40px; overflow-x: clip; }
+.garden-called > .line-word[data-covered] { width: min(150px, 100%); height: 22px; background: repeating-linear-gradient(135deg, var(--world-cover-worn) 0 4px, var(--world-cover) 4px 8px); box-shadow: 0 0 0 1px var(--world-cover-edge); }
+.garden-called .answer-text { font-size: calc(var(--type-display) * var(--reading-scale) * var(--script-scale)); }
+.garden-shouted { flex: none; display: flex; gap: var(--space-4); min-height: 34px; margin: 0; padding: var(--space-3) var(--space-6) 0; overflow-x: clip; list-style: none; }
+.garden-shouted > li { flex: none; display: flex; align-items: center; min-width: 44px; padding: 0 var(--space-4); border-block-end: calc(var(--world-pixel) * 2) solid var(--world-paper-worn); background: var(--world-paper-lit); font-size: var(--type-ui); animation: speed-comes var(--dur-fast) var(--ease-out); }
+.garden-hearing { animation: bug-given var(--dur-blink) steps(2) infinite; }
+
+.garden-stock { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-self: stretch; gap: var(--space-5); margin: 0; text-align: center; }
+.garden-stock > span { display: grid; justify-items: center; align-content: start; }
+.garden-stock b { display: inline-flex; align-items: center; gap: var(--space-3); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+.garden-stock small { color: var(--world-ink-soft); font-size: var(--type-ui); line-height: var(--leading-tight); }
+/* It lies over the keys, and nothing under it moves. */
+.garden-hall { position: relative; }
+.garden-plant { position: absolute; z-index: var(--z-popover); inset: var(--space-5) var(--space-5) auto; box-shadow: 0 0 0 var(--world-pixel) var(--world-edge), 0 var(--space-3) var(--space-8) color-mix(in srgb, var(--world-edge) 45%, transparent); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2) var(--space-5); justify-self: stretch; padding: var(--space-4) var(--space-5); background: var(--world-paper-lit); text-align: start; }
+.garden-plant > :nth-last-child(2):first-child { grid-column: 1 / 3; }
+.garden-plant > footer { grid-column: 1 / 3; display: flex; align-items: center; gap: var(--space-5); }
+.garden-plant > footer > small { flex: 1; color: var(--world-ink-soft); font-size: var(--type-ui); }
+/* Which one it is, in the picture. */
+.garden-mark { position: absolute; width: 34px; height: 34px; translate: -50% -50%; border: calc(var(--world-pixel) * 2) dashed var(--world-gold); pointer-events: none; animation: ring-called var(--dur-slow) var(--ease-out); }
+/* From a seed to a flower. */
+.garden-steps { flex: none; display: inline-flex; gap: var(--space-1); }
+.garden-steps > i { width: 9px; height: 9px; background: var(--world-paper-worn); box-shadow: inset 0 0 0 1px var(--world-wood-worn); }
+.garden-steps > i[data-on] { background: var(--world-leaf); }
+.garden-steps[data-grew] > i[data-on]:nth-last-child(1 of [data-on]) { background: var(--world-gold); animation: bug-given var(--dur-blink) steps(2) 4; }
+:where(:root[data-motion='reduced']) :is(.garden-row, .bug-sign[data-given] > .bug-sign-key, .garden-steps > i, .garden-hearing, .garden-shouted > li) { animation: none; }
+
+@container world (max-width: 700px) {
+  /* The night tells by itself where one is. */
+  .garden[data-phase='night'] .gym-head > .world-heading { display: none; }
+  .bug-sign { max-width: 118px; }
+  .bug-sign-key { min-height: 32px; padding: var(--space-1) var(--space-3); font-size: var(--type-ui); }
+  .garden-call { gap: var(--space-3); padding: var(--space-2) var(--space-4); }
+  .garden-call > .world-button { padding-inline: var(--space-4); }
+  /* The word that is called needs the room more than the names of the keys around it. */
+  .garden-call > .gym-speed, .garden-again > span, .garden-call .help-switches > button > span { display: none; }
+  .garden-stock { gap: var(--space-3); }
+}

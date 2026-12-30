@@ -25,6 +25,8 @@ The list beside **Languages** has every language of the map. Each has a page. It
 
 In a place where people speak a language that the app does not support yet, they talk with you in a near or related one: Urdu in Iran, Turkish in Azerbaijan. A note in the corner says so.
 
+A cup, a barbell or a watering can under a town of yours says that there is a café, a gym or a garden you can go into. The switch under **Layers** that shows the same signs turns them off.
+
 Point at a place, or press it, to see its name. A star is the capital of a nation. Every place is a real one, down to the villages and the research stations of Antarctica, and a city that the whole world knows by one building has that building, on the map and inside.
 
 Three keys at the top of the language list choose which ones the globe shows: **Mine**, **Supported** or **All**. The folded map beside the zoom keys lays the whole world flat. The table next to it has a row for the world and one for each language: how much of its land is clear of brambles today, and how much will be left in 30 days if you talk with nobody. Press a row, or a spot on the map, to see one language alone. The line under the map goes from 30 days ago to 30 days from now, and wherever you point at it, the map shows that day. Press twice on the map to go there on the globe.
@@ -40,6 +42,8 @@ The guide of the village comes to meet you. Press **Talk**. What they say first 
 Once the café is open, people from other places sit at its tables. Walk up to one and press **Talk** to have a chat about where they are from.
 
 Every reply that somebody understands makes some of the brambles let go. Once a place is free, a ring of light around it shows what else is near. A ring in which nobody has talked for a while loses its outermost place. How fast that happens, or whether it does at all, is set under **How the village works**, the book on the map, which lists every other rule and number too.
+
+How far a town reaches grows with what you do there: with every patch of brambles that is gone, with a café, a gym or a garden, and with every improvement. **Range** on its card opens into the list. Each of them frees more land around the town, and makes its links on SkellyNet longer.
 
 For a conversation about anything else, open **Chat** in the top bar. Let the partner begin, choose a topic, or write your own first message.
 

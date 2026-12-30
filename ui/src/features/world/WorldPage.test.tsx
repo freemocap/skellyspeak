@@ -491,7 +491,7 @@ describe('the gym', () => {
     native = answerNative((command, args) => command === 'get_snapshot' ? { languages: bundledLanguages } : gym.answer(command, args) ?? stand.answer(command, args))
     await until(() => press('Enter Gym', village('Oaxaca Valley')))
     const room = await until(() => screen.getByRole('dialog', { name: 'Gym' }))
-    await until(() => expect(within(room).getByRole('button', { name: 'Lift 4 lines' })).toBeEnabled())
+    await until(() => expect(within(room).getByRole('button', { name: 'Begin' })).toBeEnabled())
     expect(native.asked('get_gym')).toEqual([{ villageId: 'village-1' }])
     // Nothing of the village behind it can be reached with the keyboard meanwhile.
     expect(village('Oaxaca Valley')).toHaveAttribute('inert')

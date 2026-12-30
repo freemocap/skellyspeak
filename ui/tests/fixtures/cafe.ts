@@ -37,14 +37,14 @@ export function createCafeStandIn(world: WorldStandIn, { step = 1, hears = back 
     const begins = before.trim() === '' || /[.!?…。！？।۔]\s*[¿¡]?$/u.test(before)
     return { text: way.replace('{order}', begins ? back.charAt(0).toLocaleUpperCase() + back.slice(1) : back), back, wants }
   }
-  const start = ({ villageId, rush }: StartCafeShiftInput): CafeShiftView => {
-    const village = villageOf(villageId), at = rush ? Math.max(1, now - 1) : now, id = `shift-${++begun}`
+  const start = ({ villageId, rush, step: chosen }: StartCafeShiftInput): CafeShiftView => {
+    const village = villageOf(villageId), own = chosen ?? now, at = rush ? Math.max(1, own - 1) : own, id = `shift-${++begun}`
     const people = world.snapshot.villages.filter(({ languageId }) => languageId === village.languageId).flatMap(({ npcs, name }) => npcs.filter(npc => !npc.guest).map(npc => ({ npc, town: name })))
     const guests = Array.from({ length: rush ? policy.rush.guests : policy.guests_per_shift }, (_, nth): CafeGuestView => {
       const { npc, town } = people[(nth * 3 + 1) % people.length]
       return { nth, who: { npcId: npc.id, name: npc.displayName, romanizedName: npc.romanizedName, look: npc.look, town, voice: 'coral' }, itemId: rush ? null : `${id}-${nth}`, ...orderOf(villageId, at, nth) }
     })
-    shift = { view: { id, sessionId: 'session', varietyId: village.varietyId, seconds: rush ? policy.rush.seconds : null, atOnce: rush ? policy.rush.at_once : 1, menu: menu(villageId, now), guests }, villageId, rush, at: now, misses: new Map(), coins: new Map(), tips: new Set(), result: null }
+    shift = { view: { id, sessionId: 'session', varietyId: village.varietyId, seconds: rush ? policy.rush.seconds : null, atOnce: rush ? policy.rush.at_once : 1, menu: menu(villageId, own), guests }, villageId, rush, at: own, misses: new Map(), coins: new Map(), tips: new Set(), result: null }
     return shift.view
   }
   const serve = (input: ServeCafeGuestInput): CafeServedView => {
@@ -87,8 +87,8 @@ export function createCafeStandIn(world: WorldStandIn, { step = 1, hears = back 
         case 'serve_cafe_guest': return serve(input)
         case 'say_cafe_order': return say(input)
         case 'finish_cafe_shift': return finish()
-        // Only what is read aloud for the café. Everything else is asked of whoever stands in for that.
-        case 'begin_reading': { const wish = input as ReadingInput; if (wish.aid !== 'speech' || !shift) return undefined; const id = `cafe-voice-${++reading}`; asked.set(id, wish); return id }
+        // Only what is read aloud: guests, and what things on the menu are called. Everything else is asked of whoever stands in for that.
+        case 'begin_reading': { const wish = input as ReadingInput; if (wish.aid !== 'speech') return undefined; const id = `cafe-voice-${++reading}`; asked.set(id, wish); return id }
         case 'run_reading': {
           const wish = asked.get((args as { id: string }).id)
           if (!wish) return undefined

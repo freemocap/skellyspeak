@@ -21,6 +21,7 @@ import {
   type ToggleBoardVoteResult,
 } from '../../../state/world/board'
 import { Glyph } from '../PixelArt'
+import { gameSign, isGame, placeNames } from '../town-range'
 import { BoardComposer } from './BoardComposer'
 import { NeighborAvatar } from './NeighborMiniCard'
 
@@ -469,8 +470,8 @@ export function BoardThread({
         <div className="board-meta">
           {thread.isNew && <span className="board-new-pill">{tr('New')}</span>}
           {thread.contextLabel ? (
-            <span className="board-context-chip" data-kind={thread.contextKind || 'local'} dir="auto">
-              {thread.contextLabel}
+            <span className="board-context-chip" data-kind={thread.contextKind || 'local'} title={isGame(thread.contextKind) ? placeNames(tr)[thread.contextKind] : undefined} dir="auto">
+              {isGame(thread.contextKind) && <Glyph name={gameSign(thread.contextKind)} scale={1} />}{thread.contextLabel}
             </span>
           ) : thread.topicTag ? (
             <span className="board-tag" dir="auto">{thread.topicTag}</span>

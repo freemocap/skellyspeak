@@ -116,20 +116,31 @@ fn decode(value: &str) -> Result<Vec<f32>, String> {
         .map(|sample| f32::from_le_bytes(*sample))
         .collect())
 }
-/// Sound out of a file in the place of a microphone, so that whatever begins with somebody speaking can be tried in the real app
-/// with nobody in front of it. It is heard once each time that the microphone goes on, and after that it is quiet.
-fn from_file(path: std::ffi::OsString) -> Result<Capture, String> {
+/// What is said in a sound file, and how many samples of it make a second.
+fn said_in(path: &std::path::Path) -> Result<(u32, Vec<f32>), String> {
     let mut reader = hound::WavReader::open(path).map_err(|_| failure())?;
     let rate = reader.spec().sample_rate;
     let samples = reader.samples::<i16>();
-    let samples: Vec<f32> = samples
-        .map(|sample| sample.map(|sample| f32::from(sample) / 32768.0))
-        .collect::<hound::Result<_>>()
-        .map_err(|_| failure())?;
+    let samples = samples.map(|sample| sample.map(|sample| f32::from(sample) / 32768.0));
+    Ok((
+        rate,
+        samples
+            .collect::<hound::Result<_>>()
+            .map_err(|_| failure())?,
+    ))
+}
+/// Sound out of a file in the place of a microphone, so that whatever begins with somebody speaking can be tried in the real app
+/// with nobody in front of it. It is heard once each time that the microphone goes on, and after that it is quiet until there
+/// is another file beside it whose name ends in `.next`: that one is said then and there, and is gone. So somebody can answer
+/// to what comes up while the microphone stays on.
+fn from_file(path: std::ffi::OsString) -> Result<Capture, String> {
+    let (rate, samples) = said_in(path.as_ref())?;
+    let mut next = path;
+    next.push(".next");
     Ok(audio::replay_capture(rate, move |buffers, stop| {
         let block = rate as usize / 50;
         let quiet = vec![0.0; block];
-        let mut said = samples.chunks(block);
+        let mut said: std::collections::VecDeque<f32> = samples.into();
         let epoch = Instant::now();
         for nth in 1.. {
             let due = Duration::from_millis(20) * nth;
@@ -139,7 +150,15 @@ fn from_file(path: std::ffi::OsString) -> Result<Capture, String> {
             {
                 break;
             }
-            audio::push(&buffers, said.next().unwrap_or(&quiet), rate as usize * 120);
+            if said.is_empty()
+                && let Ok((_, more)) = said_in(next.as_ref())
+                && std::fs::remove_file(&next).is_ok()
+            {
+                said.extend(more);
+            }
+            let now: Vec<f32> = said.drain(..block.min(said.len())).collect();
+            let heard = if now.is_empty() { &quiet } else { &now };
+            audio::push(&buffers, heard, rate as usize * 120);
         }
     }))
 }

@@ -13,8 +13,8 @@ retains its separate package and lockfile.
 `npm run check:fast` runs inexpensive source validation before full tests or builds.
 Root `npm test` runs it automatically; CI's `fast-validation` job runs the same
 command before its expensive jobs. It includes Rust formatting, real localization
-catalog/source checks and unused-key auditing, diagnostic policy, styles, tooling
-types and regression tests. Independent failures are collected into one failing
+catalog/source checks and unused-key auditing, diagnostic policy, styles, thin rows,
+words that open, tooling types and regression tests. Independent failures are collected into one failing
 summary. `npm run check:fast:test` runs the orchestration regressions alone.
 The localization command-line tools accept `--root <directory>` so tests can
 validate disposable source trees without changing the checkout's dictionaries.

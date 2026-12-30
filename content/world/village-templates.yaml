@@ -105,7 +105,7 @@ location_archetypes:
     thorns: 3
     tiers:
       - tier: 1
-        name: Vegetable beds
+        name: Small garden
         upgrade_cost: 0
       - tier: 2
         name: Orchard

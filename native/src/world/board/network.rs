@@ -6,6 +6,7 @@ use super::upgrades::{self, cable_spec, heartbeat_upgrade_cost, node_upgrade_cos
 use super::{gains, translators};
 use crate::configuration::Registry;
 use crate::model::Result;
+use crate::world::range::TownRange;
 use rusqlite::{Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -37,6 +38,8 @@ pub struct SkellyNetNodeView {
     pub hops: Option<u32>,
     /// How far the brambles are held back around this town on the map now, in kilometers.
     pub reach_km: u32,
+    /// By how much both of these are more than by its people and its rank alone, and what that is made of.
+    pub range: Option<TownRange>,
     /// What the next rank brings. `None` at rank 4.
     pub next: Option<SkellyNetRankGain>,
 }
@@ -137,6 +140,11 @@ pub fn base_link_km(people_k: Option<u32>) -> f64 {
     let p = f64::from(people_k.unwrap_or(0));
     (150.0 + 95.0 * (1.0 + p / 20.0).ln()).clamp(150.0, 720.0)
 }
+
+/// The farthest that a town holds ground, and that a link goes: what the largest city has with the highest rank and every town
+/// that can feed it. Whatever is built in a town gets it there sooner and no farther. Beyond that there are cables.
+pub const MOST_RADIUS_KM: f64 = 310.0 * 2.2 * 1.5;
+pub const MOST_LINK_KM: f64 = 720.0 * 3.0 * 1.5;
 
 pub fn rank_radius_mult(rank: u32) -> f64 {
     match rank {
@@ -312,8 +320,8 @@ fn connect(db: &Connection, learner: &str, towns: &Towns) -> Result<SkellyNetSna
             } else {
                 "border"
             };
-            let (rad_a, rad_b) = (towns.size(i).radius, towns.size(j).radius);
-            let feeder = same_lang && (rad_a > rad_b * 1.15 || rad_b > rad_a * 1.15);
+            let (one, other) = (towns.size(i).weight, towns.size(j).weight);
+            let feeder = same_lang && (one > other * 1.15 || other > one * 1.15);
             edges.push(SkellyNetEdgeView {
                 id: format!("{}:{}:{}", kind, pair.0, pair.1),
                 village_a: a.village_id.clone(),
@@ -521,6 +529,7 @@ fn connect(db: &Connection, learner: &str, towns: &Towns) -> Result<SkellyNetSna
                 cluster_id: clusters[comp_of[i]].id.clone(),
                 hops: hops[i],
                 reach_km: 0,
+                range: None,
                 next: None,
             }
         })

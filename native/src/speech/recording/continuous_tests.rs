@@ -1,5 +1,31 @@
 use super::*;
 use std::io::{Read, Write};
+/// Reads a whole request, and says how long what is in it was.
+pub(super) fn received(socket: &mut std::net::TcpStream) -> usize {
+    socket.set_nonblocking(false).unwrap();
+    socket
+        .set_read_timeout(Some(std::time::Duration::from_secs(5)))
+        .unwrap();
+    let mut bytes = vec![];
+    loop {
+        let mut buffer = [0; 4096];
+        let n = socket.read(&mut buffer).unwrap();
+        assert!(n > 0);
+        bytes.extend_from_slice(&buffer[..n]);
+        if let Some(end) = bytes.windows(4).position(|s| s == b"\r\n\r\n") {
+            let headers = String::from_utf8_lossy(&bytes[..end]).to_lowercase();
+            let size: usize = headers
+                .lines()
+                .find_map(|s| s.strip_prefix("content-length: "))
+                .unwrap()
+                .parse()
+                .unwrap();
+            if bytes.len() >= end + 4 + size {
+                return size;
+            }
+        }
+    }
+}
 fn server(
     count: usize,
 ) -> (
@@ -34,29 +60,7 @@ fn server(
                 );
                 std::thread::sleep(std::time::Duration::from_millis(10));
             };
-            socket.set_nonblocking(false).unwrap();
-            socket
-                .set_read_timeout(Some(std::time::Duration::from_secs(5)))
-                .unwrap();
-            let mut bytes = vec![];
-            loop {
-                let mut buffer = [0; 4096];
-                let n = socket.read(&mut buffer).unwrap();
-                assert!(n > 0);
-                bytes.extend_from_slice(&buffer[..n]);
-                if let Some(end) = bytes.windows(4).position(|s| s == b"\r\n\r\n") {
-                    let headers = String::from_utf8_lossy(&bytes[..end]).to_lowercase();
-                    let size: usize = headers
-                        .lines()
-                        .find_map(|s| s.strip_prefix("content-length: "))
-                        .unwrap()
-                        .parse()
-                        .unwrap();
-                    if bytes.len() >= end + 4 + size {
-                        break;
-                    }
-                }
-            }
+            received(&mut socket);
             let waiting = Instant::now();
             while !response_gate.load(Ordering::SeqCst) {
                 assert!(waiting.elapsed().as_secs() < 10);
@@ -69,7 +73,7 @@ fn server(
     });
     (base, thread, gate, move || start.send(()).unwrap())
 }
-fn fixture(
+pub(super) fn fixture(
     pcm: Vec<f32>,
     url: &str,
 ) -> (tempfile::TempDir, Arc<Application>, Arc<Session>, String) {

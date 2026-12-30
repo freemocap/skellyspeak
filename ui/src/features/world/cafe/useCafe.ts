@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { voiceSpeed } from '../../../domain/language/voice-speed'
 import type { CafeGuestView, CafeItem, CafeResultView, CafeSaidView, CafeShiftView, CafeView, ReadingResult, VillageView } from '../../../generated/contracts'
-import { replaySelectionAudio, speakSelection } from '../../../platform/audio/reading-speech'
+import { replaySelectionAudio } from '../../../platform/audio/reading-speech'
 import { microphoneHeld } from '../../../platform/audio/speech'
 import { playEffect } from '../../../platform/audio/world/world-sound'
 import { noteFault, reportFault } from '../../../platform/diagnostics/faults'
@@ -10,13 +10,17 @@ import { enterDrillVisit } from '../../../platform/ipc/drill'
 import { readSelection } from '../../../platform/ipc/reading'
 import { useSettingsStore } from '../../../state/settings/settings'
 import { useWorldStore } from '../../../state/world/world'
-import { gone, left, under, useInsist, wait } from '../going'
+import { BACK_MS, ended, gone, left, orGone, under, useInsist, wait, type Presence } from '../going'
 import type { useTakes } from '../gym/useTakes'
 import { NOBODY, openCounter, type Counter, type Scene, type Tools } from './counter'
+import { createGameClock } from './game-clock'
 import type { CafeStage } from './stage'
+import { kept, whose } from './tray'
 
 /** What somebody sees of the café: the menu before a shift, the shift itself, or what came of it. */
 export type Phase = 'door' | 'getting' | 'open' | 'paying' | 'over'
+/** What somebody has ordered in a shift, and how often they were brought something else. */
+export interface Ordered { guest: CafeGuestView; misses: number; served: boolean }
 /** Somebody says an order back, and what came of it. */
 export interface Saying { nth: number; heard: CafeSaidView | null }
 
@@ -35,13 +39,16 @@ const items = (tray: readonly string[]): CafeItem[] => {
 
 /** Runs shifts behind the counter of a village's café: has guests come and speak, takes what they are brought to the core,
  * and ends the shift. Leaving at any time ends it as well, and whoever was served by then has paid. */
-export function useCafe({ village, active, stage, takes, words, onPaid }: {
+export function useCafe({ village, active, present, stage, takes, words, step, onPaid }: {
   village: VillageView
   active: boolean
+  present: Presence
   stage: RefObject<CafeStage | null>
   takes: ReturnType<typeof useTakes>
   /** What guests say is there to read. */
   words: boolean
+  /** How long their orders are, from the first step on, or null for whatever suits the learner. */
+  step: number | null
   /** Somebody at this place has paid so much. */
   onPaid: (coins: number, seat: number) => void
 }) {
@@ -54,6 +61,8 @@ export function useCafe({ village, active, stage, takes, words, onPaid }: {
   const [tray, setTray] = useState<readonly string[]>([])
   const [result, setResult] = useState<CafeResultView | null>(null)
   const [saying, setSaying] = useState<Saying | null>(null)
+  /** Everybody who was brought something in this shift. */
+  const [ordered, setOrdered] = useState<readonly Ordered[]>([])
   /** Who has given a tip already. */
   const [tipped, setTipped] = useState<ReadonlySet<number>>(new Set())
   /** Why a voice could not be heard. What guests say can be read then, and the shift goes on. */
@@ -61,9 +70,12 @@ export function useCafe({ village, active, stage, takes, words, onPaid }: {
 
   const run = useRef<AbortController | null>(null)
   const counter = useRef<Counter | null>(null)
+  const [clock] = useState(createGameClock)
   const voices = useRef(new Map<number, Promise<ReadingResult | null>>())
-  const latest = useRef({ settings, onPaid, takes, words, tray, scene, shift, mute })
-  latest.current = { settings, onPaid, takes, words, tray, scene, shift, mute }
+  /** Ends a shift that the core has ended already. */
+  const early = useRef<() => void>(() => {})
+  const latest = useRef({ settings, onPaid, takes, words, tray, scene, shift, mute, saying })
+  latest.current = { settings, onPaid, takes, words, tray, scene, shift, mute, saying }
   const explanation = settings?.native_language ?? 'english', explanationVariety = settings?.native_variety ?? null
   const session = () => {
     const { snapshot } = useWorldStore.getState()
@@ -101,8 +113,8 @@ export function useCafe({ village, active, stage, takes, words, onPaid }: {
   const say = useCallback(async (guest: CafeGuestView, signal: AbortSignal) => {
     const shiftSignal = run.current?.signal ?? signal
     try {
-      const voice = await voiceOf(guest, shiftSignal)
-      signal.throwIfAborted()
+      const voice = await orGone(voiceOf(guest, shiftSignal), signal)
+      await present.back(signal)
       while (microphoneHeld()) await wait(30, signal)
       const { rate, volume } = loud()
       if (!voice?.audioBase64) { await wait(900, signal); return }
@@ -113,7 +125,7 @@ export function useCafe({ village, active, stage, takes, words, onPaid }: {
       noteFault('Café voice', error)
       setMute(error)
     }
-  }, [voiceOf])
+  }, [present, voiceOf])
 
   /** What Skelly does for a moment, before he goes on with what he was doing. */
   const act = useRef(0)
@@ -129,9 +141,9 @@ export function useCafe({ village, active, stage, takes, words, onPaid }: {
     const own = new AbortController(), { signal } = own
     run.current = own
     voices.current.clear()
-    setPhase('getting'); setResult(null); setScene(NOBODY); latest.current.scene = NOBODY; setSaying(null); setTipped(new Set()); setMute(null); setTrouble(null); carry([])
+    setPhase('getting'); setResult(null); setScene(NOBODY); latest.current.scene = NOBODY; setSaying(null); setTipped(new Set()); setOrdered([]); setMute(null); setTrouble(null); carry([])
     try {
-      const started = await insist(() => startCafeShift(session(), { villageId: village.id, rush, explanation, explanationVariety }), signal)
+      const started = await insist(() => startCafeShift(session(), { villageId: village.id, rush, step, explanation, explanationVariety }), signal)
       signal.throwIfAborted()
       setShift(started); latest.current.shift = started
       setPhase('open')
@@ -145,22 +157,23 @@ export function useCafe({ village, active, stage, takes, words, onPaid }: {
           stage.current?.show(next)
         },
         ready: async guest => { await voiceOf(guest, signal) },
-        arrive: async ({ nth }) => { await stage.current?.arrived(nth) },
+        // Nobody begins to speak to somebody who reads, and nobody goes away.
+        arrive: async ({ nth }) => { await stage.current?.arrived(nth); await clock.wait(0, signal) },
         say,
         serve: (guest, brought) => insist(() => serveCafeGuest(session(), {
           shiftId: started.id, nth: guest.nth, tray: [...brought],
           read: latest.current.words || latest.current.mute !== null || Boolean(latest.current.scene.standing.find(one => one.guest.nth === guest.nth)?.misses),
         }), signal),
         pay: (coins, seat) => latest.current.onPaid(coins, seat),
-        wait,
-        now: () => performance.now(),
+        wait: clock.wait,
+        now: clock.now,
       }
-      const open = openCounter(started, () => stage.current?.seats(started.atOnce) ?? started.atOnce, tools, signal)
+      const serving = under(signal), open = openCounter(started, () => stage.current?.seats(started.atOnce) ?? started.atOnce, tools, serving.signal)
       counter.current = open
-      await open.over
+      await Promise.race([open.over, new Promise<void>(done => { early.current = () => { done(); serving.abort(gone()) } })])
       counter.current = null
       setPhase('paying'); setSaying(null)
-      latest.current.takes.close()
+      latest.current.takes.skip()
       const done = await insist(() => useWorldStore.getState().elsewhere(id => finishCafeShift(id, started.id)), signal)
       signal.throwIfAborted()
       carry([])
@@ -171,7 +184,7 @@ export function useCafe({ village, active, stage, takes, words, onPaid }: {
       reportFault('Café', error)
       setTrouble({ error, retry: () => void begin(rush) })
     }
-  }, [carry, explanation, explanationVariety, insist, say, setTrouble, stage, village.id, voiceOf])
+  }, [carry, clock, explanation, explanationVariety, insist, say, setTrouble, stage, step, village.id, voiceOf])
 
   /** Ends the shift wherever it is. Whoever leaves does not wait for what it comes to. */
   const leave = useCallback(() => {
@@ -189,14 +202,19 @@ export function useCafe({ village, active, stage, takes, words, onPaid }: {
   }, [carry])
   const back = useCallback(() => { const { tray: now } = latest.current; if (now.length > 0) { playEffect({ kind: 'close' }); carry(now.slice(0, -1)) } }, [carry])
 
-  /** Hands the tray to somebody, or to whoever has waited longest. */
+  /** Hands the tray to somebody, or to whoever it is for. */
   const hand = useCallback(async (nth?: number) => {
-    const { tray: brought, scene: now } = latest.current, to = nth ?? now.standing.filter(({ mood }) => mood !== 'glad').sort((one, other) => one.guest.nth - other.guest.nth)[0]?.guest.nth
-    if (to === undefined || brought.length === 0 || !counter.current) return
+    const { tray: brought, scene: now } = latest.current, to = nth ?? whose(brought, now.standing), guest = now.standing.find(one => one.guest.nth === to)?.guest
+    if (to === undefined || !guest || brought.length === 0 || !counter.current) return
     stage.current?.does('gives')
-    const right = await counter.current.hand(to, items(brought))
+    const right = await counter.current.hand(to, items(brought)).catch((error: unknown) => { if (ended(error)) early.current(); else if (!left(error)) throw error; return null })
     if (right === null) { stage.current?.does('waits'); return }
-    if (right) { carry([]); setSaying(known => known?.nth === to ? null : known); does('glad', GLAD_MS) } else { playEffect({ kind: 'thud' }); does('sorry', SORRY_MS) }
+    setOrdered(known => { const before = known.find(one => one.guest.nth === to) ?? { guest, misses: 0, served: false }; return [...known.filter(one => one.guest.nth !== to), { ...before, misses: before.misses + (right ? 0 : 1), served: right }] })
+    if (right) {
+      carry([]); does('glad', GLAD_MS)
+      // Whoever has what they wanted does not wait for it to be said back. What was said already is still understood, and brings its tip.
+      if (latest.current.saying?.nth === to) { setSaying(null); if (!latest.current.takes.mic.transcribing) latest.current.takes.skip() }
+    } else { playEffect({ kind: 'thud' }); does('sorry', SORRY_MS); carry(kept(brought, guest.wants)) }
   }, [carry, does, stage])
   const again = useCallback((nth: number) => counter.current?.again(nth), [])
 
@@ -209,38 +227,31 @@ export function useCafe({ village, active, stage, takes, words, onPaid }: {
     setSaying({ nth: guest.nth, heard: null })
     try {
       await insist(() => enterDrillVisit(open.sessionId, itemId), signal)
-      const take = await latest.current.takes.take(itemId, PAUSE_MS, signal)
+      const take = await latest.current.takes.take({ itemId, pauseMs: PAUSE_MS }, signal)
       if (!take) { setSaying(null); return }
       const heard = await insist(() => sayCafeOrder(session(), { shiftId: open.id, nth: guest.nth, recordingId: take.recordingId }), signal)
       signal.throwIfAborted()
-      setSaying({ nth: guest.nth, heard })
+      setSaying(known => known?.nth === guest.nth ? { nth: guest.nth, heard } : known)
       if (heard.understood) {
         does('glad', GLAD_MS)
         setTipped(known => new Set([...known, guest.nth]))
         const seat = latest.current.scene.standing.find(one => one.guest.nth === guest.nth)?.seat
         if (heard.coins > 0 && seat !== undefined) latest.current.onPaid(heard.coins, seat)
         counter.current?.hush(false)
-        await wait(READ_MS, signal)
+        await clock.wait(READ_MS, signal)
         setSaying(known => known?.nth === guest.nth && known.heard === heard ? null : known)
       } else playEffect({ kind: 'thud' })
-    } catch (error) { if (!left(error)) throw error } finally { counter.current?.hush(false) }
-  }, [does, insist])
+    } catch (error) { if (ended(error)) early.current(); else if (!left(error)) throw error } finally { counter.current?.hush(false) }
+  }, [clock, does, insist])
   /** The recorder is put away again. */
   const quiet = useCallback(() => { latest.current.takes.skip(); setSaying(null); counter.current?.hush(false) }, [])
 
-  /** What something on the menu is called, in the voice of the app. */
-  const call = useRef<AbortController | null>(null)
-  const name = useCallback((text: string) => {
-    call.current?.abort()
-    const own = under(run.current?.signal.aborted === false ? run.current.signal : new AbortController().signal), { rate, volume } = loud()
-    call.current = own
-    speakSelection(asks(text), own.signal, () => {}, rate, volume).then(() => setMute(null), (error: unknown) => { if (!left(error)) { noteFault('Café voice', error); setMute(error) } })
-  }, [asks])
-  useEffect(() => () => call.current?.abort(), [])
+  /** The card of a word is open, or closed again. The café stands still for that long, and for as long as somebody is somewhere else. */
+  const reads = useCallback((open: boolean) => { present.reads(open); clock.hold(!present.here()) }, [clock, present])
+  useEffect(() => { const timer = setInterval(() => clock.hold(!present.here()), BACK_MS); return () => clearInterval(timer) }, [clock, present])
+  // Nobody goes on talking behind another page, nor to somebody who was saying something back when they left.
+  useEffect(() => { if (!active) counter.current?.hush(true); else if (latest.current.saying === null) counter.current?.hush(false) }, [active])
 
-  // Nobody is recorded behind another page, and nobody goes on talking there.
-  useEffect(() => { if (!active) { latest.current.takes.close(); call.current?.abort(); counter.current?.hush(true) } else counter.current?.hush(false) }, [active])
-
-  return useMemo(() => ({ view, phase, shift, scene, tray, result, saying, tipped, trouble, mute, begin, leave, put, back, hand, again, sayBack, quiet, name }),
-    [view, phase, shift, scene, tray, result, saying, tipped, trouble, mute, begin, leave, put, back, hand, again, sayBack, quiet, name])
+  return useMemo(() => ({ view, phase, shift, scene, tray, result, ordered, saying, tipped, trouble, mute, begin, leave, put, back, hand, again, sayBack, quiet, reads }),
+    [view, phase, shift, scene, tray, result, ordered, saying, tipped, trouble, mute, begin, leave, put, back, hand, again, sayBack, quiet, reads])
 }

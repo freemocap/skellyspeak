@@ -3,20 +3,23 @@ import { RAMPS, color, type Ramp } from './palette'
 import { at as toneAt, fromRows, line, outline, put, rect, shade, sprite, stamp, type Sprite } from './pixels'
 import { STUFFS, seen, type View } from './skeleton'
 import { cross, egg, join, minus, plus, skinOf, times, unit, across, type Frame, type Relief, type Skin, type Spot, type Stuff } from './solid'
+import { CLOTHES } from './tools'
 
-/** What there is to hit in the gym, and what it is hit with. Bags, gloves and trunks are solid things in the same picture as
+/** What there is to hit in the gym, and what it is hit with. Bags and gloves are solid things in the same picture as
  * Skelly, so that a fist goes into the bag and is hidden by it as it should be. */
 
 const leather = (tones: Ramp, from = 1, to = 6): Stuff => ({ tones: tones.slice(from, to), line: tones[0] })
-const [GLOVE, CUFF, HIDE, BAND, MARK, IRON, TRUNKS, TRIM, PEAR] = Array.from({ length: 9 }, (_, nth) => STUFFS.length + nth)
+const [GLOVE, CUFF, HIDE, BAND, MARK, IRON, PEAR] = Array.from({ length: 7 }, (_, nth) => STUFFS.length + nth)
 /** Everything that a picture of the ring is made of, his bones among it. */
 export const RING_STUFFS: readonly (Stuff | null)[] = [
   ...STUFFS,
   { tones: ['8e1c38', 'b7294a', 'dc3d55', 'f2636b', 'ff9c96'].map(tone => color(tone)), line: color('4a0f27') },
   leather(RAMPS.cream, 2), { tones: RAMPS.indigo.slice(0, 5), line: RAMPS.black[0] }, leather(RAMPS.cream, 2),
   { tones: [color('b7294a'), color('dc3d55'), color('f2636b')], line: RAMPS.red[0] },
-  leather(RAMPS.silver), { tones: RAMPS.charcoal.slice(0, 5), line: RAMPS.black[0] }, leather(RAMPS.gold, 1, 5), leather(RAMPS.clay),
+  leather(RAMPS.silver), leather(RAMPS.clay), ...CLOTHES,
 ]
+/** Where his clothes begin among them. */
+export const RING_CLOTHES = RING_STUFFS.length - CLOTHES.length
 
 // --- Gloves ---
 
@@ -48,15 +51,15 @@ export function layGlove(to: Relief, view: View, frame: Frame, part: number): vo
   rod([0.043, 0.035, -0.016], [0.037, 0.083, -0.036], 0.0185, GLOVE, part + 3)
 }
 
-// --- His trunks ---
+// --- The bag ---
 
 /** Something turned on a lathe: how wide it is at each height, from top to bottom, and `change` for what is pushed in. */
-function lathe(profile: readonly (readonly [wide: number, up: number])[], around: number, { deep = 1, change }: { deep?: number; change?: (turn: number, up: number) => number } = {}): Skin {
+function lathe(profile: readonly (readonly [wide: number, up: number])[], around: number, change?: (turn: number, up: number) => number): Skin {
   const rows = profile.length, count = rows * (around + 1)
   const [spots, facing, corners] = [new Float32Array(count * 3), new Float32Array(count * 3), new Uint16Array((rows - 1) * around * 6)]
   const spot = (row: number, column: number): Spot => {
     const [wide, up] = profile[row], turn = column / around * Math.PI * 2, r = Math.max(0, wide - (change?.(turn, up) ?? 0))
-    return [Math.sin(turn) * r, Math.cos(turn) * r * deep, up]
+    return [Math.sin(turn) * r, Math.cos(turn) * r, up]
   }
   for (let row = 0; row < rows; row += 1) for (let column = 0; column <= around; column += 1) {
     const here = spot(row, column), along = minus(spot(row, (column + 1) % around), spot(row, (column + around - 1) % around)), down = minus(spot(Math.min(rows - 1, row + 1), column), spot(Math.max(0, row - 1), column))
@@ -73,19 +76,6 @@ function lathe(profile: readonly (readonly [wide: number, up: number])[], around
   }
   return { spots, facing, corners }
 }
-const WAIST = lathe([[0.001, 0.05], [0.108, 0.05], [0.112, 0.03], [0.113, 0.018], [0.12, 0], [0.127, -0.03], [0.001, -0.035]], 24, { deep: 0.72 })
-const LEG = lathe([[0.001, 0.01], [0.055, 0], [0.071, -0.03], [0.078, -0.08], [0.084, -0.16], [0.001, -0.16]], 18)
-/** `hips` is where his back ends, and which way he has turned them. */
-export function layTrunks(to: Relief, view: View, hips: Frame, part: number): void {
-  to.skin(WAIST, framed(view, hips), view.scale, part, (_, __, c) => c > 0.016 ? TRIM : TRUNKS)
-  for (const side of [1, -1]) {
-    // With a stripe down its outer side.
-    to.skin(LEG, framed(view, { ...hips, at: within(hips, [side * 0.063, 0, -0.012]) }), view.scale, part + (side > 0 ? 1 : 2), (a, b) => a * side > 0.03 && Math.abs(b) < 0.016 ? TRIM : TRUNKS)
-  }
-}
-
-// --- The bag ---
-
 /** The heavy bag on its chain, in meters: how thick and long it is, from the top of it to where its straps meet, and from there to
  * the beam. */
 export const BAG = { thick: 0.118, long: 0.57, straps: 0.095, chain: 0.5 }
@@ -100,13 +90,11 @@ const PROFILE = Array.from({ length: 21 }, (_, nth): readonly [number, number] =
 })
 const CLOSED = [[0.001, BAG.long / 2] as const, ...PROFILE, [0.001, -BAG.long / 2] as const]
 const apart = (a: number, b: number) => Math.abs(((a - b) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI)
-export const bagSkin = (dents: readonly Dent[]): Skin => lathe(CLOSED, 30, {
-  change: dents.length === 0 ? undefined : (turn, up) => dents.reduce((sum, dent) => {
-    const far = Math.hypot(apart(turn, dent.turn) * BAG.thick / 0.075, (up - dent.up) / 0.075)
-    // What is pushed in comes out again around it.
-    return sum + dent.deep * (Math.exp(-far * far) * 1.12 - 0.3 * Math.exp(-((far - 1.55) ** 2) * 3))
-  }, 0),
-})
+export const bagSkin = (dents: readonly Dent[]): Skin => lathe(CLOSED, 30, dents.length === 0 ? undefined : (turn, up) => dents.reduce((sum, dent) => {
+  const far = Math.hypot(apart(turn, dent.turn) * BAG.thick / 0.075, (up - dent.up) / 0.075)
+  // What is pushed in comes out again around it.
+  return sum + dent.deep * (Math.exp(-far * far) * 1.12 - 0.3 * Math.exp(-((far - 1.55) ** 2) * 3))
+}, 0))
 /** The star of his eye, on a disk of canvas, and two bands around it. */
 function hide(a: number, b: number, c: number): number {
   if (Math.abs(c - 0.215) < 0.017 || Math.abs(c + 0.215) < 0.017) return BAND

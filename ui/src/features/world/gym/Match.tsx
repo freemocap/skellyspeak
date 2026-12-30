@@ -86,14 +86,14 @@ export function Match({ line, target, targetNote, alone = false, take, recording
   return <div ref={host} className="gym-match" data-alone={alone ? '' : undefined} data-crowded={crowded ? '' : undefined} data-time={direction} data-measures={measures && take ? '' : undefined}>
     {!alone && <>{key('target', target !== null)}
     <div className="gym-track" dir="ltr">{target && scale
-      ? <RecordingTrack spectrogram={target.spectrogram} duration={target.duration} sourceDuration={target.duration} scale={scale} mapTime={undefined} words={shown} outcomes={marks} time={duet.times.target} direction={direction} label={names.target}
+      ? <RecordingTrack spectrogram={target.spectrogram} duration={target.duration} sourceDuration={target.duration} scale={scale} mapTime={undefined} words={shown} text={line.text} outcomes={marks} time={duet.times.target} direction={direction} label={names.target}
           onSeek={enabled ? seconds => duet.at('target', seconds) : undefined} onWordSeek={enabled ? start => word('target', start) : undefined} scrub={enabled ? duet.scrubs.target : undefined} style={as(target.duration)} plotRef={undefined} attempt={false} />
       : <div className="gym-track-empty">{targetNote}</div>}</div></>}
     <span className="gym-sides">{key('take', take !== null)}
       {bend !== null || !lined ? <button type="button" className="world-button icon gym-line-up" aria-pressed={lined} aria-label={tr('Line up the words')} title={tr('Line up the words')} onClick={() => setLined(!lined)}><ToolbarIcon name="align" size={16} /></button> : null}
     </span>
     <div className="gym-track" dir="ltr">{picture && scale
-      ? <RecordingTrack spectrogram={picture} duration={bend && target ? target.duration : own} sourceDuration={own} scale={scale} mapTime={map} words={take?.wordTiming ?? null} outcomes={known} time={duet.times.take} direction={direction} label={names.take}
+      ? <RecordingTrack spectrogram={picture} duration={bend && target ? target.duration : own} sourceDuration={own} scale={scale} mapTime={map} words={take?.wordTiming ?? null} text={line.text} outcomes={known} time={duet.times.take} direction={direction} label={names.take}
           onSeek={enabled && take ? seconds => duet.at('take', seconds) : undefined} onWordSeek={enabled && take ? start => word('take', start) : undefined} scrub={enabled && take ? duet.scrubs.take : undefined} style={as(own)} plotRef={arrival} attempt />
       : <div className="gym-track-empty">{hint}</div>}</div>
     {measures && take && <TakeMeasures take={take} reference={target} words={line.words.length} />}

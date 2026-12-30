@@ -4,6 +4,8 @@ import { ActivityIndicator } from '../../../components/feedback/ActivityIndicato
 import { PersonaAvatar } from '../../../components/media/PersonaAvatar'
 import { ToolbarIcon } from '../../../components/controls/ToolbarIcon'
 import { useI18n } from '../../../components/localization/i18n'
+import { OwnName } from '../../../components/localization/OwnName'
+import { TargetText } from '../../../components/reading/TargetText'
 import type { ConversationStartConfig, SavedTopic, Snapshot, TopicCard, TopicChoice } from '../../../generated/contracts'
 import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { executeAction, nativeError, readWorkspace } from '../../../platform/ipc/workspace'
@@ -102,7 +104,7 @@ export function ConversationStart({ topics, busy, onStart, partnerName, partnerS
   const recordedPractice = Boolean(snapshot?.profile.skills.some(skill => skill.experience > 0))
   // A topic set in Prompt details goes with the partner's start and the first message, so the summary names it.
   const topic = value.direction.topic
-  const configuredTopic = topic?.kind === 'builtin' ? topics.find(item => item.id === topic.id)?.target : topic?.kind === 'custom' ? topic.text : undefined
+  const builtin = topic?.kind === 'builtin' ? topics.find(item => item.id === topic.id)?.target : undefined
   const owner = workspace?.conversations.find(item => item.id === conversationId)
   const contact = workspace?.contacts.find(item => item.id === owner?.contactId)
   const persona = workspace?.personas.find(item => item.id === contact?.personaId)
@@ -114,7 +116,8 @@ export function ConversationStart({ topics, busy, onStart, partnerName, partnerS
       <button type="button" className="start-options-toggle" aria-expanded={optionsOpen} aria-controls={`${ids}-options`}
         onClick={() => { setOptionsOpen(!optionsOpen); if (!optionsOpen && stillMotion()) requestAnimationFrame(revealOptions) }}>
         <ToolbarIcon name="settings" size={16} /><span className="start-options-title">{tr('Options')}</span>
-        <span className="start-options-summary">{[configuredTopic, startOptionsSummary(tr, value)].filter(Boolean).join(' · ')}</span>
+        {/* A topic of the learner's own is in whichever language they wrote it. */}
+        <span className="start-options-summary">{builtin ? <TargetText text={builtin} onKey /> : topic?.kind === 'custom' && topic.text}{(builtin || topic?.kind === 'custom') && ' · '}{startOptionsSummary(tr, value)}</span>
         <ToolbarIcon name="chevron" size={16} />
       </button>
       <div className="start-options-body" id={`${ids}-options`} inert={!optionsOpen}
@@ -128,7 +131,7 @@ export function ConversationStart({ topics, busy, onStart, partnerName, partnerS
     <div className="start-partner">
       <PersonaAvatar symbol={partnerSymbol} />
       <div className="start-partner-text">
-        {partnerName && <h2><bdi lang={targetTag} dir={targetDir}>{partnerName}</bdi></h2>}
+        {partnerName && <h2><OwnName lang={targetTag} dir={targetDir}>{partnerName}</OwnName></h2>}
         {(onAboutPartner || onChangePartner) && <div className="start-partner-links">
           {onAboutPartner && <button type="button" className="start-link" disabled={disabled} onClick={onAboutPartner}>{tr('About {name}', { name })}</button>}
           {onChangePartner && <button type="button" className="start-link" disabled={disabled} onClick={onChangePartner}>{tr('Change partner')}</button>}
@@ -141,17 +144,18 @@ export function ConversationStart({ topics, busy, onStart, partnerName, partnerS
       <legend>{tr('Or pick a topic')}</legend>
       <div className="topic-starts">
         {topics.map(item => <TopicStart key={item.id} mark={mark(item.id)} onStart={() => void start(item.id, { kind: 'builtin', id: item.id })}>
-          <span className="topic-start-target target-word"><bdi lang={targetTag} dir={targetDir}>{item.target}</bdi></span>
+          <span className="topic-start-target target-word"><bdi lang={targetTag} dir={targetDir}><TargetText text={item.target} onKey /></bdi></span>
           {/* Romanization is Latin whatever the surrounding script, so it states
               its direction rather than inferring one: a leading modifier letter
               such as ʿ is not a strong character and would inherit RTL. */}
           {item.romanized && <span className="topic-start-roman"><bdi dir="ltr">{item.romanized}</bdi></span>}
           {item.translation !== item.target && <span className="topic-start-translation">{item.translation}</span>}
         </TopicStart>)}
-        {/* Saved topics are the learner's own words, in whichever language they wrote them. */}
+        {/* Saved topics are the learner's own words. */}
         {/* Each carries a delete control in its corner, shown on hover or focus. */}
         {saved.map(item => <span key={item.id} className="saved-topic">
           <TopicStart mark={mark(`saved:${item.id}`)} onStart={() => void start(`saved:${item.id}`, { kind: 'custom', text: item.text })}>
+            {/* In whichever language they wrote it. */}
             <span className="topic-start-saved"><bdi>{item.text}</bdi></span>
           </TopicStart>
           <button type="button" className="saved-topic-delete" aria-label={tr('Delete {value0}', { value0: item.text })} title={tr('Delete {value0}', { value0: item.text })}

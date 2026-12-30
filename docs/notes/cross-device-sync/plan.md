@@ -1,6 +1,6 @@
 # One save on all your devices
 
-- **Status:** implemented on 29 December 2026 (workspace format 95, file-based `.skelly` export/join, encrypted Google Drive `appDataFolder` sync, server Drive OAuth/key routes, Saves UI across all 8 locales, and docs). Server deployment and Google Cloud console Drive scope activation remain pending user action.
+- **Status:** implemented on 29 December 2026 (workspace format 95, file-based `.skelly` export/join, encrypted Google Drive `appDataFolder` sync, server Drive OAuth/key routes, Saves UI across all 8 locales, and docs). On 30 December the code was read once more beside the garden, and [several faults](#what-was-wrong-in-590) were corrected; the correction is not released. Server deployment and Google Cloud console Drive scope activation remain pending user action.
 - **Asked for:** the same save on computer and phone, nothing of the learner on our server, opt in. It is fine if two devices differ for a while.
 - **Chosen by the user:** Google Drive as the place in between, and one plan for joining saves and for Drive.
 - **Chosen by Claude, open to change:** everything else on this page.
@@ -82,6 +82,7 @@ Not tried: a real phone, Google Drive itself, and a talk that is still going on 
 | `native/src/storage/join/small.rs` | Writes the small save and opens a received one |
 | `native/src/storage/join/mod.rs` | The join itself, in one transaction |
 | `native/src/storage/join/{towns,talks,after}.rs` | Same towns and people, talks that went on, and what has to be put right at the end |
+| `native/src/storage/join/{practice,garden,news}.rs` | Sessions of Practice with their takes and cards, words that grow, and what villagers can write about |
 | `native/src/storage/schemas/sync.sql`, `native/src/storage/store/migrations/v94_sync.rs` | The format step, see [save-format.sql](save-format.sql) |
 | `native/src/sync/{mod,sign_in,lock,drive,engine}.rs` | Google Drive: the yes, the lock, the files, and when it runs. Only `drive.rs` knows Google's addresses |
 | `native/src/application/commands/sync.rs` | What the screen can ask for |
@@ -102,7 +103,7 @@ It is a normal save of the current format, packed with gzip. So the steps that u
 By hand it is one file, `SkellySpeak <date>.skelly`. In Drive it is cut into parts, because one file would grow by about 0.2 MB on a day of much play, and all of it would be sent after every talk:
 
 - `now`: how things stand. Towns, buildings, people, settings, bag, cards. 41 kB for the save above. `village_inventory.ledger_entry_id` is empty there, because the ledger is in the weeks.
-- `2026-12-28` and so on: what happened in the week that begins on that Monday, by `created_at`. A talk with everything in it belongs to the week it began in. The towns, people, partners and cards it refers to come along, and only fill gaps.
+- `2026-12-28` and so on: what happened in the week that begins on that Monday, by `created_at`. A talk with everything in it belongs to the week it began in. So does a session of Practice, with its takes, what they have earned and the round that was played in it. The towns, people, partners and cards it refers to come along, and so do the towns that something was paid in. They only fill gaps.
 
 ```rust
 pub(crate) enum Part { Everything, Now, Week(String) }
@@ -120,18 +121,20 @@ pub(crate) fn open(bytes: &[u8], folder: &Path, config: &Registry) -> Result<Sma
 
 | Rule | Tables, and when two rows are the same |
 | --- | --- |
-| **Adds up.** Written once, never changed. The earlier row stays | `currency_ledger` (source and reason), `effort_awards` (dimension, source), `skill_level_events` (language, policy, kind, skill, level), `village_dewdrops` (source), `village_deeds` (turn, kind, item), `village_heard` (turn), `village_visits` (talk), `village_wishes` (town, wish), `atlas_discoveries` (place, fact), `world_news_ledger`, `board_threads` with `board_thread_meta`, `board_replies` with `board_reply_links` and `board_reply_votes`, `board_mediations` (thread, language), `skellynet_cables` (both ends), `language_profiles`, `saved_topics` (text), `transcription_attempts`, `drill_sessions` once ended, `drill_visits`, `drill_attempts` with the next free number, `gym_rounds`, `gym_lifts`, `cafe_shifts`, `cafe_guests` |
+| **Adds up.** Written once, never changed. The earlier row stays | `currency_ledger` (source and reason), `effort_awards` (dimension, source), `skill_level_events` (language, policy, kind, skill, level), `village_dewdrops` (source), `village_deeds` (turn, kind, item), `village_heard` (turn), `village_visits` (talk), `village_wishes` (town, wish), `atlas_discoveries` (place, fact), `board_threads` with `board_thread_meta`, `board_replies` with `board_reply_links` and `board_reply_votes`, `board_mediations` (thread, language), `skellynet_cables` (both ends), `language_profiles`, `saved_topics` (text), `transcription_attempts`, `drill_sessions` once they and their round are over, `drill_visits`, `drill_attempts` with the next free number, `gym_rounds`, `gym_lifts`, `cafe_shifts`, `cafe_guests` |
 | **Adds up in order of time,** because the last line counts | `pacing_moves` (side, source), `place_marks` (place, kind, time). Both lists are written anew, sorted |
 | **The higher counts** | `village_buildings.tier`, friendship in `village_npcs`, levels and momentum in `villages`, `skellynet_nodes`, `skellynet_state`, `skellynet_translator_ops`, `board_translators.tier`, votes of others, counters of `board_state` for the same day, `board_seen_state`, the state of `cross_town_leads`, everything `claimed`, `done_at`, `lead_resolved` |
 | **The newer counts,** by `last_changes` | `myLanguages`, `targetVarieties` and `pacing` in the preferences, partners, put-away contacts, titles and settings of talks, names and languages of towns, ring pace, quiet mode, `skill_choices`, `pacing_choices`, own votes |
-| **Its own rule** | `villages`, `village_npcs`, `personas`, `contacts`, `conversations` with `conversation_settings` and `conversation_openings`, `turns` with `turn_execution_owners`, `messages`, `received_notes`, `received_turns`, `behavioral_state`, `streak_days`, `practice_coins`, `drill_items`, `gym_lines`, `village_inventory` |
+| **Its own rule** | `villages`, `village_npcs`, `personas`, `contacts`, `conversations` with `conversation_settings` and `conversation_openings`, `turns` with `turn_execution_owners`, `messages`, `received_notes`, `received_turns`, `behavioral_state`, `streak_days`, `practice_coins`, `drill_items`, `gym_lines`, `garden_plants`, `world_news_ledger`, `village_inventory` |
 | **Stays on the device** | Everything under "Left out" above |
 
 **Towns and people** (`towns.rs`). Ids are random on each device. A town is the same by `region_id`, a villager by town and `template_npc_id`. Their ids are translated in every column and in the ids inside `source_id`, `metadata_json` and `args_json`.
 
 - If a villager has the same name on both, their partner and contact are translated too.
 - If not, whoever was talked with first stays in the town. The talks with the other one keep their own contact, put away, as `talk_anew` does today.
-- On an empty lot that both built on, the first building stays. The other one is paid back.
+- An empty lot never stays where the other device has a building. Until 30 December 2026 the join took it for one, and as it was the older of both, a gym or a garden that was built on one device was an empty lot again
+  after the next join, and nothing was paid back.
+- Where both built something on the same lot, the building that was improved further stays, and of two alike the first one. All that the other one has cost is paid back, its improvements too, and nothing else (`Building::stays_over` in `towns.rs`).
 
 **Talks** (`talks.rs`). Turns are the same by id.
 
@@ -141,7 +144,29 @@ pub(crate) fn open(bytes: &[u8], folder: &Path, config: &Registry) -> Result<Sma
 - A message rewritten on both: the second rewriting begins a new talk.
 - A talk in `deleted_items` is deleted, unless one of its turns is newer.
 
-**The rest.** `behavioral_state`: the row updated last says where Skelly stands, and the first steps are done if they are done on either. `streak_days`: all days, runs counted anew. `practice_coins`: the earlier day. `drill_items`: same language, variety and text. `gym_lines`: same language and `view`, the one lifted last. `village_inventory`: all things but those in `deleted_items`.
+**The rest.** `behavioral_state`: the row updated last says where Skelly stands, and the first steps are done if they are done on either. `streak_days`: all days, runs counted anew. `practice_coins`: the earlier day. `drill_items`: same language, variety and text. `gym_lines`: same language and `view`, the one lifted last. `garden_plants`: same language and `view`, the one whose flower was picked more often, and then the one that has grown further. `village_inventory`: all things but those in `deleted_items`.
+
+- **Takes go along with their session** (`practice.rs`), and with everything that they have earned. Nothing of it is sent before the session is over and its round is settled. The other device could not tell what it was made for,
+  and paid for it as practice, while this one paid for the round. Everything of a session belongs to the week in which it began.
+- **A card** that can be seen on one device can be seen on both. If one and the same card is put away on either, it was made for a game and stays put away, unless a line at the bar has it. Cards that were only made for a round
+  which still goes on arrive put away.
+- **A line that was thrown out** at the bar stays out on both.
+- **News of a round** (`news.rs`) keeps its id when a better round of the same day takes its place. What somebody has written about stays as it is, and has been written about on both.
+
+### What was wrong in 5.9.0
+
+Found on 30 December 2026 by reading, and shown by tests that fail without the correction. Google Drive, a phone and a copy of a played save were not tried.
+
+| Fault | What came of it |
+| --- | --- |
+| The part of a week tried to change lines of the ledger, which nothing may | As soon as something was paid in a town that nothing else in that week needs, no part was sent any more, by none of the devices |
+| An empty lot took the place of a building | A gym, a café, a garden or a house on a lot was gone after a join, and its coins too |
+| Takes were sent in the middle of a round | The other device paid for them as practice as well: 12 coins too many after four takes |
+| The refund looked for `tier`, and the ledger has `toTier` | The same building put up on both devices was paid twice |
+| A card or a line that one device had put away or thrown out | A learner's own card could be missing on the other one, and a line that was thrown out came again |
+
+Still open: level-ups do not travel by parts (`small.rs` puts them into a week that is never listed). Posts on the board of a town that both devices have found for themselves keep the ids of the other one. Whoever lived in a
+building that goes stays in the town. Buildings that 5.9.0 has turned into lots stay lots, though the ledger knows what stood there.
 
 ### At the end of every join
 
@@ -149,7 +174,7 @@ In this order, in the same transaction (`after.rs`):
 
 1. **Streaks:** count the runs anew.
 2. **Fading:** for every time at which places were given up, work out with the rule of `settle_ring_decay_at` how many were due by all the talks now known. Take back the `lost` marks beyond that, the last ones first.
-3. **Paid twice:** the later payment comes back as an `adjustment` with the source `twice:<its id>`. The same are buildings (slot, tier), towns on SkellyNet (rank), its heartbeat (level), cables (both ends) and hired translators. Board refreshes are not, each was used.
+3. **Paid twice:** the later payment comes back as an `adjustment` with the source `twice:<its id>`. The same are buildings (slot, kind, `toTier`), towns on SkellyNet (rank), its heartbeat (level), cables (both ends) and hired translators. Board refreshes are not, each was used.
 4. **Coins below zero:** an `adjustment` up to zero with the source `short:<id of the newest line>`.
 5. `settle_world`, then `foreign_key_check` and `read_snapshot`.
 

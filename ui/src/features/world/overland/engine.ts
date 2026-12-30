@@ -13,10 +13,11 @@ import { SkellyNetPainter } from './network-painter'
 import { bytesIn, css, cssFrom, letGo } from '../art/canvas'
 import { PLAIN } from '../art/cityscape'
 import { color, type Color } from '../art/palette'
-import type { Facing } from '../art/people'
+import { PERSON, type Facing } from '../art/people'
 import { namedIn, pointedAt, type Named, type Outlook } from '../art/sky'
 import { firstSight, type Sight } from '../town/camera'
 import type { Portrait } from '../town/portrait'
+import { gameSign, type GameRole } from '../town-range'
 import {
   GROUND_COMES,
   LIGHTS_COME,
@@ -97,6 +98,8 @@ export interface OverlandWords {
   named: (spot: OverlandSpot) => string
   /** What it is called to go in there. */
   enter: (spot: OverlandSpot) => string
+  /** What a place with a game in it is called. */
+  games: Readonly<Record<GameRole, string>>
   /** What is spoken where people of all countries work together. */
   everybody: string
   /** What to call a language, by its code and by what its speakers call it. */
@@ -1319,18 +1322,23 @@ export function createOverlandEngine({
     else skyNames.hide()
     // On a marble nobody can tell where he is.
     const stands = eye.s / vp.fit < POINTED ? null : there
+    const [him, size] = [seen(hero), (eye.s > closest(vp) ? himGrain() : globeHero()) / vp.ratio]
+    const around = { x: him.x / vp.ratio, y: him.y / vp.ratio - PERSON.height * size / 2, w: PERSON.width * size, h: PERSON.height * size }
     const written = placeNames.place(presence.seen.flatMap((one): PlaceName[] => {
       const { s, as, weight, size } = one, here = s === stands, pointed = s === hovered || s === shown || skellyNetPainter.naming.has(s.place.id)
-      if (!here && !pointed && (!layers.names || (s.camp !== null && !s.place.name) || Math.max(presence.picture(s), far ? presence.light(one, closeness, eye.s / vp.fit) : 0) < 0.6)) return []
+      // Signs also stand under the light of a place that there is no room for a picture of.
+      const games = layers.games ? s.games : [], bare = !layers.names || (s.camp !== null && !s.place.name), light = far || games.length > 0 ? presence.light(one, closeness, eye.s / vp.fit) : 0
+      if (!here && !pointed && ((bare && games.length === 0) || Math.max(presence.picture(s), light) < 0.6)) return []
       const p = stood(s)
       if (p.front < 0.16 || p.x < -60 || p.y < -30 || p.x > vp.width + 60 || p.y > vp.height + 30) return []
       const drop = presence.picture(s) < 0.5 ? halfOf(one, p.front) + vp.ratio : closeness > 0.84 ? 9 * placeGrain(vp, eye.s) : 8 * globeGrid()
       return [{
-        spot: s, text: here ? words().enter(s) : words().named(s), x: p.x / vp.ratio, y: (p.y + drop) / vp.ratio, size, far, here, pointed,
+        spot: s, text: here ? words().enter(s) : words().named(s), x: p.x / vp.ratio, y: (p.y + drop) / vp.ratio, size, far, here, pointed, bare,
+        signs: games.map(role => ({ glyph: gameSign(role), word: words().games[role] })),
         kind: as === 'free' ? (s.camp !== null ? 'flag' : 'free') : s.place.icon ? 'sight' : 'tangled',
-        order: here ? -3 : pointed ? -2 : weight >= 9 ? -1 : s.place.city ?? 2000 - weight * 100,
+        order: here ? -3 : pointed ? -2 : weight >= 9 || games.length > 0 ? -1 : s.place.city ?? 2000 - weight * 100,
       }]
-    }), taken)
+    }), taken, him.front > 0.05 ? around : null)
     // Those of languages find room around them.
     if (far && chart()) names.place(written)
     else names.hide()

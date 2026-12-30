@@ -101,7 +101,8 @@ export function useMicRecorder({ owner, onTranscribe, listening, captureMode }: 
     generation.current++
     const recordingId = active.current
     active.current = null
-    setRecording(false); setWaveSource(null)
+    // Whatever was still to be understood is let go of as well.
+    setRecording(false); setTranscribing(false); setWaveSource(null)
     if (recordingId) void stopNative(recordingId).catch(error => reportFault('Stopping the microphone', error))
     else if (!working.current) release()
   }, [release, stopNative])

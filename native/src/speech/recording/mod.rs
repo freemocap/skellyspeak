@@ -1,5 +1,6 @@
 #[cfg(desktop)]
 pub(crate) mod audio;
+mod beforehand;
 mod browser_capture;
 mod clip_capture;
 mod clip_trim;

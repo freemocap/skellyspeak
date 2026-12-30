@@ -11,15 +11,19 @@ import { AMONG, useSkyStore, type Among, type Layer } from '../../state/world/sk
 import { useMapPane } from './map-pane'
 import type { GlyphName } from './art/glyphs'
 import { Glyph } from './PixelArt'
+import { GAMES, gameSign, placeNames } from './town-range'
 
 const DAY_MS = 86_400_000
 /** Everything that somebody else has seen or measured. */
 type Sourced = keyof typeof SEEN_BY
-const EARTH: readonly Sourced[] = ['names', 'clouds', 'lightning']
-const SKY: readonly Sourced[] = ['stars', 'planets', 'constellations', 'skyNames']
+/** And what is the game's own. */
+type Switched = Sourced | 'games'
+const EARTH: readonly Switched[] = ['names', 'games', 'clouds', 'lightning']
+const SKY: readonly Switched[] = ['stars', 'planets', 'constellations', 'skyNames']
 
 /** The weather, the names and the sky, each with a switch and with who has seen it, and the clock of the globe. Without
- * `places` there is nothing on the globe that has a name, and from `near` nothing but names is to be seen of all that. */
+ * `places` there is nothing on the globe that has a name, and from `near` nothing but names and signs is to be seen of all
+ * that. */
 export function LayersButton({ places = true, near = false, onOpen }: { places?: boolean; near?: boolean; onOpen?: (open: boolean) => void }) {
   const tr = useI18n()
   const [open, setOpen] = useState(false)
@@ -41,18 +45,18 @@ function LayersPanel({ places, near, onClose }: { places: boolean; near: boolean
     <div className="map-pane-body">
       <Switches
         name={tr('Earth')}
-        layers={EARTH.filter(layer => layer === 'names' ? places : !near)}
+        layers={EARTH.filter(layer => layer === 'names' || layer === 'games' ? places : !near)}
       />
       {!near && <><Switches name={tr('Sky')} layers={SKY} /><Clock /></>}
     </div>
   </div>
 }
 
-function Switches({ name, layers }: { name: string; layers: readonly Sourced[] }) {
+function Switches({ name, layers }: { name: string; layers: readonly Switched[] }) {
   const tr = useI18n()
   const { layers: on, moment, trouble, show } = useSkyStore()
-  const names: Readonly<Record<Sourced, string>> = {
-    names: tr('City names'), clouds: tr('Clouds'), lightning: tr('Lightning'),
+  const names: Readonly<Record<Switched, string>> = {
+    names: tr('City names'), games: tr('Places to play'), clouds: tr('Clouds'), lightning: tr('Lightning'),
     stars: tr('Stars'), planets: tr('Planets'), constellations: tr('Constellations'), skyNames: tr('Star names'),
   }
   return <ul className="layers-group" aria-label={name}>
@@ -61,11 +65,17 @@ function Switches({ name, layers }: { name: string; layers: readonly Sourced[] }
       // Nobody has kept where lightning struck another time: it goes out when the clock is turned.
       const shown = on[layer] && !(layer === 'lightning' && moment !== null), wrong = shown && trouble[layer as 'clouds'] !== undefined
       return <li key={layer}>
-        <label><input type="checkbox" checked={shown} onChange={event => show(layer, event.target.checked)} /><span>{names[layer]}</span>{wrong && <strong aria-hidden="true">!</strong>}</label>
-        <InfoTip label={tr('About: {name}', { name: names[layer] })}><About layer={layer} /></InfoTip>
+        <label><input type="checkbox" checked={shown} onChange={event => show(layer, event.target.checked)} /><span>{layer === 'games' ? <span className="game-signs" role="img" aria-label={names.games} title={names.games}>{GAMES.map(role => <Glyph key={role} name={gameSign(role)} scale={1.5} />)}</span> : names[layer]}</span>{wrong && <strong aria-hidden="true">!</strong>}</label>
+        <InfoTip label={tr('About: {name}', { name: names[layer] })}>{layer === 'games' ? <Signs /> : <About layer={layer} />}</InfoTip>
       </li>
     })}
   </ul>
+}
+
+/** What each of the signs stands for. */
+function Signs() {
+  const names = placeNames(useI18n())
+  return <span className="layers-signs">{GAMES.map(role => <span key={role}><Glyph name={gameSign(role)} />{names[role]}</span>)}</span>
 }
 
 /** What there is of it at the moment, and who has seen it. */

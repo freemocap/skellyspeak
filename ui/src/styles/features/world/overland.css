@@ -60,6 +60,20 @@
 .place-name.world-button:active:not(:disabled) { transform: none; }
 /* Where Skelly is, it says that this is the way in. */
 .place-name.is-here { padding: var(--space-2) var(--space-6) var(--space-3); }
+/* What there is to play in a town: after its name, or under its light where names are not wanted. Whoever points at it is
+   told what each of the signs stands for. */
+.place-signs { display: inline-flex; align-items: center; gap: var(--space-1); vertical-align: middle; }
+.place-name:not(.is-bare) > .place-signs { margin-inline-start: var(--space-3); }
+.place-name.is-bare { padding: var(--space-1); background: none; }
+/* On the ground, among trees and houses, they stand on a plate. */
+.place-name.is-bare:not(.is-far) { border-radius: 0; background: var(--world-paper); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-gold-worn); }
+.place-signs > small { display: none; font-size: var(--type-meta); font-weight: var(--weight-medium); }
+.place-name.world-button:not(.is-here) > .place-signs > small { display: inline; }
+.place-name.world-button:not(.is-here) > .place-signs > small + .pixel-art { margin-inline-start: var(--space-4); }
+@container world (max-width: 560px) {
+  .place-name.world-button:not([hidden]) { display: grid; justify-items: center; }
+  .place-name.world-button > .place-signs { margin: 0; }
+}
 /* The way back is under the name of the app, and nothing else is on the globe yet. */
 .overland-root[data-welcome] .place-name { visibility: hidden; }
 @media (pointer: coarse) {
@@ -252,7 +266,7 @@
 .overland-card[data-tall] .overland-about > p { display: block; overflow: visible; }
 .overland-card > .map-pane-body:empty { display: none; }
 
-.overland-said { margin: 0 0 var(--space-6); padding: var(--space-5) var(--space-6); background: var(--world-paper-lit); }
+.overland-said { margin: 0 0 var(--space-6); }
 .overland-said > blockquote { margin: 0; }
 .overland-said > figcaption { color: var(--world-ink-soft); font-size: var(--type-meta); }
 
@@ -322,6 +336,8 @@
 .layers-group .info-tip { flex: none; margin: 0; color: var(--world-ink-soft); }
 .layers-about { display: grid; gap: var(--space-3); }
 .layers-about > span { display: flex; flex-wrap: wrap; gap: 0 var(--space-6); }
+.layers-signs { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
+.layers-signs > span { display: inline-flex; align-items: center; gap: var(--space-3); }
 .layers-clock { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-4) var(--space-7); }
 .layers-clock > output { min-width: 7ch; font-variant-numeric: tabular-nums; }
 .layers-clock > input { width: 100%; margin: 0; accent-color: var(--world-gold-worn); }
@@ -427,10 +443,11 @@ p.atlas-by { grid-column: 1 / -1; }
 /* The language itself first, large, and what there is to say about it below. */
 .atlas-sayings { display: grid; gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
 .atlas-sayings > li { display: grid; gap: var(--space-4); padding: var(--space-7) var(--space-8); background: var(--world-paper-lit); box-shadow: inset 0 0 0 var(--space-hairline) var(--world-wood-worn); }
-.atlas-sayings p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-6); margin: 0; }
-.atlas-sayings p > strong { font-size: var(--type-title); font-weight: var(--weight-semibold); }
-.atlas-sayings p > em { color: var(--world-ink-soft); font-family: var(--font-reading-aid); font-style: normal; }
-.atlas-sayings p > span { margin-inline-start: auto; color: var(--world-ink-soft); }
+.atlas-sayings p { margin: 0; }
+.atlas-sayings .line-to-say { display: flex; }
+.atlas-sayings .line-words { flex: 1; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-6); }
+.atlas-sayings .answer-text { font-size: calc(var(--type-title) * var(--script-scale)); font-weight: var(--weight-semibold); }
+.atlas-sayings .line-words > small { color: var(--world-ink-soft); }
 .atlas-sayings small { font-size: var(--type-ui); }
 .atlas-source { margin-block: var(--space-7) 0; }
 /* A filled mark for what is supported, and an empty one for what is not. */

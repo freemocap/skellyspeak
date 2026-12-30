@@ -213,12 +213,7 @@ impl Store {
             .prepare("SELECT id FROM drill_attempts WHERE drill_item_id=?1")?
             .query_map([item_id], |r| r.get(0))?
             .collect::<rusqlite::Result<_>>()?;
-        let exists: bool = self.connection.query_row(
-            "SELECT EXISTS(SELECT 1 FROM drill_items WHERE id=?1)",
-            [item_id],
-            |r| r.get(0),
-        )?;
-        if !exists {
+        if !owner(item_id).readable(&self.connection)? {
             return Err(AppError::new(
                 ErrorCode::NotFound,
                 "This drill item no longer exists.",
@@ -264,12 +259,7 @@ impl Store {
                 "Give the start of the takes to clear as a UTC timestamp like 2026-09-23T14:05:00.000Z.",
             ));
         }
-        let exists: bool = self.connection.query_row(
-            "SELECT EXISTS(SELECT 1 FROM drill_items WHERE id=?1)",
-            [item_id],
-            |r| r.get(0),
-        )?;
-        if !exists {
+        if !owner(item_id).readable(&self.connection)? {
             return Err(AppError::new(
                 ErrorCode::NotFound,
                 "This drill item no longer exists.",

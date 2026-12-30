@@ -1,5 +1,6 @@
 //! A line in the voice of whoever said it, cut out of the talk it comes from. Every sign of a voice has its time, so nothing
 //! has to be said again for it.
+use super::boxing;
 use crate::drill::previews::{DrillConversationRef, DrillSource};
 use crate::model::Result;
 use crate::speech::alignment::{CharacterAlignment, SpeechAlignment, SpeechAudio};
@@ -19,10 +20,12 @@ pub(super) fn of(db: &Connection, item: &str) -> Result<Option<SpeechAudio>> {
             r.get(0)
         })
         .optional()?;
-    let Some(source) = source else {
-        return Ok(None);
+    // What is ready in a bout has no card until it comes up.
+    let source = match source {
+        Some(source) => Some(serde_json::from_str(&source)?),
+        None => boxing::source(db, item)?,
     };
-    let DrillSource::Conversation { source_ref, .. } = serde_json::from_str(&source)? else {
+    let Some(DrillSource::Conversation { source_ref, .. }) = source else {
         return Ok(None);
     };
     let Some((text, receipt)) = kept(db, &source_ref.message_id)? else {

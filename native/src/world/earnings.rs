@@ -5,7 +5,7 @@
 //! The ledger allows one entry per source and reason, so settling is safe to repeat and does not
 //! depend on which screen was open. Its `reason` is one of a few broad words that the workspace
 //! format fixes; `kind` in the details says exactly what an entry was for.
-use super::{cafe, deeds, gym, pace, thorns, visits, wishes};
+use super::{cafe, deeds, garden, gym, pace, thorns, visits, wishes};
 use crate::configuration::Registry;
 use crate::learning::coaching::AnswerWay;
 use crate::model::{Difficulty, Result};
@@ -120,6 +120,7 @@ pub(super) fn settle(db: &Connection, learner: &str, config: &Registry) -> Resul
     settle_practice(db, learner, config, &from)?;
     gym::settle(db, learner, config)?;
     cafe::settle(db, learner, config)?;
+    garden::settle(db, learner, config)?;
     settle_visits(db, learner, config)?;
     wishes::settle(db, learner, config)?;
     deeds::settle(db, learner, config)
@@ -291,8 +292,8 @@ fn settle_messages(db: &Connection, learner: &str, config: &Registry, from: &str
 }
 
 /// Everything that is practice without being a message, wherever it was done. A line that is said aloud pays so many times
-/// a day and no more, or one could say the same one a hundred times. What is lifted in the gym or said behind the counter of
-/// a café pays there.
+/// a day and no more, or one could say the same one a hundred times. What is lifted in the gym, said behind the counter of a
+/// café or called in a garden pays there.
 fn settle_practice(db: &Connection, learner: &str, config: &Registry, from: &str) -> Result<()> {
     let rewards = &config.behavioral_shaping().economy_rewards;
     let done = db
@@ -304,7 +305,7 @@ fn settle_practice(db: &Connection, learner: &str, config: &Registry, from: &str
                LEFT JOIN transcription_attempts t ON t.id=a.source_id
                WHERE a.dimension='practice_attempts' AND a.created_at>=?2
                  AND NOT EXISTS(SELECT 1 FROM drill_visits v WHERE v.id=t.drill_visit_id
-                   AND v.session_id IN (SELECT session_id FROM gym_rounds UNION SELECT session_id FROM gym_bouts UNION SELECT session_id FROM cafe_shifts)))
+                   AND v.session_id IN (SELECT session_id FROM gym_rounds UNION SELECT session_id FROM gym_bouts UNION SELECT session_id FROM cafe_shifts UNION SELECT session_id FROM garden_rounds)))
              SELECT a.dimension,a.source_id,n.id,n.village_id
              FROM effort_awards a
              LEFT JOIN conversations c ON c.id=a.conversation_id

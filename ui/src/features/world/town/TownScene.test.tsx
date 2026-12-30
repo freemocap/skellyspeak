@@ -2,11 +2,12 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { asking, phrasesFor } from '../../../domain/world/phrasebook'
 import { QUIET, talkIn } from '../../../domain/world/talk'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { bundledLanguages } from '../../../../tests/fixtures/languages'
 import { answerNative, type NativeStandIn } from '../../../../tests/fixtures/native'
 import { pass, until } from '../../../../tests/fixtures/pace'
+import { createWordCards, wordCard } from '../../../../tests/fixtures/word-cards'
 import { createWorldStandIn, worldCatalog, type StandInOptions, type WorldStandIn } from '../../../../tests/fixtures/world'
 import { I18nProvider } from '../../../components/localization/i18n'
 import { askingPrice } from '../../../domain/world/economy'
@@ -41,7 +42,8 @@ let later: (now: Date) => void
 beforeEach(() => { vi.useFakeTimers(); vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) })
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); localStorage.clear() })
 
-async function open(options: StandInOptions = {}, before: () => void = () => {}) {
+/** With `Around` the words on the screen open. */
+async function open(options: StandInOptions = {}, before: () => void = () => {}, Around: (props: { children: ReactNode }) => ReactNode = ({ children }) => children) {
   stand = createWorldStandIn({ villages: ['oaxaca-valley'], ...options })
   native = answerNative((command, args) => command === 'get_snapshot' ? { languages: bundledLanguages } : stand.answer(command, args))
   before()
@@ -54,7 +56,7 @@ async function open(options: StandInOptions = {}, before: () => void = () => {})
     const [now, setNow] = useState(NOON)
     hold = next => act(() => setTalk(next))
     later = next => act(() => setNow(next))
-    return <I18nProvider locale="english"><TownScene catalog={catalog!} snapshot={snapshot!} village={snapshot!.villages[0]} active now={now} talk={talk} {...seen} /></I18nProvider>
+    return <I18nProvider locale="english"><Around><TownScene catalog={catalog!} snapshot={snapshot!} village={snapshot!.villages[0]} active now={now} talk={talk} {...seen} /></Around></I18nProvider>
   }
   render(<Host />)
   await until(() => expect(seen.onReady).toHaveBeenCalledOnce())
@@ -552,6 +554,13 @@ describe('the gym', () => {
     expect(counter()).toHaveAccessibleName('Bag and coins: 10 coins')
   })
 
+  it('is not the only thing to build: with a garden somebody moves in, whom no brambles ever held', async () => {
+    await open({ coins: 200, instead: 'lot' })
+    press(new RegExp(`^${tiersOf('garden')[0].name}`), await goTo(button(`Look at: ${empty}`, inTown()), empty))
+    await say(`${named('gardener')} has moved in.`)
+    expect(screen.queryByText(`The brambles let go of ${named('gardener')}.`)).not.toBeInTheDocument()
+  })
+
   it('is pointed out as soon as there are coins for it, and never a second one', async () => {
     await open({ coins: policy.gym.price, instead: 'lot', wishes: DECIDED }, () => {
       visit('guide')
@@ -567,7 +576,7 @@ describe('the gym', () => {
     await open({ coins: policy.gym.price - 1, instead: 'lot' })
     const plan = button(/^Gym/, await goTo(button(`Look at: ${empty}`, inTown()), empty))
     expect(plan).toBeDisabled()
-    expect(plan).toHaveTextContent(`GymSay lines again, for coins${policy.gym.price}`)
+    expect(plan).toHaveTextContent(`GymSay lines again, for coins · Range +10%${policy.gym.price}`)
   })
 
   it('is walked into like any other house', async () => {
@@ -667,7 +676,7 @@ describe('the café', () => {
   const enter = () => { fireEvent.click(button(`Enter ${cafe}`, inTown())); return inside(cafe) }
   const guests = () => within(inTown()).queryAllByRole('button', { name: /, a guest from / })
   const sitting = () => stand.snapshot.villages[0].npcs.filter(npc => npc.guest)
-  const heard = () => [...inTown().querySelectorAll('.guest .speech')].map(bubble => bubble.firstChild!.textContent!)
+  const heard = () => [...inTown().querySelectorAll('.guest .speech .answer-text')].map(line => line.textContent!)
 
   it('has people from other places at its tables, who can be listened to', async () => {
     await open({ tiers: { cafe: 1 } })
@@ -682,6 +691,24 @@ describe('the café', () => {
     for (let count = 0; count < 3; count += 1) { await until(() => expect(heard()).toHaveLength(1)); lines.add(heard()[0]); await until(() => expect(heard()).toHaveLength(0)) }
     expect(lines.size).toBeGreaterThan(1)
     for (const line of lines) expect(known).toContain(line)
+  })
+
+  it('has every word that is heard there open, and lets that line stay for as long as somebody looks', async () => {
+    const { Around, speak } = createWordCards()
+    await open({ tiers: { cafe: 1 } }, undefined, Around)
+    await enter()
+    const said = () => until(() => { expect(heard()).toHaveLength(1); return within(inTown().querySelector<HTMLElement>('.guest .speech')!).getAllByRole('button') })
+    const [, word] = await said(), [line] = heard()
+    await act(async () => { fireEvent.click(word) })
+    expect(wordCard()).toHaveTextContent(`sense of ${word.textContent}`)
+    await pass(15)
+    expect(heard()).toEqual([line])
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(wordCard()).toBeNull()
+    await until(() => expect(heard()).not.toEqual([line]))
+    // All of it can be heard as well.
+    fireEvent.click((await said())[0])
+    expect(speak).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ text: heard()[0], scope: expect.objectContaining({ language: 'spanish', variety: 'spanish-mexico' }) }))
   })
 
   it('has people at its tables who can be talked with like anybody in the village', async () => {
@@ -703,7 +730,7 @@ describe('the café', () => {
   it('has a word for everything in it, one right after the other', async () => {
     await open({ tiers: { cafe: 1 } })
     await enter()
-    const word = () => document.querySelector('.thing-card > strong')?.textContent
+    const word = () => document.querySelector('.thing-card .answer-text')?.textContent
     for (const thing of ['cups', 'cup', 'pastry', 'menu', 'cup'] as const) {
       const { text } = phrases.things[thing]
       press(new RegExp(`^${text}: `), inTown())
@@ -795,6 +822,21 @@ describe('a conversation held in a window over the village', () => {
     await open()
     hold({ npcId: GUIDE, moment, covered: { left: 0, right: 400, bottom: 0 } })
     expect(bubbles()).toEqual(['¿Cómo te llamas?'])
+  })
+
+  it('has the words over their head open, while nobody there can be walked up to', async () => {
+    await open({}, undefined, createWordCards().Around)
+    hold({ npcId: GUIDE, moment, covered: { left: 0, right: 400, bottom: 0 } })
+    const word = within(inTown()).getByRole('button', { name: 'llamas' })
+    expect(word.closest('[inert]')).toBeNull()
+    for (const key of inTown().querySelectorAll('.town-pin > button')) expect(key).toHaveAttribute('inert')
+    await act(async () => { fireEvent.click(word) })
+    expect(wordCard()).toHaveTextContent('sense of llamas')
+    // What they say next waits until that has been read.
+    hold({ npcId: GUIDE, moment: { ...moment, theirs: { turn: 2, text: '¿Eres un esqueleto?' } }, covered: { left: 0, right: 400, bottom: 0 } })
+    expect(bubbles()).toEqual(['¿Cómo te llamas?'])
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(bubbles()).toEqual(['¿Eres un esqueleto?'])
   })
 
   it('stops drawing the village while nothing of it can be seen', async () => {

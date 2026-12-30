@@ -18,6 +18,7 @@ import { VersionMark } from '../beginning/VersionMark'
 import { missOf } from '../board/net'
 import { GlobeSwitches } from '../Layers'
 import { Glyph, PixelArt } from '../PixelArt'
+import { placeNames } from '../town-range'
 import { Atlas, type Standing } from './Atlas'
 import { Beginnings, type BeginningPlace } from './Beginnings'
 import { NOTHING, roomBeside, type Camera, type Covered } from './camera'
@@ -126,6 +127,7 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
     onceMore: tr('Zoom in once more to enter.'),
     named: spot => placeName(tr, spot),
     enter: spot => enterName(tr, spot),
+    games: placeNames(tr),
     everybody: tr('Every language'),
     tongue,
     inTheSky: thing => thing.kind === 'star' ? thing.name : thing.kind === 'figure' ? thing.names[tr.locale]
@@ -223,7 +225,8 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
   }, [])
   const cities = useCallback((code: string) => world.spots
     .filter(({ place }) => (place.city !== undefined || place.landing) && heardAt(whereIs(place).lat, whereIs(place).lon)[0]?.code === code)
-    .sort((a, b) => (a.place.city ?? -1) - (b.place.city ?? -1)).slice(0, MOST_CITIES).map(({ place }) => ({ id: place.id, name: place.name })), [world])
+    // Where there is something to play somebody has been already, and may want to go again.
+    .sort((a, b) => b.games.length - a.games.length || (a.place.city ?? -1) - (b.place.city ?? -1)).slice(0, MOST_CITIES).map(({ place, range }) => ({ id: place.id, name: place.name, range })), [world])
   /** Turns the globe to a place, sends Skelly there and opens its card. */
   const visit = (id: string) => {
     const spot = world.get(id)

@@ -1,27 +1,31 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import { bundledLanguages } from '../../../../tests/fixtures/languages'
+import { answerNative } from '../../../../tests/fixtures/native'
+import { createWordCards } from '../../../../tests/fixtures/word-cards'
 import { I18nProvider } from '../../../components/localization/i18n'
-import { mapLanguages, type MapLanguage } from '../../../domain/world/languages'
+import { mapLanguages, taughtBy, type MapLanguage } from '../../../domain/world/languages'
 import { useSkyStore } from '../../../state/world/sky'
 import { openExternalLink } from '../../../platform/ipc/external-link'
+import { loadLanguages } from '../../../platform/ipc/tauri'
 import { Atlas, type Standing } from './Atlas'
 import { meanings, sayings } from './Differences'
 import { inksFor } from './inks'
 
 vi.mock('../../../platform/ipc/external-link', () => ({ openExternalLink: vi.fn(async () => {}) }))
 
-let languages: ReadonlyMap<string, MapLanguage>
-beforeAll(async () => { languages = await mapLanguages() })
-beforeEach(() => useSkyStore.setState({ among: 'all' }))
+let languages: ReadonlyMap<string, MapLanguage>, words = createWordCards()
+beforeAll(async () => { answerNative(() => ({ languages: bundledLanguages })); [languages] = await Promise.all([mapLanguages(), loadLanguages()]) })
+beforeEach(() => { useSkyStore.setState({ among: 'all' }); words = createWordCards() })
 afterEach(() => { cleanup(); vi.clearAllMocks() })
 
 const standing = (code: string): Standing => ['es', 'ar', 'en', 'fr'].includes(code) ? 'villages' : ['de', 'ja', 'pt'].includes(code) ? 'chat' : 'map'
 function show(looked: string | null, favorites: readonly string[] = ['es']) {
   const events = { onLook: vi.fn(), onFavorite: vi.fn(), onCity: vi.fn(), onChat: vi.fn(), onClose: vi.fn() }
   const inks = inksFor(favorites)
-  render(<I18nProvider locale="english"><Atlas languages={languages} readIn="en" favorites={favorites} standing={standing} instead={() => 'Spanish'} looked={looked} ink={code => inks.get(code)?.css}
-    cities={code => code === 'ar' ? [{ id: 'cairo', name: 'Cairo' }] : []} {...events} /></I18nProvider>)
+  render(<I18nProvider locale="english"><words.Around><Atlas languages={languages} readIn="en" favorites={favorites} standing={standing} instead={() => 'Spanish'} looked={looked} ink={code => inks.get(code)?.css}
+    cities={code => code === 'ar' ? [{ id: 'cairo', name: 'Cairo', range: null }] : []} {...events} /></words.Around></I18nProvider>)
   return events
 }
 const group = (title: string) => within(screen.getByRole('heading', { name: title }).closest('section')!)
@@ -145,7 +149,7 @@ it('tells of a difference only where the language itself can show it, and asks n
     show(code)
     const lines = [...document.querySelectorAll('.atlas-sayings > li')]
     if (lines.length) shown += 1; else if (remarkable.some(name => !examples[name])) silent += 1
-    for (const line of lines) expect(line.querySelector('strong')?.textContent, code).toBeTruthy()
+    for (const line of lines) expect(line.querySelector('.answer-text')?.textContent, code).toBeTruthy()
     expect(document.querySelector('.atlas-page')).not.toHaveTextContent('Add examples')
     cleanup()
   }
@@ -153,10 +157,23 @@ it('tells of a difference only where the language itself can show it, and asks n
   expect(silent).toBeGreaterThan(0)
 })
 
+it('has the words of its examples open and read aloud, as far as the app speaks that language', () => {
+  show('ur')
+  const [first] = group('What is different from English').getAllByRole('listitem'), text = first.querySelector('.answer-text')!.textContent!
+  fireEvent.click(within(first).getAllByRole('button', { name: `Read aloud: ${text}` })[0])
+  expect(words.speak).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ text, scope: expect.objectContaining({ language: 'urdu' }) }))
+  expect(first.querySelectorAll('.answer-text [role=button]').length).toBeGreaterThan(1)
+  cleanup()
+  show([...languages.values()].find(({ code, remarkable, examples }) => !taughtBy(code) && remarkable.some(name => examples[name]))!.code)
+  const line = document.querySelector('.atlas-sayings .line-to-say')!
+  expect(line).toHaveTextContent(/\p{L}/u)
+  expect(line.querySelector('button, [role=button]')).toBeNull()
+})
+
 it('shows what is different in the language itself, and has words for whatever that means', () => {
   show('ur')
   const [first] = group('What is different from English').getAllByRole('listitem')
-  expect(first.querySelector('strong')).toHaveAttribute('lang', 'ur')
+  expect(first.querySelector('.answer-text')).toHaveAttribute('lang', 'ur')
   expect(first).toHaveTextContent('nānbāʼī roṭī pakātā hai.')
   expect(first).toHaveTextContent('The baker bakes the bread.')
   const means = meanings(((text: string) => text) as Parameters<typeof meanings>[0])

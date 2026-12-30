@@ -71,7 +71,7 @@ it.each([false, true])('requests contextual completions for a blank, including w
   fireEvent.click(screen.getByRole('button', { name: '__' }))
   await waitFor(() => expect(services.read).toHaveBeenCalledExactlyOnceWith({ ...scope, text: 'Quiero __.', aid: 'completions' }, expect.any(AbortSignal)))
   const helper = screen.getByRole('group', { name: 'Suggested replies' })
-  expect(helper).toHaveTextContent('Quiero agua.')
+  await waitFor(() => expect(helper).toHaveTextContent('Quiero agua.'))
   expect(helper).toHaveTextContent('Quiero café.')
   expect(helper).not.toHaveTextContent('incorrect meaning')
   expect(within(helper).queryByRole('button', { name: 'Read aloud: __' })).toBeNull()

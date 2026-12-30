@@ -44,7 +44,7 @@ export function LiveRecording({ source, spectrum, takes = NO_TAKES, active = tru
         const left = Math.max(0, (take.startSeconds - end + seconds) / seconds * 100)
         const right = Math.min(100, (take.endSeconds - end + seconds) / seconds * 100)
         return <div key={take.recordingId} className="live-take-region" data-clip-id={take.recordingId} style={{ left: `${left}%`, width: `${Math.max(0, right - left)}%` }}>
-          <span>{tr('Attempt {value0}', { value0: take.number })}</span>
+          <span>{tr('Attempt {value0}', { value0: take.number })}</span><span className="live-take-number" aria-hidden="true">{tr.number(take.number)}</span>
         </div>
       })}
     </div>

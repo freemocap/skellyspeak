@@ -9,7 +9,7 @@ import policySource from '../../../content/policies/behavioral-shaping.yaml?raw'
 import placesSource from '../../../content/world/places.yaml?raw'
 import citiesSource from '../../../content/world/cities.yaml?raw'
 import type {
-  AnswerWay, BehavioralShapingPolicy, BuildOnLotInput, BuildOnLotResult, CurrencyLedgerEntry, DeedKind, DeedView, EnterPlaceInput, EnterPlaceResult, HeldLand, OpenNpcConversationResult, OverlandPlaceView, OverlandSnapshot, PersonLook,
+  AnswerWay, BehavioralShapingPolicy, BuildOnLotInput, BuildOnLotResult, CurrencyLedgerEntry, DeedKind, DeedView, EnterPlaceInput, EnterPlaceResult, HeldLand, OpenNpcConversationResult, OverlandPlaceView, OverlandSnapshot, OverlandTold, PersonLook,
   Difficulty, Phrasebook, PhrasebookLanguage, PhrasebookLine, PhrasebookVariety, PurchaseShopItemInput, PurchaseShopItemResult, Resident, SceneProp, TalkView, SteerPaceInput, UpgradeBuildingInput, UpgradeBuildingResult, VillageNpcView, VillageTemplates, VillageView, Ware,
   WorldCatalog, WorldPlace, WorldRegion, WorldRegions, WorldSnapshot,
 } from '../../src/generated/contracts'
@@ -20,6 +20,7 @@ import { phrasesFor } from '../../src/domain/world/phrasebook'
 import { heardAt } from '../../src/domain/world/tongues'
 import { createPaceStandIn, type PaceStandIn, type Showed } from './pacing'
 import { createNetStandIn, heldKm } from './skellynet'
+import { rangeOf } from './town-range'
 
 /// Test and preview fixtures only. The catalog is the bundled content itself. The
 /// stand-in under it keeps one learner's villages in memory and follows the prices
@@ -121,6 +122,8 @@ export interface WorldStandIn {
   carry: (item: string) => void
   /** Something that has a screen of its own has paid. */
   earn: (villageId: string, coins: number, kind: string) => void
+  /** Something else hangs in its gym. */
+  equip: (villageId: string) => void
   /** What a conversation is about, by the id of the scene, and where it is held; null for one that is
    * no visit. */
   about: (conversationId: string) => { scene: string; inside: boolean } | null
@@ -132,11 +135,23 @@ interface Held { conversationId: string; scene: Scene; inside: boolean; replies:
 /** What stands open in the villages a learner already has, unless they are to be `asleep`. In one that
  * is founded only the welcome center does. */
 const OPEN = ['welcome', 'plaza', 'shop', 'home']
-export interface StandInOptions { regionId?: string; coins?: number; tiers?: Record<string, number>; cleared?: Record<string, number>; wishes?: Record<string, string>; /** Regions, or any place of the map. One with its language, `city-belmopan:english`, has a translator to the others. */ villages?: string[]; asleep?: boolean; /** Where they stand in everything already: how much they follow, and how much they can say. */ stands?: readonly [number, number]; /** What stands where the garden is in these villages, as empty lots only come with small places. */ instead?: 'gym' | 'lot' }
+export interface StandInOptions { regionId?: string; coins?: number; tiers?: Record<string, number>; cleared?: Record<string, number>; wishes?: Record<string, string>; /** Regions, or any place of the map. One with its language, `city-belmopan:english`, has a translator to the others, and `city-madrid+cafe+gym` has these open. */ villages?: string[]; asleep?: boolean; /** Where they stand in everything already: how much they follow, and how much they can say. */ stands?: readonly [number, number]; /** What stands where the garden is in these villages, as empty lots only come with small places. */ instead?: 'gym' | 'lot'; /** The place, any of the map, that somebody in the first of these villages has told about. */ told?: string }
+
+/** How somebody there tells about a place elsewhere, once there is somebody. */
+function toldIn(village: VillageView | undefined): OverlandTold | null {
+  const by = village?.npcs[0]?.displayName
+  if (!village || by === undefined) return null
+  const { name, languageId, varietyId, globeLat: fromLat, globeLon: fromLon } = village
+  return { by, whereName: name, turnId: null, said: SISTER[languageId] ?? SISTER.spanish, createdAt: NOW, fromLat, fromLon, languageId, varietyId }
+}
+/** My sister lives there. Say hello to her, please! */
+const SISTER: Readonly<Record<string, string>> = { spanish: 'Mi hermana vive allí. ¡Saluda a mi hermana, por favor!', arabic: 'أُخْتِي سَاكْنِة هُنَاك. سَلِّم عَلَى أُخْتِي، لَوْ سَمَحْت!' }
 
 export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
   const placed = (archetypeId: string) => archetypeId === 'garden' && options.instead ? options.instead : archetypeId
   const standsOpen = (archetypeId: string) => ['welcome', 'lot', 'gym'].includes(archetypeId)
+  /** What was put into the gym of a village besides the bar. */
+  const bags = new Map<string, number>()
   const buildOverland = (villages: VillageView[]): OverlandSnapshot => {
     const places: OverlandPlaceView[] = []
     const seen = new Set<string>()
@@ -147,7 +162,8 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
       const wp = writtenPlaces.find(p => p.id === v.regionId)
       const free = v.awake
       const heart = idx === 0
-      const reachKm = free ? heldKm(v.kind === 'sight', net.rankOf(v.id)) : heart ? 75 : 0
+      const range = v.kind === 'village' ? rangeOf(v, worldCatalog, bags.get(v.id)) : null
+      const reachKm = free ? heldKm(v.kind === 'sight', net.rankOf(v.id), range) : heart ? 75 : 0
       places.push({
         id: v.regionId,
         name: v.name,
@@ -168,6 +184,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
         done: 0,
         castTotal: 0,
         villageId: v.id,
+        range,
         lostAt: null,
         told: null,
         languages: toTongues(v.globeLat, v.globeLon),
@@ -195,9 +212,19 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
         done: 0,
         castTotal: 0,
         villageId: null,
+        range: null,
         lostAt: null,
         told: null,
         languages: toTongues(wp.lat, wp.lon),
+      })
+    }
+    const elsewhere = worldCatalog.places.find(({ id }) => id === options.told), told = toldIn(villages[0])
+    if (elsewhere && told) {
+      const { id, name, kind, lat, lon, knownFor, who } = elsewhere, known = places.find(place => place.id === id)
+      if (known) known.told = told
+      else places.push({
+        id, name, kind: kind === 'sight' ? 'sight' : 'village', lat, lon, knownFor, icon: null, who, gives: '', tale: null, landing: false, status: 'told', free: false, heart: false, order: 0,
+        reachKm: 0, done: 0, castTotal: 0, villageId: null, range: null, lostAt: null, told, languages: toTongues(lat, lon),
       })
     }
     const members = places.filter(p => p.reachKm > 0).map(p => p.id)
@@ -213,9 +240,12 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     const near = (km: number, places: WorldPlace[]) => places.filter(place => place.people && kmTo(place, at) <= km).sort((one, other) => kmTo(one, at) - kmTo(other, at)).at(0)?.people ?? null
     return worldCatalog.places.find(place => place.id === id)?.people || near(45, worldCatalog.places.filter(({ kind }) => kind === 'city')) || near(25, worldCatalog.places)
   }
-  const brought = (options.villages ?? []).flatMap(town => town.split(':')[1] ?? [])
+  const brought = (options.villages ?? []).flatMap(town => town.split('+')[0].split(':')[1] ?? [])
   const net = createNetStandIn({
-    towns: () => state.villages.map(({ id: villageId, regionId: placeId, name, globeLat: lat, globeLon: lon, languageId, varietyId, kind, awake }) => ({ villageId, placeId, name, lat, lon, languageId, varietyId, peopleK: peopleAt(placeId, { lat, lon }), sight: kind === 'sight', online: awake })),
+    towns: () => state.villages.map(village => {
+      const { id: villageId, regionId: placeId, name, globeLat: lat, globeLon: lon, languageId, varietyId, kind, awake } = village
+      return { villageId, placeId, name, lat, lon, languageId, varietyId, peopleK: peopleAt(placeId, { lat, lon }), sight: kind === 'sight', online: awake, range: kind === 'village' ? rangeOf(village, worldCatalog, bags.get(villageId)) : null }
+    }),
     places: () => worldCatalog.places,
     bridged: () => new Set(state.villages.flatMap(({ languageId }) => brought.filter(language => language !== languageId).map(language => [language, languageId].sort().join('|')))),
   })
@@ -380,23 +410,23 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     const home = speaking.find(entry => entry.id === region.id) ?? speaking.find(entry => entry.default_variety === varietyId) ?? speaking[0]
     return home?.residents.find(person => person.villager === villager) ?? refuse(`Nobody fills the role ${villager}.`)
   }
-  const moveIn = (villageId: string) => {
-    const village = villageOf(villageId)
+  /** Whoever belongs to a village by what stands in it. Nobody lives on an empty lot. */
+  const residentsOf = (village: VillageView): VillageNpcView[] => {
     const region = worldCatalog.regions.regions.find(entry => entry.id === village.regionId) ?? worldCatalog.regions.regions[0]
     const template = content.templates.find(entry => entry.id === village.templateId)!
     const homes = template.starter_npcs.filter(({ slot_id: home }) => !standsOpen(placeOf(village, home).archetypeId) || placeOf(village, home).archetypeId === 'welcome')
-    const npcs = homes.map(entry => {
+    return homes.map(entry => {
       const person = residentOf(region, village.languageId, village.varietyId, entry.id)
       const { role } = content.villagers.find(villager => villager.id === entry.id)!
       return {
-        id: `${villageId}:${entry.id}`, slotId: entry.slot_id, templateNpcId: entry.id, role, guest: null,
+        id: `${village.id}:${entry.id}`, slotId: entry.slot_id, templateNpcId: entry.id, role, guest: null,
         displayName: person.name, romanizedName: person.romanized_name, look: person.look, personalitySeed: entry.personality_seed,
         contactId: null, friendshipXp: 0, hearts: 0, storyHooks: [], lastVisitedAt: null,
         free: false, asks: false, clears: null, visits: 0, room: null, talk: SILENCE,
       }
     })
-    change(villageId, current => ({ ...current, npcs }))
   }
+  const moveIn = (villageId: string) => change(villageId, village => ({ ...village, npcs: residentsOf(village) }))
 
   function found(town: string, asleep = options.asleep ?? false): WorldSnapshot {
     const [regionId, languageId = null] = town.split(':')
@@ -528,7 +558,10 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     const cost = input.archetypeId === 'gym' ? policy.gym.price : 70
     if (state.coinBalance < cost) refuse(`Not enough coins: need ${cost}, currently have ${state.coinBalance}.`)
     record(village.id, -cost, 'building_upgrade', 'upgrade', input.actionId)
-    change(village.id, current => ({ ...current, buildings: current.buildings.map(entry => entry.slotId === input.slotId ? { ...entry, archetypeId: input.archetypeId, tier: 1 } : entry) }))
+    change(village.id, current => {
+      const built = { ...current, buildings: current.buildings.map(entry => entry.slotId === input.slotId ? { ...entry, archetypeId: input.archetypeId, tier: 1 } : entry) }
+      return { ...built, npcs: [...built.npcs, ...residentsOf(built).filter(({ id }) => !built.npcs.some(npc => npc.id === id))] }
+    })
     return { snapshot: state, slotId: input.slotId, archetypeId: input.archetypeId, coinsSpent: cost }
   }
 
@@ -598,7 +631,15 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
   }
 
   // Villages a learner already has stay theirs, in whatever language.
-  for (const regionId of options.villages ?? (options.regionId ? [options.regionId] : [])) found(regionId)
+  for (const town of options.villages ?? (options.regionId ? [options.regionId] : [])) {
+    const [regionId, ...built] = town.split('+')
+    found(regionId)
+    // Where there is no empty lot it takes the place of something that nobody has asked for.
+    for (const archetypeId of built) change(state.activeVillageId!, village => {
+      const spare = village.buildings.find(place => place.archetypeId === archetypeId) ?? village.buildings.find(place => place.archetypeId === 'lot') ?? village.buildings.find(place => ['garden', 'workshop', 'cafe'].includes(place.archetypeId) && !built.includes(place.archetypeId))
+      return { ...village, buildings: village.buildings.map(place => place === spare ? { ...place, archetypeId, tier: 1, thorns: 0 } : place) }
+    })
+  }
 
   return {
     pace,
@@ -652,6 +693,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     },
     carry(item) { carry(state.villages[0].id, item, 'gift') },
     earn(villageId, coins, kind) { record(villageId, coins, 'favor_completed', 'bonus_drop', fresh(kind), { kind }) },
+    equip(villageId) { bags.set(villageId, (bags.get(villageId) ?? 0) + 1); change(villageId, village => village) },
     about(conversationId) {
       const visit = [...visits.values()].flat().find(entry => entry.conversationId === conversationId)
       return visit ? { scene: visit.scene.id, inside: visit.inside } : null

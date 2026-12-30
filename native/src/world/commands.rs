@@ -3,7 +3,7 @@
 use super::{
     BuildOnLotInput, BuildOnLotResult, OpenNpcConversationResult, PurchaseShopItemInput,
     PurchaseShopItemResult, UpgradeBuildingInput, UpgradeBuildingResult, WorldCatalog,
-    WorldSnapshot, atlas, board, cafe, economy,
+    WorldSnapshot, atlas, board, cafe, economy, garden,
     gym::{self, boxing},
     held::{self, HeldLand},
     overland, pace, snapshot, store, villagers,
@@ -201,6 +201,18 @@ pub(crate) async fn lift_gym_line(
 }
 
 #[tauri::command]
+pub(crate) async fn peek_gym_line(
+    state: State<'_>,
+    session_id: String,
+    input: gym::PeekGymLineInput,
+) -> Result<gym::GymPeekView> {
+    change(&state, Some(session_id), move |db, _, config| {
+        gym::peek(db, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
 pub(crate) async fn leave_out_gym_line(
     state: State<'_>,
     session_id: String,
@@ -322,8 +334,8 @@ pub(crate) async fn throw_gym_combo(
     session_id: String,
     input: boxing::ThrowGymComboInput,
 ) -> Result<boxing::GymComboView> {
-    change(&state, Some(session_id), move |db, _, config| {
-        boxing::throw(db, config, &input)
+    change(&state, Some(session_id), move |db, _, _| {
+        boxing::throw(db, &input)
     })
     .await
 }
@@ -341,6 +353,18 @@ pub(crate) async fn land_gym_combo(
 }
 
 #[tauri::command]
+pub(crate) async fn hit_gym_word(
+    state: State<'_>,
+    session_id: String,
+    input: boxing::HitGymWordInput,
+) -> Result<boxing::GymWordHitView> {
+    change(&state, Some(session_id), move |db, _, config| {
+        boxing::hit(db, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
 pub(crate) async fn finish_gym_bout(
     state: State<'_>,
     session_id: String,
@@ -348,6 +372,111 @@ pub(crate) async fn finish_gym_bout(
 ) -> Result<boxing::GymBoutResultView> {
     change(&state, Some(session_id), move |db, session, config| {
         boxing::finish(db, session, config, &bout_id)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn get_garden(state: State<'_>, village_id: String) -> Result<garden::GardenView> {
+    change(&state, None, move |db, _, config| {
+        garden::read(db, config, &village_id)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn start_garden_round(
+    state: State<'_>,
+    session_id: String,
+    input: garden::StartGardenRoundInput,
+) -> Result<garden::GardenRoundView> {
+    change(&state, Some(session_id), move |db, _, config| {
+        garden::start(db, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn note_garden_call(
+    state: State<'_>,
+    session_id: Option<String>,
+    input: garden::NoteGardenCallInput,
+) -> Result<()> {
+    change(&state, session_id, move |db, _, _| {
+        garden::note_call(db, &input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn hear_garden_word(
+    state: State<'_>,
+    session_id: Option<String>,
+    input: garden::HearGardenWordInput,
+) -> Result<garden::GardenHeardView> {
+    change(&state, session_id, move |db, _, config| {
+        garden::hear(db, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn water_garden_plant(
+    state: State<'_>,
+    session_id: Option<String>,
+    input: garden::WaterGardenPlantInput,
+) -> Result<garden::GardenWateredView> {
+    change(&state, session_id, move |db, _, config| {
+        garden::water(db, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn finish_garden_round(
+    state: State<'_>,
+    session_id: String,
+    input: garden::FinishGardenRoundInput,
+) -> Result<garden::GardenResultView> {
+    change(&state, Some(session_id), move |db, session, config| {
+        garden::finish(db, session, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn pick_garden_flower(
+    state: State<'_>,
+    session_id: String,
+    input: garden::GardenPlantInput,
+) -> Result<garden::GardenPickedView> {
+    change(&state, Some(session_id), move |db, session, config| {
+        garden::pick(db, session, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn leave_out_garden_plant(
+    state: State<'_>,
+    session_id: Option<String>,
+    input: garden::GardenPlantInput,
+) -> Result<garden::GardenView> {
+    change(&state, session_id, move |db, _, config| {
+        garden::leave_out(db, config, &input)
+    })
+    .await
+}
+
+/// A word that was looked up in a talk becomes a seed, if it is any good for one. Nobody waits for it.
+#[tauri::command]
+pub(crate) async fn drop_garden_seed(
+    state: State<'_>,
+    session_id: Option<String>,
+    input: garden::DropGardenSeedInput,
+) -> Result<bool> {
+    change(&state, session_id, move |db, _, _| {
+        garden::drop_seed(db, &input)
     })
     .await
 }

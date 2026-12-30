@@ -3,20 +3,25 @@
 //! for boxing (`boxing/`). How it pays is in `behavioral-shaping.yaml`. A round lasts as long as its session of Practice
 //! does, and what was lifted by then counts, however it ended.
 pub mod boxing;
+mod challenge;
+mod choice;
 mod endings;
 mod equipment;
-mod heard;
-mod judge;
+pub(super) mod heard;
+pub(super) mod judge;
 mod lines;
+mod meanings;
+mod peeks;
 mod rounds;
-mod standing;
-mod takes;
+pub(super) mod standing;
+pub(super) mod takes;
 mod voice;
 
 use super::WorldSnapshot;
+use super::games::{missing, refuse};
 use super::people::Speaker;
 use crate::configuration::Registry;
-use crate::model::{AppError, ErrorCode, Result};
+use crate::model::Result;
 use crate::speech::alignment::SpeechAudio;
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
@@ -84,6 +89,17 @@ pub struct GymView {
     /// The best score at the bag, of a hundred, and the most words a minute at the speed bag.
     pub best_bag: Option<u32>,
     pub best_speed: Option<u32>,
+    /// How hard lines are here now if nobody chooses anything else.
+    pub follows: GymFollows,
+}
+
+/// How hard things are for the learner at each station, from 0 to 100, going by how the rounds before went.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct GymFollows {
+    pub bar: u8,
+    pub bag: u8,
+    pub speed_bag: u8,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -110,6 +126,8 @@ pub struct GymLineView {
     pub text: String,
     pub variety_id: String,
     pub words: Vec<GymWord>,
+    /// All that it means, in the language things are explained in, where that was found out before.
+    pub meaning: Option<String>,
     /// Nobody, where it came with the language.
     pub who: Option<Speaker>,
     /// It pays as a rested line does. A new one counts as rested.
@@ -128,6 +146,10 @@ pub struct GymRoundView {
     /// The session of Practice that its recordings belong to.
     pub session_id: String,
     pub lines: Vec<GymLineView>,
+    /// How hard its lines were to be, from 0 to 100.
+    pub challenge: u8,
+    /// So many coins are left in its purse. With none in it, help costs nothing.
+    pub purse: u32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -137,6 +159,8 @@ pub struct StartGymRoundInput {
     /// So many, of those there are to choose from.
     pub lines: u32,
     pub length: GymLength,
+    /// How hard they should be, from 0 to 100. None goes by how things went for the learner.
+    pub challenge: Option<u8>,
     /// The language things are explained in.
     pub explanation: String,
     pub explanation_variety: Option<String>,
@@ -149,9 +173,29 @@ pub struct LiftGymLineInput {
     pub item_id: String,
     /// Which time around it is, from 0. It can be said again for the same one, and the better of both counts.
     pub nth: u32,
-    /// So many of its words were not there to read.
+    /// So many of its words were covered when its turn began. What was opened since is taken off here.
     pub covered: u32,
     pub recording_id: String,
+}
+
+/// Help with a line of which some is covered: one of its words, or all of it once more in its voice.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PeekGymLineInput {
+    pub round_id: String,
+    pub item_id: String,
+    /// Which time around it is, from 0.
+    pub nth: u32,
+    /// The place of the word that is opened, from 0. None hears the line.
+    pub word: Option<u32>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct GymPeekView {
+    /// So many coins are left in the purse, and so many this took. A word that is open already takes none.
+    pub purse: u32,
+    pub cost: u32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -202,9 +246,10 @@ pub struct GymResultView {
     /// The middle of everything that could have been lifted.
     pub score: u32,
     pub medal: Option<GymMedal>,
-    /// All it paid, and what of that was for the medal.
+    /// All it paid, and what of that was for the medal, and what came out of the purse.
     pub coins: u32,
     pub medal_coins: u32,
+    pub purse: u32,
     /// It was better than any round before.
     pub record: bool,
     pub lines: Vec<GymLineResult>,
@@ -222,14 +267,6 @@ pub struct AddGymEquipmentInput {
 pub struct GymAddedView {
     pub snapshot: WorldSnapshot,
     pub gym: GymView,
-}
-
-fn refuse(message: impl Into<String>) -> AppError {
-    AppError::new(ErrorCode::Validation, message)
-}
-
-fn missing(message: &str) -> AppError {
-    AppError::new(ErrorCode::NotFound, message)
 }
 
 /// Whether so much of a line came across that somebody would have understood it, which is as much as two lamps take.
@@ -261,6 +298,15 @@ pub(super) fn lift(
     input: &LiftGymLineInput,
 ) -> Result<GymLiftView> {
     rounds::lift(db, config, input)
+}
+
+/// Opens a word of a line, or has it said once more, for a coin out of the purse of the round as long as there is one.
+pub(super) fn peek(
+    db: &Connection,
+    config: &Registry,
+    input: &PeekGymLineInput,
+) -> Result<GymPeekView> {
+    peeks::peek(db, config, input)
 }
 
 /// The learner does not want a line. It never comes back, and another one takes its place if there is time for it.

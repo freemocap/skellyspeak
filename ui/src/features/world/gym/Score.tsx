@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
 import { useReducedMotion } from '../../../platform/appearance/motion'
 
@@ -28,12 +28,20 @@ function useCounting(to: number): number {
 
 /** How much of a line came across, of a hundred, and what is known of it from before. A press opens everything that was
  * measured. */
-export function Score({ score, best, onOpen }: { score: number; best: number | null; onOpen?: () => void }) {
+export function Score({ score, best, of, onOpen }: { score: number; best: number | null; /** So many out of so many. */ of?: readonly [number, number]; onOpen?: () => void }) {
   const tr = useI18n(), now = useCounting(score)
   const percent = (value: number) => tr.number(value / 100, { style: 'percent' })
   const note = best === null ? null : score > best ? tr('New best') : tr('Best {percent}', { percent: percent(best) })
-  const inside = <><strong aria-hidden="true">{percent(now)}</strong><span className="sr-only">{percent(score)}</span>{note && <small>{note}</small>}</>
-  return onOpen ? <button type="button" className="gym-score" data-band={bandOf(score)} title={tr('What was measured')} onClick={onOpen}>{inside}</button> : <span className="gym-score" data-band={bandOf(score)}>{inside}</span>
+  const inside = <><strong aria-hidden="true">{percent(now)}</strong><span className="sr-only">{percent(score)}</span>{note && <small>{note}</small>}{of && <small>{tr.number(of[0])}/{tr.number(of[1])}</small>}</>
+  return onOpen ? <button type="button" className="gym-score" data-band={bandOf(now)} title={tr('What was measured')} onClick={onOpen}>{inside}</button> : <span className="gym-score" data-band={bandOf(now)}>{inside}</span>
+}
+
+/** One of several takes that can be looked at once more, as full as it came across. Its number is there once it is open. */
+export function TakeKey({ score, label, open, onPress, children }: { score: number; label: string; open: boolean; onPress: () => void; children?: ReactNode }) {
+  const tr = useI18n(), percent = tr.number(score / 100, { style: 'percent' }), name = `${label}: ${percent}`
+  return <button type="button" className="gym-take-key" aria-pressed={open} aria-label={name} title={name} onClick={onPress}>
+    {children}<i className="gym-fill"><i data-band={bandOf(score)} style={{ inlineSize: `${score}%` }} /></i>{open && percent}
+  </button>
 }
 
 /** One of several scores, small. */

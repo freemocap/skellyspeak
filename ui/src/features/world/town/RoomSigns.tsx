@@ -1,8 +1,7 @@
 import { useI18n } from '../../../components/localization/i18n'
 import type { RoomRole } from '../../../domain/world/interior'
-import { aloud } from '../../../domain/world/phrasebook'
 import type { LanguageInfo } from '../../../platform/ipc/tauri'
-import { Listen, SpokenHere } from '../FirstWords'
+import { PhraseLine } from '../PhraseLine'
 import { Glyph } from '../PixelArt'
 
 /** What a room is good for besides whoever is in it, next to the way out: the shop's shelves, the
@@ -18,11 +17,9 @@ export function RoomBar({ role, place, onOut, onMore, onServe }: { role: RoomRol
   </nav>
 }
 
-/** Something the learner has walked up to: what people here call it, how that sounds, and what it means. */
+/** Something the learner has walked up to: what people here call it, how that sounds, and what it means. Its words open. */
 export function ThingCard({ word, language, varietyId }: { word: { text: string; romanized: string | null; meaning: string }; language: LanguageInfo; varietyId: string }) {
   return <div className="world-chip thing-card" role="status">
-    <SpokenHere language={language.code} variety={varietyId}><Listen text={aloud(word.text)} /></SpokenHere>
-    <strong lang={language.languageTag} dir={language.direction}>{word.text}</strong>
-    <span>{[word.romanized, word.meaning].filter(Boolean).join(' \u00b7 ')}</span>
+    <PhraseLine line={word} meaning={word.meaning} language={language} varietyId={varietyId} />
   </div>
 }

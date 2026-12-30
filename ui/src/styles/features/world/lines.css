@@ -1,0 +1,40 @@
+/* Lines in the games (features/world/lines). They are the app's own lines and messages: this is only what a game does with them. */
+.line-word[data-outcome] { transition: color var(--dur-fast) var(--ease-out); }
+.line-word[data-outcome='came'] { color: var(--world-leaf); }
+.line-word[data-outcome='nearly'] { color: color-mix(in srgb, var(--world-gold-worn) 82%, var(--world-ink)); text-decoration: underline dotted 2px; text-underline-offset: 5px; }
+.line-word[data-outcome='missed'] { color: var(--world-heart); text-decoration: underline wavy 2px; text-underline-offset: 5px; }
+/* As wide as the word that is under it, so nothing moves when that comes to light. */
+button.line-word { min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; color: transparent; background: repeating-linear-gradient(135deg, var(--world-cover-worn) 0 4px, var(--world-cover) 4px 8px); box-shadow: 0 0 0 1px var(--world-cover-edge), inset 0 2px var(--world-cover-lit); font: inherit; line-height: var(--leading-tight); cursor: pointer; }
+button.line-word:hover:not(:disabled) { background: repeating-linear-gradient(135deg, var(--world-cover) 0 4px, var(--world-cover-lit) 4px 8px); }
+/* How many looks there are left at what is covered, among the tools of the line. */
+.line-purse { display: inline-flex; align-items: center; gap: var(--space-2); padding-inline: var(--space-3); color: var(--world-gold-ink); background: var(--world-gold); font-variant-numeric: tabular-nums; }
+.line-purse > b { display: inline-block; animation: line-purse-pays var(--dur-base) var(--ease-out); }
+@keyframes line-purse-pays { from { scale: 1.6; } }
+:where(:root[data-motion='reduced']) .line-purse > b { animation: none; }
+
+/* Letters with marks over and under them need their room, however little there is. A row by itself has nothing that they could run into. */
+:is(.ring-card, .speed-now, .gym-belt-text, .line-list, .garden-shouted, .bug-sign-name) .answer-text:dir(rtl) { line-height: var(--leading-vocalized); }
+:is(.ring-card, .line-list) .line-words > small:dir(rtl) { line-height: var(--leading-relaxed); }
+
+.line-list { display: grid; gap: var(--space-1); justify-self: stretch; margin: 0; padding: 0; list-style: none; }
+.line-list > li { display: flex; align-items: center; gap: var(--space-3); min-width: 0; min-height: var(--control-height-sm); }
+.line-list + .world-link { justify-self: start; }
+.line-list > li + li { border-top: var(--border-width) solid var(--world-paper-worn); }
+.line-list .line-to-say { flex: 1; }
+.line-list .line-words { flex: 1; flex-wrap: wrap; gap: 0 var(--space-4); }
+.line-list .answer-text { font-size: calc(var(--type-body) * 1.1 * var(--reading-scale) * var(--script-scale)); text-align: start; }
+.line-list[data-close] { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); max-height: 148px; overflow-y: auto; }
+.line-list[data-close] > li { min-height: var(--control-height-xs); padding-inline-end: var(--space-3); border: 0; background: var(--world-paper-lit); }
+
+@container world (max-width: 700px) {
+  /* Their signs say enough where there is little room. */
+  .gym .help-switches > button > span { display: none; }
+}
+
+/* How hard a game is, on one row, and as wide as there is room for. */
+.gym-choice.line-difficulty { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-8); }
+.difficulty-row { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.difficulty-row > input { flex: 1 1 0; width: 0; min-width: 64px; }
+.difficulty-row > small { flex: none; color: var(--world-ink-soft); }
+.world-button.difficulty-follows { flex: none; min-height: var(--control-height-sm); padding-inline: var(--space-4); }
+.difficulty-follows[aria-pressed='true'] { color: var(--world-gold-ink); background: var(--world-gold); }

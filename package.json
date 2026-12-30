@@ -31,6 +31,7 @@
     "contracts:check": "cargo run --manifest-path native/Cargo.toml --bin export-contracts -- --check",
     "styles:check": "node ui/tools/check-styles.ts",
     "rows:check": "node ui/tools/check-rows.ts",
+    "target-text:check": "node ui/tools/check-target-text.ts",
     "words:check": "node ui/tools/localization/plain-words.ts",
     "space:check": "node ui/tools/space/check-space.ts",
     "memory:check": "node ui/tools/memory/check-memory.ts",

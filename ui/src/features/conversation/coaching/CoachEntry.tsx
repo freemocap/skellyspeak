@@ -26,6 +26,7 @@ export function CoachEntry({ graphTarget, decision, feedback, source, error, rev
       <h3 className="coach-card-title" aria-hidden="true"><ToolbarIcon name="idea" size={15} />{tr("Coaching suggestion")}</h3>
       {shown.move === 'explicit' ? <ExplicitCorrection quote={shown.quote} text={shown.text} explanation={shown.explanation} /> : <>
         <blockquote><TargetPassage side="me" text={shown.quote} /></blockquote>
+        {/* A hint, which is no correction: it is in the language that things are explained in. */}
         <p className="coach-remark" dir="auto">{shown.text}</p>
       </>}
     </section>)}
@@ -45,15 +46,17 @@ function ExplicitCorrection({ quote, text, explanation }: { quote: string; text:
   const tr = useI18n()
   const changes = correctionChanges(quote, text)
   const full = <div className="cor-line">
+    {/* What was wrong is nothing to learn. What is right instead opens. */}
     <del className="cor-removed"><span className="sr-only">{tr("Original")}: </span><TargetText text={quote} interactive={false} /></del>
     <span className="cor-arrow" aria-hidden="true">→</span>
     <div className="cor-replacement"><span className="sr-only">{tr("Coaching suggestion")}: </span><TargetPassage text={text} /></div>
   </div>
   return <>
     {changes && <ul className="cor-changes" aria-label={tr("Changed words")}>{changes.map((change, index) => <li key={index}>
+      {/* As above: it was wrong. */}
       {change.removed && <del className="cor-change-removed"><span className="sr-only">{tr("Original")}: </span><TargetText text={change.removed} interactive={false} /></del>}
       <span className="cor-arrow" aria-hidden="true">→</span>
-      {change.added && <ins className="cor-change-added"><span className="sr-only">{tr("Coaching suggestion")}: </span><TargetText text={change.added} interactive={false} /></ins>}
+      {change.added && <ins className="cor-change-added"><span className="sr-only">{tr("Coaching suggestion")}: </span><TargetText text={text} part={change.at} /></ins>}
     </li>)}</ul>}
     {explanation && <p className="cor-why" dir="auto">{explanation}</p>}
     {changes ? <details className="cor-full" open><summary>{tr("Full original and suggestion")}</summary>{full}</details> : full}

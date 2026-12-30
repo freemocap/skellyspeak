@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { bundledLanguages } from '../../../../tests/fixtures/languages'
 import { answerNative } from '../../../../tests/fixtures/native'
 import { createWorldStandIn } from '../../../../tests/fixtures/world'
 import { I18nProvider } from '../../../components/localization/i18n'
 import type { Globe } from '../../../domain/world/globe-grid'
+import { loadLanguages } from '../../../platform/ipc/tauri'
 import { useSkyStore, type EarthView } from '../../../state/world/sky'
 import type { Looking, OverlandCallbacks, Rise } from './engine'
 import OverlandScene from './OverlandScene'
@@ -43,11 +45,12 @@ async function back(): Promise<boolean> {
   return true
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   localStorage.clear()
   useSkyStore.setState(useSkyStore.getInitialState(), true)
   const stand = createWorldStandIn()
-  answerNative((command, args) => stand.answer(command, args))
+  answerNative((command, args) => command === 'get_snapshot' ? { languages: bundledLanguages } : stand.answer(command, args))
+  await loadLanguages()
   Object.assign(map, { down: false, times: 0 })
   // It has been made for the world that it is told of.
   map.renew.mockReturnValue(false)

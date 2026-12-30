@@ -77,6 +77,7 @@ fn waiting<'a>(
 /// The closest town in sight that would be too far to link to if its square was cleared, and not further than `most`.
 fn missed_in_sight(
     config: &Registry,
+    land: &Land,
     towns: &Towns,
     waiting: &[Waiting<'_>],
     i: usize,
@@ -95,7 +96,8 @@ fn missed_in_sight(
             return None;
         }
         let people_k = match_city_people_k(config, town.id, town.name, town.at.0, town.at.1);
-        if far <= Size::of(people_k, 1).link {
+        let times = land.times(town.id);
+        if far <= Size::of(people_k, 1, times).link {
             return None;
         }
         let place = resolve_place(config, town.id).filter(|place| !in_outskirts(config, place))?;
@@ -114,6 +116,7 @@ fn missed_in_sight(
             variety_id,
             people_k,
             rank: 1,
+            times,
         });
         let mut miss = missed(&with, &with.feeders(), i, towns.list.len())?;
         town.id.clone_into(&mut miss.other_id);
@@ -183,6 +186,7 @@ pub(super) fn look_ahead(
                 .map_or(0.0, |place| land.reach_with(place, rank))
         };
         node.reach_km = whole_km(reach(hub.rank));
+        node.range = land.range(&hub.place_id).cloned();
         // Everybody it is not linked with and could be, the nearest first.
         let mut others: Vec<usize> = (0..towns.list.len())
             .filter(|j| {
@@ -229,7 +233,7 @@ pub(super) fn look_ahead(
             .map_or(f64::INFINITY, |(j, _)| towns.dist[i][*j]);
         let link = towns.size(i).link_with(feeders[i]);
         network.nearest_miss.extend(
-            missed_in_sight(config, towns, &waiting, i, (link, most), &understood)
+            missed_in_sight(config, &land, towns, &waiting, i, (link, most), &understood)
                 .or(online.map(|(_, miss)| miss)),
         );
     }

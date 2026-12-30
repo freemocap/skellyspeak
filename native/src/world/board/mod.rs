@@ -6,6 +6,7 @@
 pub mod ai;
 pub mod cadence;
 mod gains;
+pub(super) mod games;
 pub mod ledger;
 pub mod living;
 pub mod network;
@@ -496,6 +497,7 @@ pub fn prepare_board_wave(
         net.heartbeat_level,
         &active_threads,
     )?;
+    let games = games::to_write_about(db, &learner, plan.post_count)?;
     let story = storyteller::plan_wave(
         &net,
         &authors,
@@ -503,9 +505,15 @@ pub fn prepare_board_wave(
         &active_threads,
         &news_lines,
         &stuck_leads,
+        &games,
         plan.reply_count,
         today,
     );
+    let written = story.sparks.iter().filter_map(|spark| spark.story.as_ref());
+    let news_ids = news_ids
+        .into_iter()
+        .chain(written.map(|story| story.news_id.clone()))
+        .collect();
 
     Ok(Some(PreparedWave {
         learner,
@@ -701,6 +709,14 @@ fn insert_npc_replies(
     Ok(())
 }
 
+/// What neighbors know of who answer something that Skelly has written: what Skelly has been doing lately, and other news.
+fn news_for_repliers(db: &Connection, learner: &str) -> Result<Vec<String>> {
+    let played = games::latest(db, learner)?;
+    let news = ledger::top_news_for_board(db, learner, 3)?;
+    let news = news.into_iter().map(|(_, line)| line);
+    Ok(played.into_iter().chain(news).take(3).collect())
+}
+
 /// Persists an original Skelly post immediately, awards +8 coins (up to 3/day), logs `learner_posted`,
 /// and prepares 1–2 eligible met-NPC replies.
 pub fn create_board_post(
@@ -814,10 +830,7 @@ pub fn create_board_post(
         }
         (!eligible.is_empty())
             .then(|| -> Result<PreparedLearnerReplies> {
-                let news_lines = ledger::top_news_for_board(db, &learner, 3)?
-                    .into_iter()
-                    .map(|(_, l)| l)
-                    .collect();
+                let news_lines = news_for_repliers(db, &learner)?;
                 Ok(PreparedLearnerReplies {
                     learner: learner.clone(),
                     ctx: ai::LearnerReplyContext {
@@ -1203,10 +1216,7 @@ pub fn reply_to_board_thread(
     }
     let prepared_replies = (!eligible.is_empty())
         .then(|| -> Result<PreparedLearnerReplies> {
-            let news_lines = ledger::top_news_for_board(db, &learner, 3)?
-                .into_iter()
-                .map(|(_, l)| l)
-                .collect();
+            let news_lines = news_for_repliers(db, &learner)?;
             Ok(PreparedLearnerReplies {
                 learner: learner.clone(),
                 ctx: ai::LearnerReplyContext {

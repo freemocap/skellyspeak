@@ -1,22 +1,25 @@
 import { kmTo, type At } from '../../src/domain/world/land'
-import type { SkellyNetCableOfferView, SkellyNetEdgeView, SkellyNetNearMissView, SkellyNetNodeView, SkellyNetSnapshot } from '../../src/generated/contracts'
+import type { SkellyNetCableOfferView, SkellyNetEdgeView, SkellyNetNearMissView, SkellyNetNodeView, SkellyNetSnapshot, TownRange } from '../../src/generated/contracts'
+import { timesOf } from './town-range'
 
 /// Test and preview fixtures only. SkellyNet the way native/src/world/board/network.rs works it out, from the towns
 /// that the stand-in has: what a rank brings here is what the same rank brings in the app.
 
 /** A town on the map, whether its square is cleared or not. */
-export interface NetTown extends At { villageId: string; placeId: string; name: string; languageId: string; varietyId: string; /** In thousands. */ peopleK: number | null; sight: boolean; online: boolean }
+export interface NetTown extends At { villageId: string; placeId: string; name: string; languageId: string; varietyId: string; /** In thousands. */ peopleK: number | null; sight: boolean; online: boolean; range: TownRange | null }
 
 const RADIUS = [1, 1.35, 1.75, 2.2], LINK = [1, 1.55, 2.2, 3]
 const RANK_COST = [60, 140, 280, 0], BEAT_COST = [90, 200, 380, 0]
 const TOP = 4, LEAST_CABLE_KM = 450
+/** Nothing that is built makes the ground of a town or its links larger than this. */
+const MOST_RADIUS_KM = 310 * 2.2 * 1.5, MOST_LINK_KM = 720 * 3 * 1.5
 const between = (value: number, least: number, most: number) => Math.min(most, Math.max(least, value))
 const size = (peopleK: number | null) => Math.log(1 + (peopleK ?? 0) / 20)
 const pair = (one: string, other: string) => [one, other].sort().join('|')
 const refuse = (message: string): never => { throw { code: 'validation', message, retryable: false } }
 
 /** How far the brambles are held back around a town, in kilometers. */
-export const heldKm = (sight: boolean, rank: number) => Math.round((sight ? 135 : 180) * RADIUS[rank - 1])
+export const heldKm = (sight: boolean, rank: number, range: TownRange | null = null) => Math.round((sight ? 135 : 180) * RADIUS[rank - 1] * timesOf(range))
 
 export interface NetStandIn {
   rankOf: (villageId: string) => number
@@ -39,8 +42,9 @@ export function createNetStandIn({ towns, places, bridged }: { towns: () => read
   /** Everything that follows from where the towns are that are `online`, and what rank each has. */
   function work(online: readonly NetTown[], rankIn = rankOf) {
     const rank = online.map(({ villageId }) => rankIn(villageId))
+    // Who feeds whom goes by people and rank alone, whatever is built in either of them.
     const own = online.map(({ peopleK }, i) => between(55 + 32 * size(peopleK), 55, 310) * RADIUS[rank[i] - 1])
-    const reach = online.map(({ peopleK }, i) => between(150 + 95 * size(peopleK), 150, 720) * LINK[rank[i] - 1])
+    const reach = online.map(({ peopleK, range }, i) => between(150 + 95 * size(peopleK), 150, 720) * LINK[rank[i] - 1] * timesOf(range))
     const away = online.map(one => online.map(other => kmTo(one, other)))
     /** Nobody else is between two places. */
     const next = (one: At, other: At) => online.every(town => town === one || town === other || kmTo(one, town) ** 2 + kmTo(other, town) ** 2 >= kmTo(one, other) ** 2 * 0.96)
@@ -50,7 +54,7 @@ export function createNetStandIn({ towns, places, bridged }: { towns: () => read
       if (online[i].languageId !== online[j].languageId || away[i][j] > Math.max(reach[i], reach[j])) continue
       if (own[i] > own[j] * 1.05) feeders[i] += 1; else if (own[j] > own[i] * 1.05) feeders[j] += 1
     }
-    const radius = own.map((km, i) => km * (1 + Math.min(0.5, feeders[i] * 0.08))), link = reach.map((km, i) => km * (1 + Math.min(0.5, feeders[i] * 0.1)))
+    const radius = own.map((km, i) => Math.min(MOST_RADIUS_KM, km * timesOf(online[i].range) * (1 + Math.min(0.5, feeders[i] * 0.08)))), link = reach.map((km, i) => Math.min(MOST_LINK_KM, km * (1 + Math.min(0.5, feeders[i] * 0.1))))
     const edges = pairs.filter(([i, j]) => away[i][j] <= Math.max(link[i], link[j])).map(([i, j]): SkellyNetEdgeView => {
       const [one, other] = [online[i], online[j]], same = one.languageId === other.languageId
       const kind = same ? 'road' : bridged().has(pair(one.languageId, other.languageId)) ? 'bridge' : 'border'
@@ -109,14 +113,14 @@ export function createNetStandIn({ towns, places, bridged }: { towns: () => read
     let parts = 0
     online.forEach((_, i) => { if (part[i] < 0) { steps(i).forEach((far, j) => { if (far !== null) part[j] = parts }); parts += 1 } })
     const hops = online.length > 0 ? steps(Math.max(0, at(activeVillageId ?? ''))) : []
-    const held = online.map((town, i) => heldKm(town.sight, rank[i]))
+    const held = online.map((town, i) => heldKm(town.sight, rank[i], town.range))
     const dark = places().filter(place => !online.some((town, i) => kmTo(town, place) <= held[i]))
     const nodes = online.map((town, i): SkellyNetNodeView => {
-      const { villageId, placeId, name, lat, lon, languageId, varietyId, peopleK } = town, now = linked(net, i)
-      const more = rank[i] < TOP ? work(online, id => rankOf(id) + Number(id === villageId)) : null, further = more ? heldKm(town.sight, more.rank[i]) : 0
+      const { villageId, placeId, name, lat, lon, languageId, varietyId, peopleK, range } = town, now = linked(net, i)
+      const more = rank[i] < TOP ? work(online, id => rankOf(id) + Number(id === villageId)) : null, further = more ? heldKm(town.sight, more.rank[i], range) : 0
       return {
         villageId, placeId, name, lat, lon, languageId, varietyId, peopleK, rank: rank[i], upgradeCost: RANK_COST[rank[i] - 1], feederCount: feeders[i], synergyPct: Math.min(50, feeders[i] * 8),
-        radiusKm: Math.round(radius[i]), maxLinkKm: Math.round(link[i]), clusterId: `cluster-${part[i] + 1}`, hops: hops[i], reachKm: held[i],
+        radiusKm: Math.round(radius[i]), maxLinkKm: Math.round(link[i]), clusterId: `cluster-${part[i] + 1}`, hops: hops[i], reachKm: held[i], range,
         next: more && { rank: more.rank[i], maxLinkKm: Math.round(more.link[i]), reachKm: further, links: linked(more, i).filter(other => !now.includes(other)).map(other => other.name), uncovers: dark.filter(place => kmTo(town, place) <= further).length },
       }
     })

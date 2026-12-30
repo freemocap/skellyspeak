@@ -7,6 +7,8 @@ export interface LookingUp {
   translation: (text: string) => void
   allWords: (text: string) => void
   units: (text: string, count: number) => void
+  /** Somebody has opened the card of a word, or closed it again. Whatever waits for them can wait for longer. */
+  reads?: (open: boolean) => void
 }
 export const LookingUpContext = createContext<LookingUp | null>(null)
 
@@ -22,6 +24,13 @@ export function useWordLookedUp(text: string, start: number | null, pressed: boo
     const timer = setTimeout(() => lookingUp.word(text, start), READ_MS)
     return () => clearTimeout(timer)
   }, [lookingUp, text, start, pressed])
+  const open = pressed && start !== null
+  useEffect(() => {
+    if (!open || !lookingUp?.reads) return
+    const { reads } = lookingUp
+    reads(true)
+    return () => reads(false)
+  }, [lookingUp, open])
 }
 
 /** Explicit per-message full translation was opened by the learner. */

@@ -39,11 +39,12 @@ export function linkedTo(network: Net, villageId: string): { node: NetNode; km: 
 /** One thing that an upgrade brings, with its sign. */
 export interface Gain { sign: GlyphName; text: string }
 
-/** What a town gets with its next rank. */
-export function rankGains(tr: Say, { next, reachKm = 0 }: NetNode): Gain[] {
+/** What a town gets with its next rank. The links of the largest ones cannot get any longer. */
+export function rankGains(tr: Say, { next, reachKm = 0, maxLinkKm }: NetNode): Gain[] {
   if (!next) return []
   const { maxLinkKm: km, links, uncovers: count } = next, land = next.reachKm - reachKm
-  const gains: Gain[] = [{ sign: 'strand', text: links.length > 0 ? tr('Links reach {km} km: {towns}', { km, towns: townNames(tr, links) }) : tr('Links reach {km} km', { km }) }]
+  const gains: Gain[] = []
+  if (km > maxLinkKm) gains.push({ sign: 'strand', text: links.length > 0 ? tr('Links reach {km} km: {towns}', { km, towns: townNames(tr, links) }) : tr('Links reach {km} km', { km }) })
   if (land > 0) gains.push({ sign: 'bloom', text: count > 0 ? tr('Frees {km} km more land, {count} new places', { km: land, count }) : tr('Frees {km} km more land', { km: land }) })
   return gains
 }

@@ -136,7 +136,7 @@ pub(in crate::application) async fn inspect_drill_audio(
     }
     // The item must exist: an inspection is always attributed to a real owner.
     let owner = crate::drill::owner(&item_id);
-    if !owner.available(&state.lock()?.connection)? {
+    if !owner.readable(&state.lock()?.connection)? {
         return Err(AppError::new(
             ErrorCode::NotFound,
             "This drill item no longer exists.",

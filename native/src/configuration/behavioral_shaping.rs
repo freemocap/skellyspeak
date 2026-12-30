@@ -1,7 +1,10 @@
 //! Open-book behavioral shaping policy for SkellySpeak's town game loop.
 //! Every pacing threshold, shop discount, reward multiplier, and drop rate is
 //! declarative, validated at startup, and inspectable in-app.
-use super::{Result, difficulty::LEVELS, error, gym::GymPolicy, pacing::DifficultyPolicy};
+use super::{
+    Result, difficulty::LEVELS, error, garden::GardenPolicy, gym::GymPolicy,
+    pacing::DifficultyPolicy, range::TownRangePolicy,
+};
 use crate::learning::coaching::AnswerWay;
 use crate::model::Difficulty;
 use schemars::JsonSchema;
@@ -290,7 +293,9 @@ pub struct BehavioralShapingPolicy {
     pub economy_rewards: EconomyRewardsPolicy,
     pub gym: GymPolicy,
     pub cafe: CafePolicy,
+    pub garden: GardenPolicy,
     pub growth: GrowthPolicy,
+    pub town_range: TownRangePolicy,
     pub near_miss: NearMissPolicy,
     pub variable_rewards: VariableRewardsPolicy,
     pub difficulty: DifficultyPolicy,
@@ -324,6 +329,8 @@ impl BehavioralShapingPolicy {
         self.difficulty.validate(base)?;
         self.gym.validate(base)?;
         self.cafe.validate(base)?;
+        self.garden.validate(base)?;
+        self.town_range.validate(base)?;
         if self.economy_rewards.paid_takes_per_line_a_day == 0 {
             return Err(error(
                 base,

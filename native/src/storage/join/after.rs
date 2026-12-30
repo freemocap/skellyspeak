@@ -1,25 +1,20 @@
 //! Post-join reconciliation run inside the same transaction as every join:
 //! 1. Recompute `streak_days.run_length` per scope.
 //! 2. Remove `place_marks` `lost` rows no longer due once all talks are known.
-//! 3. Refund duplicate one-time purchases via `twice:<id>` adjustments.
+//! 3. Refund duplicate one-time purchases, and what was spent on a building that has gone, via `twice:<id>` adjustments.
 //! 4. Floor coin balance at zero via `short:<newest_id>` adjustments.
 //! 5. Settle world state, verify foreign keys, and validate learner snapshot.
-use super::towns::IdMap;
+use super::towns::Building;
 use crate::configuration::Registry;
 use crate::model::{AppError, ErrorCode, Result};
 use crate::storage::store::snapshot;
 use rusqlite::{Connection, OptionalExtension, params};
 use std::collections::{BTreeMap, BTreeSet};
 
-pub(crate) fn reconcile(
-    tx: &Connection,
-    learner_id: &str,
-    config: &Registry,
-    map: &IdMap,
-) -> Result<()> {
+pub(crate) fn reconcile(tx: &Connection, learner_id: &str, config: &Registry) -> Result<()> {
     recompute_streaks(tx)?;
     reconcile_fading(tx, learner_id)?;
-    refund_duplicate_spends(tx, learner_id, config, &map.duplicate_lots)?;
+    refund_duplicate_spends(tx, learner_id, config)?;
     floor_coins_at_zero(tx, learner_id, config)?;
     crate::world::store::settle_world(tx, config)?;
     if tx.prepare("PRAGMA foreign_key_check")?.exists([])? {
@@ -159,82 +154,151 @@ fn reconcile_fading(tx: &Connection, learner_id: &str) -> Result<()> {
     Ok(())
 }
 
-/// 3. Refund duplicate one-time purchases made independently on two devices.
-fn refund_duplicate_spends(
-    tx: &Connection,
-    learner_id: &str,
-    config: &Registry,
-    duplicate_lots: &BTreeSet<(String, String)>,
-) -> Result<()> {
+/// Something that was paid, as the ledger has it.
+struct Spend {
+    id: String,
+    village: Option<String>,
+    delta: i64,
+    reason: String,
+    source: String,
+    details: serde_json::Value,
+    at: String,
+}
+
+impl Spend {
+    /// The plot of a town that a building was paid for, and what was to stand there then.
+    fn building(&self) -> Option<(Plot, Building)> {
+        if self.reason != "building_upgrade" {
+            return None;
+        }
+        let text = |key: &str| Some(self.details.get(key)?.as_str()?.to_owned());
+        let building = Building {
+            tier: self.details.get("toTier")?.as_i64()?,
+            since: self.at.clone(),
+            what: text("archetypeId")?,
+        };
+        Some(((self.village.clone()?, text("slotId")?), building))
+    }
+}
+
+/// A town, and one of its slots.
+type Plot = (String, String);
+
+/// What was paid for buildings, as far as another one may have taken their place.
+struct Built {
+    /// Plots on which something was built that was an empty lot. Only there two devices can have built different things.
+    lots: BTreeSet<Plot>,
+    /// The most that each building had come to, whoever has paid for it.
+    most: BTreeMap<(Plot, String), Building>,
+}
+
+impl Built {
+    fn of(spends: &[Spend]) -> Self {
+        let mut built = Self {
+            lots: BTreeSet::new(),
+            most: BTreeMap::new(),
+        };
+        for spend in spends {
+            let Some((plot, paid)) = spend.building() else {
+                continue;
+            };
+            if spend.details.get("fromArchetype").is_some() {
+                built.lots.insert(plot.clone());
+            }
+            let most = built
+                .most
+                .entry((plot, paid.what.clone()))
+                .or_insert_with(|| paid.clone());
+            if paid.stays_over(most) {
+                *most = paid;
+            }
+        }
+        built
+    }
+
+    /// Whether something else stands there now that has taken its place. As long as only the payments have come and not yet what
+    /// stands there, a building that is going to stay has not gone.
+    fn has_gone(&self, db: &Connection, plot: &Plot, paid: &Building) -> Result<bool> {
+        if !self.lots.contains(plot) {
+            return Ok(false);
+        }
+        let stands: Option<Building> = db
+            .query_row(
+                "SELECT archetype_id, tier, updated_at FROM village_buildings WHERE village_id=?1 AND slot_id=?2",
+                params![plot.0, plot.1],
+                |r| {
+                    Ok(Building {
+                        what: r.get(0)?,
+                        tier: r.get(1)?,
+                        since: r.get(2)?,
+                    })
+                },
+            )
+            .optional()?;
+        let most = &self.most[&(plot.clone(), paid.what.clone())];
+        Ok(stands.is_some_and(|stands| stands.what != paid.what && stands.stays_over(most)))
+    }
+}
+
+/// 3. Refund what two devices have paid for one and the same thing, and what a building has cost that another one has taken the
+///    place of. It follows from the ledger and from what stands there, whichever of both a part of a save has brought first.
+fn refund_duplicate_spends(tx: &Connection, learner_id: &str, config: &Registry) -> Result<()> {
     let policy_id = &config.behavioral_shaping().policy_id;
-    let mut stmt = tx.prepare(
-        "SELECT id, village_id, delta, reason, source_kind, source_id, metadata_json, created_at
-         FROM currency_ledger
-         WHERE learner_id=?1 AND delta < 0
-         ORDER BY created_at ASC, sequence ASC",
-    )?;
-    let spends = stmt
+    let spends = tx
+        .prepare(
+            "SELECT id, village_id, delta, reason, source_id, metadata_json, created_at
+             FROM currency_ledger
+             WHERE learner_id=?1 AND delta < 0
+             ORDER BY created_at ASC, id ASC",
+        )?
         .query_map([learner_id], |r| {
-            Ok((
-                r.get::<_, String>(0)?,
-                r.get::<_, Option<String>>(1)?,
-                r.get::<_, i64>(2)?,
-                r.get::<_, String>(3)?,
-                r.get::<_, String>(4)?,
-                r.get::<_, String>(5)?,
-                r.get::<_, String>(6)?,
-                r.get::<_, String>(7)?,
-            ))
+            let details: String = r.get(5)?;
+            Ok(Spend {
+                id: r.get(0)?,
+                village: r.get(1)?,
+                delta: r.get(2)?,
+                reason: r.get(3)?,
+                source: r.get(4)?,
+                details: serde_json::from_str(&details).unwrap_or_default(),
+                at: r.get(6)?,
+            })
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
+    let built = Built::of(&spends);
 
-    let mut seen_keys: BTreeSet<String> = BTreeSet::new();
-    for (id, village_id, delta, reason, _source_kind, source_id, metadata_raw, _created_at) in
-        spends
-    {
-        let key = spend_dedup_key(
-            village_id.as_deref(),
-            &reason,
-            &source_id,
-            &metadata_raw,
-            duplicate_lots,
-        );
-        let Some(key) = key else {
-            continue;
+    let mut paid: BTreeSet<String> = BTreeSet::new();
+    for spend in &spends {
+        let once = match spend.building() {
+            Some((plot, building)) if built.has_gone(tx, &plot, &building)? => false,
+            Some(((village, slot), Building { tier, what, .. })) => {
+                paid.insert(format!("building:{village}:{slot}:{what}:t{tier}"))
+            }
+            None => spend_dedup_key(&spend.source).is_none_or(|key| paid.insert(key)),
         };
-        if !seen_keys.insert(key) {
-            let refund_source = format!("twice:{id}");
-            let refund_id = format!("refund-twice-{id}");
-            tx.execute(
-                "INSERT OR IGNORE INTO currency_ledger(id, learner_id, village_id, currency_kind, delta, reason, source_kind, source_id, policy_id, metadata_json)
-                 VALUES(?1, ?2, ?3, 'coins', ?4, 'adjustment', 'transaction', ?5, ?6, ?7)",
-                params![
-                    refund_id,
-                    learner_id,
-                    village_id,
-                    -delta,
-                    refund_source,
-                    policy_id,
-                    serde_json::json!({ "refundOf": id }).to_string(),
-                ],
-            )?;
+        if once {
+            continue;
         }
+        let id = &spend.id;
+        tx.execute(
+            "INSERT OR IGNORE INTO currency_ledger(id, learner_id, village_id, currency_kind, delta, reason, source_kind, source_id, policy_id, metadata_json)
+             VALUES(?1, ?2, ?3, 'coins', ?4, 'adjustment', 'transaction', ?5, ?6, ?7)",
+            params![
+                format!("refund-twice-{id}"),
+                learner_id,
+                spend.village,
+                -spend.delta,
+                format!("twice:{id}"),
+                policy_id,
+                serde_json::json!({ "refundOf": id }).to_string(),
+            ],
+        )?;
     }
     Ok(())
 }
 
 /// Returns a canonical key for one-time spends that must never be charged twice across devices.
 /// Board refreshes return `None` because each refresh was genuinely used.
-fn spend_dedup_key(
-    village_id: Option<&str>,
-    reason: &str,
-    source_id: &str,
-    metadata_raw: &str,
-    duplicate_lots: &BTreeSet<(String, String)>,
-) -> Option<String> {
-    if source_id.starts_with("board_refresh:") {
-        return None;
-    }
+fn spend_dedup_key(source_id: &str) -> Option<String> {
     if let Some(rest) = source_id.strip_prefix("skellynet_cable:") {
         let mut parts: Vec<&str> = rest.split(':').collect();
         if parts.len() == 2 {
@@ -243,36 +307,16 @@ fn spend_dedup_key(
         }
         return Some(format!("cable:{rest}"));
     }
-    if source_id.starts_with("skellynet_node:")
-        || source_id.starts_with("skellynet_heartbeat:")
-        || source_id.starts_with("board_translator_hire:")
-        || source_id.starts_with("board_translator_upgrade:")
-        || source_id.starts_with("gym:")
-    {
-        return Some(source_id.to_owned());
-    }
-    if reason == "building_upgrade" {
-        let meta: serde_json::Value = serde_json::from_str(metadata_raw).unwrap_or_default();
-        let slot = meta
-            .get("slotId")
-            .or_else(|| meta.get("slot_id"))
-            .and_then(|v| v.as_str());
-        let tier = meta.get("tier").and_then(|v| v.as_i64());
-        if let (Some(v), Some(slot)) = (village_id, slot) {
-            if duplicate_lots.contains(&(v.to_owned(), slot.to_owned())) {
-                // Both built different buildings on the same empty lot; keep earliest spend only.
-                return Some(format!("lot:{v}:{slot}"));
-            }
-            if let Some(tier) = tier {
-                return Some(format!("building:{v}:{slot}:t{tier}"));
-            }
-        }
-        return Some(format!(
-            "upgrade:{}:{source_id}",
-            village_id.unwrap_or_default()
-        ));
-    }
-    None
+    let once = [
+        "skellynet_node:",
+        "skellynet_heartbeat:",
+        "board_translator_hire:",
+        "board_translator_upgrade:",
+        "gym:",
+    ];
+    once.iter()
+        .any(|kind| source_id.starts_with(kind))
+        .then(|| source_id.to_owned())
 }
 
 /// 4. Ensure total coin balance never drops below zero after joining.

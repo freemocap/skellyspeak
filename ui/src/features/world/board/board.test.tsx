@@ -7,7 +7,7 @@ import { I18nProvider } from '../../../components/localization/i18n'
 import { ReadingLookupContext, ReadingScopeContext } from '../../../components/reading/ReadingContext'
 import { ReadingPreferencesContext } from '../../../components/reading/ReadingPreferences'
 import { LOCALES } from '../../../domain/localization'
-import type { ReadingResult } from '../../../generated/contracts'
+import type { ReadingResult, TownRange } from '../../../generated/contracts'
 import { loadLanguages } from '../../../platform/ipc/tauri'
 import { useBoardStore, type BoardSnapshot, type MediateBoardThreadResult } from '../../../state/world/board'
 import { BoardScreen } from './BoardScreen'
@@ -151,6 +151,7 @@ const sampleNetwork: Net = {
       clusterId: 'cluster-1',
       hops: 0,
       reachKm: 180,
+      range: null,
       next: { rank: 2, maxLinkKm: 651, reachKm: 243, links: ['Puebla'], uncovers: 4 },
     },
     {
@@ -171,6 +172,7 @@ const sampleNetwork: Net = {
       clusterId: 'cluster-2',
       hops: null,
       reachKm: 180,
+      range: null,
       next: { rank: 2, maxLinkKm: 388, reachKm: 243, links: [], uncovers: 0 },
     },
   ],
@@ -1143,4 +1145,22 @@ it('says how many coins are missing, and what has to come before a cable', async
   fireEvent.click(within(dialog).getByRole('tab', { name: /Byblos/ }))
   expect(hubs).toHaveTextContent('Links reach 388 kmFrees 63 km more land')
   expect(hubs).not.toHaveTextContent('new places')
+})
+
+it('shows with small signs where there is something to play, and what a post is about that tells of it', async () => {
+  const sample = sampleSnapshot(), [hub, other] = sample.network.nodes
+  const range: TownRange = { percent: 30, cleared: { done: 6, all: 6, percent: 20, most: 20 }, places: [{ role: 'cafe', state: 'open', percent: 10, price: null }, { role: 'gym', state: 'lot', percent: 10, price: 90 }], improvements: { done: 0, all: 4, percent: 0, most: 8 } }
+  const [first, second] = sample.threads
+  const dialog = await openBoard({ ...sample, threads: [{ ...first, contextKind: 'cafe', contextLabel: 'Oaxaca' }, second], network: { ...sample.network, nodes: [{ ...hub, range }, other] } })
+  const [told, plain] = within(dialog).getAllByRole('article', { name: 'Thread' }).map(thread => thread.querySelector('.board-context-chip')!)
+  expect([told.querySelector('canvas') !== null, plain.querySelector('canvas') !== null]).toEqual([true, false])
+  expect(told).toHaveTextContent('Oaxaca')
+  expect(told).toHaveAttribute('title', 'Café')
+
+  fireEvent.click(within(dialog).getByRole('button', { name: 'SkellyNet' }))
+  expect(within(dialog).getByRole('tab', { name: /^Oaxaca\s*Café$/ })).toBeInTheDocument()
+  expect(within(dialog).getByRole('tab', { name: 'Byblos' })).toBeInTheDocument()
+  const hubs = within(dialog).getByRole('region', { name: 'SkellyNet hubs' })
+  expect(hubs).toHaveTextContent('Range ×1.3')
+  expect(hubs).toHaveTextContent('Land 180 km, links 420 km')
 })

@@ -18,7 +18,7 @@ impl Store {
         if !(1..=100).contains(&limit) {
             return Err(invalid("Choose a history page size between 1 and 100."));
         }
-        if !owner(item_id).available(&self.connection)? {
+        if !owner(item_id).readable(&self.connection)? {
             return Err(AppError::new(
                 ErrorCode::NotFound,
                 "This drill item no longer exists.",

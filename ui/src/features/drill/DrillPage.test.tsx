@@ -318,7 +318,8 @@ it('shows the measured comparison, the words that differed, and replays the atte
 it('pairs the reference with the attempt once the reference has been heard', async () => {
   items = [item({ attempts: [attempt()] })]
   app()
-  await screen.findByRole('button', { name: 'Play yours' })
+  // The keys of the comparison are there before the phrase is.
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Play' })).toBeEnabled())
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Play' })) })
   await waitFor(() => expect(invoke).toHaveBeenCalledWith('inspect_drill_audio', { itemId: 'item-1', audioBase64: 'cmVmZXJlbmNl', speechAlignment: null }), { timeout: 5000 })
   expect(speak).toHaveBeenCalledWith(
@@ -1036,6 +1037,8 @@ it('presents microphone errors over the workspace without inserting content in t
   invoke.mockImplementation((command, args) => command === 'mic_listen_start'
     ? Promise.reject(new Error('Microphone test failure')) : native(command, args))
   app()
+  // Until the phrase is there the recorder still changes hands, which drops whatever was begun with it.
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Play' })).toBeEnabled())
   await waitFor(() => expect(screen.getByRole('button', { name: 'Start recording' })).toBeEnabled())
   const dock = document.querySelector('.drill-dock-pane')
   fireEvent.click(screen.getByRole('button', { name: 'Start recording' }))

@@ -5,6 +5,7 @@ import type { VillageBuildingView, VillageView, WorldCatalog } from '../../../ge
 import { Coins, Meter } from '../Counters'
 import { PlotPicture } from './PlotPicture'
 import { archetypeOf, stockAdded } from '../residents'
+import { more } from '../town-range'
 import { drawVillage, sceneryPlan } from './studio'
 
 /** The next step for one place that is open: a picture of the result, what it brings, and its
@@ -38,6 +39,7 @@ export function BuildPlan({ building, village, catalog, now, coins, busy, onBuil
     <PlotPicture scenery={picture} slotId={slotId} label={tr('How the {place} will look', { place: name })} />
     <h3 className="world-heading">{name}</h3>
     {goods.length > 0 && <p className="world-note">{tr('New on the shelves: {items}', { items: list(goods.map(item => tr(item.label))) })}</p>}
+    <p className="world-note">{tr('Range {share}', { share: more(tr, catalog.behavioralShaping.town_range.improvement) })}</p>
     <button type="button" className="world-button primary" disabled={busy || short > 0} onClick={onBuild}>{tr('Build')}<Coins amount={upgrade.cost} /></button>
     {short > 0 && <div className="build-short"><Meter share={coins / upgrade.cost} /><span className="world-note">{tr('{count} more coins', { count: short })}</span></div>}
   </article>

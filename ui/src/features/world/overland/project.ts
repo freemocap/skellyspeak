@@ -4,6 +4,7 @@ import type { OverlandSnapshot, WorldPlace, WorldRegion } from '../../../generat
 import { countsFor } from '../../../platform/diagnostics/resources'
 import type { CityLook } from '../art/cityscape'
 import { FAMOUS } from '../art/famous'
+import { gamesIn } from '../town-range'
 import { localLooks } from './local'
 import { bytesInPicture } from './marks'
 import { moveApart } from './apart'
@@ -241,6 +242,8 @@ export function projectOverlandWorld(
       spot.r = goalTiles
     }
     spot.done = p.done
+    spot.range = p.range
+    spot.games = gamesIn(p.range)
     if (p.kind === 'flag') {
       spot.camp = 1
       spot.cast = Array.from({ length: Math.max(1, p.castTotal) }, (_, i) => String(i))
@@ -252,6 +255,8 @@ export function projectOverlandWorld(
         by: p.told.by,
         where: p.told.whereName,
         said: p.told.said,
+        languageId: p.told.languageId,
+        varietyId: p.told.varietyId,
         day: dayIndex(p.told.createdAt, originMs),
         lat: p.told.fromLat,
         lon: p.told.fromLon,

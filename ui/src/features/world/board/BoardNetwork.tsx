@@ -4,6 +4,7 @@ import type { Globe } from '../../../domain/world/globe-grid'
 import { boardLanguageName, formatPopulation, type BoardSnapshot } from '../../../state/world/board'
 import { Coins } from '../Counters'
 import { Glyph } from '../PixelArt'
+import { GameSigns, RangeFold } from '../RangeFold'
 import { beatGains, linkedTo, missOf, RANKS, townNames, type Net, type NetNode } from './net'
 import { Offer, Pips, RankOffer } from './Offer'
 import { SkellyNetTopology } from './SkellyNetTopology'
@@ -56,7 +57,7 @@ export function BoardNetwork({ snapshot, globe = null, focusHubId = null, busy, 
 
       {nodes.length > 1 && <div className="skellynet-hub-tabs" role="tablist" aria-label={tr('SkellyNet hubs')}>
         {nodes.map(node => <button key={node.villageId} ref={node === hub ? tab : undefined} type="button" role="tab" aria-selected={node === hub} className="skellynet-hub-tab" onClick={() => setChosen(node.villageId)}>
-          <Pips level={node.rank} /><span dir="auto">{town(node.name)}</span>
+          <Pips level={node.rank} /><span dir="auto">{town(node.name)}</span><GameSigns range={node.range} />
         </button>)}
       </div>}
 
@@ -72,6 +73,7 @@ export function BoardNetwork({ snapshot, globe = null, focusHubId = null, busy, 
             </button>}
           </div>
           <div className="net-facts">{facts.map(fact => <span key={fact}>{fact}</span>)}</div>
+          {hub.range && <RangeFold range={hub.range}>{hub.reachKm !== undefined && tr('Land {land} km, links {links} km', { land: hub.reachKm, links: hub.maxLinkKm })}</RangeFold>}
           <RankOffer hub={hub} miss={missOf(network, hub.villageId)} coins={coins} busy={busy} onUpgrade={villageId => void onUpgradeNode(villageId)} />
         </section>
 

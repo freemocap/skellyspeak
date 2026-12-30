@@ -76,7 +76,6 @@
 .first-words li { padding-block: var(--space-1); }
 .first-words li + li { border-top: var(--border-width) solid var(--world-paper-worn); }
 .first-words .line-to-say { flex: 1 1 0; }
-.world-button.icon.listen { width: var(--control-height-sm); min-height: var(--control-height-sm); }
 
 .rules > details > div { display: grid; gap: var(--space-4); padding: var(--space-2) var(--space-6) var(--space-6); }
 .rules-pace { justify-content: space-between; font-size: var(--type-ui); }
@@ -106,7 +105,6 @@
 
 @media (pointer: coarse) {
   .folds > details > summary { min-height: var(--touch-target); }
-  .world-button.icon.listen { width: var(--touch-target); min-height: var(--touch-target); }
 }
 
 /* Narrow windows and phones: a menu becomes a tray along the bottom, and a page of

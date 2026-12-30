@@ -3,7 +3,6 @@ import { ToolbarIcon, type ToolbarIconName } from '../../components/controls/Too
 import { useI18n } from '../../components/localization/i18n'
 import { LineToSay } from '../../components/reading/LineToSay'
 import { ReadingScopeContext, useReadingScope } from '../../components/reading/ReadingContext'
-import { useReadAloud } from '../../components/reading/useReadAloud'
 import { messageKey } from '../../domain/localization'
 import { aloud, type LocalPhrases, type Phrase } from '../../domain/world/phrasebook'
 import type { LanguageInfo } from '../../platform/ipc/tauri'
@@ -48,13 +47,4 @@ function Line({ phrase, language, use, onWrite }: { phrase: Phrase; language: La
     <LineToSay text={text} aloud={aloud(text)} about={{ romanized, meaning: tr(meaning) }} shown={ALL} lang={language.languageTag} dir={language.direction} />
     {onWrite && <button type="button" className="talk-say" aria-label={tr('Say: {text}', { text })} title={tr(use.about)} onClick={() => onWrite(phrase)}><ToolbarIcon name={use.icon} size={16} /></button>}
   </li>
-}
-
-/** Says something aloud. It is left out where nothing can be read aloud. */
-export function Listen({ text }: { text: string }) {
-  const tr = useI18n()
-  const voice = useReadAloud(text)
-  if (!voice) return null
-  return <button type="button" className="world-button icon listen" aria-pressed={voice.playing} aria-label={voice.playing ? tr('Stop reading') : tr('Read aloud: {text}', { text })}
-    onClick={voice.onToggle}><Glyph name={voice.playing ? 'cross' : 'voice'} /></button>
 }

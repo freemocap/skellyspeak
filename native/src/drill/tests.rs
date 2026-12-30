@@ -31,7 +31,7 @@ fn a_typed_phrase_becomes_an_item_a_recording_can_belong_to() {
     // The item resolves its own recording scope, so capture needs nothing else.
     let scope = owner(&item.id).scope(&store).unwrap();
     assert_eq!(scope.language.language_id, "spanish");
-    assert_eq!(scope.context.as_deref(), Some("Quisiera un café."));
+    assert_eq!(scope.context.as_deref(), Some("es\nQuisiera un café."));
     assert_eq!(store.drill_items("spanish").unwrap().len(), 1);
     assert!(store.drill_items("arabic").unwrap().is_empty());
     // A phrase with nothing in it, or an unknown language, is refused.
@@ -129,6 +129,28 @@ fn attempts_survive_leaving_and_returning_and_deletion_removes_everything() {
     }
     let store = Store::open(&path).unwrap();
     assert!(store.drill_items("spanish").unwrap().is_empty());
+}
+
+#[test]
+fn what_was_said_for_a_card_can_be_seen_and_heard_once_it_was_put_away() {
+    let (_dir, mut store) = setup();
+    let item = store.create_drill_item(phrase("Hasta luego.")).unwrap();
+    let attempt = store
+        .save_drill_attempt(&item.id, None, "hasta luego", Some(b"RIFFfixture".to_vec()))
+        .unwrap();
+    store
+        .connection
+        .execute("UPDATE drill_items SET archived=1", [])
+        .unwrap();
+    assert!(store.drill_items("spanish").unwrap().is_empty());
+    let kept = store.drill_attempts(&item.id, None, 10).unwrap().attempts;
+    assert_eq!(kept.len(), 1);
+    assert_eq!(kept[0].id, attempt.id);
+    assert!(store.drill_attempt_audio(&attempt.id).is_ok());
+    // Nobody speaks into it any more.
+    assert!(!super::owner(&item.id).available(&store.connection).unwrap());
+    store.delete_drill_item(&item.id).unwrap();
+    assert!(store.drill_attempts(&item.id, None, 10).is_err());
 }
 
 #[test]

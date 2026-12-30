@@ -119,7 +119,8 @@ fn kind_of(table: &str) -> Option<Option<StorageKind>> {
         | "behavioral_state" | "pacing_choices" | "pacing_moves" | "language_profiles"
         | "drill_items" | "drill_attempts" | "drill_candidates" | "drill_previews"
         | "drill_sessions" | "drill_visits" | "gym_lines" | "gym_rounds" | "gym_lifts"
-        | "gym_equipment" | "gym_bouts" | "gym_combos" | "cafe_shifts" | "cafe_guests" => Progress,
+        | "gym_peeks" | "gym_equipment" | "gym_bouts" | "gym_combos" | "cafe_shifts"
+        | "cafe_guests" | "garden_plants" | "garden_rounds" | "garden_finds" => Progress,
         "villages"
         | "village_buildings"
         | "village_npcs"

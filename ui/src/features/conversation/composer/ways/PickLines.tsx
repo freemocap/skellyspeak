@@ -2,9 +2,9 @@ import { useRef, useState } from 'react'
 import { ToolbarIcon } from '../../../../components/controls/ToolbarIcon'
 import { useI18n } from '../../../../components/localization/i18n'
 import { MessageToSay } from '../../../../components/reading/MessageToSay'
+import type { Shown } from '../../../../domain/conversation/answer-ways'
 import { hasGap } from '../../../../domain/world/phrasebook'
 import type { LinesToPick } from '../../../../generated/contracts'
-import type { Shown } from '../../../../state/settings/line-help'
 import { useWholeRows } from './useWholeRows'
 
 /** What a line looks like on the page. */

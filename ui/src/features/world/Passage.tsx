@@ -1,4 +1,5 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react'
+import { OwnName } from '../../components/localization/OwnName'
 import { reducedMotion } from '../../platform/appearance/motion'
 import { worldIsSeen } from '../../platform/audio/world/world-sound'
 
@@ -82,4 +83,4 @@ export function Passage({ ref, first }: { ref: Ref<PassageHandle>; first: Headin
   </>
 }
 
-const Name = ({ of: { name, language } }: { of: Heading }) => <p className="passage-name" role="status"><strong dir="auto">{name}</strong>{language && <span lang={language.tag}>{language.text}</span>}</p>
+const Name = ({ of: { name, language } }: { of: Heading }) => <p className="passage-name" role="status"><strong dir="auto">{name}</strong>{language && <OwnName lang={language.tag}>{language.text}</OwnName>}</p>

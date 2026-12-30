@@ -1,4 +1,5 @@
 import { hash2 } from '../../../domain/world/noise'
+import { dressed } from './cafe-wall'
 import { lantern } from './openings'
 import { RAMPS, color } from './palette'
 import { crop, glaze, rect, sprite, stamp, type Sprite } from './pixels'
@@ -11,6 +12,8 @@ import { wall } from './walls'
 const [STRIP, CORNER] = [38, 6]
 /** So far apart the lamps hang, and so far down those of the talks do, which make room for them. */
 const [LAMPS, LOW] = [74, 17]
+/** So far up over the counter there are heads, and what they say over those. Nothing hangs where that would cover it. */
+const TALKS = 128
 
 /** Goes on to both sides with the same wall and the same counter. */
 function wider(art: Sprite, width: number): Sprite {
@@ -34,6 +37,7 @@ export function cafeRoom(width: number, height: number, plan: RoomPlan): RoomArt
     const whole = sprite(width + 40, above + 30)
     wall(whole, 0, 0, whole.width, whole.height, look.wall === 'lattice' ? 'stucco' : look.wall, RAMPS[look.paints[0]], wood, seed, 0)
     stamp(art.back, crop(whole, 20, 0, width, above), 0, 0)
+    dressed(art.back, height - TALKS, plan)
   }
   const lower = wider(back, width), cut = above > 0 ? LOW : 0
   stamp(art.back, crop(lower, 0, cut, width, ROOM.height - cut), 0, height - ROOM.height + cut)

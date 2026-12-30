@@ -19,7 +19,7 @@ import { useSettingsStore } from '../../state/settings/settings'
 import { useBoardStore, type SkellyNetNodeView } from '../../state/world/board'
 import { useSkyStore } from '../../state/world/sky'
 import { useWorldStore, type Coming } from '../../state/world/world'
-import type { AtlasSnapshot } from '../../generated/contracts'
+import type { AtlasSnapshot, OverlandSnapshot } from '../../generated/contracts'
 import { AtlasScreen } from './atlas/AtlasScreen'
 import { BoardScreen } from './board/BoardScreen'
 import { Coins } from './Counters'
@@ -37,11 +37,13 @@ import {
   type LoadedOverlandGlobe,
 } from './overland/project'
 import { whereIs, type OverlandSpot, type OverlandWorld } from './overland/state'
+import { Won, wonSince, type Land } from './overland/Won'
 import { Passage, type Heading, type PassageHandle } from './Passage'
 import { Glyph } from './PixelArt'
 import { SavesPanel } from './SavesPanel'
 import { SoundButton } from './SoundButton'
 import { CafeScreen } from './cafe/CafeScreen'
+import { GardenScreen } from './garden/GardenScreen'
 import { GymScreen } from './gym/GymScreen'
 import { useWorldSound } from './sound/useWorldSound'
 import { drawVillage, sceneryPlan } from './town/studio'
@@ -394,16 +396,15 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
     }
   })
 
-  const seenReachRef = useRef<Map<string, number> | null>(null)
-  const reachSnapshot = (overland: NonNullable<typeof snapshot>['overland']) =>
-    new Map(overland.places.map(p => [p.id, p.reachKm]))
+  /** The land as it was when somebody looked at the map last, and what a town has won since then. */
+  const seenLand = useRef<OverlandSnapshot | null>(null)
+  const [won, setWon] = useState<Land | null>(null)
+  const wonRead = useCallback(() => setWon(null), [])
 
   // Seed baseline ring reaches as soon as the first snapshot arrives (even if starting inside a village),
   // so freeing someone on the very first visit animates the ring pushing outward on return to the map.
   useEffect(() => {
-    if (snapshot && seenReachRef.current === null && scene?.kind === 'town') {
-      seenReachRef.current = reachSnapshot(snapshot.overland)
-    }
+    if (snapshot && seenLand.current === null && scene?.kind === 'town') seenLand.current = snapshot.overland
   }, [snapshot, scene?.kind])
 
   const mapped = useRef<{ overland: unknown; catalog: unknown; turn: number; world: OverlandWorld } | null>(null)
@@ -412,7 +413,7 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
       if (!snapshot || scene?.kind !== 'overland') return null
       const { overland } = snapshot, { turn } = scene, last = mapped.current
       if (last?.turn === turn && (underway || (last.overland === overland && last.catalog === catalog))) return last.world
-      const world = projectOverlandWorld(catalog?.places ?? [], catalog?.regions.regions ?? [], overland, now, seenReachRef.current)
+      const world = projectOverlandWorld(catalog?.places ?? [], catalog?.regions.regions ?? [], overland, now, seenLand.current && new Map(seenLand.current.places.map(place => [place.id, place.reachKm])))
       mapped.current = { overland, catalog, turn, world }
       return world
     },
@@ -425,7 +426,9 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
   // Record the newly seen reaches once the overland map has mounted with its expansion animation.
   useEffect(() => {
     if (snapshot && scene?.kind === 'overland') {
-      seenReachRef.current = reachSnapshot(snapshot.overland)
+      const more = seenLand.current && wonSince(seenLand.current, snapshot.overland)
+      if (more) setWon(more)
+      seenLand.current = snapshot.overland
     }
   }, [snapshot, scene?.kind, scene?.turn])
 
@@ -523,7 +526,7 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
   /** The turn at which the learner went into a building, as long as they are in there. */
   const [indoors, setIndoors] = useState<number | null>(null)
   /** The game that the learner has gone into, and the turn at which they did, as long as they are in there. */
-  const [played, setPlayed] = useState<{ game: 'gym' | 'cafe'; turn: number } | null>(null)
+  const [played, setPlayed] = useState<{ game: 'gym' | 'cafe' | 'garden'; turn: number } | null>(null)
   const playing = village !== undefined && played !== null && played.turn === scene?.turn ? played.game : null
   useWorldSound({
     active,
@@ -578,6 +581,7 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
           onEngineReady={handleEngineReady}
         >
           {joined && skellyNet && !underway && <NetJoined node={joined} snapshot={skellyNet} onDone={() => setJoined(null)} />}
+          {won && !joined && !underway && <Won land={won} onDone={wonRead} />}
           <header className="overland-hud one-row">
             {home && !back ? (
               <button type="button" className="world-button" onClick={() => enter(home.id)}>
@@ -639,6 +643,7 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
       />
     )}
     {catalog && snapshot && village && playing === 'gym' && <GymScreen village={village} catalog={catalog} snapshot={snapshot} active={active} onClose={() => setPlayed(null)} />}
+    {catalog && snapshot && village && playing === 'garden' && <GardenScreen village={village} catalog={catalog} snapshot={snapshot} active={active} onClose={() => setPlayed(null)} />}
     {catalog && snapshot && village && playing === 'cafe' && <CafeScreen village={village} catalog={catalog} snapshot={snapshot} active={active} now={now} onClose={() => setPlayed(null)} />}
     <Curtain ref={curtain} />
     <Passage ref={passage} first={arriving ? { name: 'SkellySpeak', language: null } : home && headingFor(home)} />

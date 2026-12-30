@@ -23,7 +23,9 @@ describe('how much is covered', () => {
     expect(nextStep(0, 100, 'normal')).toBe(1)
     expect(nextStep(1, 65, 'normal')).toBe(1)
     expect(nextStep(2, 31, 'normal')).toBe(1)
-    expect(nextStep(4, 100, 'normal')).toBe(4)
+    // Something is always left to read, unless somebody wants all of it covered.
+    expect(nextStep(3, 100, 'normal')).toBe(3)
+    expect(nextStep(3, 100, 'hard')).toBe(4)
     expect(nextStep(1, 100, 'easy')).toBe(1)
     // It does not get easier than it begins.
     expect(nextStep(0, 0, 'normal')).toBe(0)

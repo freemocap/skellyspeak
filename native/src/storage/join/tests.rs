@@ -8,17 +8,24 @@ use rusqlite::{Connection, params};
 use std::io::Write;
 use uuid::Uuid;
 
-fn new_device() -> String {
+pub(super) fn new_device() -> String {
     Uuid::new_v4().to_string()
 }
 
-fn open_store(dir: &tempfile::TempDir, name: &str) -> Store {
+pub(super) fn open_store(dir: &tempfile::TempDir, name: &str) -> Store {
     let mut store = Store::open(&dir.path().join(name)).unwrap();
     store.prepare_chat().unwrap();
     store
 }
 
-fn insert_village(store: &Store, id: &str, region_id: &str, name: &str, lang: &str, level: i64) {
+pub(super) fn insert_village(
+    store: &Store,
+    id: &str,
+    region_id: &str,
+    name: &str,
+    lang: &str,
+    level: i64,
+) {
     let lid: String = store
         .connection
         .query_row("SELECT id FROM learner WHERE singleton=1", [], |r| r.get(0))
@@ -40,7 +47,7 @@ fn insert_village(store: &Store, id: &str, region_id: &str, name: &str, lang: &s
         .unwrap();
 }
 
-fn insert_talk(
+pub(super) fn insert_talk(
     store: &Store,
     conv_id: &str,
     created_at: &str,
@@ -112,7 +119,7 @@ fn insert_talk(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn add_coins(
+pub(super) fn add_coins(
     store: &Store,
     id: &str,
     village_id: Option<&str>,
@@ -137,7 +144,7 @@ fn add_coins(
         .unwrap();
 }
 
-fn coins_of(store: &Store) -> i64 {
+pub(super) fn coins_of(store: &Store) -> i64 {
     store
         .connection
         .query_row(
@@ -812,4 +819,62 @@ fn a_received_note_reads_and_discloses_like_ones_own_and_message_can_be_played()
         .prepare_speech_request(&a.connection, "mn-2", false)
         .unwrap();
     assert!(prepared.is_some());
+}
+
+#[test]
+fn a_joined_save_keeps_words_that_were_opened_and_how_hard_a_round_was() {
+    let dir = tempfile::tempdir().unwrap();
+    let there = open_store(&dir, "there.sqlite3");
+    insert_village(&there, "village", "oaxaca-valley", "Oaxaca", "spanish", 1);
+    there
+        .connection
+        .execute_batch(
+            r#"INSERT INTO drill_items(id,language_id,variety_id,explanation_language,explanation_variety_id,text)
+                 VALUES('card','spanish','spanish-mexico','english','english-united-states','¿Quieres un mapa?');
+               INSERT INTO drill_sessions(id,language_id,started_at,ended_at,end_reason)
+                 VALUES('lifted','spanish','2026-12-30T10:00:00.000Z','2026-12-30T10:03:00.000Z','left'),
+                       ('boxed','spanish','2026-12-30T10:05:00.000Z','2026-12-30T10:07:00.000Z','left');
+               INSERT INTO gym_lines(id,learner_id,language_id,view,drill_item_id,rested_on)
+                 SELECT 7,id,'spanish','quieres un mapa','card',20817 FROM learner;
+               INSERT INTO gym_rounds(id,learner_id,village_id,language_id,session_id,lines_json,lifts_per_line,started_at,finished_at,
+                   score,lamps,coins,challenge,chosen,purse,purse_paid)
+                 SELECT 'round',id,'village','spanish','lifted','[{"line":7,"rested":true,"hardness":44}]',3,
+                   '2026-12-30T10:00:00.000Z','2026-12-30T10:03:00.000Z',80,6,8,45,1,3,1 FROM learner;
+               INSERT INTO gym_peeks(round_id,peek,line_id,nth,word,cost,peeked_at)
+                 VALUES('round',0,7,1,2,1,'2026-12-30T10:01:00.000Z'),('round',1,7,1,NULL,1,'2026-12-30T10:01:10.000Z'),
+                       ('round',2,7,2,NULL,0,'2026-12-30T10:02:00.000Z');
+               INSERT INTO gym_bouts(id,learner_id,village_id,language_id,session_id,station,kind,items_json,combos,started_at,finished_at,
+                   score,coins,challenge,chosen)
+                 SELECT 'bout',id,'village','spanish','boxed','bag','mixed','[{"item":"card","own":false,"hardness":44}]',16,
+                   '2026-12-30T10:05:00.000Z','2026-12-30T10:07:00.000Z',90,20,50,0 FROM learner;"#,
+        )
+        .unwrap();
+    let bytes = small::write(&there, &Part::Everything, &new_device(), "There").unwrap();
+    let unpacked = dir.path().join("unpacked");
+    std::fs::create_dir_all(&unpacked).unwrap();
+    let small = small::open(&bytes, &unpacked, &there.config).unwrap();
+
+    // The line has another number on this device.
+    let mut here = open_store(&dir, "here.sqlite3");
+    here.connection
+        .execute(
+            "INSERT INTO gym_lines(learner_id,language_id,view,step) SELECT id,'spanish','otra linea',0 FROM learner",
+            [],
+        )
+        .unwrap();
+    let all = |store: &Store| -> Vec<String> {
+        let sql = "SELECT json_array(p.round_id,p.peek,l.view,p.nth,p.word,p.cost,p.peeked_at) FROM gym_peeks p JOIN gym_lines l ON l.id=p.line_id
+                   UNION ALL SELECT json_array(r.id,r.challenge,r.chosen,r.purse,r.purse_paid,json_extract(r.lines_json,'$[0].hardness'),
+                     (SELECT view FROM gym_lines WHERE id=json_extract(r.lines_json,'$[0].line'))) FROM gym_rounds r
+                   UNION ALL SELECT json_array(id,kind,combos,challenge,chosen,json_extract(items_json,'$[0].hardness')) FROM gym_bouts";
+        let mut rows = store.connection.prepare(sql).unwrap();
+        let rows = rows.query_map([], |r| r.get(0)).unwrap();
+        rows.collect::<rusqlite::Result<_>>().unwrap()
+    };
+    // However often they are joined, everything is there once.
+    for _ in 0..2 {
+        join(&mut here, &small).unwrap();
+        assert_eq!(all(&here), all(&there));
+        assert_eq!(all(&here).len(), 5);
+    }
 }

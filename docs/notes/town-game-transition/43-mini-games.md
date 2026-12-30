@@ -1,8 +1,8 @@
 # Mini games: one for every building
 
-- **Status:** Research and design, 29 December 2026, on top of 5.6.0, and built on top of 5.7.0. The user has played the sketch and [decided the order](#what-was-decided) the same day. The gym [is built](#the-gym-as-it-is-built),
-  was played by the user that evening, and was [made anew](#what-the-user-said-of-the-gym) after that. The café [is built](#the-café-as-it-is-built) too. The user has served one shift and one rush in it, and has not
-  said yet how it was. Nobody has played the gym as it is now. Everything about the other games is still a proposal.
+- **Status:** Research and design, 29 December 2026, on top of 5.6.0. The user played the sketch and [decided the order](#what-was-decided) the same day. [Gym](#the-gym-as-it-is-built) and
+  [café](#the-café-as-it-is-built) were built then and are in 5.8.0. The user played both, and [asked for more](#what-the-user-said-on-30-december) on 30 December: changing combinations, sliders, a purse, and
+  [the garden](#the-garden-as-it-is-built). All of that is built on top of 5.9.0, and nobody but scripts and helpers has played it. The square and everything after it is still a proposal.
 - **To play:** [try-them.html](mini-games/try-them.html), a sketch of four of them with the game's own drawings. What it only pretends is in
   [its README](mini-games/sketch-source/README.md).
 - **Goes on from:** the gym in [05](05-babel-brambles.md#gym), and Pillar 6 of [31](31-systems-on-systems-design-blueprint.md), which had put the gym and the garden off until the
@@ -43,6 +43,20 @@ On 29 December 2026, after one round in build 44 (19:15 and 19:27):
 What the round itself shows (counts only): 23 of 23 words came across with the whole line there to read, 7 of 23 with every other word covered, and 9 of 23 from what it means. Five of the eight takes from
 memory were cut off after one to three words: they ended at a pause of 1.1 or 1.5 seconds, while the user was still thinking. Four more had to be said again for the same reason. So the pause was wrong,
 and the second set was far harder than the first. Nothing failed in the round, and the picture ran at 60 frames a second.
+
+## What the user said on 30 December
+
+At 8:09, 8:52 and 8:55, after some days with gym and café:
+
+1. **All of the garden,** fun and really playtested. In the sketch voices played on top of each other. And look up what makes learning games fun, from Number Munchers and Math Blaster on ([46](46-what-makes-learning-games-fun.md)).
+2. **Boxing comes by itself.** "The fact that I have to click it is stupid. They should just come at me." The speed bag has to show the spectrograms.
+3. **Not the same six lines for a whole bout.** Draw six out of everything there is, a couple of combinations, then six others. The same six only for whoever wants that.
+4. **Sliders for how hard it is,** on all of these games, and adaptive if one likes. "I shouldn't be getting things like gracias."
+5. **From outside** one sees which towns have a gym, a café, a garden ([47](47-what-a-town-can-do.md)).
+6. **The reach of a town** grows with what is cleared and built there (47).
+7. **SkellyNet hears of the games,** and people talk about them (47).
+8. **The app's own words, always.** Every word and line of the learned language in every game is the app's word component or message block. `npm run check:fast` looks for that now ("Words that open").
+9. **A purse at the bar:** "Right now it's a memory game and that's not what we're going for. We're trying to do a language game." One pays coins to uncover words, and still gets something if one uncovers all of them.
 
 ## In short
 
@@ -117,7 +131,7 @@ not come across stays gray, and the bar stops short of the top.
 
 - **Which lines:** two that are rested, and two new ones, which count as rested. Two to nine words, the newest talks first, in the language of the town.
 - **Lines rest like muscles do,** for 1, 2, 4, 8 and 16 days, as long as most lamps were lit, and otherwise until tomorrow. One can lift a line that is not rested as well.
-- **What it pays:** a coin for each lift, two if the line is rested, and 3, 6 or 10 for bronze, silver or gold. At most 34 for a round. A talk of the same length brings about 46. No line pays more than
+- **What it pays:** a coin for each lift, two if the line is rested, and 3, 6 or 10 for bronze, silver or gold. At most 34 for a round. Since there is [a purse](#the-purse) it is 2, 4 or 6, and 42. A talk of the same length brings about 46. No line pays more than
   three times a day, in Practice either. New lines only come from talks, so the gym cannot take their place.
 - **What one can show:** the medals on the wall, and how many lines one has lifted from memory.
 
@@ -192,46 +206,102 @@ Built on 29 December 2026 on top of 5.7.0, and made anew the same evening [after
 | Part | How it is |
 | --- | --- |
 | Where | On an empty lot, for 90 coins, first in the list of what can be built there. Nobody moves in with it. While a language has none, the hint in town leads to one |
-| The hall | One enters it first. Barbell, punching bag and speed bag stand side by side, each with one's best. What is not there yet has its price on it (60 and 40 coins) and is added from there. Three pictures say how each of them goes, by themselves for the first three times and behind a question mark after that |
+| The hall | One enters it first. Barbell, punching bag and speed bag stand side by side, each with one's best, for which a round counts once four fifths of it had their turn. What is not there yet has its price on it (60 and 40 coins) and is added from there. Three pictures say how each of them goes, by themselves for the first three times and behind a question mark after that |
 | What can be chosen | Difficulty, thinking time (1, 2, 3 or 5 seconds of quiet, or a press), 2 to 8 lines, how long they are, whether all are heard first, whether it goes on by itself, and how fast voices speak. At the bags words, phrases or sentences, how many, the time for each, and lines or numbers only |
 
 ### At the bar
 
 | Part | How it is |
 | --- | --- |
-| Which lines | Rested ones and new ones, half and half, or whatever there is of either. The newest talks first, each line from another message, town and person if possible. Whole sentences without names, of the length one has chosen. With too few of them, the first phrases that come with every language |
+| Which lines | Those that are about [as hard as they should be](#how-hard-it-is). Among them rested ones and new ones in turns, the newest talks first, each line from another message, town and person if possible, and no two that are nearly the same. Whole sentences without names, of the length one has chosen. The first of four or more is easier, and if there is one, that is a line that comes back after its rest. The phrases that come with every language are among them |
 | Target and take | The voice of the talk stands there as a spectrogram with its words. What one says grows in the recorder, flies up under it once it is over, and bends until the same words stand under each other, each in the color of how it went. All of this is Practice's own: the pictures, the times of the words, the clip that flies |
 | Hearing them | Either of them whole, by dragging through it, or one word out of both with one press. Nothing is played that nobody asked for. The voice that used to say the line after every take is gone |
 | Score | In percent, the same number that Practice has for that take, and 100 only if every word came. It counts up with the plates. A press on it shows all that was measured: the words wanted over the words heard, length, speaking time, pace and pauses |
 | Harder and easier | Nothing is covered at first. With 80 percent a quarter more of the words is covered the next time, with less than 50 a quarter less. "Easy" stops at a quarter, "Hard" begins with half and goes on to all of them. A line that was held well before begins one step below that |
 | How long it waits | As long as one has chosen when words are covered, and half of that when all of them can be read. It used to be 0.9 to 1.5 seconds, which cut the user off |
 | Saying it again | As often as one likes. The better take counts, and pays once |
-| Pay | One coin for a lift from 25 percent, two if the line is new or rested, and 3, 6 or 10 for bronze, silver or gold by the score of the round. No line pays more than three times a day, in Practice either |
+| Help | A covered word can be opened, and the line heard once more, for a coin out of [the purse](#the-purse) |
+| Pay | One coin for a lift from 25 percent, two if the line is new or rested, 2, 4 or 6 for bronze, silver or gold by the score of the round, and what is left in the purse. No line pays more than three times a day, in Practice either |
 | Rest | 1, 2, 4, 8 and 16 days. An average of 78 percent makes it longer, 55 leaves it, less means tomorrow |
 | The end | Every take of every line with its score. A press shows it once more under the voice |
 
 ### At the bag
 
-Six lines stand on the numbers of the punches: jab, cross, left hook, right hook, left uppercut, right uppercut. They are proposed, and each can be changed for another one: things in rooms and in the shop with
-their names, phrases of the phrasebook, lines and words out of one's own talks, and the learner's own cards first. Skelly throws the punch while each line is said once. Then a voice counts out a combination in
-the language of the town, from two numbers up to six, and one says what is on them in one go. The core judges all of it at once and splits it at the ends of the lines, each lands as hard as it came across, and
-both voices stand under each other as at the bar. Eight combinations make a bout.
+Six lines stand on the numbers of the punches: jab, cross, left hook, right hook, left uppercut, right uppercut. A voice counts out a combination in the language of the town, from two numbers up to six, and one says
+what is on them in one go. The core judges all of it at once and splits it at the ends of the lines, each lands as hard as it came across, and both voices stand under each other as at the bar. A bout has 9, 15 or 24
+combinations.
+
+Up to 60 lines are ready for a bout, and six others stand on the numbers after every three combinations: words, phrases, sentences, or all of them mixed. They are about
+[as hard as they should be](#how-hard-it-is), and come in an order in which any six neighbors make a good hand: two of each kind if they are mixed, one that is easier, from different people, and no two that are nearly the
+same. Among those that are as hard as each other the learner's own cards come first, then lines out of talks and what came with the language in turns, and what came up in the last three bouts waits. A line gets its card in
+Practice only when it comes up for the first time (`gym/boxing/items.rs`), so nothing is left behind of the others. Practice holds a take against the lines of its own combination, and no longer
+against the first ones of the bout.
 
 ### At the speed bag
 
-Words, phrases or sentences come up one at a time. The next one is there as soon as one has said the one before: it goes by how loud it is, and by nothing else (`ear.ts`), so it knows of no language. What is still
-to come is not there to read, because whoever reads ahead says two of them in one go, and the words lag behind from there on. What was said is one recording for up to ten of them, and is judged after that. It
-counts how many were right to the minute.
+Words, phrases or sentences come up one at a time. In a mix three of any six are words here, two are phrases of up to four words, and one is a sentence of up to seven. The next one is there as soon as one has said the one before: it goes by how loud it is, and by nothing else (`ear.ts`), so it knows of no language. What is still
+to come is not there to read, because whoever reads ahead says two of them in one go, and the words lag behind from there on. The microphone stays on for all of it.
+Each word is cut out as soon as it is over and judged while the next ones come, and joins the belt with both pictures. It counts how many were right to the minute.
+Every second right one pays a coin. It was every fourth, so that ten perfect ones brought no more than two, while a round at the bar brings up to 42.
 
 The ear was tried on 20 takes of a real voice, one after the other with 0.35 to 0.8 seconds between them. In a quiet room, and with a microphone that sends nothing at all in pauses, it counted 12 of 12 and 17 for
 16, and knew it 0.2 to 0.5 seconds after the last sound. With noise of -45 dB under the voice it counts a few too many (15 for 12). A pause inside a sentence that is longer than 0.6 seconds brings the next one too early.
 
-What the open points of the design came to:
+### How hard it is
+
+The user wants to set how hard things are, and to have them go by themselves as well: "I shouldn't be getting things like gracias" (30 December, 08:52).
+
+**How hard something is** is worked out for each learner and out of their own save only, from 0 to 100 (`native/src/world/hardness/`). There is no list of easy words. What they have said themselves is easy, what they have only
+heard is in between, and what never came up is hard. A word is at 80 at first, at 50 once it was said, at 25 after four times and at 8 after twenty, and it has to be heard about seven times to count as much as saying it
+once. These numbers were chosen by us. Besides that:
+
+- Words that were looked up, opened with a coin or taken for another one are harder than their count says, until they come well again. Those that came well in games are easier, most of all those that were covered. Which word
+  somebody looked up in a talk is only known since the garden keeps it. Before that it is taken to be the one they knew least.
+- A word that begins or ends like one that is known well is easier for it, as in "gato" and "gatos". Where a script writes no spaces, two signs that follow one another take the place of a word, and a sign that means something by
+  itself, as Chinese ones do, helps in every pair that it is in.
+- A line is harder than its hardest word, and longer ones are harder than short ones.
+- As long as there is hardly anything to go by, the level of the learner says where to begin, with the phrases, the phrasebook and the names of things that came with the language, each written for some level.
+- What is short and was said a dozen times is known by heart, and does not come up at all.
+
+In a copy of a played save (counts only) the middle of 474 lines out of Spanish talks is at 76, that of the words in them at 64, and that of the greetings at 11. Going through the 407 messages takes 8 ms in a quick build,
+and thirteen times as many 50. All there is to choose from is put together in 30 to 65, and in up to 115 if it is mixed.
+
+**How hard it should be** can be set from 0 to 100, for each station. Otherwise it follows the learner, for each language and each station by itself, from one round to the next and never in the middle of one
+(`world/games.rs`, `gym/challenge.rs`). Nothing of it is stored: it follows from the rounds that are over. What came off without help, from 80 percent on, leads up a little, and what did not leads down so much further that
+both are even at 83 of 100. In a simulation it settles between 82 and 84, and is there after two or three rounds. A round never leads further than 6 up and 12 down, and twice as far up until something has led down for the
+first time. It goes on from where the last round was, whoever wanted it there. Help is no mistake: where a word was opened or a line heard again, it only does not count that it came off.
+
+**What comes up** is what is closest. Within 8 points everything counts as equally hard, and then it goes by what is liked better. About one line of six is 25 points easier, so that something goes well. What somebody
+wants and what there is can be far apart: whoever has just begun gets the easiest there is, even if that is still hard.
+
+### The purse
+
+The user on the bar, 30 December, 08:55: "right now it's a memory game and that's not what we're going for". So help costs coins that one has for nothing else, and never one's own.
+
+- Every round begins with three coins for each line in a purse. A covered word takes one to open, and so does hearing the line while some of it is covered. The same word costs once for each time around.
+- With an empty purse all of that goes on for nothing. Nobody is ever stuck.
+- What is left in the end is paid: a coin at most for each lift that paid. So leaving at once brings nothing, and lines that pay no more that day bring no purse, and help is free from the start.
+- What was opened counts as read and not as remembered, and a line that was just heard as not remembered at all.
+- The medals pay 2, 4 and 6 now and not 3, 6 and 10. Whoever opens every word has a gold medal too, and it brought back what that had cost.
+
+| Four lines, three times around | Coins | By the minute |
+| --- | --- | --- |
+| Everything right, nothing opened | 42 | 15 |
+| Everything right, everything opened | 30 | 11 |
+| Before there was a purse, everything right | 34 | 12 |
+| A talk (43 of them in the same save) | 65 | 34 |
+
+A round takes just under three minutes. That is what the user's first one took.
+
+### What came of the open points
 
 - **Words in every script.** Parts are the words of Unicode, and two signs at a time where a script does not write spaces. A word that is heard in two pieces, or two as one, is the same word
   (`native/src/world/gym/judge.rs`). In the pictures words are matched by their letters alone, so that marks on them do not keep two from standing under each other.
 - **The voice of the talk** is cut out of the message by the times of its letters (`voice.rs`). Where it is gone, the app reads the line aloud.
-- **Nothing is kept twice.** The lines are cards of Practice, with the talk as their source. Save format 94 keeps what the gym adds: the rounds, the lifts, the bouts, what stands in it, and when a line is rested.
+- **Nothing is kept twice.** The lines are cards of Practice, with the talk as their source. Save format 94 keeps what the gym adds: the rounds, the lifts, the bouts, what stands in it, and when a line is rested. Format 96
+  keeps how hard a round was to be, how hard each of its lines was then, and what was opened.
+- **What a line means** comes out of the talk as well, where that was found out there. The third sentence of a message is the third of its translation, as long as both have as many (`gym/meanings.rs`). That fits all 1,108
+  sentences of a played save. Nothing is said where only a part of a line is explained.
 
 ### What the user's own recordings showed
 
@@ -256,7 +326,7 @@ Built on 29 December 2026, on top of 5.7.0 and the gym.
 | What one does | A guest says what they would like. One presses it on the shelf, as often as it was ordered, and serves it. The door shows these three steps, and the first guest of all is told step by step |
 | Who comes | People of this language one has talked with, in their own voices, and the neighbors of the café. Everybody once before anybody comes again |
 | What they order | Written by hand for 39 languages in `content/world/cafe.yaml`: up to nine things, each in the form of one, two and three, and whole orders around them |
-| How it gets harder | Seven steps, from one coffee to three things of several each, with somebody who changes their mind. Five of six right by ear lead on, fewer than three right at once lead back. Whoever starts with an easier or a harder language for talks starts at 1, 3 or 5 |
+| How it gets harder | Seven steps, from one coffee to three things of several each, with somebody who changes their mind. Five of six right by ear lead on, fewer than three right at once lead back. Whoever starts with an easier or a harder language for talks starts at 1, 3 or 5. One can choose a step as well, and it goes on by itself from the last one that was played |
 | A wrong tray | They say it again, with the words there to read. After the second one they show it in pictures |
 | The words | Can be shown all the time. That costs nothing, but does not lead to longer orders |
 | Saying it back | For a tip, with the microphone of the gym |
@@ -265,7 +335,88 @@ Built on 29 December 2026, on top of 5.7.0 and the gym.
 | Voices | Never two at a time. Nobody speaks on the way to the counter, or while the microphone is on |
 | Leaving in the middle | Pays for whoever was served. The same when the app is closed |
 
-Save format 93 keeps the shifts and their guests. The words of the orders were written by Claude and read once more by a second one. No speaker of these languages has read them yet.
+Save format 93 keeps the shifts and their guests. The words of the orders were written by a language model and read once more by a second one. No speaker of these languages has read them yet.
+
+## The garden as it is built
+
+Built on 30 December 2026 on top of 5.9.0. **Nobody but scripts and helpers has played it.** It is a click on the garden of a town, and one can put one on an empty lot.
+
+![A night with the slingshot](mini-games/garden-night.png)
+
+| Part | How it is |
+| --- | --- |
+| What grows | Words out of talks with what they meant there, and names of things in rooms and shops. A word that is looked up in a talk is a seed at once. Not in it: names, words that hold others together, words that are known by heart, and two that mean the same or sound alike in one round |
+| How it grows | Seed, sprout, leaves, bud, flower. A step for a word that somebody knew by themselves on its day, and then it rests for 1, 2, 4, 8 and 16 days, as in the gym. Nothing wilts. A flower can be picked for 5 coins, and is a bud again |
+| By day | All that grows is there to see. A click on a plant opens its card with the word, who has said it, and what it means. Skelly waters something now and then |
+| **Slingshot** | It gets dark and beetles come down in up to six rows, each with a word on its back: a picture and its meaning. A voice calls one, and one hits the beetle that carries it. Letters fall off, and a butterfly flies away. Three butterflies carry off a beetle that has come too near. A wrong shot costs time: he looks for another stone for 1.3 seconds, and 0.8 longer for each further miss, so that nobody gets through by shooting at everything |
+| **Megaphone** | The same the other way round. Nobody calls: one says the word of any beetle there, and the microphone stays on for all of the night. The names of new ones stand under them for a few seconds |
+| **Watering can** | Calm, one plant after the other or whichever pot somebody presses next, with both voices as spectrograms and a score as in the gym. A new word is said first and read, and comes once more at the end without that. A word that was known has its plant shoot up at once, and a butterfly comes for each one that was said well, and stays |
+| Who comes | Walkers, quick runners, twins with two words, a golden one that is worth three, and in the end the king with five. He walks as fast as one has just been, so that it is close for a beginner and for somebody quick |
+| How much of it | A night lasts 80 to 110 seconds. It begins with three words, and another one comes for every three that came off, up to 12 (megaphone: 10, watering: 6), of which 8, 6 and 4 may be new |
+| How hard it is | A slider for each of the three, or adaptive. It says how fast a night begins and which words come up. During the night the tempo follows whoever plays |
+| Help | "Show it" writes down what was called, and a press on a beetle shows its name to whoever has the megaphone. After 3.6 seconds the word is called again, after 7 or two misses its beetle gives itself away. Where nobody does anything for 20 seconds the night stands still until they are back |
+| What it comes to | How many of all were right, as in 38/45, and that in percent. What beetles have eaten from was known too late and counts as wrong |
+| What it pays | One coin for a word that has grown, one for six freed beetles (megaphone: three), 5 for more than ever before, one for a word said right while watering. A perfect first night brought 20 |
+| The morning after | After every third night there is a small scene without a word, 8 seconds long: the king comes back for his crown, a beetle and a rubber boot, Skelly falls asleep while watering. A press ends it |
+
+**One voice at a time.** Everything that speaks goes through one door (`lines/useSay.ts`): a new voice ends the one before. Nothing is said while the microphone is on, and the sounds of a hit are shorter
+than what the recorder takes for a voice (`platform/audio/world/dry.ts`).
+
+**Nothing goes on where nobody is.** Whoever goes to another page, opens the card of a word or a page over the game is not spoken to and not recorded meanwhile, no time runs, and the microphone goes on again by itself once
+they are back (`usePresence` in `world/going.ts`). Before, a round at the bar went on behind the chat: it said lines aloud and opened the microphone. Practice still ends a round, because there is only ever one of them, but
+the round then comes to what was done by then. It used to ask for "Retry" forever.
+
+**What is known of it.** Scripts have played it in the preview and in the real app, with made voices and the real recognizer:
+
+| | |
+| --- | --- |
+| Two voices at once, or a voice into the microphone | never, in some 40 nights |
+| First voice after pressing "Begin" | 1.3 to 1.6 seconds |
+| Pictures | 60 a second on a computer, also at the size of a phone |
+| Freed in a night, made-up players | 18 for somebody new (the king is beaten every other time), 30 for a learner, 43 for somebody quick |
+| Megaphone, real app: words said, heard, taken for the right one | 113 of 113, three voices, one of them with an English accent |
+| Something else said into it, 38 times | never taken for one of the words |
+| Watering can, real app | 8 of 8 turns heard, each of the four new words had grown by the end |
+| Nobody can read a word aloud | It is asked for once more where the service was only busy, and otherwise stands there to read. Before, the night went on in silence |
+| From the end of a word until the beetle is hit | about half a second |
+
+**How the rules are kept apart.** `night.ts` knows the rules and no screen; `stage*.ts` draws and knows no rules; `useNight.ts` puts both together with the voices and the microphone. The core keeps plants, rounds and
+finds (`native/src/world/garden/`, save format 96).
+
+### What two newcomers said
+
+Two helpers that had not seen anything of it played all games as if they had just bought the app, one on a computer and one with the touches of a finger on a phone. They are no people, and a script pressed the keys for them. What
+they thought of playing it again, from 0 to 10, before the changes below it:
+
+| | Slingshot | Megaphone | Watering can | Bar | Bag | Speed bag | Café | Rush |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Computer | 8 | 7 | 6 | 6 | 5 | 4 | 6 | 7 |
+| Phone | 8 | 6 | 4 | 7 | 7 | 5 | 6 | 8 |
+
+| What they stumbled over | Now |
+| --- | --- |
+| In the rush "Serve" gave the tray to somebody else | It goes to whoever has ordered what is on it, and another guest can be pressed |
+| Nobody said no to a wrong order | A cross over them, and what they did not want leaves the tray |
+| At the bag the lines and the score of the last combination stood there while one said the next one | While one speaks it is the lines of now |
+| Speed bag: missed words said nothing, and ten perfect ones paid 2 coins | A dull sound, and 5 coins |
+| "I freed 38, missed 7 and got 68 percent" | 38/45 stands beside it |
+| Watering can: "runs by itself, nothing to decide" | One presses the pot that is to be next, and sees at once what grows and who comes |
+| On a narrow phone signs hung over the edge, marks on Arabic letters were cut off, and Skelly's face was behind the numbers | None of that is so any more |
+| Broken off after two of nine: "Best 8 %" | Such a round does not count for that |
+| The café on a high phone: half of it bare wall | Shelves, a window and pictures hang there |
+
+They have not played it again since.
+
+### What changed in the gym with it
+
+- **The bag comes by itself.** Six lines for three combinations, then six others; a line that did not land comes back after one hand. The first combination of a hand has three lines at most, because each new line is said
+  first, and none has more than 16 words. It gets longer after a clean one and shorter after a slip. There is nothing to press, and the next numbers are called before the last take is understood.
+- **The speed bag** has a belt: for each word the voice to come near to and one's own under it, as spectrograms, with the score.
+- **In the real app** (made voices, French, words and phrases and sentences mixed): nine combinations of two to six lines, all of them heard to the last word. 5 to 11 seconds from the end of one answer to the beginning
+  of the next, most of it hearing lines that are new. At the speed bag ten of ten, and the next one was said 1 to 1.3 seconds after the one before, reaction included.
+- **At the end** the lines that went worst are there, and the two combinations. All others come for a press.
+- **Skelly has hips, shorts and legs** in the gym as well. In a low picture its edge cuts him off at the knees, and in a high one he steps back until his boots are there (`gym/frame.ts`).
+- **What a recognizer is told** was wrong for several lines in one go, and for long ones everywhere: [48](48-what-a-recognizer-is-told.md).
 
 ## What research says
 
@@ -285,6 +436,8 @@ The findings are from abstracts, and what follows from them is ours: nobody has 
 | Telling similar sounds apart in many voices trains the ear for long, and helps one's own speaking only a little | [Uchihara and others 2025](https://doi.org/10.1017/S0272263125100879) [@uchihara_karas_thomson2025], [2024](https://doi.org/10.1017/S0142716424000195) [@uchihara_karas_thomson2024] | Fish that whisper are a game for the ear, without speaking |
 | Phrases that were sung stayed better than phrases that were spoken, after 15 minutes | [Ludke, Ferreira and Overy 2014](https://doi.org/10.3758/s13421-013-0342-5) [@ludke_ferreira_overy2014], 60 people | The song by the fire is worth a try |
 | Games made for fun taught a little more than games made to teach | [Dixon and others 2022](https://doi.org/10.64152/10125/73464) [@dixon_dixon_jordan2022] | It has to be a good game first |
+| Steps up and down that are not of the same size settle at any share of right answers one wants, and a little sooner than waiting for two right ones in a row | [Kaernbach 1991](https://doi.org/10.3758/bf03214307) [@kaernbach1991] | How hard it is follows the learner by such steps |
+| Algorithms that learn from their errors to tell two things apart learn quickest where about 85 of 100 are right. Nobody has tried that with people | [Wilson and others 2019](https://doi.org/10.1038/s41467-019-12552-4) [@wilson_et_al2019] | About 83 of 100 should come off |
 | Rewards do no harm when they go by how well something was done. Others find harm more often | [Cameron and others 2001](https://doi.org/10.1007/BF03392017) [@cameron_banko_pierce2001], against [@deci_koestner_ryan1999] | Coins for lifts that came off, none for opening the door |
 
 ## Kinds of mini games

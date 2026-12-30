@@ -26,7 +26,7 @@ it('says again what this world is about', () => {
 it('shows one subject at a time, and none until one is asked for', () => {
   open()
   const folds = [...document.querySelectorAll<HTMLDetailsElement>('.folds > details')]
-  expect(folds.map(one => one.querySelector('summary')!.textContent)).toEqual(['Babel brambles', 'Earning coins', 'Gym', 'Café', 'Spending coins', 'Visits', 'Difficulty', 'Friendship', 'Sources'])
+  expect(folds.map(one => one.querySelector('summary')!.textContent)).toEqual(['Babel brambles', 'Range', 'Earning coins', 'Gym', 'Garden', 'Café', 'Spending coins', 'Visits', 'Difficulty', 'Friendship', 'Sources'])
   expect(folds.some(one => one.open)).toBe(false)
   // The browser closes one when another of the same name opens.
   expect(new Set(folds.map(one => one.name)).size).toBe(1)
@@ -40,6 +40,9 @@ it('lists every amount the village pays and takes, straight from the policy in f
     'Picked answers for one patch': String(thorns.picked_lines_per_patch),
     ...Object.fromEntries(templates.location_archetypes.filter(place => place.thorns > 0).map(place => [place.tiers[0].name, `${place.thorns} patches`])),
   })
+  const { town_range: range } = policy, more = (percent: number) => `+${percent}%`
+  const [cafe_, gym_, garden_, workshop, cottage] = range.places.map(({ percent }) => more(percent))
+  expect(table('Range')).toEqual({ 'All brambles cleared': more(range.cleared), Café: cafe_, Gym: gym_, Garden: garden_, Workshop: workshop, Cottage: cottage, 'Each improvement, and each bag': more(range.improvement) })
   expect(table('Earning coins')).toEqual({
     'Say it': String(pay.coins_per_message.said),
     'Type it': String(pay.coins_per_message.typed),
@@ -62,10 +65,15 @@ it('lists every amount the village pays and takes, straight from the policy in f
   expect(table('Gym')).toEqual({
     'Build it on an empty lot': String(gym.price), 'Punching bag': String(gym.equipment.bag), 'Speed bag': String(gym.equipment.speed_bag), 'Lift a line': String(gym.coins_per_lift), 'Lift a new or rested line': String(gym.coins_per_rested_lift),
     'Bronze, from 25%': String(gym.medals.bronze.coins), 'Silver, from 70%': String(gym.medals.silver.coins), 'Gold, from 90%': String(gym.medals.gold.coins),
-    'Score for each lamp': '25% · 60% · 90%', 'Days of rest, each time it goes well': '1 · 2 · 4 · 8 · 16',
+    'Purse for each line': String(gym.purse_per_line), 'Score for each lamp': '25% · 60% · 90%', 'Days of rest, each time it goes well': '1 · 2 · 4 · 8 · 16',
     'A combination, from 60%': String(gym.bag.coins_per_combo), 'A combination, from 90%': String(gym.bag.coins_per_clean_combo), 'Right words for a coin': String(gym.speed_bag.right_per_coin), 'A new record at a bag': String(gym.bag.coins_for_a_record),
   })
-  expect(fold('Gym')).toHaveTextContent('A line pays three times a day.')
+  expect(fold('Gym')).toHaveTextContent('Looking at covered words empties the purse.')
+  const { garden } = policy
+  expect(table('Garden')).toEqual({
+    'A word that has grown': String(garden.coins.grown), 'Pick the flower': String(garden.coins.flower), 'More beetles than ever before': String(garden.coins.record), 'A word said right while watering': String(garden.coins.per_watered),
+    'Beetles freed for a coin, slingshot': String(garden.coins.freed_per_coin.slingshot), 'Beetles freed for a coin, megaphone': String(garden.coins.freed_per_coin.megaphone), 'Days of rest, each time it grows': '1 · 2 · 4 · 8 · 16',
+  })
   const { cafe } = policy
   expect(table('Café')).toEqual({
     'A guest served right at once': String(cafe.coins_at_once), 'A guest served later': String(cafe.coins_later), 'Saying an order back': String(cafe.coins_for_a_tip),

@@ -1,7 +1,8 @@
 import { armOf, bodyOf, turnedTo, type Hold, type Stance } from '../beginning/acting'
-import { FIST, gloveFrame, layGlove, layTrunks } from '../art/boxing'
+import { FIST, RING_CLOTHES, gloveFrame, layGlove } from '../art/boxing'
 import { drawBody, type Arm, type Face, type View } from '../art/skeleton'
 import { inFrame, long, minus, plus, times, unit, type Frame, type Relief, type Spot } from '../art/solid'
+import { BONES, layLegs, planted, type Leg } from '../art/tools'
 
 /** The great Skelly as a boxer, with the joints that he has in the opening. He stands with his left side ahead, as most do, and
  * what he hits hangs to the right of him. In a punch his hips go first, his shoulders follow, and his fist comes last. Each of
@@ -91,6 +92,14 @@ const RESTS: Record<Rest, Pose> = {
   wins: { trunk: [30, -6, 0, 0, -0.055, 0, 30, 40, -9, 2], left: reach([0.225, 0.045, 0.02], [0.02, 1, 0.05], [0, 0.1, 1], [0.8, -0.7, -0.2]), right: reach([-0.18, 0.04, 0.14], [-0.03, 1, 0.05], [0, 0.1, 1], [-0.8, -0.7, 0.2]), glad: 1, open: 1 },
 }
 
+/** How far under the middle of his chest the floor is, in meters. He stands on bent knees. */
+export const FLOOR = 0.75
+/** Where his ankles are in his guard, which way his boots point, in degrees from the viewer to the right, and how much each foot does of what
+ * his hips do: how far it goes along with them, and how far it turns with them. */
+const FEET: Record<Side, { at: Spot; points: number; goes: number; turns: number }> = {
+  left: { at: [0.15, BONES.ankle - FLOOR, -0.045], points: 72, goes: 0.5, turns: 0.4 }, right: { at: [-0.165, BONES.ankle - FLOOR, 0.075], points: 52, goes: 0.85, turns: 0.6 },
+}
+
 // --- Time, in seconds ---
 
 const [LOAD, STRIKE, STAYS, BACK] = [0.095, 0.085, 0.045, 0.24]
@@ -164,6 +173,8 @@ export function createBoxer({ still, near, surface, lands, loud }: {
   let tail = hangs()
   let was = tail
   let lasted = 1 / 60
+  /** How far each foot has gone from where it stands in his guard, and how far it is off the floor. */
+  const steps: Record<Side, { gone: number; up: number }> = { left: { gone: 0, up: 0 }, right: { gone: 0, up: 0 } }
 
   function standing([turn, bend, lean, x, y, z, , headTurn, headBend, headLean]: Trunk, how: number): Stance {
     const hand: Hold = { at: [0, 0, 0], point: [1, 0, 0], palm: [0, -1, 0], curl: [1, 1, 1, 1, 1] }
@@ -302,6 +313,7 @@ export function createBoxer({ still, near, surface, lands, loud }: {
       body = { ...body, [which]: limb(which, hand) }
     }
     body = { ...body, hips: turnedTo([x * 0.72 - 0.008, -0.3 + y * 0.85, 0], trunk.is[6], 0, trunk.is[2] * 0.35) }
+    walk(dt, side)
     if (still) { tail = hangs(); was = tail } else wave(Math.min(dt, 0.034))
     body = { ...body, tail }
 
@@ -311,6 +323,24 @@ export function createBoxer({ still, near, surface, lands, loud }: {
     mouth += (wide - mouth) * Math.min(1, dt * 24)
     const blinks = !still && clock % 4.3 < 0.13 ? 1 : 0, narrow = now && now.age < LANDS ? 0.42 : 0
     lid += (Math.max(blinks, narrow) - lid) * Math.min(1, dt * 30)
+  }
+
+  /** He steps into a punch with his hips, and on the way back again. `side` is on which foot he is in his small hops, from -1, the one behind,
+   * to 1, the one ahead: the other one is in the air. */
+  function walk(dt: number, side: number): void {
+    const [hips] = body.hips.at
+    for (const which of ['left', 'right'] as const) {
+      const step = steps[which], goal = Math.max(0, hips - 0.012) * FEET[which].goes, before = step.gone
+      step.gone += (goal - step.gone) * (still ? 1 : 1 - Math.exp(-dt * 24))
+      const moves = still || dt <= 0 ? 0 : Math.min(0.022, Math.abs(step.gone - before) / dt * 0.03), hops = Math.max(0, which === 'left' ? -side : side) ** 1.5 * 0.017
+      step.up += (Math.max(moves, hops) - step.up) * (still ? 1 : 1 - Math.exp(-dt * 30))
+    }
+  }
+  /** One leg as he stands now. The heel of a foot comes up when his hips turn over it. */
+  function leg(which: Side): Leg {
+    const { at, points, turns } = FEET[which], { gone, up } = steps[which], turned = trunk.is[6] - RESTS.guards.trunk[6], way = (points + turned * turns) * Math.PI / 180
+    const toe: Spot = [Math.sin(way), 0, Math.cos(way)], heel = which === 'right' ? Math.max(0, turned - 6) * 0.5 : Math.max(0, -turned - 6) * 0.8
+    return planted(inFrame(body.hips, [which === 'right' ? 0.058 : -0.058, 0, -0.02]), plus(at, [gone, up, 0]), plus(toe, [0, 0.06, 0]), toe, Math.min(32, heel))
   }
 
   function limb(side: Side, hand: Reach): Arm {
@@ -336,7 +366,7 @@ export function createBoxer({ still, near, surface, lands, loud }: {
       const glint = (nth: number) => 1 + (still ? 0 : 0.3 * Math.sin(clock * (1.7 + nth * 0.5) + nth * 2))
       const face: Face = { open: mouth, lid, glad: Math.max(0, glad), stars: [(1 + spark * 0.45) * (1 - lid * 0.55), glint(1), glint(2)] }
       const last = drawBody(to, body, view, face)
-      layTrunks(to, view, body.hips, 190)
+      layLegs(to, view, body.hips, [leg('right'), leg('left')], 180, RING_CLOTHES)
       layGlove(to, view, gloveOn('left'), 200)
       layGlove(to, view, gloveOn('right'), 206)
       return last

@@ -95,11 +95,14 @@ export function openCounter(shift: CafeShiftView, seats: () => number, tools: To
       voice = own
       speaking = nth!
       show()
-      await tools.say(one.guest, own.signal).catch((error: unknown) => { if (!gone(error)) throw error })
+      let whole = true
+      await tools.say(one.guest, own.signal).catch((error: unknown) => { if (!gone(error)) throw error; whole = false })
       own.abort()
       voice = null
       speaking = null
-      if (find(nth!)?.mood !== 'glad') change(nth!, { told: true, mood: 'waiting' })
+      // Whoever was cut off in the middle of it, because nobody was there any more, says it again.
+      if (!whole && hushed && find(nth!)?.told === false) { queue = [nth!, ...queue]; show() }
+      else if (find(nth!)?.mood !== 'glad') change(nth!, { told: true, mood: 'waiting' })
       await tools.wait(BREATH_MS, until)
     }
   }

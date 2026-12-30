@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
 import type { GymPolicy, GymStation, GymView } from '../../../generated/contracts'
+import { useWorldStore } from '../../../state/world/world'
 import { stationPicture } from '../art/boxing'
 import { Coins } from '../Counters'
 import { HowTo, HowToKey, useHowTo, type Step } from '../HowTo'
 import { PixelArt } from '../PixelArt'
+import { more } from '../town-range'
 import { STATIONS } from './choices'
 
 /** What each thing in the gym is called. */
@@ -38,6 +40,8 @@ export function GymHall({ view, policy, station, onStation, coins, title, steps,
 }) {
   const tr = useI18n()
   const how = useHowTo(played)
+  // Whatever hangs in the gym makes the town reach farther as well.
+  const farther = useWorldStore(state => state.catalog?.behavioralShaping.town_range.improvement)
   const has = view?.equipment.includes(station) ?? false, price = priceOf(policy, station), short = price - coins
   const best = (one: GymStation) => !view ? null
     : one === 'bar' ? view.bestRound !== null ? tr.number(view.bestRound / 100, { style: 'percent' }) : null
@@ -56,6 +60,7 @@ export function GymHall({ view, policy, station, onStation, coins, title, steps,
     {how.shown && <HowTo steps={steps} />}
     {has && children}
     {has && note && <p className="world-note">{note}</p>}
+    {!has && farther !== undefined && <p className="world-note">{tr('Range {share}', { share: more(tr, farther) })}</p>}
     {has ? <button type="button" className="world-button primary" disabled={!view || !ready} onClick={onBegin}>{beginning}</button>
       : view && <button type="button" className="world-button primary" disabled={adding || short > 0} onClick={onAdd}>
         {short > 0 ? <>{tr('Still missing')}<Coins amount={short} /></> : <>{tr('Add it to the gym')}<Coins amount={price} /></>}</button>}

@@ -1,5 +1,5 @@
 // Generated from Rust contracts. Run npm run contracts.
-export const diagnosticCommands = ["workflow_control","start_drill_session","end_drill_session","enter_drill_visit","leave_drill_visit","get_drill_storage","set_drill_storage","conversation_drill_candidates","begin_drill_preview","cancel_drill_preview","preview_drill_items","accept_drill_items","discard_drill_preview","create_drill_item","get_practice_sets","preview_practice_set","accept_practice_phrases","get_drill_items","get_last_drill_item","drill_attempts","delete_drill_item","delete_drill_attempt","clear_drill_attempts","get_drill_attempt_audio","inspect_drill_audio","begin_reading","run_reading","get_skill_guide","get_cached_reading_audio","cancel_reading","get_reading_activity","get_saved_gloss_sources","get_update_channel","latest_github_release","read_speech_audio","inspect_message_speech","get_inference_cache_settings","save_inference_cache_settings","record_frontend_diagnostic","share_diagnostic_logs","save_diagnostic_logs","list_microphones","get_microphone","save_microphone","microphone_test_start","microphone_test_samples","microphone_test_stop","mic_start","mic_listen_start","mic_listen_push","mic_listen_status","mic_listen_spectrogram","mic_listen_stop","mic_listen_discard","mic_listen_tune","mic_wave","mic_spectrogram","mic_push","mic_cancel","mic_transcribe","mic_retry_transcription","inspect_take","factory_reset","export_workspace","list_saves","create_save","switch_save","rename_save","delete_save","save_to_file","look_into_file","add_save_from_file","get_sync_status","connect_google_drive","enable_drive_sync","sync_now","disable_drive_sync","get_startup_state","retry_credential_cleanup","get_snapshot","preferred_languages","preview_conversation_prompt","inspect_language","execute_command","get_access_settings","save_access_settings","check_access","local_server_available","connect_local_server","open_local_admin","get_connection","save_models","watch_conversation","begin_persona_generation","run_persona_generation","cancel_persona_generation","hosted_sign_in","hosted_account","hosted_diagnostics","hosted_sign_out","cancel_sign_in","select_route","get_profile","get_skill_evidence","get_learner_profile","claim_reward_events","initialize_skill_level_events","claim_skill_level_events","get_effort_progress","refresh_streaks","record_bot_inspection","get_effort_report","claim_effort_awards","export_learner_state","save_learner_state","view_conversation_yaml","save_conversation_yaml","get_reward_settings","get_playback_rate","save_playback_rate","save_reward_settings","save_skill_profile","get_language_totals","open_ai_window","get_practice_view","set_practice_view","list_turn_history","read_graph_history","read_native_graph_attempt","read_original_content","list_original_content","recording_original_content","list_native_workspace_runs","read_native_run_history","read_native_workspace_graph","ai_window_state","dock_ai_window","set_ai_view_selection","get_ai_view_selection","get_cloud_picture","get_lightning_picture","get_world_catalog","get_world_snapshot","enter_place","plant_flag","set_ring_pace","get_held_land","get_pace","steer_pace","build_on_lot","get_gym","start_gym_round","lift_gym_line","leave_out_gym_line","finish_gym_round","add_gym_equipment","get_gym_picks","start_gym_bout","throw_gym_combo","land_gym_combo","finish_gym_bout","get_gym_line_voice","get_cafe","start_cafe_shift","serve_cafe_guest","say_cafe_order","finish_cafe_shift","set_active_village","purchase_shop_item","upgrade_building","open_npc_conversation","get_atlas_snapshot","get_board_snapshot","trigger_board_wave","create_board_post","mediate_board_thread","hire_board_translator","upgrade_board_moderator","reply_to_board_thread","toggle_board_vote","mark_board_seen","get_skellynet_snapshot","upgrade_skellynet_node","lay_skellynet_cable","upgrade_skellynet_heartbeat","get_storage_report","delete_update_copies","get_turn_timings","note_screen_moments","get_busy_report"] as const;
+export const diagnosticCommands = ["workflow_control","start_drill_session","end_drill_session","enter_drill_visit","leave_drill_visit","get_drill_storage","set_drill_storage","conversation_drill_candidates","begin_drill_preview","cancel_drill_preview","preview_drill_items","accept_drill_items","discard_drill_preview","create_drill_item","get_practice_sets","preview_practice_set","accept_practice_phrases","get_drill_items","get_last_drill_item","drill_attempts","delete_drill_item","delete_drill_attempt","clear_drill_attempts","get_drill_attempt_audio","inspect_drill_audio","begin_reading","run_reading","get_skill_guide","get_cached_reading_audio","cancel_reading","get_reading_activity","get_saved_gloss_sources","get_update_channel","latest_github_release","read_speech_audio","inspect_message_speech","get_inference_cache_settings","save_inference_cache_settings","record_frontend_diagnostic","share_diagnostic_logs","save_diagnostic_logs","list_microphones","get_microphone","save_microphone","microphone_test_start","microphone_test_samples","microphone_test_stop","mic_start","mic_listen_start","mic_listen_push","mic_listen_status","mic_listen_spectrogram","mic_listen_stop","mic_listen_discard","mic_listen_tune","mic_wave","mic_spectrogram","mic_push","mic_cancel","mic_transcribe","mic_retry_transcription","inspect_take","factory_reset","export_workspace","list_saves","create_save","switch_save","rename_save","delete_save","save_to_file","look_into_file","add_save_from_file","get_sync_status","connect_google_drive","enable_drive_sync","sync_now","disable_drive_sync","get_startup_state","retry_credential_cleanup","get_snapshot","preferred_languages","preview_conversation_prompt","inspect_language","execute_command","get_access_settings","save_access_settings","check_access","local_server_available","connect_local_server","open_local_admin","get_connection","save_models","watch_conversation","begin_persona_generation","run_persona_generation","cancel_persona_generation","hosted_sign_in","hosted_account","hosted_diagnostics","hosted_sign_out","cancel_sign_in","select_route","get_profile","get_skill_evidence","get_learner_profile","claim_reward_events","initialize_skill_level_events","claim_skill_level_events","get_effort_progress","refresh_streaks","record_bot_inspection","get_effort_report","claim_effort_awards","export_learner_state","save_learner_state","view_conversation_yaml","save_conversation_yaml","get_reward_settings","get_playback_rate","save_playback_rate","save_reward_settings","save_skill_profile","get_language_totals","open_ai_window","get_practice_view","set_practice_view","list_turn_history","read_graph_history","read_native_graph_attempt","read_original_content","list_original_content","recording_original_content","list_native_workspace_runs","read_native_run_history","read_native_workspace_graph","ai_window_state","dock_ai_window","set_ai_view_selection","get_ai_view_selection","get_cloud_picture","get_lightning_picture","get_world_catalog","get_world_snapshot","enter_place","plant_flag","set_ring_pace","get_held_land","get_pace","steer_pace","build_on_lot","get_gym","start_gym_round","lift_gym_line","peek_gym_line","leave_out_gym_line","finish_gym_round","add_gym_equipment","get_gym_picks","start_gym_bout","throw_gym_combo","land_gym_combo","hit_gym_word","finish_gym_bout","get_gym_line_voice","get_cafe","start_cafe_shift","serve_cafe_guest","say_cafe_order","finish_cafe_shift","get_garden","start_garden_round","note_garden_call","hear_garden_word","water_garden_plant","finish_garden_round","pick_garden_flower","leave_out_garden_plant","drop_garden_seed","set_active_village","purchase_shop_item","upgrade_building","open_npc_conversation","get_atlas_snapshot","get_board_snapshot","trigger_board_wave","create_board_post","mediate_board_thread","hire_board_translator","upgrade_board_moderator","reply_to_board_thread","toggle_board_vote","mark_board_seen","get_skellynet_snapshot","upgrade_skellynet_node","lay_skellynet_cable","upgrade_skellynet_heartbeat","get_storage_report","delete_update_copies","get_turn_timings","note_screen_moments","get_busy_report"] as const;
 export type RecordingStarted = { deviceLabel: string | null, recordingId: string, samplesPerSecond: number, browserCapture: boolean, browserDeviceId: string | null, };
 export type StorageKind = "recordings" | "speech" | "talks" | "aiRecords" | "dictionary" | "progress" | "world" | "settings" | "indexes" | "free" | "structure";
 export type StorageShare = { kind: StorageKind, bytes: number,
@@ -98,6 +98,10 @@ changed: { [entry in string]: unknown }, };
 export type MicrophoneTestStarted = { browserCapture: boolean, deviceLabel: string | null, };
 export type ContinuousRecordingPolicy = { version: number, pauseOptionsMs: [number, number, number, number, number], defaultPauseMs: number,
 /**
+ * The shortest one that can be asked for, which is about what is left between two words that are said one by one.
+ */
+shortestPauseMs: number,
+/**
  * The longest one that can be asked for. Whoever says something from memory thinks longer than whoever repeats it.
  */
 longestPauseMs: number, silenceTimeoutOptionsMs: [number, number, number, number, number], defaultSilenceTimeoutMs: number,
@@ -115,9 +119,14 @@ overTheRoomDb: number, roomThresholdsDb: [number, number],
 /**
  * Voiced time a take needs before it is kept; shorter bursts are ignored.
  */
-minTakeOptionsMs: [number, number, number, number], defaultMinTakeMs: number, maxPendingTakes: number, maxTakeSeconds: number, maxSessionSeconds: number, maxTakes: number, };
+minTakeOptionsMs: [number, number, number, number], defaultMinTakeMs: number, maxPendingTakes: number,
+/**
+ * The same where listening goes on from take to take, how many of them are understood at the same time, and after how
+ * many in a row that nobody understood it is over.
+ */
+flowPendingTakes: number, flowTakesAtOnce: number, flowFailuresInARow: number, maxTakeSeconds: number, maxSessionSeconds: number, maxTakes: number, };
 export type ListeningSettings = { pauseMs: number, silenceTimeoutMs: number, thresholdDb: number, minTakeMs: number, };
-export type ListeningMode = "auto" | "once" | "monitor" | "manual";
+export type ListeningMode = "auto" | "once" | "flow" | "monitor" | "manual";
 export type ListeningStatus = { recordingId: string, listening: boolean, speaking: boolean, queued: number, processing: boolean, completed: number, takes: Array<ListeningTake>, failure: AppError | null,
 /**
  * The boundary choices in force now.
@@ -411,11 +420,29 @@ export type MedalPolicy = { from_percent: number, coins: number, };
 export type MedalsPolicy = { bronze: MedalPolicy, silver: MedalPolicy, gold: MedalPolicy, };
 export type GymLengthsPolicy = { short: [number, number], middle: [number, number], long: [number, number], };
 export type GymEquipmentPolicy = { bag: number, speed_bag: number, };
+export type GymBeginsPolicy = { bar: number, bag: number, speed_bag: number, };
+export type GymChallengePolicy = { begins_at: GymBeginsPolicy,
+/**
+ * So much of a hundred should come off well. Where it does, nothing changes.
+ */
+comes_off_percent: number,
+/**
+ * So far it goes up after a round in which everything came off, and so far down at most.
+ */
+up: number, down_at_most: number,
+/**
+ * So many times as far up, as long as nothing has led down yet.
+ */
+faster_at_first: number,
+/**
+ * One line of so many is easier than that, and by so much.
+ */
+one_easier_in: number, easier_by: number, };
 export type GymBagPolicy = {
 /**
- * So many are called out in a bout.
+ * So many are called out in a bout, and so many one can choose from.
  */
-combos: number,
+combos: number, combos_to_choose: Array<number>,
 /**
  * Those there are, from easy to hard, as the numbers of the punches with a space between them.
  */
@@ -455,6 +482,14 @@ lifts_per_line: number, lengths: GymLengthsPolicy,
  */
 holds_from_percent: number, coins_per_lift: number, coins_per_rested_lift: number,
 /**
+ * So many coins are in the purse of a round for each of its lines. What is left of them is paid.
+ */
+purse_per_line: number,
+/**
+ * What it takes out of the purse to open a covered word, and to hear a line of which some is covered.
+ */
+coins_per_opened_word: number, coins_per_hearing: number,
+/**
  * Days a line rests, one step further each time that it went well.
  */
 rest_days: Array<number>,
@@ -469,7 +504,41 @@ lamps_from_percent: Array<number>,
 /**
  * By the score of a round.
  */
-medals: MedalsPolicy, bag: GymBagPolicy, speed_bag: GymSpeedBagPolicy, };
+medals: MedalsPolicy, challenge: GymChallengePolicy, bag: GymBagPolicy, speed_bag: GymSpeedBagPolicy, };
+export type GardenFreedPolicy = { slingshot: number, megaphone: number, };
+export type GardenCoinsPolicy = {
+/**
+ * A word that has grown.
+ */
+grown: number,
+/**
+ * Picking a flower.
+ */
+flower: number,
+/**
+ * More beetles freed than in any round before.
+ */
+record: number,
+/**
+ * A word that was said right while watering, once in a round.
+ */
+per_watered: number, freed_per_coin: GardenFreedPolicy, };
+export type GardenBeginsPolicy = { slingshot: number, megaphone: number, watering: number, };
+export type GardenRoundPolicy = { words: number, new: number, };
+export type GardenRoundsPolicy = { slingshot: GardenRoundPolicy, megaphone: GardenRoundPolicy, watering: GardenRoundPolicy, };
+export type GardenPolicy = { rounds: GardenRoundsPolicy,
+/**
+ * How many days a word rests once it has come so far, from a seed to a flower.
+ */
+rest_days: Array<number>,
+/**
+ * From so much of it on a word that is watered was right, of a hundred.
+ */
+right_from_percent: number,
+/**
+ * How hard it is at first. How that follows the learner from there on is the same as in the gym.
+ */
+begins_at: GardenBeginsPolicy, coins: GardenCoinsPolicy, };
 export type CafeTell = "more" | "remark" | "instead";
 export type CafeStep = {
 /**
@@ -487,6 +556,24 @@ export type CafePolicy = { guests_per_shift: number, steps: Array<CafeStep>,
  */
 up_from: number, down_below: number, coins_at_once: number, coins_later: number, coins_for_a_tip: number, coins_for_all_at_once: number, rush: CafeRushPolicy, };
 export type GrowthPolicy = { friendship_xp_per_heart: number, friendship_xp_per_understood_turn: number, friendship_xp_per_finished_visit: number, };
+export type RangePlacePolicy = { role: LocationRole,
+/**
+ * So much it adds as soon as one can go in there.
+ */
+percent: number, };
+export type TownRangePolicy = {
+/**
+ * For every patch of brambles but those on the square, and less for a part of them.
+ */
+cleared: number,
+/**
+ * In the order in which they are listed for the learner.
+ */
+places: Array<RangePlacePolicy>,
+/**
+ * For each step that a place was improved by, and for each thing that was put into the gym.
+ */
+improvement: number, };
 export type NearMissPolicy = { surface_when_within_percent: number, };
 export type VariableRewardDrop = { id: string, label: string, probability: number, coin_amount: number, };
 export type VariableRewardsPolicy = { enabled: boolean, drop_table: Array<VariableRewardDrop>, };
@@ -501,7 +588,7 @@ export type WholeSentence = { words: number, letters: number, };
 export type DifficultyPolicy = { speeds: Speeds, free_lookup: FreeLookup, heavy_lookup: HeavyLookup, ready_speaking_offer_min_turns: number, after_a_break: AfterABreak, new_variety_below: number, whole_sentence: WholeSentence, };
 export type PacingPreferences = { speed?: PacingSpeed, };
 export type PacingNumbers = { speed: PacingSpeed, goodTalks: number, hardTalks: number, freeLookupPercent: number, heavyLookupPercent: number, };
-export type BehavioralShapingPolicy = { schema_version: number, revision: string, policy_id: string, transparency: TransparencyCommitment, onboarding: OnboardingPolicy, visits: VisitPolicy, shop_pricing: ShopPricingPolicy, thorns: ThornsPolicy, economy_rewards: EconomyRewardsPolicy, gym: GymPolicy, cafe: CafePolicy, growth: GrowthPolicy, near_miss: NearMissPolicy, variable_rewards: VariableRewardsPolicy, difficulty: DifficultyPolicy, quiet_mode: QuietModePolicy, };
+export type BehavioralShapingPolicy = { schema_version: number, revision: string, policy_id: string, transparency: TransparencyCommitment, onboarding: OnboardingPolicy, visits: VisitPolicy, shop_pricing: ShopPricingPolicy, thorns: ThornsPolicy, economy_rewards: EconomyRewardsPolicy, gym: GymPolicy, cafe: CafePolicy, garden: GardenPolicy, growth: GrowthPolicy, town_range: TownRangePolicy, near_miss: NearMissPolicy, variable_rewards: VariableRewardsPolicy, difficulty: DifficultyPolicy, quiet_mode: QuietModePolicy, };
 export type PurchaseMode = "target_language" | "gesture_assisted" | "reward_drop" | "gift";
 export type WorldPlaceKind = "city" | "village" | "sight";
 export type WorldPlace = { id: string,
@@ -620,8 +707,40 @@ wishes: Array<WishView>, buildings: Array<VillageBuildingView>, npcs: Array<Vill
 export type InventoryItemView = { id: string, villageId: string | null, itemId: string, quantity: number, purchaseMode: PurchaseMode, ledgerEntryId: string | null, acquiredAt: string, };
 export type CurrencyLedgerEntry = { sequence: number, id: string, villageId: string | null, currencyKind: string, delta: number, reason: string, sourceKind: string, sourceId: string, policyId: string, metadata: Record<string, unknown>, createdAt: string, };
 export type BehavioralStateView = { policyId: string, activeVillageId: string | null, quietModeEnabled: boolean, onboardingStep: string, onboardingCompleted: boolean, consecutiveStruggleTurns: number, consecutiveIndependentTurns: number, recentFrictionSessions: number, lastActiveAt: string | null, lastRepairedConstructId: string | null, repairPayoffTurnsRemaining: number, ringPaceDays: number, updatedAt: string, };
+export type RangePlaceState = "open" | "stuck" | "lot";
+export type RangePlace = { role: LocationRole, state: RangePlaceState,
+/**
+ * What it adds, or would.
+ */
+percent: number,
+/**
+ * What it costs on an empty lot.
+ */
+price: number | null, };
+export type RangePart = { done: number, all: number,
+/**
+ * What that adds, and what all of it would.
+ */
+percent: number, most: number, };
+export type TownRange = {
+/**
+ * So much farther it reaches, all in all.
+ */
+percent: number,
+/**
+ * Patches of brambles that are gone, besides those on the square.
+ */
+cleared: RangePart,
+/**
+ * Only those that stand there or could.
+ */
+places: Array<RangePlace>, improvements: RangePart, };
 export type OverlandTongue = { code: string, name: string, own: string, };
-export type OverlandTold = { by: string, whereName: string, turnId: string | null, said: string, createdAt: string, fromLat: number, fromLon: number, };
+export type OverlandTold = { by: string, whereName: string, turnId: string | null, said: string, createdAt: string, fromLat: number, fromLon: number,
+/**
+ * What is spoken where it was said. Nobody knows that any more once the talk and the village are both gone.
+ */
+languageId: string | null, varietyId: string | null, };
 export type OverlandPlaceView = { id: string, name: string,
 /**
  * `"village"`, `"sight"`, or `"flag"`.
@@ -634,7 +753,11 @@ status: string, free: boolean, heart: boolean, order: number, reachKm: number,
 /**
  * For wilderness flags (`kind == "flag"`): how many travelers are understood out of `cast_total`.
  */
-done: number, castTotal: number, villageId: string | null, lostAt: string | null, told: OverlandTold | null, languages: Array<OverlandTongue>, };
+done: number, castTotal: number, villageId: string | null,
+/**
+ * What stands in a town that the learner has been to, as far as it reaches farther by it.
+ */
+range: TownRange | null, lostAt: string | null, told: OverlandTold | null, languages: Array<OverlandTongue>, };
 export type OverlandRingView = { heartId: string, members: Array<string>, lastTalkedAt: string | null, };
 export type OverlandSnapshot = { places: Array<OverlandPlaceView>, rings: Array<OverlandRingView>, paceDays: number, };
 export type EnterPlaceInput = { placeId: string, languageId: string | null, varietyId: string | null, templateId: string | null, name: string | null,
@@ -845,7 +968,12 @@ bouts: number,
 /**
  * The best score at the bag, of a hundred, and the most words a minute at the speed bag.
  */
-bestBag: number | null, bestSpeed: number | null, };
+bestBag: number | null, bestSpeed: number | null,
+/**
+ * How hard lines are here now if nobody chooses anything else.
+ */
+follows: GymFollows, };
+export type GymFollows = { bar: number, bag: number, speedBag: number, };
 export type Speaker = { npcId: string, name: string, romanizedName: string | null, look: PersonLook, town: string,
 /**
  * The voice they have in their talks.
@@ -857,6 +985,10 @@ export type GymLineView = {
  * Its card in Practice, which is what a recording of it belongs to.
  */
 itemId: string, text: string, varietyId: string, words: Array<GymWord>,
+/**
+ * All that it means, in the language things are explained in, where that was found out before.
+ */
+meaning: string | null,
 /**
  * Nobody, where it came with the language.
  */
@@ -877,12 +1009,24 @@ export type GymRoundView = { id: string,
 /**
  * The session of Practice that its recordings belong to.
  */
-sessionId: string, lines: Array<GymLineView>, };
+sessionId: string, lines: Array<GymLineView>,
+/**
+ * How hard its lines were to be, from 0 to 100.
+ */
+challenge: number,
+/**
+ * So many coins are left in its purse. With none in it, help costs nothing.
+ */
+purse: number, };
 export type StartGymRoundInput = { villageId: string,
 /**
  * So many, of those there are to choose from.
  */
 lines: number, length: GymLength,
+/**
+ * How hard they should be, from 0 to 100. None goes by how things went for the learner.
+ */
+challenge: number | null,
 /**
  * The language things are explained in.
  */
@@ -893,9 +1037,23 @@ export type LiftGymLineInput = { roundId: string, itemId: string,
  */
 nth: number,
 /**
- * So many of its words were not there to read.
+ * So many of its words were covered when its turn began. What was opened since is taken off here.
  */
 covered: number, recordingId: string, };
+export type PeekGymLineInput = { roundId: string, itemId: string,
+/**
+ * Which time around it is, from 0.
+ */
+nth: number,
+/**
+ * The place of the word that is opened, from 0. None hears the line.
+ */
+word: number | null, };
+export type GymPeekView = {
+/**
+ * So many coins are left in the purse, and so many this took. A word that is open already takes none.
+ */
+purse: number, cost: number, };
 export type GymLineInput = { roundId: string, itemId: string, };
 export type GymLiftView = {
 /**
@@ -942,21 +1100,25 @@ export type GymResultView = { snapshot: WorldSnapshot, gym: GymView,
  */
 score: number, medal: GymMedal | null,
 /**
- * All it paid, and what of that was for the medal.
+ * All it paid, and what of that was for the medal, and what came out of the purse.
  */
-coins: number, medalCoins: number,
+coins: number, medalCoins: number, purse: number,
 /**
  * It was better than any round before.
  */
 record: boolean, lines: Array<GymLineResult>, };
 export type AddGymEquipmentInput = { villageId: string, station: GymStation, };
 export type GymAddedView = { snapshot: WorldSnapshot, gym: GymView, };
-export type GymKind = "words" | "phrases" | "sentences";
+export type GymKind = "words" | "phrases" | "sentences" | "mixed";
 export type GymPick = { text: string, varietyId: string,
 /**
  * What it means, as interface text, where that came with the language.
  */
 label: string | null,
+/**
+ * The same in the language things are explained in, where that was found out before, and how all of it is read.
+ */
+meaning: string | null, romanized: string | null,
 /**
  * Who has said it to the learner.
  */
@@ -964,15 +1126,32 @@ who: Speaker | null,
 /**
  * The learner has put it into Practice themself.
  */
-own: boolean, };
-export type GymPicksInput = { villageId: string, kind: GymKind,
+own: boolean,
+/**
+ * How hard it is for them, from 0 to 100.
+ */
+hardness: number, };
+export type GymPicksInput = { villageId: string,
+/**
+ * Where they are to be said.
+ */
+station: GymStation, kind: GymKind,
+/**
+ * How hard they should be, from 0 to 100. None goes by how things went for the learner.
+ */
+challenge: number | null,
 /**
  * The language things are explained in.
  */
 explanation: string, explanationVariety: string | null, };
 export type GymPicksView = { kind: GymKind,
 /**
- * The best ones first. They are the same for a whole day.
+ * How hard they were to be.
+ */
+challenge: number,
+/**
+ * The best ones first. The first six go well together at the bag, and so do the next six and any others that follow one
+ * another. They stay the same for the day until something was said.
  */
 picks: Array<GymPick>, };
 export type GymPickInput = { text: string, varietyId: string, };
@@ -982,18 +1161,26 @@ export type StartGymBoutInput = { villageId: string,
  */
 station: GymStation, kind: GymKind,
 /**
- * At the bag the first one is on the first number, and so on.
+ * All that can come up. At the bag six of them at a time stand on the numbers, and which ones is up to the screen.
  */
 picks: Array<GymPickInput>,
+/**
+ * How hard they were to be, from 0 to 100. None went by how things went for the learner.
+ */
+challenge: number | null,
+/**
+ * So many combinations, of those there are to choose from. None is as many as usual.
+ */
+combos: number | null,
 /**
  * The language things are explained in.
  */
 explanation: string, explanationVariety: string | null, };
 export type GymBoutView = { id: string,
 /**
- * The session of Practice that its recordings belong to.
+ * The session of Practice that its recordings belong to, and the card in it.
  */
-sessionId: string, station: GymStation, kind: GymKind,
+sessionId: string, itemId: string, station: GymStation, kind: GymKind,
 /**
  * In the order in which they were picked.
  */
@@ -1003,17 +1190,22 @@ items: Array<GymLineView>,
  */
 numbers: Array<string>,
 /**
- * At the bag, the combinations that are called out, one after the other. Each number is the place of an item, from 0.
+ * At the bag, the combinations that are called out, one after the other. Each number is a punch, from 0. Which item is on it
+ * at that moment is up to the screen.
  */
 calls: Array<Array<number>>, };
 export type ThrowGymComboInput = { boutId: string,
 /**
  * The places of the items that are to be said, from 0. The same one can come several times.
  */
-order: Array<number>, };
+order: Array<number>,
+/**
+ * Nothing was heard for this one of the bout, and it comes once more.
+ */
+again: number | null, };
 export type GymComboView = { nth: number,
 /**
- * The card in Practice that a recording of all of it belongs to.
+ * The card of the bout, which a recording of it belongs to.
  */
 itemId: string, text: string, words: Array<GymWord>,
 /**
@@ -1051,6 +1243,32 @@ score: number,
  * What it pays that was not paid for this combination before.
  */
 coins: number, };
+export type HitGymWordInput = { boutId: string,
+/**
+ * The places of the items that it should have been one of, the likeliest first.
+ */
+places: Array<number>, recordingId: string,
+/**
+ * How long it took from when the word was there.
+ */
+seconds: number | null, };
+export type GymWordHitView = {
+/**
+ * Somebody said something, whatever it was.
+ */
+heard: boolean, transcript: string,
+/**
+ * Which of the items it was. None if it was something else, or could have been several.
+ */
+place: number | null,
+/**
+ * How much of it came across, of a hundred, and what came of its words.
+ */
+score: number, words: Array<GymOutcome>,
+/**
+ * What it pays that was not paid before.
+ */
+coins: number, };
 export type GymItemResult = { itemId: string,
 /**
  * So often it was there to be said, and the middle of how much came across.
@@ -1075,7 +1293,11 @@ export type CafeGoodView = { id: string,
  * Interface text.
  */
 label: string, name: string, };
-export type CafeView = { languageId: string, step: number, steps: number, menu: Array<CafeGoodView>,
+export type CafeView = { languageId: string,
+/**
+ * How long orders are the next time, from 1, and how many steps there are.
+ */
+step: number, steps: number, menu: Array<CafeGoodView>,
 /**
  * Shifts without a clock, and everybody who was ever served.
  */
@@ -1108,6 +1330,10 @@ seconds: number | null,
  */
 atOnce: number, menu: Array<CafeGoodView>, guests: Array<CafeGuestView>, };
 export type StartCafeShiftInput = { villageId: string, rush: boolean,
+/**
+ * How long the orders are, from 1. None goes by itself, and on from the one that was played last.
+ */
+step: number | null,
 /**
  * The language things are explained in.
  */
@@ -1145,6 +1371,177 @@ coins: number, bonus: number, record: boolean,
  * What there is on the menu from now on that was not there before.
  */
 newly: Array<CafeGoodView>, };
+export type GardenGame = "slingshot" | "megaphone" | "watering";
+export type GardenPlantView = { id: number,
+/**
+ * Its card in Practice, where a recording of it belongs to one of its own.
+ */
+itemId: string | null, text: string, words: Array<GymWord>, varietyId: string,
+/**
+ * What it means: in the language that it was explained in, or as interface text.
+ */
+gloss: string | null, label: string | null,
+/**
+ * What there is a picture of, as in “thing:lamp”, “item:warm-loaf”, “cafe:tea” and “phrase:soup”.
+ */
+thing: string | null,
+/**
+ * Who has said it to the learner.
+ */
+who: Speaker | null,
+/**
+ * 0 is a seed, 1 a sprout, 2 are leaves, 3 is a bud and 4 a flower.
+ */
+step: number,
+/**
+ * In how many days it can grow again. Now if there are none.
+ */
+dueInDays: number,
+/**
+ * The learner has asked what it means.
+ */
+lookedUp: boolean,
+/**
+ * It has never come up in a round.
+ */
+isNew: boolean, };
+export type GardenBests = { slingshot: number | null, megaphone: number | null, };
+export type GardenFollows = { slingshot: number, megaphone: number, watering: number, };
+export type GardenView = { languageId: string,
+/**
+ * Flowers, then those that can grow now, and then the ones that have grown furthest.
+ */
+plants: Array<GardenPlantView>,
+/**
+ * Plants that can grow now and have been in a round before.
+ */
+due: number, flowers: number,
+/**
+ * Words that could be planted, with the seeds that never came up in a round.
+ */
+words: number, bests: GardenBests,
+/**
+ * Rounds in which something was found.
+ */
+rounds: number,
+/**
+ * How hard it is here now if nobody chooses anything else.
+ */
+follows: GardenFollows, };
+export type StartGardenRoundInput = { villageId: string, game: GardenGame,
+/**
+ * How hard it should be, from 0 to 100. None goes by how things went for the learner.
+ */
+challenge: number | null,
+/**
+ * The language things are explained in.
+ */
+explanation: string, explanationVariety: string | null, };
+export type GardenRoundView = { id: string,
+/**
+ * The session of Practice that its recordings belong to.
+ */
+sessionId: string,
+/**
+ * The card in it that everything belongs to that is called through the megaphone.
+ */
+itemId: string | null, game: GardenGame,
+/**
+ * How hard it is to be, from 0 to 100.
+ */
+challenge: number, plants: Array<GardenPlantView>, };
+export type NoteGardenCallInput = { roundId: string,
+/**
+ * The plant whose word was called.
+ */
+plant: number,
+/**
+ * The one whose beetle was hit.
+ */
+taken: number | null,
+/**
+ * The word was there to read.
+ */
+helped: boolean, seconds: number, };
+export type HearGardenWordInput = { roundId: string, recordingId: string,
+/**
+ * The plants whose beetles were there, the likeliest first.
+ */
+there: number[],
+/**
+ * Those whose word was there to read or had just been heard.
+ */
+helped: number[], };
+export type GardenHeardView = {
+/**
+ * Somebody said something, whatever it was.
+ */
+heard: boolean, transcript: string,
+/**
+ * Whose word it was. None if it was none of them, or could have been several.
+ */
+plant: number | null,
+/**
+ * How much of it came across, of a hundred.
+ */
+score: number, };
+export type WaterGardenPlantInput = { roundId: string, plant: number, recordingId: string,
+/**
+ * The word was there to read, or had just been heard.
+ */
+helped: boolean, };
+export type GardenWateredView = {
+/**
+ * Without this it does not count, and can be said again.
+ */
+heard: boolean, transcript: string, words: Array<GymOutcome>,
+/**
+ * How much of it came across, of a hundred: what Practice says of the same recording.
+ */
+score: number,
+/**
+ * The best score of this plant before.
+ */
+best: number | null,
+/**
+ * What it pays that was not paid for it in this round before.
+ */
+coins: number,
+/**
+ * They have known it by themselves, so it is one step farther once the round is over.
+ */
+grows: boolean, };
+export type FinishGardenRoundInput = { roundId: string,
+/**
+ * So many beetles were freed, and so many of them one after the other at most.
+ */
+freed: number, chain: number,
+/**
+ * The plants whose words beetles got through with, because nobody knew them in time.
+ */
+eaten: number[], };
+export type GardenPlantResult = { id: number, right: number, wrong: number, grew: boolean,
+/**
+ * How far it has grown now.
+ */
+step: number, };
+export type GardenResultView = { snapshot: WorldSnapshot, garden: GardenView, plants: Array<GardenPlantResult>,
+/**
+ * How much of everything that was called or said came across, of a hundred. The right beetle is all of a word, and a
+ * wrong one nothing, like a plant that was eaten from.
+ */
+score: number, freed: number, chain: number, coins: number,
+/**
+ * More beetles were freed than in any round before.
+ */
+record: boolean, };
+export type GardenPlantInput = { villageId: string, plant: number, };
+export type GardenPickedView = { snapshot: WorldSnapshot, garden: GardenView, coins: number, };
+export type DropGardenSeedInput = { messageId: string,
+/**
+ * Where the word begins in the message, in UTF-16 units.
+ */
+start: number, };
 export type OpenNpcConversationResult = { snapshot: WorldSnapshot, conversationId: string, contactId: string, npcId: string, languageId: string, varietyId: string,
 /**
  * It is held inside the villager's place.
@@ -1191,6 +1588,10 @@ hops: number | null,
  * How far the brambles are held back around this town on the map now, in kilometers.
  */
 reachKm: number,
+/**
+ * By how much both of these are more than by its people and its rank alone, and what that is made of.
+ */
+range: TownRange | null,
 /**
  * What the next rank brings. `None` at rank 4.
  */
@@ -1274,7 +1675,7 @@ export type GlossSegmentKind = "gloss" | "literal" | "unresolved";
 export type GlossCoverage = "complete" | "partial";
 export type GlossSegment = { start: number, end: number, kind: GlossSegmentKind, gloss: string | null, romanization?: string, pronunciation?: string, };
 export type WordGlossView = { sourceMessageId: string, targetLanguageId: string, explanationLanguageId: string, formatVersion: string, templateVersion: string, boundaryPolicy: string, operationId: string, attemptId: string, coverage: GlossCoverage, segments: Array<GlossSegment>, };
-export type DiagnosticCommand = "workflow_control" | "start_drill_session" | "end_drill_session" | "enter_drill_visit" | "leave_drill_visit" | "get_drill_storage" | "set_drill_storage" | "conversation_drill_candidates" | "begin_drill_preview" | "cancel_drill_preview" | "preview_drill_items" | "accept_drill_items" | "discard_drill_preview" | "create_drill_item" | "get_practice_sets" | "preview_practice_set" | "accept_practice_phrases" | "get_drill_items" | "get_last_drill_item" | "drill_attempts" | "delete_drill_item" | "delete_drill_attempt" | "clear_drill_attempts" | "get_drill_attempt_audio" | "inspect_drill_audio" | "begin_reading" | "run_reading" | "get_skill_guide" | "get_cached_reading_audio" | "cancel_reading" | "get_reading_activity" | "get_saved_gloss_sources" | "get_update_channel" | "latest_github_release" | "read_speech_audio" | "inspect_message_speech" | "get_inference_cache_settings" | "save_inference_cache_settings" | "record_frontend_diagnostic" | "share_diagnostic_logs" | "save_diagnostic_logs" | "list_microphones" | "get_microphone" | "save_microphone" | "microphone_test_start" | "microphone_test_samples" | "microphone_test_stop" | "mic_start" | "mic_listen_start" | "mic_listen_push" | "mic_listen_status" | "mic_listen_spectrogram" | "mic_listen_stop" | "mic_listen_discard" | "mic_listen_tune" | "mic_wave" | "mic_spectrogram" | "mic_push" | "mic_cancel" | "mic_transcribe" | "mic_retry_transcription" | "inspect_take" | "factory_reset" | "export_workspace" | "list_saves" | "create_save" | "switch_save" | "rename_save" | "delete_save" | "save_to_file" | "look_into_file" | "add_save_from_file" | "get_sync_status" | "connect_google_drive" | "enable_drive_sync" | "sync_now" | "disable_drive_sync" | "get_startup_state" | "retry_credential_cleanup" | "get_snapshot" | "preferred_languages" | "preview_conversation_prompt" | "inspect_language" | "execute_command" | "get_access_settings" | "save_access_settings" | "check_access" | "local_server_available" | "connect_local_server" | "open_local_admin" | "get_connection" | "save_models" | "watch_conversation" | "begin_persona_generation" | "run_persona_generation" | "cancel_persona_generation" | "hosted_sign_in" | "hosted_account" | "hosted_diagnostics" | "hosted_sign_out" | "cancel_sign_in" | "select_route" | "get_profile" | "get_skill_evidence" | "get_learner_profile" | "claim_reward_events" | "initialize_skill_level_events" | "claim_skill_level_events" | "get_effort_progress" | "refresh_streaks" | "record_bot_inspection" | "get_effort_report" | "claim_effort_awards" | "export_learner_state" | "save_learner_state" | "view_conversation_yaml" | "save_conversation_yaml" | "get_reward_settings" | "get_playback_rate" | "save_playback_rate" | "save_reward_settings" | "save_skill_profile" | "get_language_totals" | "open_ai_window" | "get_practice_view" | "set_practice_view" | "list_turn_history" | "read_graph_history" | "read_native_graph_attempt" | "read_original_content" | "list_original_content" | "recording_original_content" | "list_native_workspace_runs" | "read_native_run_history" | "read_native_workspace_graph" | "ai_window_state" | "dock_ai_window" | "set_ai_view_selection" | "get_ai_view_selection" | "get_cloud_picture" | "get_lightning_picture" | "get_world_catalog" | "get_world_snapshot" | "enter_place" | "plant_flag" | "set_ring_pace" | "get_held_land" | "get_pace" | "steer_pace" | "build_on_lot" | "get_gym" | "start_gym_round" | "lift_gym_line" | "leave_out_gym_line" | "finish_gym_round" | "add_gym_equipment" | "get_gym_picks" | "start_gym_bout" | "throw_gym_combo" | "land_gym_combo" | "finish_gym_bout" | "get_gym_line_voice" | "get_cafe" | "start_cafe_shift" | "serve_cafe_guest" | "say_cafe_order" | "finish_cafe_shift" | "set_active_village" | "purchase_shop_item" | "upgrade_building" | "open_npc_conversation" | "get_atlas_snapshot" | "get_board_snapshot" | "trigger_board_wave" | "create_board_post" | "mediate_board_thread" | "hire_board_translator" | "upgrade_board_moderator" | "reply_to_board_thread" | "toggle_board_vote" | "mark_board_seen" | "get_skellynet_snapshot" | "upgrade_skellynet_node" | "lay_skellynet_cable" | "upgrade_skellynet_heartbeat" | "get_storage_report" | "delete_update_copies" | "get_turn_timings" | "note_screen_moments" | "get_busy_report";
+export type DiagnosticCommand = "workflow_control" | "start_drill_session" | "end_drill_session" | "enter_drill_visit" | "leave_drill_visit" | "get_drill_storage" | "set_drill_storage" | "conversation_drill_candidates" | "begin_drill_preview" | "cancel_drill_preview" | "preview_drill_items" | "accept_drill_items" | "discard_drill_preview" | "create_drill_item" | "get_practice_sets" | "preview_practice_set" | "accept_practice_phrases" | "get_drill_items" | "get_last_drill_item" | "drill_attempts" | "delete_drill_item" | "delete_drill_attempt" | "clear_drill_attempts" | "get_drill_attempt_audio" | "inspect_drill_audio" | "begin_reading" | "run_reading" | "get_skill_guide" | "get_cached_reading_audio" | "cancel_reading" | "get_reading_activity" | "get_saved_gloss_sources" | "get_update_channel" | "latest_github_release" | "read_speech_audio" | "inspect_message_speech" | "get_inference_cache_settings" | "save_inference_cache_settings" | "record_frontend_diagnostic" | "share_diagnostic_logs" | "save_diagnostic_logs" | "list_microphones" | "get_microphone" | "save_microphone" | "microphone_test_start" | "microphone_test_samples" | "microphone_test_stop" | "mic_start" | "mic_listen_start" | "mic_listen_push" | "mic_listen_status" | "mic_listen_spectrogram" | "mic_listen_stop" | "mic_listen_discard" | "mic_listen_tune" | "mic_wave" | "mic_spectrogram" | "mic_push" | "mic_cancel" | "mic_transcribe" | "mic_retry_transcription" | "inspect_take" | "factory_reset" | "export_workspace" | "list_saves" | "create_save" | "switch_save" | "rename_save" | "delete_save" | "save_to_file" | "look_into_file" | "add_save_from_file" | "get_sync_status" | "connect_google_drive" | "enable_drive_sync" | "sync_now" | "disable_drive_sync" | "get_startup_state" | "retry_credential_cleanup" | "get_snapshot" | "preferred_languages" | "preview_conversation_prompt" | "inspect_language" | "execute_command" | "get_access_settings" | "save_access_settings" | "check_access" | "local_server_available" | "connect_local_server" | "open_local_admin" | "get_connection" | "save_models" | "watch_conversation" | "begin_persona_generation" | "run_persona_generation" | "cancel_persona_generation" | "hosted_sign_in" | "hosted_account" | "hosted_diagnostics" | "hosted_sign_out" | "cancel_sign_in" | "select_route" | "get_profile" | "get_skill_evidence" | "get_learner_profile" | "claim_reward_events" | "initialize_skill_level_events" | "claim_skill_level_events" | "get_effort_progress" | "refresh_streaks" | "record_bot_inspection" | "get_effort_report" | "claim_effort_awards" | "export_learner_state" | "save_learner_state" | "view_conversation_yaml" | "save_conversation_yaml" | "get_reward_settings" | "get_playback_rate" | "save_playback_rate" | "save_reward_settings" | "save_skill_profile" | "get_language_totals" | "open_ai_window" | "get_practice_view" | "set_practice_view" | "list_turn_history" | "read_graph_history" | "read_native_graph_attempt" | "read_original_content" | "list_original_content" | "recording_original_content" | "list_native_workspace_runs" | "read_native_run_history" | "read_native_workspace_graph" | "ai_window_state" | "dock_ai_window" | "set_ai_view_selection" | "get_ai_view_selection" | "get_cloud_picture" | "get_lightning_picture" | "get_world_catalog" | "get_world_snapshot" | "enter_place" | "plant_flag" | "set_ring_pace" | "get_held_land" | "get_pace" | "steer_pace" | "build_on_lot" | "get_gym" | "start_gym_round" | "lift_gym_line" | "peek_gym_line" | "leave_out_gym_line" | "finish_gym_round" | "add_gym_equipment" | "get_gym_picks" | "start_gym_bout" | "throw_gym_combo" | "land_gym_combo" | "hit_gym_word" | "finish_gym_bout" | "get_gym_line_voice" | "get_cafe" | "start_cafe_shift" | "serve_cafe_guest" | "say_cafe_order" | "finish_cafe_shift" | "get_garden" | "start_garden_round" | "note_garden_call" | "hear_garden_word" | "water_garden_plant" | "finish_garden_round" | "pick_garden_flower" | "leave_out_garden_plant" | "drop_garden_seed" | "set_active_village" | "purchase_shop_item" | "upgrade_building" | "open_npc_conversation" | "get_atlas_snapshot" | "get_board_snapshot" | "trigger_board_wave" | "create_board_post" | "mediate_board_thread" | "hire_board_translator" | "upgrade_board_moderator" | "reply_to_board_thread" | "toggle_board_vote" | "mark_board_seen" | "get_skellynet_snapshot" | "upgrade_skellynet_node" | "lay_skellynet_cable" | "upgrade_skellynet_heartbeat" | "get_storage_report" | "delete_update_copies" | "get_turn_timings" | "note_screen_moments" | "get_busy_report";
 export type RewardSettings = { revision: number, fastMode: boolean, effectsEnabled: boolean, rewardSounds: string, masterVolume: number, voiceVolume: number, effectsVolume: number, };
 export type MicrophoneSource = "native" | "browser";
 export type MicrophoneDevice = { id: string, label: string, isDefault: boolean, channels: number | null, sampleRate: number | null, unavailable: string | null, };
@@ -1656,4 +2057,4 @@ export const DEFAULT_APPEARANCE: AppearancePreferences = {"palette":"cool","moti
 export const DIFFICULTY_LEVELS: readonly Difficulty[] = ["absolute_zero","beginner","intermediate","advanced","fluent"] as const
 export const DRILL_RECORDING_MAX_MB = 100000 as const
 export const DRILL_LENGTHS: readonly DrillLength[] = ["word","shortPhrase","sentence","severalSentences"] as const
-export const CONTINUOUS_RECORDING_POLICY: ContinuousRecordingPolicy = {"version":5,"pauseOptionsMs":[600,1000,1500,2000,2500],"defaultPauseMs":1000,"longestPauseMs":6000,"silenceTimeoutOptionsMs":[5000,10000,15000,30000,60000],"defaultSilenceTimeoutMs":10000,"minThresholdDb":-80.0,"maxThresholdDb":-10.0,"defaultThresholdDb":-45.0,"overTheRoomDb":12.0,"roomThresholdsDb":[-60.0,-32.0],"minTakeOptionsMs":[160,300,600,1000],"defaultMinTakeMs":300,"maxPendingTakes":3,"maxTakeSeconds":30,"maxSessionSeconds":600,"maxTakes":100} as const
+export const CONTINUOUS_RECORDING_POLICY: ContinuousRecordingPolicy = {"version":6,"pauseOptionsMs":[600,1000,1500,2000,2500],"defaultPauseMs":1000,"shortestPauseMs":300,"longestPauseMs":6000,"silenceTimeoutOptionsMs":[5000,10000,15000,30000,60000],"defaultSilenceTimeoutMs":10000,"minThresholdDb":-80.0,"maxThresholdDb":-10.0,"defaultThresholdDb":-45.0,"overTheRoomDb":12.0,"roomThresholdsDb":[-60.0,-32.0],"minTakeOptionsMs":[160,300,600,1000],"defaultMinTakeMs":300,"maxPendingTakes":3,"flowPendingTakes":8,"flowTakesAtOnce":3,"flowFailuresInARow":3,"maxTakeSeconds":30,"maxSessionSeconds":600,"maxTakes":100} as const

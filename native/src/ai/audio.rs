@@ -28,6 +28,7 @@ pub struct SpeechOutcome {
 pub struct TranscriptionRequest {
     pub wav: Vec<u8>,
     pub language: TranscriptionLanguage,
+    /// All that the recognizer is told beforehand, as it is told (`speech/recording/beforehand.rs`).
     pub context: Option<String>,
 }
 

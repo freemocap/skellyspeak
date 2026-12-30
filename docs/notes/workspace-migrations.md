@@ -628,3 +628,30 @@ Implementation: the consecutive 94-to-95 step adds five empty tables (`last_chan
 - `sent_from` carries the header envelope inside compact `.skelly` saves and stays empty in ordinary workspaces.
 
 Verification: `the_sync_step_v95_begins_empty_and_rolls_back`, `only_what_travels_counts_as_a_change`, `a_deleted_talk_leaves_one_line_and_a_deleted_turn_its_own`, `a_change_is_newer_than_everything_received`, and `native/src/storage/join/tests.rs`.
+
+## Format 96: the garden, one card for a bout, and how hard a round is
+
+Implementation: the consecutive 95-to-96 step adds four empty tables and some columns to the rounds and bouts of the gym (`v96_garden.sql`, then `v96_gym_challenge.sql`). Nobody has been in a garden before.
+
+- `garden_plants`: a word that grows in the gardens of a language, once for each language however often it was met. It has what it means (in the language it was explained in, or as interface text),
+  what there is a picture of, who has said it and whether the learner has looked it up, how far it has grown, and from which day on it can grow again. There is no such day for a seed that never came up in a
+  round. A word that the learner has thrown out stays known and is never planted again.
+- `garden_rounds`: one round of one of the three games, its plants in order with what became of each, how many beetles were freed and what it paid. It has how hard it was to be, whether the learner had chosen that, and
+  how much came off without any help (`came_off`), which the next round goes by. That is empty where too little came up to say it or the round was broken off. A round goes with its session of Practice.
+- `garden_finds`: a word was called or said once, whether that was right, what was taken for it, and whether something was there to help. A recording can only be one find.
+- `gym_bouts` gets `drill_item_id` and `own_card`: everything that is said in a bout belongs to one card in Practice now, so that the microphone can stay on for all of it. Bouts from before have none. Their
+  combinations keep the cards that they had, which are still put away with a bout that was never counted, and `gym_combos` stays as it is.
+- `gym_bouts` and `gym_rounds` get `challenge` and `chosen` as well. Of rounds from before nobody knows how hard they were to be, so that is empty in them. `gym_bouts.kind` can be `mixed` now. SQLite does not
+  change what a column allows, so it is a new column with the old name, and every bout keeps its kind.
+- `gym_rounds` gets `purse` and `purse_paid`: the coins that help was paid with in a round, and those that were left and paid. Both are 0 in rounds from before, which had none.
+- `gym_peeks`: a covered word that was opened, or a line that was heard once more, and what it took out of the purse. It goes with its round.
+- In `gym_rounds.lines_json` and `gym_bouts.items_json` every line can have a `hardness`, which is how hard it was for the learner then. While a bout is going on, an item that has not come up yet has no card in Practice, and
+  what would stand on it is in `waits`. At its end that is taken out again. Neither is there in rounds and bouts from before.
+
+What a round and a flower pay is one entry each in `currency_ledger`, whose shape is the same as before. Cards that were only made for a round are put away at its end.
+
+When two saves are joined (`storage/join/garden.rs`), a word that grows in both is one plant. It is as it was first, with whatever only the other one knew, and it stands where it got further: a flower that was
+picked is further than one that is still there.
+
+Verification: `the_garden_v96_begins_empty_keeps_every_bout_and_rolls_back` in the migration tests, from format 95 only; `native/src/world/tests/growing/`, `lifting.rs` and `boxing.rs`, and
+`native/src/storage/join/garden_tests.rs`. A copy of a played save (346 MB) went through it each time that the games were played in the real app on 30 December 2026.

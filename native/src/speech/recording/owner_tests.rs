@@ -64,8 +64,13 @@ fn a_drill_item_supplies_its_own_language_and_the_line_being_repeated() {
     assert_eq!(drill.language.language_id, "spanish");
     assert_eq!(drill.language.language_tag, chat.language.language_tag);
     assert_eq!(drill.language.variety_id, chat.language.variety_id);
-    // The recognizer is told what the learner is repeating.
-    assert_eq!(drill.context.as_deref(), Some(ITEM_TEXT));
+    // The recognizer is told what the learner is repeating, as long as it is told all of it.
+    let tag = &drill.language.language_tag;
+    assert_eq!(drill.context.unwrap(), format!("{tag}\n{ITEM_TEXT}"));
+    let long = format!("{ITEM_TEXT} ").repeat(8);
+    let sql = "UPDATE drill_items SET text=?1 WHERE id='item'";
+    store.connection.execute(sql, [long.trim()]).unwrap();
+    assert_eq!(item.scope(&store).unwrap().context, None);
     // A conversation with no partner message yet has no context to offer.
     assert!(chat.context.is_none());
     // An owner that does not exist resolves to nothing at all.

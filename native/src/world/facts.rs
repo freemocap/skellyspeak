@@ -297,6 +297,9 @@ pub(super) fn known(
     // Slice 3B: Hop-scoped SkellyNet board memory (0-hop self-memory, 1–2 hop neighbor rumor, ∞-hop clean)
     // falling back to world news ledger reputation (<=2 lines total, <1 ms local, 0 extra LLM calls).
     if let Ok(learner) = super::store::learner_id(db) {
+        // What the learner did in the café, the gym or the garden here is known to everybody, and to whoever was there best.
+        let games = super::board::games::known_to(db, &learner, &here.village, speaker.contact)?;
+        facts.extend(games);
         let mut board_lines = super::board::network::board_memory_for_village(
             db,
             config,

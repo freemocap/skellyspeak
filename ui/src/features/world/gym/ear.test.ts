@@ -50,3 +50,16 @@ it('knows a pause by how loud somebody has been just before', () => {
   // The room is louder than it was in the beginning, and still far quieter than the voice.
   expect(createEar(0.2).hear(heard([0.5, -75], [0.4, -20], [0.4, -56], [0.4, -21], [0.4, -55]))).toBe(2)
 })
+
+it('does not count what the app itself lets be heard, and hears a word that begins in the middle of it', () => {
+  // A dry sound is in several pictures one after the other, each of which takes in what is around it.
+  expect(createEar(0.2).hear(heard([0.5, -62], [0.4, -20], [0.3, -60], [0.12, -30], [0.4, -61], [0.4, -20], [0.3, -61]))).toBe(2)
+  expect(createEar(0.2).hear(heard([0.5, -62], [0.12, -30], [0.3, -20], [0.3, -61]))).toBe(1)
+})
+
+it('is not taken in by a room that is louder once somebody has spoken', () => {
+  // A device that makes a quiet room quieter than it is lets more of it through after a voice.
+  const word: [number, number][] = [[0.5, -20], [0.7, -53]], ear = createEar(0.2)
+  expect(ear.hear(heard([2, -60], ...word, ...word, ...word, ...word))).toBe(4)
+  expect(ear.speaking).toBe(false)
+})

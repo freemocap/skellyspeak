@@ -51,6 +51,8 @@ export class Relief {
   readonly stuff: Uint8Array
   readonly part: Uint8Array
   private spots = new Float32Array(0)
+  /** For each spot of a skin, the first column and the last one whose middle is not before or after it, and the same for its rows. */
+  private around = new Int32Array(0)
   /** The part of it that has anything in it: left, top, right and bottom. */
   private box = [Infinity, Infinity, -1, -1]
 
@@ -114,44 +116,68 @@ export class Relief {
   skin({ spots, facing, corners }: Skin, { at, right, ahead, up }: Frame, size: number, part: number, paint: (a: number, b: number, c: number) => number): void {
     const { width, height, near } = this
     const count = spots.length / 3
-    if (this.spots.length < count * 5) this.spots = new Float32Array(count * 5)
-    const seen = this.spots
-    for (let n = 0; n < count; n += 1) {
-      const a = spots[n * 3], b = spots[n * 3 + 1], c = spots[n * 3 + 2]
-      const fa = facing[n * 3], fb = facing[n * 3 + 1], fc = facing[n * 3 + 2]
-      const nx = fa * right[0] + fb * ahead[0] + fc * up[0], ny = fa * right[1] + fb * ahead[1] + fc * up[1], nz = fa * right[2] + fb * ahead[2] + fc * up[2]
-      seen[n * 5] = at[0] + size * (a * right[0] + b * ahead[0] + c * up[0])
-      seen[n * 5 + 1] = at[1] + size * (a * right[1] + b * ahead[1] + c * up[1])
-      seen[n * 5 + 2] = at[2] + size * (a * right[2] + b * ahead[2] + c * up[2])
-      seen[n * 5 + 3] = nx * SUN[0] + ny * SUN[1] + nz * SUN[2]
-      seen[n * 5 + 4] = nx * SHINE[0] + ny * SHINE[1] + nz * SHINE[2]
+    if (this.spots.length < count * 5) { this.spots = new Float32Array(count * 5); this.around = new Int32Array(count * 4) }
+    const seen = this.spots, around = this.around
+    const [x0, y0, z0] = at, [rx, ry, rz] = right, [fx, fy, fz] = ahead, [ux, uy, uz] = up
+    for (let n = 0, from = 0, to = 0, edge = 0; n < count; n += 1, from += 3, to += 5, edge += 4) {
+      const a = spots[from], b = spots[from + 1], c = spots[from + 2]
+      const fa = facing[from], fb = facing[from + 1], fc = facing[from + 2]
+      const nx = fa * rx + fb * fx + fc * ux, ny = fa * ry + fb * fy + fc * uy, nz = fa * rz + fb * fz + fc * uz
+      seen[to] = x0 + size * (a * rx + b * fx + c * ux)
+      seen[to + 1] = y0 + size * (a * ry + b * fy + c * uy)
+      seen[to + 2] = z0 + size * (a * rz + b * fz + c * uz)
+      seen[to + 3] = nx * SUN[0] + ny * SUN[1] + nz * SUN[2]
+      seen[to + 4] = nx * SHINE[0] + ny * SHINE[1] + nz * SHINE[2]
+      const x = seen[to] - 0.5, y = seen[to + 1] - 0.5
+      around[edge] = Math.ceil(x); around[edge + 1] = Math.floor(x); around[edge + 2] = Math.ceil(y); around[edge + 3] = Math.floor(y)
     }
+    const { sun, shine, stuff: stuffs, part: parts, box } = this
+    let [first, highest, farthest, lowest] = box
     for (let corner = 0; corner < corners.length; corner += 3) {
-      const i = corners[corner], j = corners[corner + 1], k = corners[corner + 2]
+      const i = corners[corner], j = corners[corner + 1], k = corners[corner + 2], a = i * 4, b = j * 4, c = k * 4
+      // Most corners of something small lie between the pixels, and are over with here.
+      let left = around[a], last = around[a + 1]
+      if (around[b] < left) left = around[b]
+      if (around[c] < left) left = around[c]
+      if (around[b + 1] > last) last = around[b + 1]
+      if (around[c + 1] > last) last = around[c + 1]
+      if (left < 0) left = 0
+      if (last >= width) last = width - 1
+      if (left > last) continue
+      let top = around[a + 2], low = around[a + 3]
+      if (around[b + 2] < top) top = around[b + 2]
+      if (around[c + 2] < top) top = around[c + 2]
+      if (around[b + 3] > low) low = around[b + 3]
+      if (around[c + 3] > low) low = around[c + 3]
+      if (top < 0) top = 0
+      if (low >= height) low = height - 1
+      if (top > low) continue
       const ax = seen[i * 5], ay = seen[i * 5 + 1], bx = seen[j * 5], by = seen[j * 5 + 1], cx = seen[k * 5], cy = seen[k * 5 + 1]
-      const area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay)
+      const acx = cx - ax, acy = cy - ay, abx = bx - ax, aby = by - ay, area = abx * acy - acx * aby
       if (area > -1e-6 && area < 1e-6) continue
-      const left = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5)), last = Math.min(width - 1, Math.floor(Math.max(ax, bx, cx) - 0.5))
-      const top = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5)), low = Math.min(height - 1, Math.floor(Math.max(ay, by, cy) - 0.5))
-      this.reach(left, top, last, low)
-      for (let y = top; y <= low; y += 1) for (let x = left; x <= last; x += 1) {
-        const px = x + 0.5, py = y + 0.5
-        const v = ((px - ax) * (cy - ay) - (cx - ax) * (py - ay)) / area
-        const w = ((bx - ax) * (py - ay) - (px - ax) * (by - ay)) / area
-        const u = 1 - v - w
-        if (u < -1e-4 || v < -1e-4 || w < -1e-4) continue
-        const z = u * seen[i * 5 + 2] + v * seen[j * 5 + 2] + w * seen[k * 5 + 2]
-        const n = y * width + x
-        if (z <= near[n]) continue
-        const stuff = paint(u * spots[i * 3] + v * spots[j * 3] + w * spots[k * 3], u * spots[i * 3 + 1] + v * spots[j * 3 + 1] + w * spots[k * 3 + 1], u * spots[i * 3 + 2] + v * spots[j * 3 + 2] + w * spots[k * 3 + 2])
-        if (!stuff) continue
-        near[n] = z
-        this.stuff[n] = stuff
-        this.part[n] = part
-        this.sun[n] = Math.max(0, u * seen[i * 5 + 3] + v * seen[j * 5 + 3] + w * seen[k * 5 + 3])
-        this.shine[n] = Math.max(0, u * seen[i * 5 + 4] + v * seen[j * 5 + 4] + w * seen[k * 5 + 4])
+      if (left < first) first = left
+      if (top < highest) highest = top
+      if (last > farthest) farthest = last
+      if (low > lowest) lowest = low
+      const az = seen[i * 5 + 2], bz = seen[j * 5 + 2], cz = seen[k * 5 + 2]
+      for (let y = top; y <= low; y += 1) {
+        const down = y + 0.5 - ay, acd = acx * down, abd = abx * down
+        for (let x = left, n = y * width + left; x <= last; x += 1, n += 1) {
+          const along = x + 0.5 - ax, v = (along * acy - acd) / area, w = (abd - along * aby) / area, u = 1 - v - w
+          if (u < -1e-4 || v < -1e-4 || w < -1e-4) continue
+          const z = u * az + v * bz + w * cz
+          if (z <= near[n]) continue
+          const stuff = paint(u * spots[i * 3] + v * spots[j * 3] + w * spots[k * 3], u * spots[i * 3 + 1] + v * spots[j * 3 + 1] + w * spots[k * 3 + 1], u * spots[i * 3 + 2] + v * spots[j * 3 + 2] + w * spots[k * 3 + 2])
+          if (!stuff) continue
+          near[n] = z
+          stuffs[n] = stuff
+          parts[n] = part
+          sun[n] = Math.max(0, u * seen[i * 5 + 3] + v * seen[j * 5 + 3] + w * seen[k * 5 + 3])
+          shine[n] = Math.max(0, u * seen[i * 5 + 4] + v * seen[j * 5 + 4] + w * seen[k * 5 + 4])
+        }
       }
     }
+    this.reach(first, highest, farthest, lowest)
   }
 
   /** A star with four points that always shines straight at the viewer, each of its rays in two halves.
@@ -179,34 +205,38 @@ export class Relief {
    * pixels wide around the parts below `bold`. Whatever is a part up to `trunk` is lost in the dark from row
    * `fade` on, bit by bit. */
   ink(data: Uint32Array, stuffs: readonly (Stuff | null)[], shining: Color, { bold = 0, fade = Infinity, fades = 1, trunk = 255 }: { bold?: number; fade?: number; fades?: number; trunk?: number } = {}): void {
-    const { width, height, near, part, stuff } = this
-    const [left, top, right, bottom] = this.box
+    const { width, height, near, part, stuff, sun, shine } = this
+    const [left, top, right, bottom] = this.box, end = Math.min(width - 1, right + 2)
     data.fill(CLEAR)
-    for (let y = Math.max(0, top - 2); y <= Math.min(height - 1, bottom + 2); y += 1) for (let x = Math.max(0, left - 2); x <= Math.min(width - 1, right + 2); x += 1) {
-      const n = y * width + x
-      const dots = BAYER[(y & 3) * 4 + (x & 3)]
-      const lost = y > fade && (y - fade) / fades + dots * 0.9 > 0.5
-      const mine = part[n]
-      if (lost && stuff[n] && mine <= trunk) continue
-      let line = 0
-      let most = stuff[n] ? near[n] + 1.4 : FAR
-      for (let side = 0; side < 4; side += 1) {
-        const dx = side === 0 ? 1 : side === 1 ? -1 : 0, dy = side === 2 ? 1 : side === 3 ? -1 : 0
-        for (let far = 1; far <= 2; far += 1) {
-          const [a, b] = [x + dx * far, y + dy * far]
-          if (a < 0 || b < 0 || a >= width || b >= height) break
-          const m = b * width + a
-          if (stuff[m] && part[m] !== mine && near[m] > most && (far === 1 || part[m] < bold) && !(lost && part[m] <= trunk)) { most = near[m]; line = stuff[m] }
+    for (let y = Math.max(0, top - 2); y <= Math.min(height - 1, bottom + 2); y += 1) {
+      const row = y * width, above = y > 0, below = y < height - 1, fading = y > fade
+      for (let x = Math.max(0, left - 2), n = row + x; x <= end; x += 1, n += 1) {
+        const own = stuff[n], mine = part[n]
+        // Whatever is far from everything is over with here: nothing is there, and nothing up to two pixels away.
+        if (own === 0 && x > 1 && x < width - 2 && stuff[n - 1] === 0 && stuff[n + 1] === 0 && stuff[n - 2] === 0 && stuff[n + 2] === 0
+          && (!above || stuff[n - width] === 0) && (!below || stuff[n + width] === 0) && (y < 2 || stuff[n - 2 * width] === 0) && (y > height - 3 || stuff[n + 2 * width] === 0)) continue
+        const dots = BAYER[(y & 3) * 4 + (x & 3)], lost = fading && (y - fade) / fades + dots * 0.9 > 0.5
+        if (lost && own !== 0 && mine <= trunk) continue
+        // A line is drawn where the nearest of the four sides, one pixel away or two for what is bold, is nearer than this.
+        let line = 0, most = own !== 0 ? near[n] + 1.4 : FAR
+        for (let side = 0; side < 4; side += 1) {
+          const step = side === 0 ? 1 : side === 1 ? -1 : side === 2 ? width : -width, room = side === 0 ? width - 1 - x : side === 1 ? x : side === 2 ? height - 1 - y : y
+          if (room < 1) continue
+          let m = n + step
+          if (stuff[m] !== 0 && part[m] !== mine && near[m] > most && !(lost && part[m] <= trunk)) { most = near[m]; line = stuff[m] }
+          if (room < 2) continue
+          m += step
+          if (part[m] < bold && stuff[m] !== 0 && part[m] !== mine && near[m] > most && !(lost && part[m] <= trunk)) { most = near[m]; line = stuff[m] }
         }
+        if (line !== 0) { data[n] = stuffs[line]!.line; continue }
+        const here = stuffs[own]
+        if (!here) continue
+        const { tones } = here
+        if (here.flat) { data[n] = tones[0]; continue }
+        const light = 0.16 + sun[n] * 0.9
+        const step = Math.floor(light * tones.length + dots * 0.55)
+        data[n] = shine[n] + dots * 0.1 > 0.9 && light < 0.6 ? shining : tones[Math.max(0, Math.min(tones.length - 1, step))]
       }
-      if (line) { data[n] = stuffs[line]!.line; continue }
-      const here = stuffs[stuff[n]]
-      if (!here) continue
-      if (here.flat) { data[n] = here.tones[0]; continue }
-      const { tones } = here
-      const light = 0.16 + this.sun[n] * 0.9
-      const step = Math.floor(light * tones.length + dots * 0.55)
-      data[n] = this.shine[n] + dots * 0.1 > 0.9 && light < 0.6 ? shining : tones[Math.max(0, Math.min(tones.length - 1, step))]
     }
   }
 }

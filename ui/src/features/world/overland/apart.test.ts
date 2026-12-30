@@ -31,7 +31,7 @@ it('moves nothing when somebody hears of places', () => {
   const [now, all] = [new Date('2026-06-21T18:00:00Z'), worldCatalog.places]
   const about = (known: typeof all) => projectOverlandWorld(all, worldCatalog.regions.regions, {
     paceDays: 7, rings: [],
-    places: known.map(({ id, name, lat, lon, kind, icon, knownFor, who, landing }) => ({ id, name, lat, lon, kind, icon, knownFor, who, landing, gives: '', tale: null, status: 'caught', free: false, heart: false, order: 0, reachKm: 0, done: 0, castTotal: 0, languages: [], told: null, lostAt: null, villageId: null })),
+    places: known.map(({ id, name, lat, lon, kind, icon, knownFor, who, landing }) => ({ id, name, lat, lon, kind, icon, knownFor, who, landing, gives: '', tale: null, status: 'caught', free: false, heart: false, order: 0, reachKm: 0, done: 0, castTotal: 0, languages: [], told: null, range: null, lostAt: null, villageId: null })),
   }, now)
   const before = about([]), after = about(all.filter((_, nth) => nth % 7 === 3).reverse())
   expect(after.spots[0].place.id).not.toBe(before.spots[0].place.id)

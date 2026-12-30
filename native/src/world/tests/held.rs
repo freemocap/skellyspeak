@@ -1,3 +1,5 @@
+use super::lifting::named;
+use super::ranging::{hang, put_up};
 use super::*;
 use crate::world::{
     held::{HeldLand, held_land},
@@ -138,6 +140,65 @@ fn a_town_holds_more_from_the_day_on_that_its_rank_was_paid_for() {
             (180.0, day(2), Some(day(5))),
             (180.0 * 1.35, day(5), Some(day(9))),
             (180.0 * 1.75, day(9), None)
+        ]
+    );
+    let [shown, last] = at_last(&workspace, &held);
+    assert_eq!(shown, last);
+}
+
+#[test]
+fn a_town_holds_more_from_the_day_on_that_something_was_cleared_or_built_there() {
+    let (_dir, workspace) = world();
+    let db = &workspace.connection;
+    let copan = enter(&workspace, "copan");
+    thorns::clear(db, &copan, &["plaza"]);
+    save_up(&workspace, 1_000);
+    // The shop is cleared in three days, and what is built comes after that.
+    for nth in 0..3 {
+        db.execute(
+            "INSERT INTO village_dewdrops(learner_id,village_id,npc_id,conversation_id,source_kind,source_id,slot_id,policy_id,created_at)
+             SELECT v.learner_id,v.id,(SELECT id FROM village_npcs n WHERE n.village_id=v.id LIMIT 1),'talk','understood',?2,b.slot_id,'test',?3
+             FROM villages v JOIN village_buildings b ON b.village_id=v.id AND b.archetype_id='shop' WHERE v.id=?1",
+            params![copan, format!("reply-{nth}"), day(3 + nth)],
+        )
+        .unwrap();
+    }
+    thorns::clear(db, &copan, &["shop"]);
+    put_up(&workspace, &copan, "gym").unwrap();
+    hang(&workspace, &copan, crate::world::gym::GymStation::Bag);
+    build(&workspace, &named(&workspace, &copan), "plaza", "fountain").unwrap();
+    db.execute_batch("DROP TRIGGER currency_ledger_immutable;")
+        .unwrap();
+    for (nth, reason) in ["$.fromArchetype", "$.station", "$.toTier"]
+        .iter()
+        .enumerate()
+    {
+        let paid = db
+            .execute(
+                "UPDATE currency_ledger SET created_at=?2 WHERE village_id=?3 AND json_extract(metadata_json,?1) IS NOT NULL
+                   AND created_at NOT LIKE '2026-03%'",
+                params![reason, day(6 + nth as u32), copan],
+            )
+            .unwrap();
+        assert_eq!(paid, 1, "{reason}");
+    }
+    history(&workspace, &[("copan", "freed", true, 2)]);
+    let held = held_land(db, &workspace.config).unwrap();
+    let grown = told(&held, "copan").into_iter();
+    let grown: Vec<(i64, String)> = grown
+        .map(|(reach, from, _)| ((reach / 1.8).round() as i64, from))
+        .collect();
+    // Three patches of six, a gym, a bag in it, and something new on the square.
+    assert_eq!(
+        grown,
+        [
+            (100, day(2)),
+            (103, day(3)),
+            (106, day(4)),
+            (110, day(5)),
+            (120, day(6)),
+            (122, day(7)),
+            (124, day(8)),
         ]
     );
     let [shown, last] = at_last(&workspace, &held);

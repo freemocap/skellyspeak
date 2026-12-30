@@ -1,5 +1,6 @@
 import { ErrorNotice } from '../../../components/feedback/ErrorNotice'
 import { useI18n } from '../../../components/localization/i18n'
+import { TargetText } from '../../../components/reading/TargetText'
 import { claimRewardEvents } from '../../../platform/ipc/rewards'
 import { nativeError } from '../../../platform/ipc/workspace'
 import { RewardInspectionContext } from './RewardInspectionContext'
@@ -63,5 +64,9 @@ export function SkillRewards({ chatId, active }: { chatId: string | null; active
     return () => window.clearTimeout(timer)
   }, [reward])
   if (claimError) return <ErrorNotice as="span" error={claimError}>{tr("Reward display failed: ")}{claimError}</ErrorNotice>
-  return <span className="skill-reward-status" role="status" aria-live="polite">{active && enabled && reward && <><span className="sr-only">{tr.number(reward.xp)} {tr(" XP for ")}{tr(reward.label)}: {reward.quote}</span></>}</span>
+  return <span className="skill-reward-status" role="status" aria-live="polite">{active && enabled && reward && <span className="sr-only">
+    {tr.number(reward.xp)} {tr(" XP for ")}{tr(reward.label)}:{' '}
+    {/* It is only read out, in the language that it is in, and then it is gone. */}
+    <TargetText text={reward.quote} interactive={false} />
+  </span>}</span>
 }

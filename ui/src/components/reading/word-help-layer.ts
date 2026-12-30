@@ -9,8 +9,11 @@ export function wordHelpLayer(anchor: HTMLElement | null) {
 
 export function positionWordHelp(card: HTMLElement, word: HTMLElement) {
   const viewport = window.visualViewport
-  const left = viewport?.offsetLeft ?? 0, top = viewport?.offsetTop ?? 0
-  const width = viewport?.width ?? window.innerWidth, height = viewport?.height ?? window.innerHeight
+  // A dialog cuts off whatever goes over its edges, so in there the card has only the room that is in both.
+  const around = card.hasAttribute('popover') ? undefined : card.closest('dialog')?.getBoundingClientRect()
+  const left = Math.max(viewport?.offsetLeft ?? 0, around?.left ?? 0), top = Math.max(viewport?.offsetTop ?? 0, around?.top ?? 0)
+  const width = Math.min((viewport?.offsetLeft ?? 0) + (viewport?.width ?? window.innerWidth), around?.right ?? Infinity) - left
+  const height = Math.min((viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight), around?.bottom ?? Infinity) - top
   card.style.maxWidth = `${Math.max(0, Math.min(320, width - 16))}px`
   card.style.maxHeight = `${Math.max(0, height - 16)}px`
   const style = getComputedStyle(word)

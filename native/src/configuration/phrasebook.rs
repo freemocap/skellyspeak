@@ -247,6 +247,18 @@ impl Phrasebook {
             .map(|line| line.text.as_str())
     }
 
+    /// How something is read that came with the language, where that is written down.
+    pub fn romanized(&self, language: &str, variety: &str, text: &str) -> Option<&str> {
+        let spoken = self.languages.get(language)?;
+        let own = spoken.varieties.get(variety).into_iter();
+        own.flat_map(|own| [&own.lines, &own.things, &own.goods])
+            .chain([&spoken.lines, &spoken.things, &spoken.goods])
+            .flat_map(BTreeMap::values)
+            .find(|line| line.text == text)?
+            .romanized
+            .as_deref()
+    }
+
     /// How people here put what a plain English line names: which of the `answers` it gives somebody to choose from, and
     /// every whole sentence that is a phrase of its own. What else could be answered is left out. A small model that
     /// reads “I’ll help you” beside “Can you help me?” offers its own help.

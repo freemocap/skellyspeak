@@ -1,5 +1,6 @@
 //! Who a recording belongs to. The caller names an owner; language, variety and
 //! recognizer context are resolved and validated here, never trusted from IPC.
+use super::beforehand;
 use crate::ai::audio::TranscriptionLanguage;
 use crate::model::*;
 use rusqlite::{Connection, OptionalExtension};
@@ -17,8 +18,15 @@ pub enum RecordingOwner {
 pub struct OwnerScope {
     pub language_context: crate::configuration::LanguageContext,
     pub language: TranscriptionLanguage,
-    /// Recognizer context: the text the learner is answering or repeating.
+    /// All that the recognizer is told beforehand: the language, and what the learner is answering or repeating.
     pub context: Option<String>,
+}
+
+/// What a recording has to do with, before it is known in which language that is told.
+enum Told {
+    Answers(String),
+    Repeats(String),
+    AnyOf(Vec<String>),
 }
 
 fn fault(message: impl Into<String>) -> AppError {
@@ -51,10 +59,22 @@ impl RecordingOwner {
         };
         Ok(db.query_row(sql, [self.id()], |r| r.get(0))?)
     }
+    /// Whether what was recorded for this owner can be looked at. A card that was only made for a game is put away after it: nobody
+    /// speaks into it any more, but whoever looks at what came of the game can still see and hear it.
+    pub(crate) fn readable(&self, db: &Connection) -> Result<bool> {
+        match self {
+            RecordingOwner::Conversation(_) => self.available(db),
+            RecordingOwner::DrillItem(id) => Ok(db.query_row(
+                "SELECT EXISTS(SELECT 1 FROM drill_items WHERE id=?1)",
+                [id],
+                |r| r.get(0),
+            )?),
+        }
+    }
     /// The language the recognizer is told to expect, and the text this
     /// recording answers. Both come from the owner's own record.
     pub(crate) fn scope(&self, store: &crate::storage::store::Store) -> Result<OwnerScope> {
-        let (language_id, variety_id, explanation, explanation_variety, context) = match self {
+        let (language_id, variety_id, explanation, explanation_variety, told) = match self {
             RecordingOwner::Conversation(id) => {
                 let snapshot = store.snapshot()?;
                 let conversation = snapshot
@@ -72,7 +92,7 @@ impl RecordingOwner {
                     conversation.settings.variety_id.clone(),
                     conversation.settings.explanation_language.clone(),
                     conversation.settings.explanation_variety_id.clone(),
-                    previous,
+                    previous.map(Told::Answers),
                 )
             }
             RecordingOwner::DrillItem(id) => {
@@ -94,7 +114,9 @@ impl RecordingOwner {
                     )
                     .optional()?
                     .ok_or_else(|| fault("Drill item is unavailable."))?;
-                (item.0, item.1, item.2, item.3, Some(item.4))
+                let several = crate::world::gym::boxing::said_in_one_go(&store.connection, id)?;
+                let told = several.map_or(Told::Repeats(item.4), Told::AnyOf);
+                (item.0, item.1, item.2, item.3, Some(told))
             }
         };
         let context_languages = store.config.resolve_pair(
@@ -103,16 +125,22 @@ impl RecordingOwner {
             &explanation,
             Some(&explanation_variety),
         )?;
+        let language_tag = context_languages
+            .external_tags
+            .get("language_tag")
+            .cloned()
+            .ok_or_else(|| fault("The selected language has no language tag."))?;
+        let context = told.and_then(|told| match told {
+            Told::Answers(message) => beforehand::answer(&language_tag, &message),
+            Told::Repeats(line) => beforehand::line(&language_tag, &line),
+            Told::AnyOf(lines) => beforehand::several(&language_tag, &lines),
+        });
         Ok(OwnerScope {
             language_context: context_languages.clone(),
             language: TranscriptionLanguage {
                 language_id,
                 variety_id,
-                language_tag: context_languages
-                    .external_tags
-                    .get("language_tag")
-                    .cloned()
-                    .ok_or_else(|| fault("The selected language has no language tag."))?,
+                language_tag,
             },
             context,
         })

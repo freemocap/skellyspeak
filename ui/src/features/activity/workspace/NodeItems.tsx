@@ -145,6 +145,7 @@ export function OperationCard({ item, view, overlay, geometry, interaction, prev
       onClick={onOpen} onKeyDown={event => { if (event.key === 'Enter') onOpen() }}>
       {shown ? (shown.live
         ? <div className="ai-node-text" dir="auto">{shown.text}<span className="ai-caret" aria-hidden="true" /></div>
+        // All of the step is one key, which leads to everything that is recorded about it.
         : <div className="ai-node-text"><TargetText text={shown.text} interactive={false} /></div>)
       : products.length > 0 && <div className="ai-node-text">
           {products.map(product => <div key={`${product.role}:${product.field}`} className="ai-node-product">

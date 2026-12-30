@@ -42,17 +42,20 @@ it('has nothing to switch SkellyNet on with while no town is on it, and no list 
   expect(named()).toEqual(['SkellyNet'])
 })
 
+/** What a switch is called, in words or by signs. */
+const calledBy = (box: HTMLElement) => { const label = box.closest('label')!; return label.textContent || label.querySelector('[role=img]')!.getAttribute('aria-label') }
+
 it('keeps every switch for as long as there is something to see of it, however close one is', () => {
   const at = (near: boolean) => <GlobeSwitches listed={false} net near={near} onList={() => {}} onHubs={() => {}} />
   const { rerender } = render(at(false)), languages = screen.getByRole('button', { name: 'Languages' }).parentElement
   open()
-  const listed = () => screen.getAllByRole('checkbox').map(box => box.closest('label')!.textContent)
-  expect(listed()).toHaveLength(7)
+  const listed = () => screen.getAllByRole('checkbox').map(calledBy)
+  expect(listed()).toHaveLength(8)
   rerender(at(true))
   expect(languages).toHaveAttribute('inert')
   for (const name of ['Brambles', 'SkellyNet']) expect(screen.getByRole('button', { name }).closest('[inert]')).toBeNull()
-  // The weather and the sky are not to be seen from there, but every city has its name.
-  expect(listed()).toEqual(['City names'])
+  // The weather and the sky are not to be seen from there, but every city has its name, and signs for what there is to play.
+  expect(listed()).toEqual(['City names', 'Places to play'])
   expect(screen.queryByRole('slider')).toBeNull()
   rerender(at(false))
   expect(languages).not.toHaveAttribute('inert')
@@ -61,13 +64,17 @@ it('keeps every switch for as long as there is something to see of it, however c
 it('has a switch for the weather, the sky and the names, and says who has seen each of them', async () => {
   render(<LayersButton />)
   open()
-  const on = () => Object.fromEntries(['Earth', 'Sky'].map(group => [group, within(screen.getByRole('list', { name: group })).getAllByRole('checkbox').map(box => `${box.closest('label')!.textContent}: ${(box as HTMLInputElement).checked}`)]))
-  expect(on()).toEqual({ Earth: ['City names: false', 'Clouds: true', 'Lightning: true'], Sky: ['Stars: true', 'Planets: true', 'Constellations: false', 'Star names: false'] })
+  const on = () => Object.fromEntries(['Earth', 'Sky'].map(group => [group, within(screen.getByRole('list', { name: group })).getAllByRole('checkbox').map(box => `${calledBy(box)}: ${(box as HTMLInputElement).checked}`)]))
+  expect(on()).toEqual({ Earth: ['City names: false', 'Places to play: true', 'Clouds: true', 'Lightning: true'], Sky: ['Stars: true', 'Planets: true', 'Constellations: false', 'Star names: false'] })
   fireEvent.click(screen.getByRole('checkbox', { name: 'Constellations' }))
   expect(sky().layers.constellations).toBe(true)
   fireEvent.click(within(about('Lightning')).getByRole('button', { name: 'NOAA nowCOAST' }))
   await waitFor(() => expect(openUrl).toHaveBeenCalledWith('https://nowcoast.noaa.gov'))
   expect(about('Stars')).toHaveTextContent('5,080 stars')
+  // This one shows the signs that it is for. What they stand for is said beside it, and nobody else has seen them.
+  expect(screen.getByRole('checkbox', { name: 'Places to play' }).closest('label')!.querySelectorAll('canvas')).toHaveLength(3)
+  expect(about('Places to play')).toHaveTextContent(/^CaféGymGarden$/)
+  expect(within(about('Places to play')).queryByRole('button')).toBeNull()
 })
 
 it('tells of the weather what there is of it, and why there is none', () => {

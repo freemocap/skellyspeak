@@ -49,6 +49,7 @@
 .voice-arrow { display: block; width: calc(100% - 2 * var(--space-8)); mask-image: linear-gradient(to right, transparent, black 70%); }
 .voice-panel[data-pad-side='left'] .voice-arrow { transform: scaleX(-1); }
 .voice-prompt-text { position: relative; max-width: 100%; padding-inline: var(--space-6); overflow: hidden; background: var(--field); color: var(--ink-2); font: var(--weight-medium) var(--type-ui) var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
+.voice-prompt-text :is(.target-text, .w) { font-size: calc(1em * var(--script-scale)); line-height: inherit; }
 
 /* Chat's draft: the transcript as editable text, with its own Discard and Send. A long one scrolls inside the face. */
 .voice-draft { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: minmax(0, 1fr); align-items: end; gap: var(--space-3); min-height: 0; padding-inline-end: var(--space-4); background: var(--field); }

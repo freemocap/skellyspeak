@@ -129,7 +129,7 @@ not another readiness model or permission to bypass dispatch/adoption validation
 | [src/partners/](src/partners/) | Persona definitions, prompts, generation request projection, and reactions |
 | [src/drill/](src/drill/) | Manual phrases, attempts/comparisons, sessions/visits, reference cache and recording retention; recording and AI execution stay shared |
 | [src/learning/](src/learning/) | Coaching, learner evidence/state, progression, rewards and reward settings |
-| [src/world/](src/world/) | Villages, villagers and their conversations, the coin ledger and building; pays for understood turns already on record. `hearing/` lays out what a message to a villager can do as questions for a decision model and settles what follows from its answers; `deeds.rs` lets it come true with the reply. `conversation_sparks.rs` says what somebody opens a visit with, `details.rs` which of the people of a town tells what first, and `last_said.rs` which message asks nothing. `gym/` picks lines out of the talks (`heard.rs`, `lines.rs`), judges what came of them word by word (`judge.rs`) with the score that Practice has for the same recording (`takes.rs`), cuts their voices out of the talk, lets them rest, and has what the learner has put into it (`equipment.rs`). `gym/boxing/` is what is said at the two bags, several things in one go. `cafe/` makes up orders from `content/world/cafe.yaml`, judges the tray and what is said back, and pays for a shift. `people.rs` is somebody as they come into a game: name, face, town and voice; `cards.rs` has a card in Practice for everything that is said in one, and puts it away again; `dice.rs` is chance that falls the same way for the same seed |
+| [src/world/](src/world/) | Villages, villagers and their conversations, the coin ledger and building; pays for understood turns already on record. `hearing/` lays out what a message to a villager can do as questions for a decision model and settles what follows from its answers; `deeds.rs` lets it come true with the reply. `conversation_sparks.rs` says what somebody opens a visit with, `details.rs` which of the people of a town tells what first, and `last_said.rs` which message asks nothing. `gym/` picks lines out of the talks (`heard.rs`, `lines.rs`), judges what came of them word by word (`judge.rs`) with the score that Practice has for the same recording (`takes.rs`), cuts their voices out of the talk, lets them rest, and has what the learner has put into it (`equipment.rs`). Lines are chosen around how hard they should be (`choice.rs`), which follows from the rounds before (`challenge.rs`); `peeks.rs` is help that takes a coin out of the purse of a round, and `meanings.rs` what a line meant in its talk. `gym/boxing/` is what is said at the two bags, several things in one go: many lines are ready there, and one gets its card when it comes up (`items.rs`). `hardness/` says how hard a word or a line is for the learner, out of everything that they have said, heard, looked up and played. `cafe/` makes up orders from `content/world/cafe.yaml`, judges the tray and what is said back, and pays for a shift. `garden/` lets words grow: which of them come out of the talks or came with the language (`words.rs`, and `rank` in it says in which order they come up), which go together in a round (`rounds.rs`), how hard that is to be (`challenge.rs`), what was found in it (`finds.rs`) and what grows and pays (`growth.rs`). `closed_set.rs` finds which of several texts was said, by what tells them apart; `games.rs` is what all these games have in common, and `named.rs` what things are called that came with a language. `people.rs` is somebody as they come into a game: name, face, town and voice; `cards.rs` has a card in Practice for everything that is said in one, and puts it away again; `dice.rs` is chance that falls the same way for the same seed |
 | [src/speech/](src/speech/) | Capture, recording commands, transcription receipts, audio inspection, fluency timing and the delivery of voices |
 | [src/ai/](src/ai/) | Access, credentials, routing, admission, refusals, shared generation lifecycle and receipts, hosted connections and provider transports. `decisions.rs` puts questions with named answers to a decision model; `transport/servers.rs` remembers for a while what a server says it can do |
 | [src/storage/](src/storage/) | Workspace ownership, database initialization and schemas, reset, workspace-copy export, device identity (`device.rs`) and compact save export/joining (`join/`) |
@@ -588,6 +588,11 @@ product attempt. A removed owner cannot receive a late result, while submitted
 provider work still settles its shared receipt. Continuous listening keeps its
 existing accepted-take queue and captured-visit publication behavior.
 
+`ListeningMode::Flow` is for games in which one word comes after the other. It goes by the room and goes on after every
+take. Up to three takes are transcribed at the same time (`recording/continuous/takes.rs`), each is told as soon as it is
+done, and only three failures in a row end it. In every other mode one take comes after the other, and one failure is the
+end. The bounds are in `recording/continuous_policy.rs`.
+
 A recording that the page makes comes in while somebody speaks (`mic_push`), so that nothing large is sent once they
 have stopped. `mic_transcribe` answers with the words only (`UnderstoodTake`); the sound and what can be seen in it stay
 in memory (`recording/last_take.rs`) until something else is said, for `inspect_last_take`.
@@ -650,7 +655,9 @@ database and `drill-audio`; explicit Factory Reset removes both. Persisted forma
 
 `ai/audio.rs` owns the provider-neutral request, language identity, result and
 outcome. Recording resolves language and recognizer context from a conversation or
-Drill item owner, and captures execution settings once. `ai/transport/` owns language conversion, prompting,
+Drill item owner, and captures execution settings once. A recognizer leaves out what it was told beforehand, so a line
+is told whole or not at all, a talk its last sentences, and the single words where several lines are said in one go
+([measured](../docs/notes/town-game-transition/48-what-a-recognizer-is-told.md)). `ai/transport/` owns language conversion, prompting,
 provider HTTP formats and response decoding. Fluency analysis consumes normalized
 timing only; inspection shows bounded redacted diagnostic metadata separately.
 
@@ -671,7 +678,10 @@ saved v3 speech selections to v4 once; later learner choices are preserved.
 Shared declared capabilities select alternatives before dispatch when needed.
 
 Workspace formats migrate through the supported consecutive chain. Desktop
-credential access and deletion use `com.freemocap.skellyspeak.credentials`.
+credential access and deletion use `com.freemocap.skellyspeak.credentials`. A copy that
+runs apart (`SKELLYSPEAK_WORKFLOW_ISOLATION`) has entries of its own there, so it can neither
+read the learner's tokens nor remove them. A custom server's token that is no longer in the
+store counts as not set: the settings load, and it can be entered anew.
 
 ### Persona generation
 

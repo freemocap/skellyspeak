@@ -1,12 +1,14 @@
 import { countsFor } from '../../../platform/diagnostics/resources'
 import { BAG, PEAR_BAG, RING_STUFFS, bagSkin, beamOf, boardOf, burst, layBag, layPear, type Dent } from '../art/boxing'
 import { bytesIn, css, letGo, sheetOf, toCanvas } from '../art/canvas'
+import { shadeOf } from '../art/garden'
 import { dumbbells, gymRoom, type Framed } from '../art/gym'
 import { RAMPS } from '../art/palette'
 import type { Sprite } from '../art/pixels'
 import { SHINING, seen, type View } from '../art/skeleton'
 import { Relief, across, cross, minus, plus, spun, times, unit, type Frame, type Spot } from '../art/solid'
-import { HITS_FROM, TAPS, TARGETS, createBoxer, handOf, type Punch, type Target } from './boxer'
+import { FLOOR, HITS_FROM, TAPS, TARGETS, createBoxer, handOf, type Punch, type Target } from './boxer'
+import { carried, standsIn, type Needs } from './frame'
 
 /** The corner of the gym where one boxes: Skelly with his gloves on, and before him the heavy bag on its chain or the small one
  * under its board. It is drawn in whole pixels, as large as they can be while both of them fit. What the learner says comes to it
@@ -39,8 +41,10 @@ export interface Ring extends RingStage { step: (seconds: number) => void }
 /** So many pixels of its own have to fit at least: on a computer, and on a phone, where it is not as high. */
 const LEAST = { wide: { width: 236, height: 146 }, narrow: { width: 172, height: 112 } }
 const NARROW = 700
-/** What there is of him and the bag from side to side, in meters from the middle of his chest, and up and down. */
-const SPAN = { bag: { from: -0.32, to: 1.1 }, speed_bag: { from: -0.34, to: 0.72 }, up: 0.51, down: 0.36 }
+/** What there is of him and the bag from side to side, in meters from the middle of his chest. */
+const SPAN = { bag: { from: -0.32, to: 1.1 }, speed_bag: { from: -0.34, to: 0.72 } }
+/** How he stands in the picture there. What he raises when he has won is in it. */
+export const needsAt = (kind: keyof typeof SPAN): Needs => ({ tall: 1.057, wide: 0.97 / (SPAN[kind].to - SPAN[kind].from), near: 0.95, over: [[0, 0.5]], floor: FLOOR })
 /** Where the bag hangs when nobody hits it: its middle, and the joint of the small one. */
 const HANGS: Spot = [0.86, 0.085, 0]
 const JOINT: Spot = [0.43, 0.425, 0.01]
@@ -79,6 +83,7 @@ export function createRing(canvas: HTMLCanvasElement, kind: 'bag' | 'speed_bag',
   let relief: Relief | null = null
   let sheet: { canvas: HTMLCanvasElement; paint: CanvasRenderingContext2D; image: ImageData; data: Uint32Array } | null = null
   let size = { width: 0, height: 0, unit: 1 }
+  let shades: Record<number, Sprite> = {}
   let [active, frame, last] = [true, 0, 0]
   /** What is left of the moment in which nothing moves, of the flash, and of the shaking. */
   let [held, shakes, clock] = [0, 0, 0]
@@ -184,10 +189,15 @@ export function createRing(canvas: HTMLCanvasElement, kind: 'bag' | 'speed_bag',
 
   // --- The picture ---
 
-  /** Both of them stand in the middle, and what is in front of them hides where he ends. */
+  /** Both of them stand in the middle. */
   const view = (): View => {
-    const { from, to } = SPAN[kind], scale = Math.min(size.height * 0.92 / (SPAN.up + SPAN.down), size.width * 0.97 / (to - from))
-    return { x: Math.round(size.width / 2 - (from + to) / 2 * scale), y: Math.round(size.height * 0.92 - SPAN.down * scale), scale }
+    const { from, to } = SPAN[kind], { scale, y } = standsIn(size, needsAt(kind))
+    return { x: Math.round(size.width / 2 - (from + to) / 2 * scale), y, scale }
+  }
+  /** What something keeps from the light, on the floor under it. */
+  function shade(at: View, x: number, wide: number): void {
+    const floor = Math.round(at.y + FLOOR * at.scale), dark = toCanvas(shades[wide] ??= shadeOf(Math.max(8, Math.round(wide * at.scale)), 9))
+    if (floor < size.height + 4) paper?.drawImage(dark, Math.round(at.x + x * at.scale - dark.width / 2), floor - 5)
   }
   function puff(x: number, y: number, many: number, tones: readonly string[], far: number): void {
     if (still) return
@@ -201,9 +211,11 @@ export function createRing(canvas: HTMLCanvasElement, kind: 'bag' | 'speed_bag',
     const scale = Math.max(1, Math.floor(Math.min(wide / least.width, high / least.height)))
     const [width, height] = [Math.ceil(wide / scale), Math.ceil(high / scale)]
     if (width === size.width && height === size.height) return
+    const before = view()
     size = { width, height, unit: scale / ratio }
+    trail = carried(trail, before, view()); specks = carried(specks, before, view())
     canvas.width = width; canvas.height = height
-    letGo(room, sheet?.canvas); sheet = null; relief = null
+    letGo(room, sheet?.canvas); sheet = null; relief = null; shades = {}
     room = paper && sheetOf(gymRoom(width, height, people))
     holds = kind === 'bag' ? beamOf(Math.round(0.5 * view().scale)) : boardOf(view().scale)
     stands = width > 400 ? dumbbells() : null
@@ -221,6 +233,10 @@ export function createRing(canvas: HTMLCanvasElement, kind: 'bag' | 'speed_bag',
       sheet = { canvas: art, paint, image, data: new Uint32Array(image.data.buffer) }
     }
     const box = (x: number, y: number, w: number, h: number, tone: number) => { paper.fillStyle = css(tone); paper.fillRect(x, y, w, h) }
+    /** Two iron arms hold whatever the bag hangs from, however high the room is. */
+    const arms = (left: number, low: number) => {
+      for (const share of [0.26, 0.68]) { const from = left + Math.round(holds!.width * share); box(from, 0, 6, low, RAMPS.black[0]); box(from + 1, 0, 4, low, RAMPS.grey[2]); box(from + 1, 0, 1, low, RAMPS.grey[4]) }
+    }
     paper.imageSmoothingEnabled = false
     // Everything gives way for a moment when somebody hits that hard.
     const [dx, dy] = shakes > 0.05 ? [Math.round(Math.sin(clock * 90) * shakes * 2.4), Math.round(Math.cos(clock * 71) * shakes * 1.6)] : [0, 0]
@@ -230,15 +246,17 @@ export function createRing(canvas: HTMLCanvasElement, kind: 'bag' | 'speed_bag',
     if (dx || dy) paper.drawImage(room, 0, 0)
     if (stands) paper.drawImage(toCanvas(stands), 8, Math.round(height * 0.8) - 44)
 
+    shade(at, 0, 0.5); shade(at, kind === 'bag' ? HANGS[0] : JOINT[0], kind === 'bag' ? 0.28 : 0.14)
     relief.clear()
     if (kind === 'bag') {
-      paper.drawImage(toCanvas(holds), Math.round(seen(at, BEAM)[0] - holds.width / 2), 0)
+      const [x, y] = seen(at, BEAM), [left, top] = [Math.round(x - holds.width / 2), Math.max(0, Math.round(y) - 5)]
+      arms(left, top)
+      paper.drawImage(toCanvas(holds), left, top)
       layBag(relief, at, hanging(), skin, BEAM, 220)
     } else {
       const [x, y] = seen(at, JOINT), up = still ? 0 : Math.round(Math.sin(clock * 130) * jolts * 1.4)
       const [left, top] = [Math.round(x - holds.width / 2), Math.round(y) - holds.height + 1]
-      // Two iron arms hold it, however high the room is.
-      for (const post of [0.26, 0.68]) { const from = left + Math.round(holds.width * post); box(from, 0, 6, top + 2, RAMPS.black[0]); box(from + 1, 0, 4, top + 2, RAMPS.grey[2]); box(from + 1, 0, 1, top + 2, RAMPS.grey[4]) }
+      arms(left, top + 2)
       paper.drawImage(toCanvas(holds), left, top + up)
       layPear(relief, at, JOINT, still ? 0 : small.at, 220)
       if (blurs.length > 1 && Math.abs(small.speed) > 16) blur(at)
@@ -251,10 +269,6 @@ export function createRing(canvas: HTMLCanvasElement, kind: 'bag' | 'speed_bag',
 
     if (flash) { const [x, y] = seen(at, flash.at); burst(paper, Math.round(x), Math.round(y), flash.size * at.scale, flash.age / FLASH) }
     for (const { x, y, tone, of, age } of specks) if (age > 0) { paper.fillStyle = tone; paper.fillRect(Math.round(x), Math.round(y), of === 'paper' && Math.sin(age * 14 + x) > 0.4 ? 1 : 2, 2) }
-    const edge = Math.round(at.y + at.scale * SPAN.down)
-    box(-4, edge, width + 8, height - edge + 4, RAMPS.wood[1]); box(-4, edge + 1, width + 8, 3, RAMPS.wood[4]); box(-4, edge + 4, width + 8, 7, RAMPS.wood[3])
-    box(-4, edge, width + 8, 1, RAMPS.wood[0]); box(-4, edge + 11, width + 8, 1, RAMPS.wood[0])
-    for (let x = 9; x < width; x += 34) box(x, edge + 6, 2, 2, RAMPS.gold[3])
     paper.setTransform(1, 0, 0, 1, 0, 0)
   }
 

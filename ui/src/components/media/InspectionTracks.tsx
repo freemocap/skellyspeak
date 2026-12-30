@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useI18n } from '../localization/i18n'
+import { TargetText } from '../reading/TargetText'
+import { wordsInText } from '../../domain/reading/text-part'
 import type { InspectionActivity,InspectionSpectrogram,InspectionWaveform,InspectionWordTiming } from '../../generated/contracts'
 import type { WordMatch } from '../../domain/audio/word-alignment'
 
@@ -31,9 +33,12 @@ export function ActivityTrack({ activity, duration }: { activity: InspectionActi
  * lays them in their own row under the plots. Word matching outcomes colour
  * each word's start edge when a comparison supplies them. Seeking always uses
  * source time, even while `mapTime` warps the display. A surface that passes
- * no handlers gets plain labels instead of controls. */
-export function TimedWords({ timing, duration, placement, labels = true, mapTime, outcomes, currentTime, selected, onSelect, onSeek }: {
+ * no handlers gets plain labels instead of controls. On a control a pointer that
+ * rests on the word gets its card. */
+export function TimedWords({ timing, text = '', duration, placement, labels = true, mapTime, outcomes, currentTime, selected, onSelect, onSeek }: {
   timing: InspectionWordTiming
+  /** What is said in the recording, which is what tells what each of the words means there. */
+  text?: string
   duration: number
   placement: 'overlay' | 'track'
   labels?: boolean
@@ -46,6 +51,7 @@ export function TimedWords({ timing, duration, placement, labels = true, mapTime
 }) {
   const tr = useI18n()
   const seconds = useSeconds()
+  const words = useMemo(() => wordsInText(text, timing.words.map(({ word }) => word)), [text, timing])
   if (!timing.words.length) return null
   const time = (value: number) => mapTime ? mapTime(value) : value
   const interactive = onSelect !== undefined || onSeek !== undefined
@@ -63,8 +69,9 @@ export function TimedWords({ timing, duration, placement, labels = true, mapTime
         data-selected={selected === word.index || undefined} style={style} title={title}>
         {interactive
           ? <button type="button" aria-label={outcome === undefined ? undefined : title} aria-pressed={onSelect ? selected === word.index : undefined}
-            onFocus={() => onSelect?.(word.index)} onClick={() => { onSelect?.(word.index); onSeek?.(word.start) }}><bdi>{word.word}</bdi></button>
-          : labels && <bdi>{word.word}</bdi>}
+            onFocus={() => onSelect?.(word.index)} onClick={() => { onSelect?.(word.index); onSeek?.(word.start) }}><bdi><TargetText {...words[index]} onKey /></bdi></button>
+          // The picture under them is dragged through, so they stay out of the way. The text of the recording opens where it stands.
+          : labels && <bdi><TargetText {...words[index]} interactive={false} /></bdi>}
       </span>
     })}
   </div>
@@ -83,7 +90,7 @@ export function TimeAxis({ span, visibleSpan = span }: { span: number; visibleSp
   const step = tickStep(visibleSpan)
   const ticks = Array.from({ length: Math.floor(span / step) + 1 }, (_, index) => index * step)
   return <div className="time-axis" role="img" aria-label={tr("Shared time axis, 0 to {value0}", { value0: seconds(span) })}>
-    {ticks.map(tick => <span key={tick} style={{ left: `${tick / span * 100}%` }}><bdi>{seconds(tick)}</bdi></span>)}
+    {ticks.map(tick => <span key={tick} dir="ltr" style={{ left: `${tick / span * 100}%` }}>{seconds(tick)}</span>)}
   </div>
 }
 

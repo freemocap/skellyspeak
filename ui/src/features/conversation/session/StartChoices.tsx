@@ -5,6 +5,7 @@ import { SegmentedChoice } from '../../../components/controls/SegmentedChoice'
 import { InfoTip } from '../../../components/controls/InfoTip'
 import { ToolbarIcon } from '../../../components/controls/ToolbarIcon'
 import { useI18n } from '../../../components/localization/i18n'
+import { TargetText } from '../../../components/reading/TargetText'
 import { messageKey } from '../../../domain/localization'
 import { CoachIntentTip } from './CoachIntentTip'
 
@@ -65,7 +66,7 @@ export function TopicChoices({ value, topics, partnerName, disabled, targetTag, 
         <span className="topic-chip-label">{tr('{name} chooses', { name: partnerName })}</span></button>
       {topics.map(item => <button type="button" className="topic-chip" key={item.id} aria-pressed={topic?.kind === 'builtin' && topic.id === item.id}
         onClick={() => onChange(withTopic(value, { kind: 'builtin', id: item.id }))}>
-        <span className="topic-chip-target target-word"><bdi lang={targetTag} dir={targetDir}>{item.target}</bdi></span>
+        <span className="topic-chip-target target-word"><bdi lang={targetTag} dir={targetDir}><TargetText text={item.target} onKey /></bdi></span>
         {/* Romanization is Latin whatever the surrounding script, so it states
             its direction rather than inferring one: a leading modifier letter
             such as ʿ is not a strong character and would inherit RTL. */}
@@ -74,6 +75,7 @@ export function TopicChoices({ value, topics, partnerName, disabled, targetTag, 
       </button>)}
       <button type="button" className="topic-chip" aria-pressed={topic?.kind === 'custom'} aria-haspopup="dialog" onClick={onCustom}>
         {topic?.kind === 'custom'
+          // It is in whichever language they wrote it.
           ? <span className="topic-chip-target"><bdi>{topic.text}</bdi></span>
           : <span className="topic-chip-label"><ToolbarIcon name="plus" size={14} />{tr('Your own topic')}</span>}
       </button>

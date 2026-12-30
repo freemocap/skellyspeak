@@ -1,6 +1,7 @@
 //! Shifts behind the counter: who comes, what they were brought, and what it paid.
 use super::super::cards::{self, card};
 use super::super::dice::Dice;
+use super::super::games::{Town, missing, refuse, town_with};
 use super::super::people::speaker;
 use super::super::{earnings, pace, snapshot, store};
 use super::orders::{Menu, Order, order};
@@ -16,6 +17,7 @@ use crate::drill::previews::DrillSource;
 use crate::drill::sessions;
 use crate::learning::learner::pacing::record::Spot;
 use crate::model::{AppError, Difficulty, ErrorCode, Result};
+use crate::world::board::games::{self, Done, Played, Word};
 use crate::world::gym::understood;
 use rusqlite::{Connection, OptionalExtension, params};
 use std::collections::{BTreeMap, BTreeSet};
@@ -25,47 +27,14 @@ const LATELY: u32 = 3;
 /// So many people can come by, those the learner has talked with last first.
 const KNOWN_PEOPLE: u32 = 24;
 
-fn refuse(message: impl Into<String>) -> AppError {
-    AppError::new(ErrorCode::Validation, message)
-}
-
-fn missing(message: &str) -> AppError {
-    AppError::new(ErrorCode::NotFound, message)
-}
-
 fn number(many: usize) -> u32 {
     u32::try_from(many).unwrap_or(u32::MAX)
 }
 
-struct Town {
-    language: String,
-    variety: String,
-}
-
 /// Whether there is an open café in a village of the learner's, and what is spoken there.
 fn stands(db: &Connection, config: &Registry, learner: &str, village: &str) -> Result<Town> {
-    store::village_exists(db, learner, village)?;
-    let open: Vec<String> = db
-        .prepare("SELECT archetype_id FROM village_buildings WHERE village_id=?1 AND tier>0")?
-        .query_map([village], |r| r.get(0))?
-        .collect::<rusqlite::Result<_>>()?;
-    let is_cafe = |id: &String| {
-        let place = config.village_templates().archetype(id);
-        place.is_some_and(|place| place.role == LocationRole::Cafe)
-    };
-    if !open.iter().any(is_cafe) {
-        return Err(refuse("There is no open café here yet."));
-    }
-    Ok(db.query_row(
-        "SELECT language_id,variety_id FROM villages WHERE id=?1",
-        [village],
-        |r| {
-            Ok(Town {
-                language: r.get(0)?,
-                variety: r.get(1)?,
-            })
-        },
-    )?)
+    town_with(db, config, learner, village, LocationRole::Cafe)?
+        .ok_or_else(|| refuse("There is no open café here yet."))
 }
 
 fn counter<'c>(config: &'c Registry, town: &Town) -> Result<Counter<'c>> {
@@ -96,13 +65,15 @@ fn menu(config: &Registry, counter: &Counter<'_>, step: &CafeStep) -> Vec<CafeGo
         .collect()
 }
 
-/// How long orders are by now. Whoever begins does not begin with one coffee if they have been talking about other things
-/// for a long time.
+/// How long orders are by now, going by the last shift in which somebody was served, whoever wanted it that way. Whoever begins
+/// does not begin with one coffee if they have been talking about other things for a long time.
 fn stood(db: &Connection, config: &Registry, learner: &str, town: &Town) -> Result<u32> {
     let last: Option<u32> = db
         .query_row(
-            "SELECT leads_to FROM cafe_shifts
-             WHERE learner_id=?1 AND language_id=?2 AND rush=0 AND leads_to IS NOT NULL ORDER BY rowid DESC LIMIT 1",
+            "SELECT leads_to FROM cafe_shifts s
+             WHERE learner_id=?1 AND language_id=?2 AND leads_to IS NOT NULL
+               AND EXISTS(SELECT 1 FROM cafe_guests g WHERE g.shift_id=s.id AND g.served_at IS NOT NULL)
+             ORDER BY finished_at DESC,rowid DESC LIMIT 1",
             [learner, &town.language],
             |r| r.get(0),
         )
@@ -194,8 +165,6 @@ fn orders(
     dice: &mut Dice,
 ) -> Result<Vec<Order>> {
     let policy = &config.behavioral_shaping().cafe;
-    // The clock is for what one knows already.
-    let at = if rush { at.saturating_sub(1) } else { at }.max(1);
     let many = if rush {
         policy.rush.guests
     } else {
@@ -256,6 +225,11 @@ pub(super) fn start(
     earnings::settle(db, &learner, config)?;
     let policy = &config.behavioral_shaping().cafe;
     let now = view(db, config, &learner, &town)?;
+    let chosen = input.step.map(u32::from);
+    if chosen.is_some_and(|step| !(1..=now.steps).contains(&step)) {
+        return Err(refuse("Orders do not get that long, or that short."));
+    }
+    let at = chosen.unwrap_or(now.step);
     if input.rush && !now.rush_open {
         return Err(refuse(
             "The rush begins after a first shift without a clock.",
@@ -267,10 +241,16 @@ pub(super) fn start(
     let mut waiting: Vec<String> = Vec::new();
     db.execute(
         "INSERT INTO cafe_shifts(id,learner_id,village_id,language_id,session_id,rush,step) VALUES(?1,?2,?3,?4,?5,?6,?7)",
-        params![id, learner, input.village_id, town.language, session, input.rush, now.step],
+        params![id, learner, input.village_id, town.language, session, input.rush, at],
     )?;
     let missed = missed(db, &learner, &town.language)?;
-    let all = orders(config, &counter, now.step, &missed, input.rush, &mut dice)?;
+    // The clock is for what one knows already, unless somebody wants it otherwise.
+    let long = if input.rush && chosen.is_none() {
+        at.saturating_sub(1).max(1)
+    } else {
+        at
+    };
+    let all = orders(config, &counter, long, &missed, input.rush, &mut dice)?;
     let mut guests = Vec::with_capacity(all.len());
     for (nth, order) in all.into_iter().enumerate() {
         // Everybody comes once before anybody comes again.
@@ -310,7 +290,7 @@ pub(super) fn start(
         variety_id: town.variety,
         seconds: input.rush.then_some(policy.rush.seconds),
         at_once: if input.rush { policy.rush.at_once } else { 1 },
-        menu: now.menu,
+        menu: menu(config, &counter, step(policy, at)),
         guests,
     })
 }
@@ -577,7 +557,35 @@ fn end(db: &Connection, learner: &str, config: &Registry, shift: &Shift) -> Resu
             },
         )?;
     }
-    Ok(())
+    let played = Played {
+        village: shift.village.as_deref(),
+        done: Done::Served {
+            guests: sum.served,
+            at_once: sum.at_once,
+            full: shift.rush,
+        },
+        // More guests are more of a story, and among as many those that went well.
+        worth: sum.served * 100 + sum.at_once,
+        words: wanted(db, &shift.id)?,
+    };
+    games::tell(db, learner, &played)
+}
+
+/// What everybody wanted who got it, and who had to say it again. Those who had to do so most often come first.
+fn wanted(db: &Connection, shift: &str) -> Result<Vec<Word>> {
+    Ok(db
+        .prepare(
+            "SELECT back,npc_id,misses>0 FROM cafe_guests WHERE shift_id=?1 AND served_at IS NOT NULL
+             ORDER BY misses DESC,nth",
+        )?
+        .query_map([shift], |r| {
+            Ok(Word {
+                text: r.get(0)?,
+                npc: r.get(1)?,
+                hard: r.get(2)?,
+            })
+        })?
+        .collect::<rusqlite::Result<_>>()?)
 }
 
 pub(super) fn finish(

@@ -6,6 +6,7 @@
 //! and Storyteller-steered reply arcs.
 use super::BoardThreadView;
 use super::cadence::EligibleAuthor;
+use super::games::{self, Happening};
 use super::living::{RESCUE_LEAD_COINS, StuckNeighborLead, VISIT_LEAD_COINS};
 use super::network::SkellyNetSnapshot;
 use serde::{Deserialize, Serialize};
@@ -31,6 +32,22 @@ pub struct SparkDirective {
     pub lead_npc_name: String,
     #[serde(default)]
     pub lead_reward_coins: u32,
+    /// What it tells of, where that has really happened.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub story: Option<Story>,
+}
+
+/// Something out of the games, as whoever writes about it is given it.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Story {
+    pub happened: Vec<String>,
+    /// Words that were hard there, in the language of the town. Meeting them again somewhere else is what makes them stay.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub words: Vec<String>,
+    /// Its line in the ledger, which is done with once somebody has written about it.
+    #[serde(skip)]
+    pub news_id: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -70,8 +87,97 @@ const ANTI_SYCOPHANCY_STANCES: &[(&str, &str)] = &[
     ),
 ];
 
+/// How whoever writes about it goes about it. What a neighbor would really say of it is short: what happened, and then one
+/// thing of their own, or something that they would like to know.
+fn story_guidance(happening: &Happening, author: &str, lives_there: bool) -> String {
+    let nth = happening.nth;
+    let ask = |round: usize| format!("ask the neighbors {}", happening.question(round));
+    let next = "what you are going to do there yourself the next time".to_owned();
+    // What somebody wants in a café belongs to it. A word from the gym or the garden can be anything, and belongs into
+    // somebody's own day.
+    let (has_words, any_words) = (!happening.hard().is_empty(), happening.game() != "cafe");
+    let turn = if has_words && any_words && nth % 3 != 2 {
+        "what you were doing yourself at that time".to_owned()
+    } else if lives_there && !happening.is_new() {
+        match nth % 3 {
+            0 => "what you had or did there yourself that day".to_owned(),
+            1 => next,
+            _ => ask(nth / 3),
+        }
+    } else if nth.is_multiple_of(2) {
+        ask(nth / 2)
+    } else {
+        next
+    };
+    let body = if happening.runs_it(author) {
+        "This is your own place, and you run it. Say that people can come in again, and one thing that they can have or do there today.".to_owned()
+    } else {
+        format!("First what happened, and then {turn}.")
+    };
+    let town = if lives_there {
+        "It was in your own town, so do not name it."
+    } else {
+        "You have heard of it from a neighboring town, so name that town."
+    };
+    let words = match (has_words, any_words) {
+        (true, true) if nth % 3 != 2 => {
+            " In that last sentence use the one of story.words that fits best into what somebody does or has around them, word \
+for word. Leave the others out, and do not point it out."
+        }
+        (true, false) => {
+            " Where one of story.words fits into what you say about yourself, use it there word for word, and never more than \
+one. Do not point it out."
+        }
+        _ => "",
+    };
+    format!(
+        "Mention what is in story.happened the way one does over the fence: plainly, in everyday words, as a grown-up tells another. \
+{body} {town} Skelly is a name, so write it as one. The title is a few plain words that name who or what this is about, as in a \
+note to a friend. Judge nothing: no praise, no thanks, no advice, nothing about speed, records or how well it went. Say nothing \
+about Skelly that is not in story.happened, and leave out sights and specialties of the place.{words}"
+    )
+}
+
+/// What is written about, by whom, and whether they live there.
+struct Telling<'a> {
+    author: usize,
+    happening: &'a Happening,
+    lives_there: bool,
+}
+
+/// Whoever was there comes first, then somebody of the same town, and last somebody from a town that a road leads to from
+/// there and where the same is spoken. Of several things that have happened it is the newest.
+fn who_tells<'a>(
+    games: &'a [Happening],
+    authors: &[EligibleAuthor],
+    linked: &dyn Fn(&str, &str) -> bool,
+) -> Option<Telling<'a>> {
+    let near = |author: &EligibleAuthor, one: &Happening| {
+        if one.knows_it_best(&author.npc_id) {
+            Some(0)
+        } else if author.village_id == one.village {
+            Some(1)
+        } else {
+            let heard =
+                author.language_id == one.language && linked(&author.village_id, &one.village);
+            heard.then_some(2)
+        }
+    };
+    let all = games.iter().enumerate().flat_map(|(nth, happening)| {
+        let authors = authors.iter().enumerate();
+        authors.filter_map(move |(author, who)| Some((near(who, happening)?, nth, author)))
+    });
+    let (_, nth, author) = all.min()?;
+    Some(Telling {
+        author,
+        happening: &games[nth],
+        lives_there: authors[author].village_id == games[nth].village,
+    })
+}
+
 /// Plans post sparks and threaded reply arcs purely in Rust from graph topology, trapped neighbors,
-/// and learner-steered thread upvotes.
+/// and learner-steered thread upvotes. `games` is what somebody may write about that the learner has done; one post at most
+/// is about that.
 #[allow(clippy::too_many_arguments)]
 pub fn plan_wave(
     network: &SkellyNetSnapshot,
@@ -80,6 +186,7 @@ pub fn plan_wave(
     open_threads: &[BoardThreadView],
     news_lines: &[String],
     stuck_leads: &[StuckNeighborLead],
+    games: &[Happening],
     reply_budget: usize,
     day: i64,
 ) -> StorytellerPlan {
@@ -131,8 +238,43 @@ pub fn plan_wave(
         .any(|l| l.to_ascii_lowercase().contains("cable"));
     let mut used_skelly_echo = false;
     let mut used_rescue_lead = false;
+    let linked = |one: &str, other: &str| {
+        let neighbors = road_neighbors.get(one);
+        neighbors.is_some_and(|neighbors| neighbors.iter().any(|(village, ..)| village == other))
+    };
+    let telling = who_tells(games, post_authors, &linked);
 
     for (idx, author) in post_authors.iter().enumerate() {
+        if let Some(Telling {
+            happening,
+            lives_there,
+            ..
+        }) = telling.as_ref().filter(|telling| telling.author == idx)
+        {
+            sparks.push(SparkDirective {
+                author_npc_id: author.npc_id.clone(),
+                beat: if happening.is_new() {
+                    "open_now"
+                } else {
+                    "what_happened"
+                }
+                .to_owned(),
+                guidance: story_guidance(happening, &author.npc_id, *lives_there),
+                context_kind: happening.game().to_owned(),
+                context_label: happening.town().to_owned(),
+                lead_kind: String::new(),
+                lead_village_id: None,
+                lead_place_id: None,
+                lead_npc_name: String::new(),
+                lead_reward_coins: 0,
+                story: Some(Story {
+                    happened: happening.told_to(&author.npc_id, *lives_there),
+                    words: happening.hard(),
+                    news_id: happening.id.clone(),
+                }),
+            });
+            continue;
+        }
         // Check for a real stuck neighbor in the same language (preferring same village or connected town)
         let matching_rescue = (!used_rescue_lead)
             .then(|| {
@@ -159,6 +301,7 @@ pub fn plan_wave(
                 lead_place_id: Some(pid.clone()),
                 lead_npc_name: across.clone(),
                 lead_reward_coins: VISIT_LEAD_COINS,
+                story: None,
             }
         } else if let Some(lead) = matching_rescue {
             used_rescue_lead = true;
@@ -176,6 +319,7 @@ pub fn plan_wave(
                 lead_place_id: Some(lead.place_id.clone()),
                 lead_npc_name: lead.npc_name.clone(),
                 lead_reward_coins: RESCUE_LEAD_COINS,
+                story: None,
             }
         } else if let Some(neighbors) = road_neighbors.get(author.village_id.as_str())
             && !neighbors.is_empty()
@@ -197,6 +341,7 @@ pub fn plan_wave(
                 lead_place_id: Some(pid.clone()),
                 lead_npc_name: rival.clone(),
                 lead_reward_coins: VISIT_LEAD_COINS,
+                story: None,
             }
         } else if let Some((_, _, across)) = border_villages.get(author.village_id.as_str())
             && idx % 2 == 1
@@ -214,6 +359,7 @@ pub fn plan_wave(
                 lead_place_id: None,
                 lead_npc_name: String::new(),
                 lead_reward_coins: 0,
+                story: None,
             }
         } else if !used_skelly_echo && !author.recent_talk.is_empty() {
             used_skelly_echo = true;
@@ -228,6 +374,7 @@ pub fn plan_wave(
                 lead_place_id: None,
                 lead_npc_name: String::new(),
                 lead_reward_coins: 0,
+                story: None,
             }
         } else {
             SparkDirective {
@@ -241,6 +388,7 @@ pub fn plan_wave(
                 lead_place_id: None,
                 lead_npc_name: String::new(),
                 lead_reward_coins: 0,
+                story: None,
             }
         };
 
@@ -312,7 +460,14 @@ pub fn plan_wave(
         used_authors.insert(a.npc_id.clone());
 
         let is_cross_lang = a.language_id != thread.language_id;
-        let (stance, guidance) = if is_cross_lang {
+        let (stance, guidance) = if games::is_about_one(&thread.context_kind) {
+            (
+                "same_place",
+                format!(
+                    "Answer {target_author_name} as somebody who goes to such a place too, or would like to: what you do or order there, when you go, or one practical question about it. Nothing about how well Skelly did, no praise and no advice."
+                ),
+            )
+        } else if is_cross_lang {
             (
                 "first_contact",
                 format!(

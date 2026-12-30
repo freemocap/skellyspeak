@@ -1,9 +1,14 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render as renderView, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { openOverlay } from '../../domain/input/back'
+import { ReadingActionsContext, ReadingScopeContext } from './ReadingContext'
 import { ReadingPreferencesContext } from './ReadingPreferences'
 import { SavedGlossText } from './SavedGlossText'
+import { UnannotatedText } from './UnannotatedText'
 import { LookingUpContext, READ_MS, useAllWordsLookedUp, useTranslationLookedUp } from './looking-up'
+
+vi.mock('../../platform/ipc/tauri', () => ({ languageFor: () => ({ languageTag: 'es', romanization: null }) }))
 
 const TEXT = 'Quiero pan'
 const words = [{ start: 0, end: 6, kind: 'gloss' as const, gloss: 'I want' }, { start: 7, end: 10, kind: 'gloss' as const, gloss: 'bread' }]
@@ -47,4 +52,18 @@ it('tracks explicit per-message translation and all-words toggles separately', (
   expect(looked.allWords).toHaveBeenCalledExactlyOnceWith(TEXT)
   renderView(<Shown translation allWords />)
   expect(looked.translation).toHaveBeenCalledOnce()
+})
+
+it('tells whoever waits that the card of a word is open, and closes that alone on the way back', async () => {
+  const reads = vi.fn(), under = vi.fn(), over = openOverlay(under)
+  const scope = { language: 'spanish', variety: null, explanation: 'english', explanationVariety: null }
+  render(<LookingUpContext value={{ word: vi.fn(), translation: vi.fn(), allWords: vi.fn(), units: vi.fn(), reads }}><ReadingScopeContext value={scope}><ReadingActionsContext value={{ inspect: vi.fn(), speak: vi.fn(), stop: vi.fn(), speaking: null }}><UnannotatedText text="la mesa" /></ReadingActionsContext></ReadingScopeContext></LookingUpContext>)
+  fireEvent.click(screen.getByRole('button', { name: 'mesa' }))
+  expect(reads.mock.calls).toEqual([[true]])
+  expect(screen.getByRole('group', { name: 'Word help' })).toBeInTheDocument()
+  fireEvent.keyDown(document, { key: 'Escape' })
+  expect(screen.queryByRole('group', { name: 'Word help' })).toBeNull()
+  expect(reads.mock.calls).toEqual([[true], [false]])
+  expect(under).not.toHaveBeenCalled()
+  over()
 })

@@ -53,6 +53,8 @@ import { RecordDock, attemptCounts, dockPhase, type RecordMode } from './RecordD
 /** The reference reading of one phrase: its audio and that audio's analysis. */
 interface Reference { itemId: string; audioBase64: string; inspection: AudioInspection; alignment: import('../../generated/contracts').SpeechAlignment | null }
 
+const directionOf = ({ language, variety }: DrillItemView) => languageFor(language, variety)?.direction ?? 'ltr'
+
 /** Practise saying one line: hear it, say it, see how close you were.
  *
  * Everything but the item, the attempt and the comparison is shared with Chat —
@@ -453,7 +455,7 @@ export function DrillPage({ active }: { active: boolean }) {
           <button type="button" className="btn" onClick={visit.retry}>{tr("Try again")}</button></ErrorNotice>}
         {failure != null && <ErrorNotice as="p" error={failure}>{errorMessage(failure)}</ErrorNotice>}
 
-        <DrillComparison comparisonAccepted={audioAttempt?.comparison.reliability?.accepted !== false} target={selected && scope ? <DrillAnalysis item={selected} scope={scope} nativeLanguageName={settings?.native_language ?? ''}>
+        <DrillComparison comparisonAccepted={audioAttempt?.comparison.reliability?.accepted !== false} targetText={selected?.text} attemptText={audioAttempt?.transcript} target={selected && scope ? <DrillAnalysis item={selected} scope={scope} nativeLanguageName={settings?.native_language ?? ''}>
             {analysis => (
               <TargetMessage provenance={{ source: selected.source, addedAt: selected.createdAt, reported: null }} readAloud={false} addToDrill={false} layout="bubble" text={selected.text} segments={[]} segmentsKey={selected.id}
                 translation={null} romanization={null} pronunciation={null} translateLabel={tr("Translate")}
@@ -492,7 +494,7 @@ export function DrillPage({ active }: { active: boolean }) {
         onSelect={id => { selectionGeneration.current++; setChosenAttemptId(null); setSelectedId(id) }}
         attempt={attempt} rtl={rtl} dock={dock} report={report} queue={queue}
         reportResize={<ResizeHandle label={tr("Resize the report column")} axis="x" grow={-1} size={reportWidth} min={220} max={900} measure={measure('report')} onResize={setReportWidth} />}
-        rail={<PhraseRail items={items} selectedId={selectedId} busy={busy} locked={holdingAudio}
+        rail={<PhraseRail items={items} directionOf={directionOf} selectedId={selectedId} busy={busy} locked={holdingAudio}
         onSelect={id => { selectionGeneration.current++; setChosenAttemptId(null); setSelectedId(id) }} onDelete={remove} onAddPhrases={() => setAsking(true)}>
         <DrillStorage active={active} onChanged={reload} />
       </PhraseRail>}>

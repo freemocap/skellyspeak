@@ -1,20 +1,23 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, within } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
+import { createWordCards, wordCard } from '../../../tests/fixtures/word-cards'
 import { I18nProvider } from '../../components/localization/i18n'
 import { AttemptRows } from './AttemptRows'
 import type { DrillAttemptView } from '../../generated/contracts'
 
+vi.mock('../../platform/ipc/tauri', () => ({ languageFor: () => ({ languageTag: 'es', direction: 'ltr', romanization: null }) }))
 const attempt = (sequence: number): DrillAttemptView => ({
-  id: `attempt-${sequence}`, sequence: BigInt(sequence), transcript: 'quisiera un cafe', audioBytes: 12n, audioPrunedAt: null,
+  id: `attempt-${sequence}`, sequence: BigInt(sequence), transcript: 'quisiera un gafé por', audioBytes: 12n, audioPrunedAt: null,
   transcriptionAttemptId: `recording-${sequence}`, countedAsPractice: false, createdAt: '2026-09-22T12:00:00.000Z',
   comparison: {
-    policy: 'drill-comparison-v1', target: 'Quisiera un café.', transcript: 'quisiera un cafe',
-    normalizations: ['lowercase'], normalizedTarget: 'quisiera un café', normalizedTranscript: 'quisiera un cafe',
+    policy: 'drill-comparison-v2', target: 'Quisiera un café.', transcript: 'quisiera un gafé por',
+    normalizations: ['lowercase', 'strip_unicode_marks', 'strip_punctuation'], normalizedTarget: 'quisiera un cafe', normalizedTranscript: 'quisiera un gafe por',
     edits: 1n, referenceGraphemes: 16n, characterErrorRate: 0.0625, matchRatio: 0.9375, scriptNote: 'matches',
     words: [
       { kind: 'same', target: 'quisiera', transcript: 'quisiera', similarity: null },
-      { kind: 'substituted', target: 'café', transcript: 'cafe', similarity: 0.75 },
+      { kind: 'same', target: 'un', transcript: 'un', similarity: null },
+      { kind: 'substituted', target: 'cafe', transcript: 'gafe', similarity: 0.75 },
       // A word the learner added is keyed to no target word, so it has no column.
       { kind: 'extra', target: null, transcript: 'por', similarity: null },
     ],
@@ -33,12 +36,11 @@ it('draws one cell per target word, newest take first, and gives each cell its w
   expect(drawn.map(row => row.getAttribute('aria-label'))).toEqual(['Attempt 3', 'Attempt 2', 'Attempt 1'])
   expect(drawn[0]).toHaveAttribute('aria-pressed', 'true')
   const cells = drawn[0].querySelectorAll<HTMLElement>('.drill-word-cell')
-  expect(cells).toHaveLength(2)
-  expect(within(drawn[0]).getByText('café')).toBeVisible()
-  expect(cells[1]).toHaveAttribute('title', 'café: Uncertain')
+  // They are the words of the card, and not what was compared.
+  expect([...cells].map(cell => [cell.textContent, cell.dataset.outcome])).toEqual([['Quisiera', 'same'], ['un', 'same'], ['café', 'substituted']])
   // The columns divide the width with no minimum, so the row cannot overflow.
   expect(drawn[0].querySelector<HTMLElement>('.drill-word-row-cells')?.style.gridTemplateColumns)
-    .toBe('repeat(2, minmax(0px, 1fr))')
+    .toBe('repeat(3, minmax(0px, 1fr))')
 })
 
 it('marks the take that just arrived, and the rows it displaced, while it moves', () => {
@@ -70,19 +72,20 @@ it('draws nothing at all for a phrase with no takes', () => {
 })
 
 
-it('reveals the full hovered word without replacing its cell and dismisses on scroll', () => {
-  renderRows()
-  const cell = rows()[0].querySelectorAll<HTMLElement>('.drill-word-cell')[1]
-  fireEvent.mouseEnter(cell)
-  const expanded = document.querySelector('.drill-word-preview')
-  expect(expanded).toHaveTextContent(cell.textContent!)
-  expect(expanded).toHaveAttribute('data-outcome', 'substituted')
-  expect(rows()[0].querySelectorAll('.drill-word-cell')[1]).toBe(cell)
-  fireEvent.scroll(window)
-  expect(document.querySelector('.drill-word-preview')).toBeNull()
-  fireEvent.mouseEnter(cell)
-  fireEvent.mouseLeave(cell)
-  expect(document.querySelector('.drill-word-preview')).toBeNull()
+it('gives a pointer that rests on a word its card with what was heard instead, and a press opens the row', async () => {
+  vi.useFakeTimers()
+  try {
+    const { Around } = createWordCards(), onSelect = vi.fn()
+    render(<I18nProvider locale="english"><Around><AttemptRows attempts={[attempt(2), attempt(1)]} onSelect={onSelect} /></Around></I18nProvider>)
+    const word = within(rows()[1]).getByText('café')
+    fireEvent.pointerEnter(word, { pointerType: 'mouse' }); await act(async () => { await vi.advanceTimersByTimeAsync(400) })
+    expect(wordCard()).toHaveTextContent('sense of café')
+    expect(wordCard()!.querySelector('.drill-word-heard')).toHaveTextContent('Uncertaingafé')
+    expect(wordCard()!.querySelector('.drill-word-heard')).toHaveAttribute('data-outcome', 'substituted')
+    fireEvent.pointerDown(word); fireEvent.click(word)
+    expect(wordCard()).toBeNull()
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith('attempt-1')
+  } finally { vi.useRealTimers() }
 })
 
 it('expands the selected take in its original position with accessible controls', () => {

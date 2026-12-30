@@ -3,32 +3,27 @@ import type { GymBoutResultView, GymBoutView, GymPick, GymStation, GymView, Vill
 import { noteFault, reportFault } from '../../../platform/diagnostics/faults'
 import { finishGymBout, getGymPicks, startGymBout } from '../../../platform/ipc/gym'
 import { useWorldStore } from '../../../state/world/world'
-import { gone, useInsist, type Trouble } from '../going'
+import { ended, gone, useInsist, type Trouble } from '../going'
+import { worldSession } from '../session'
 import type { Choices } from './choices'
 
 /** What somebody sees at either bag: the way in, what is being got ready, the bout itself, or what came of it. */
 export type BoutPhase = 'door' | 'getting' | 'fighting' | 'paying' | 'over'
 
-const session = () => {
-  const { snapshot } = useWorldStore.getState()
-  if (!snapshot) throw new Error('There is no village yet.')
-  return snapshot.sessionId
-}
-
 /** What there is to box with of one kind, and which of it has been picked: the first ones, until somebody wants others. */
-export function usePicks({ village, kind, many, explanation, explanationVariety }: { village: VillageView; kind: Choices['kind']; many: number; explanation: string; explanationVariety: string | null }) {
+export function usePicks({ village, station, kind, challenge, many, explanation, explanationVariety }: { village: VillageView; station: GymStation; kind: Choices['kind']; /** How hard they are to be, or null for whatever suits them. */ challenge: number | null; many: number; explanation: string; explanationVariety: string | null }) {
   const [found, setFound] = useState<{ kind: Choices['kind']; picks: readonly GymPick[] } | null>(null)
   const [trouble, setTrouble] = useState<Trouble | null>(null)
   const [picked, setPicked] = useState<readonly number[]>([])
   const look = useCallback(() => {
     let current = true
     setTrouble(null)
-    getGymPicks({ villageId: village.id, kind, explanation, explanationVariety }).then(({ picks }) => {
+    getGymPicks({ villageId: village.id, station, kind, challenge, explanation, explanationVariety }).then(({ picks }) => {
       if (!current) return
       setFound({ kind, picks }); setPicked(picks.slice(0, many).map((_, nth) => nth))
     }, (error: unknown) => { if (current) { noteFault('Gym', error); setTrouble({ error, retry: look }) } })
     return () => { current = false }
-  }, [village.id, kind, many, explanation, explanationVariety])
+  }, [village.id, station, kind, challenge, many, explanation, explanationVariety])
   useEffect(look, [look])
   const picks = found?.kind === kind ? found.picks : null
   /** Something else for one place. What stands somewhere else already changes places with it. */
@@ -44,7 +39,7 @@ export function usePicks({ village, kind, many, explanation, explanationVariety 
 
 /** Begins and ends bouts at one of the two bags. How one goes is up to whoever plays it. Leaving at any time ends it as well, and
  * what has landed by then counts. */
-export function useBout({ village, station, kind, onView, explanation, explanationVariety }: { village: VillageView; station: GymStation; kind: Choices['kind']; onView: (view: GymView) => void; explanation: string; explanationVariety: string | null }) {
+export function useBout({ village, station, kind, challenge, combos = null, onView, explanation, explanationVariety }: { village: VillageView; station: GymStation; kind: Choices['kind']; challenge: number | null; /** So many combinations, where there are any. */ combos?: number | null; onView: (view: GymView) => void; explanation: string; explanationVariety: string | null }) {
   const { trouble, setTrouble, insist } = useInsist('Gym')
   const [phase, setPhase] = useState<BoutPhase>('door')
   const [open, setOpen] = useState<GymBoutView | null>(null)
@@ -60,10 +55,10 @@ export function useBout({ village, station, kind, onView, explanation, explanati
     run.current = own
     setPhase('getting'); setResult(null); setOpen(null); setTrouble(null)
     try {
-      const started = await insist(() => startGymBout(session(), { villageId: village.id, station, kind, picks: picks.map(({ text, varietyId }) => ({ text, varietyId })), explanation, explanationVariety }), signal)
+      const started = await insist(() => startGymBout(worldSession(), { villageId: village.id, station, kind, challenge, combos, picks: picks.map(({ text, varietyId }) => ({ text, varietyId })), explanation, explanationVariety }), signal)
       signal.throwIfAborted()
       setOpen(started); setPhase('fighting')
-      await play(started, signal)
+      await play(started, signal).catch((error: unknown) => { if (signal.aborted || !ended(error)) throw error })
       signal.throwIfAborted()
       setPhase('paying')
       const done = await insist(() => useWorldStore.getState().elsewhere(id => finishGymBout(id, started.id)), signal)
@@ -74,7 +69,7 @@ export function useBout({ village, station, kind, onView, explanation, explanati
       reportFault('Gym', error)
       setTrouble({ error, retry: () => void begin(picks, play) })
     }
-  }, [village.id, station, kind, explanation, explanationVariety, insist, setTrouble])
+  }, [village.id, station, kind, challenge, combos, explanation, explanationVariety, insist, setTrouble])
 
   /** Ends it wherever it is. Whoever leaves does not wait for what it comes to. */
   const leave = useCallback(() => {
@@ -85,4 +80,3 @@ export function useBout({ village, station, kind, onView, explanation, explanati
   const toHall = useCallback(() => { setPhase('door'); setResult(null); setOpen(null) }, [])
   return useMemo(() => ({ phase, bout: open, result, trouble, insist, begin, leave, toHall }), [phase, open, result, trouble, insist, begin, leave, toHall])
 }
-export { session as boutSession }

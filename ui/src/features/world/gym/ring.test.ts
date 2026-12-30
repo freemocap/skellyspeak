@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { BAG } from '../art/boxing'
-import { long, minus, plus, type Spot } from '../art/solid'
-import { LANDS, createBoxer, handOf, type Punch } from './boxer'
+import { BAG, RING_CLOTHES } from '../art/boxing'
+import { Relief, long, minus, plus, type Spot } from '../art/solid'
+import { FLOOR, LANDS, createBoxer, handOf, type Punch } from './boxer'
 import { createRing, createRingStage } from './ring'
 
 const PUNCHES = [1, 2, 3, 4, 5, 6] as const
@@ -61,6 +61,22 @@ describe('how he boxes', () => {
     go(1.2, () => { places.add(boxer.at.left.map(n => n.toFixed(3)).join(' ')) })
     // In his guard and on the bag, and nothing between them.
     expect(places.size).toBe(2)
+  })
+
+  it('stands on the floor whatever he does: his boots are on it', () => {
+    const { boxer, go } = trained(), relief = new Relief(230, 190), view = { x: 90, y: 70, scale: 140 }, floor = view.y + FLOOR * view.scale
+    /** The lowest row that has anything of his boots in it. */
+    const lowest = () => {
+      relief.clear(); boxer.lay(relief, view)
+      let last = relief.stuff.length - 1
+      while (relief.stuff[last] <= RING_CLOTHES + 1) last -= 1
+      return Math.floor(last / relief.width) + 1
+    }
+    const all: number[] = []
+    for (const which of PUNCHES) { void boxer.throw(which, 1); go(0.7, () => { all.push(lowest()) }) }
+    for (const how of ['wins', 'lost', 'listens', 'speaks'] as const) { boxer.rest(how); go(0.8, () => { all.push(lowest()) }) }
+    expect(Math.min(...all)).toBeGreaterThan(floor - 4)
+    expect(Math.max(...all)).toBeLessThan(floor + 4)
   })
 
   it('leaves nobody waiting for a punch that will not come', async () => {

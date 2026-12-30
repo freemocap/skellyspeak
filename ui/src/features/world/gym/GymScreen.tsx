@@ -8,15 +8,16 @@ import { noteFault } from '../../../platform/diagnostics/faults'
 import { errorMessage } from '../../../platform/diagnostics/error-details'
 import { addGymEquipment, getGym } from '../../../platform/ipc/gym'
 import { languageFor } from '../../../platform/ipc/tauri'
-import { useShownHelp } from '../../../state/settings/line-help'
+import { useLineHelpStore, useShownHelp } from '../../../state/settings/line-help'
 import { useSettingsStore } from '../../../state/settings/settings'
 import { useWorldStore } from '../../../state/world/world'
 import { ErrorNotice } from '../../../components/feedback/ErrorNotice'
+import { useChallenge } from '../lines/Difficulty'
 import { BarRoom } from './BarRoom'
 import { useChoices } from './choices'
 import { RingRoom } from './RingRoom'
 import type { Room } from './room'
-import { useSounds } from './useSounds'
+import { useSounds } from '../lines/useSounds'
 
 /** Inside the gym: at the bar, at the bag or at the speed bag, whichever somebody has chosen. */
 export function GymScreen({ village, catalog, snapshot, active, onClose }: {
@@ -32,7 +33,7 @@ export function GymScreen({ village, catalog, snapshot, active, onClose }: {
   const choices = useChoices(policy)
   const language = languageFor(village.languageId, village.varietyId)
   if (!language) throw new Error(`${village.name} speaks a language this app no longer has.`)
-  const { sounds: letters } = useShownHelp({ meanings: true, sounds: language.romanization !== null })
+  const letters = language.romanization !== null, shown = useShownHelp({ meanings: true, sounds: letters }), onShow = useLineHelpStore(state => state.show)
   const explanation = settings?.native_language ?? 'english', explanationVariety = settings?.native_variety ?? null
   const scope = useMemo(() => ({ language: village.languageId, variety: village.varietyId, explanation, explanationVariety }), [village.languageId, village.varietyId, explanation, explanationVariety])
   const sounds = useSounds({ village, explanation, explanationVariety })
@@ -44,6 +45,7 @@ export function GymScreen({ village, catalog, snapshot, active, onClose }: {
   useEffect(look, [look])
   const [adding, setAdding] = useState(false)
   const { station } = choices
+  const [challenge, onChallenge] = useChallenge(station, village.languageId)
   const add = useCallback(() => {
     setAdding(true); setTrouble(null)
     let added: GymView | null = null
@@ -69,7 +71,7 @@ export function GymScreen({ village, catalog, snapshot, active, onClose }: {
   }, [active])
 
   const room: Room = {
-    village, snapshot, active, language, letters, scope, choices, policy, view, onView: setView, sounds, loudness, host: screen, onSpace,
+    village, snapshot, active, language, help: { shown, onShow, letters }, scope, choices, challenge: { value: challenge, onChange: onChallenge }, policy, view, onView: setView, sounds, loudness, host: screen, onSpace,
     onLeave, onOut: useCallback((leave: () => void) => { out.current = leave }, []),
     hall: { view, policy, station, onStation: choices.onStation, coins: snapshot.coinBalance, adding, onAdd: add },
   }

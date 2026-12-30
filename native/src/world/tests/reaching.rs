@@ -9,19 +9,19 @@ use crate::world::overland::{OverlandPlaceView, set_ring_pace, settle_at};
 use std::collections::BTreeSet;
 
 /// A town whose square is cleared, so that it is online.
-fn online(workspace: &Store, place: &str) -> String {
+pub(super) fn online(workspace: &Store, place: &str) -> String {
     let village = enter(workspace, place, None, None).village_id;
     thorns::clear(&workspace.connection, &village, &["plaza"]);
     look_around(workspace);
     village
 }
 
-fn network(workspace: &Store) -> SkellyNetSnapshot {
+pub(super) fn network(workspace: &Store) -> SkellyNetSnapshot {
     board::read_skellynet_snapshot(&workspace.connection, &workspace.config).unwrap()
 }
 
 /// Pays for the next rank of a town.
-fn raise(workspace: &Store, village: &str) -> SkellyNetSnapshot {
+pub(super) fn raise(workspace: &Store, village: &str) -> SkellyNetSnapshot {
     save_up(workspace, 1_000);
     let input = SkellyNetNodeInput {
         village_id: village.into(),
@@ -36,25 +36,25 @@ fn raise(workspace: &Store, village: &str) -> SkellyNetSnapshot {
     .network
 }
 
-fn node<'a>(network: &'a SkellyNetSnapshot, village: &str) -> &'a SkellyNetNodeView {
+pub(super) fn node<'a>(network: &'a SkellyNetSnapshot, village: &str) -> &'a SkellyNetNodeView {
     let mut nodes = network.nodes.iter();
     nodes.find(|node| node.village_id == village).unwrap()
 }
 
-fn spot<'a>(world: &'a WorldSnapshot, place: &str) -> &'a OverlandPlaceView {
+pub(super) fn spot<'a>(world: &'a WorldSnapshot, place: &str) -> &'a OverlandPlaceView {
     let mut places = world.overland.places.iter();
     places.find(|spot| spot.id == place).unwrap()
 }
 
 /// The places that are in sight on the map, whether anybody is held in them or not.
-fn in_sight(world: &WorldSnapshot) -> BTreeSet<String> {
+pub(super) fn in_sight(world: &WorldSnapshot) -> BTreeSet<String> {
     let places = world.overland.places.iter();
     let known = places.filter(|spot| spot.status != "unknown");
     known.map(|spot| spot.id.clone()).collect()
 }
 
 /// The names of the towns that a town is linked with. A border that nobody has bridged is no link.
-fn linked(network: &SkellyNetSnapshot, village: &str) -> BTreeSet<String> {
+pub(super) fn linked(network: &SkellyNetSnapshot, village: &str) -> BTreeSet<String> {
     let edges = network.edges.iter().filter(|edge| edge.kind != "border");
     edges
         .filter_map(|edge| match village {

@@ -63,6 +63,8 @@ mod state;
 mod transcription_results;
 pub(crate) mod turn_timing;
 mod workflow;
+#[cfg(feature = "workflow-capture")]
+pub(crate) use workflow::isolated_identifier;
 mod workspace_text;
 mod workspace_version;
 

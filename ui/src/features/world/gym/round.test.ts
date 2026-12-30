@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest'
 import type { GymLiftView, GymLineView } from '../../../generated/contracts'
-import { lifts, warmUp, type Scene, type Take, type Tools } from './round'
+import { lifts, type Scene, type Take, type Tools } from './round'
 
-const line = (itemId: string, words = 4): GymLineView => ({ itemId, text: itemId, varietyId: 'here', words: Array.from({ length: words }, () => ({ start: 0, end: 1 })), who: null, rested: true, fresh: true, best: null, held: 0 })
+const line = (itemId: string, words = 4): GymLineView => ({ itemId, text: itemId, varietyId: 'here', words: Array.from({ length: words }, () => ({ start: 0, end: 1 })), who: null, rested: true, meaning: null, fresh: true, best: null, held: 0 })
 const whole: GymLiftView = { heard: true, transcript: 'all of it', words: ['came', 'came', 'came', 'came'], score: 100, best: null, lamps: 3, coins: 2 }
 
 /** Runs a round and writes down what happens in it. */
@@ -20,20 +20,13 @@ function round(names: string[], change: Partial<Tools> = {}) {
   }
   return { lines, tools, log, scenes }
 }
-const all = new AbortController().signal, usual = { load: 'normal', times: 3 } as const
+const all = new AbortController().signal, usual = { load: 'normal', times: 3, heard: false } as const
 
-it('lets everybody say their line once before anything is lifted', async () => {
+it('has each line heard once, right before it is said for the first time', async () => {
   const { lines, tools, log, scenes } = round(['a', 'b'])
-  await warmUp(() => lines, tools, all)
-  expect(log).toEqual(['voice a', 'voice b'])
-  expect(scenes.map(({ set, turn }) => [set, turn])).toEqual([[null, 'voice'], [null, 'voice']])
-})
-
-it('ends the warm-up at once when somebody would rather begin', async () => {
-  const enough = new AbortController()
-  const { lines, tools, log } = round(['a', 'b'], { say: async ({ itemId }) => { log.push(itemId); enough.abort() } })
-  await expect(warmUp(() => lines, tools, enough.signal)).rejects.toThrow()
-  expect(log).toEqual(['a'])
+  await lifts(() => lines, { load: 'normal', times: 2, heard: true }, tools, all)
+  expect(log.filter(entry => !entry.startsWith('lifts') && !entry.startsWith('done'))).toEqual(['voice a', 'asks a 0', 'voice b', 'asks b 0', 'asks a 1', 'asks b 1'])
+  expect(scenes[0]).toMatchObject({ turn: 'voice', set: 0 })
 })
 
 it('has every line said three times, with more of it covered each time that it went well, and says nothing itself', async () => {
@@ -53,7 +46,7 @@ it('covers no more of a line that did not go well', async () => {
 
 it('goes through a line word by word, and leaves in sight what came of it until somebody goes on', async () => {
   const { lines, tools, scenes } = round(['a'], { lift: async () => ({ ...whole, words: ['came', 'missed'], score: 50, lamps: 1 }) })
-  await lifts(() => lines, { load: 'normal', times: 1 }, tools, all)
+  await lifts(() => lines, { load: 'normal', times: 1, heard: false }, tools, all)
   expect(scenes.map(({ turn, outcomes }) => [turn, ...outcomes])).toEqual([['learner'], ['bar', 'came'], ['bar', 'came', 'missed'], ['look', 'came', 'missed']])
   expect(scenes.at(-1)).toMatchObject({ take: { recordingId: 'take-1' }, lift: { score: 50 } })
   expect(vi.mocked(tools.plate).mock.calls).toEqual([[0, 'came'], [1, 'missed']])
@@ -63,7 +56,7 @@ it('has a line said once more at the same weight for whoever wants that, and cou
   const wants = ['again', 'on'] as const, scores = [80, 40]
   let [looks, takes] = [0, 0]
   const { lines, tools, log } = round(['a'], { look: async () => wants[looks++], lift: async () => ({ ...whole, score: scores[takes++] }) })
-  await lifts(() => lines, { load: 'normal', times: 1 }, tools, all)
+  await lifts(() => lines, { load: 'normal', times: 1, heard: false }, tools, all)
   expect(log).toEqual(['asks a 0', 'asks a 0', 'done a 0 80'])
   expect(tools.lower).toHaveBeenCalledTimes(2)
 })
@@ -71,7 +64,7 @@ it('has a line said once more at the same weight for whoever wants that, and cou
 it('asks for a line again as often as it was not heard, and says what was heard instead', async () => {
   const answers: GymLiftView[] = [{ ...whole, heard: false, transcript: 'something else', score: 0, lamps: 0, coins: 0 }, { ...whole, heard: false, transcript: '', score: 0, lamps: 0, coins: 0 }]
   const { lines, tools, log, scenes } = round(['a'], { lift: async () => answers.shift() ?? whole })
-  await lifts(() => lines, { load: 'normal', times: 1 }, tools, all)
+  await lifts(() => lines, { load: 'normal', times: 1, heard: false }, tools, all)
   expect(log).toEqual(['asks a 0', 'asks a 0', 'asks a 0', 'done a 0 100'])
   expect(scenes.slice(0, 3).map(({ unheard }) => unheard)).toEqual([null, 'something else', ''])
 })

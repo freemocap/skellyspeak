@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
+import { OwnName } from '../../../components/localization/OwnName'
 import type { TalkMoment } from '../../../domain/world/talk'
 import { playEffect } from '../../../platform/audio/world/world-sound'
 import { useWorldStore } from '../../../state/world/world'
@@ -50,7 +51,7 @@ export function TalkHead({ replies, moment, tools, whole, expanded, onExpand, on
   return <header className="talk-top one-row">
     <span className="talk-face"><Portrait look={host.look} id={host.id} speaking={moment.doing === 'speaking'} close scale={1} />
       {moment.doing === 'puzzled' && <span className="talk-puzzled" data-turned={language?.direction === 'rtl' || undefined}><Glyph name="puzzled" /></span>}</span>
-    <strong className="talk-name"><span lang={language?.languageTag} dir={language?.direction ?? 'auto'}>{host.displayName}</span>{host.romanizedName && <small>{host.romanizedName}</small>}</strong>
+    <strong className="talk-name"><OwnName lang={language?.languageTag} dir={language?.direction ?? 'auto'}>{host.displayName}</OwnName>{host.romanizedName && <small>{host.romanizedName}</small>}</strong>
     {charge && <ThornsLeft village={village} npc={host} place={charge.building} name={name} catalog={catalog} hedge />}
     <div className="talk-tools">
       <PaceGauge pace={village.pace} talk={going} quick />

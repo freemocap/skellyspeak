@@ -40,7 +40,7 @@ infrastructure.
 | --- | --- |
 | `app/` | `shell/`, `windows/`, `navigation/`, `shortcuts/`; startup and composition remain at the root |
 | `features/conversation/` | `session/`, `messages/`, `composer/`, `reading/`, `coaching/`, `partners/`, `progress/`, `speech/`; composed by `ConversationPage.tsx` |
-| `features/world/` | The home screen: `beginning/`, `overland/` (the globe and the map), `town/`, `gym/` (lines from talks, lifted again), `cafe/` (guests who order, and whoever serves them), `pace/` (how hard talks are: the sign and the page about it) and the pixel-art `art/` they are drawn with; `WorldPage.tsx` moves between them and `VisitStrip.tsx` sits over a villager's chat |
+| `features/world/` | The home screen: `beginning/`, `overland/` (the globe and the map), `town/`, `gym/` (lines from talks, lifted again), `cafe/` (guests who order, and whoever serves them), `garden/` (words that grow, and beetles that want them), `lines/` (how a line of the learned language stands in any of these games), `pace/` (how hard talks are: the sign and the page about it) and the pixel-art `art/` they are drawn with; `WorldPage.tsx` moves between them and `VisitStrip.tsx` sits over a villager's chat |
 | `features/drill/` | Manual phrase/attempt composition, session/visit lifecycle and recording storage controls; uses shared reading components and `platform/audio/` |
 | `features/skills/` | `overview/`, `evidence/`, `learner/`; composed by `SkillsPage.tsx` |
 | `features/settings/` | `access/`, `appearance/`, `language/`, `workspace/`; composed by the settings dialog/modal |
@@ -137,13 +137,24 @@ with everything that was measured of them, `useDuet.ts` plays them one after the
 several voices together for a combination.
 
 `stage.ts` draws the room with the great Skelly of the opening under the bar (`lifter.ts`), and `ring.ts` has him box
-(`boxer.ts`: his guard and six punches; `art/boxing.ts`: gloves and bags as solid things in the same picture). `createRing` with
+(`boxer.ts`: his guard and six punches; `art/boxing.ts`: gloves and bags as solid things in the same picture). `frame.ts` says how
+large he stands in a picture of any height, and `art/tools.ts` has the shorts, legs and boots that he wears here and in the garden. `createRing` with
 `byHand` goes on picture by picture, for tests and for looking at a punch.
 
 The café (`cafe/`) is another one, in the same frame. `counter.ts` is how a shift goes: who comes, whose turn it is to speak, and who
-has what they wanted. It knows of no voice and no core; `useCafe.ts` brings those along, `stage.ts` draws the room and the guests, and
-`waiter.ts` is the great Skelly with a tray. What both games need that go on by themselves and can be left at any time is in
-`going.ts`, and how a game goes, in three pictures for its door, in `HowTo.tsx`.
+has what they wanted. It knows of no voice and no core; `useCafe.ts` brings those along, with a time that stands still while
+somebody reads the card of a word (`game-clock.ts`). `useLines.ts` has everything that is there to read be lines that open, `stage.ts` draws the room
+and the guests, `art/cafe-wall.ts` what hangs on the wall where that is high, and
+`waiter.ts` is the great Skelly with a tray. What all games need that go on by themselves and can be left at any time is in
+`going.ts`: above all whether somebody is there (`usePresence`), which everything asks for that speaks, records or lets time run. How a game goes, in three pictures for its door, is in `HowTo.tsx`.
+
+The garden (`garden/`) is the third. `night.ts` has the rules of a night: which beetles come, which word is wanted, what a hit, a miss and
+a bite do, and how fast it goes. It knows of no screen, no voice and no microphone, and a test can play a hundred nights with it in a
+second. `useNight.ts` brings those along for the slingshot and the megaphone (one voice at a time, and none into an open microphone), and
+`useWater.ts` waters one plant after the other, or whichever somebody presses. `stage.ts` draws all of it and decides nothing: beds, beetles,
+signs, tools, butterflies, light and specks have a file each (`stage-*.ts`). The signs that beetles carry are elements of the page, so that
+anybody can read them, and are moved along with them (`stage-signs.ts`). A small scene without a word comes after every third night
+(`cartoon*.ts`, `mornings.ts`).
 
 Whatever is drawn here is light. A scene gives its memory back the moment it goes (`letGo()` in `art/canvas.ts`), because
 the browser keeps a canvas for as long as it likes, and every cache has a bound. Sprites stay in ordinary memory
@@ -340,17 +351,23 @@ is there room in a row that is there already; can it wait behind one press?
 | Many things of several kinds | Every kind has rows of its own behind its name, with a line between them (`WordTray.tsx`). Where there is less than 540px, the names are tabs. A name never stands among the things. |
 | A list that scrolls in such a panel | `.whole-rows` with `useWholeRows`: a row is there as a whole or not at all, it scrolls from row to row, and a sign under it says when there are more. |
 | Suggestions, and any help that not everybody wants | Closed, behind a key with a name in the row of controls (`IdeasKey.tsx`). Opened, they lie above the answer, over the room of the messages: whole answers first, then the way out for whoever has not followed. What has no room can be scrolled to, and a sign says that there is more. |
+| What came of a round of a game | The three lines that went worst, or seven single words where the list stands beside the picture, and the rest behind one press (`useFew`, [useFew.ts](src/features/world/lines/useFew.ts)). A take is a key as full as it came across (`TakeKey`), and its number is there once it is open. |
+| Help with a line in a game that does not wait | On the lines that are called, until they have come across well once. The card of a word has it at any time. |
 | Something that failed | `ErrorDetails` with what could not be done as its `label` ("Couldn't load the words"), and with what was recorded as its `cause`, so that it can say why. Retry stands beside it. |
 | A phone | The same rows. The names go under the signs or away; no row is split in two. On a desktop they stay beside the signs: hiding them there wins little room and makes them hard to find. |
 
 `npm run rows:check` holds every `<header>` and everything named `-head`, `-heading` or `-toolbar` to one row, and finds
 styles that would take a row apart. It is part of `check:fast`. `npm run space:check` opens the real app on a phone and
-on a desktop, in English, German and Arabic, walks through 26 screens, and measures rows that are too narrow, buttons
-that are covered, words that are broken in two, text that goes over the edge of its box, words and lines in an answer that
-are cut through or lie over one another, lines of different sizes, the words on each screen and how much of a talk its
-messages have ([budgets.ts](tools/space/budgets.ts)). It takes under a minute and needs an installed
-Chrome, Edge or Chromium. Run it after a change to anything that can be seen; `-- --pictures DIR` keeps
-the pictures. A budget may get smaller. It grows only when somebody has agreed to it.
+on a desktop, in English, German and Arabic, walks through every screen that has a budget, and measures rows that are too
+narrow, buttons that are covered, words that are broken in two, text that goes over the edge of its box, words and lines in
+an answer that are cut through or lie over one another, lines of different sizes, the words on each screen and how much of a
+talk its messages have ([budgets.ts](tools/space/budgets.ts)). Where there are too many words it says which ones, and what
+takes the most of them first. It needs an installed Chrome, Edge or Chromium. Run it after a change to anything that can be
+seen; `-- --pictures DIR` keeps the pictures. A budget may get smaller. It grows only when somebody has agreed to it.
+
+The walk is in [walk.ts](tools/space/walk.ts), and each part of it begins by itself. The games are played in it, and a round
+takes as long as somebody speaks in it, so all of it takes some minutes. `-- --only garden,bag` walks these parts alone. A new
+game gets a part of its own there, with what is seen before a round, during it, after a take and at the end.
 
 ## Words
 
@@ -562,6 +579,23 @@ Blank help requests two or three completed sentences through the reading service
 preserving the original template and every character outside its slots. Outside
 declared templates, only standalone underscore runs count as slots; ordinary
 identifiers retain their word behavior. No request starts merely by rendering.
+
+Nothing draws a language that somebody learns as flat text. In the world a line is a `LineRow` among others or a `LineBlock` by
+itself (`features/world/lines/`), and one that came with the language a `PhraseLine`. A name of somebody, of a place or of a
+language is an `OwnName`.
+
+| A word that stands | is drawn with |
+| --- | --- |
+| alone, out of a longer text | `TargetText` with that text and `part`. It opens as the word it is there, with what is known of all of it. |
+| on a key that does something else | `onKey`. A press is for the key, and a pointer that rests on the word gets its card. |
+| where there is more to say about it | `more`, which stands in its card: what was heard instead, or the key that uses it. |
+| in what the core has compared | `comparedWords` or `wordsInText` ([text-part.ts](src/domain/reading/text-part.ts)) first. Words are compared without their marks, so "estás" has become "estas" there, which is another word. |
+
+`npm run target-text:check` ([check-target-text.ts](tools/check-target-text.ts), part of `check:fast`) goes through all of
+`ui/src` with its types. It finds a text that is drawn by itself where an element says which language it is in, where it comes from
+a field of the core that is in the language to learn, whatever it is called on its way, and in a `<bdi>`. What is no such text
+says so where it stands, and the head of the check lists how. Words stay shut only with `interactive={false}` and a comment
+beside them that says why.
 
 Word helpers include token read-aloud. `app/ReadingTools.tsx` injects the native
 reading service and shared audio player; shared controls must not import feature

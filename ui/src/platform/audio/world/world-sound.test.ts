@@ -53,8 +53,9 @@ class Context {
     for (const { from, to } of [...this.sounds].sort((a, b) => a.from - b.from)) { const end = Math.min(to, this.currentTime); if (end > until) { sum += end - Math.max(from, until); until = end } }
     return sum
   }
-  /** Everything there is to hear goes through one volume before it leaves. */
-  get heard() { expect(this.into).toHaveLength(1); return this.into[0].gain.aim }
+  /** Everything there is to hear goes through one volume before it leaves, and beside it what a game may play into an open microphone. */
+  get heard() { expect(this.into).toHaveLength(2); return this.into[0].gain.aim }
+  get dry() { return this.into[1].gain.aim }
 }
 
 let sound: typeof import('./world-sound')
@@ -245,6 +246,40 @@ it('leaves nothing to break off by the time somebody speaks into the microphone'
   expect(parts()).toEqual(quiet)
   sound.setInside(false)
   expect(parts()[0]).toBe(1)
+})
+
+it('goes on being heard in a game that is played with one\'s voice, and only there', async () => {
+  const context = await playing()
+  const token = speech.beginCapture()
+  expect(context.dry).toBe(0)
+  let before = context.started
+  sound.playDry({ kind: 'pop', nth: 0 })
+  expect(context.started).toBe(before)
+  const over = sound.hearDry()
+  expect(context.heard).toBe(0)
+  expect(context.dry).toBeGreaterThan(0.3)
+  before = context.started
+  sound.playDry({ kind: 'pop', nth: 0 })
+  await pass(3)
+  expect(context.started).toBe(before + 1)
+  // It does not fall asleep in the middle of the game.
+  expect(context.state).toBe('running')
+  over(); over()
+  expect(context.dry).toBe(0)
+  await pass(1)
+  expect(context.state).toBe('suspended')
+  speech.endCapture(token)
+})
+
+it('never lets two dry sounds run into one, which an open microphone would take for a voice', async () => {
+  const context = await playing(), over = sound.hearDry(), before = context.sounds.length
+  // Three of them at the same moment, and one that would come too late to say anything.
+  for (let nth = 0; nth < 5; nth += 1) sound.playDry({ kind: 'pop', nth })
+  const made = context.sounds.slice(before)
+  expect(made.length).toBeGreaterThan(1)
+  expect(made.length).toBeLessThan(5)
+  for (let nth = 1; nth < made.length; nth += 1) expect(made[nth].from - made[nth - 1].to).toBeGreaterThan(0.1)
+  over()
 })
 
 it('steps back while somebody is speaking', async () => {

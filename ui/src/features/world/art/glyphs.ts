@@ -21,6 +21,7 @@ const DRAWINGS = {
   // The same world on a sheet that has been folded twice.
   sheet: ['mm.....mm', 'mmmnnnmmm', 'mggngnmBB', 'mggnggmBm', 'mmgngnmmm', 'BmmnnnggB', 'BBmnBnmgm', 'mmmnBnmmm', '...nnn...'],
   bag: ['...www...', '..w...w..', '.lllllll.', 'lwwwwwwwl', 'lwllllwwW', 'wwwyywwwW', 'wwwoowwwW', 'wwwwwwwWW', '.WWWWWWW.'],
+  purse: ['...w.w...', '..lwwwl..', '...www...', '..lwwwl..', '.lwwwwwl.', 'lwwyyowwW', 'lwwyyowwW', 'wwwwwwwWW', '.WWWWWWW.'],
   sun: ['....y....', '.y..y..y.', '..yYYYy..', '..YyyYY..', 'yyYyYYYyy', '..YYYYo..', '..yYYoy..', '.y..y..y.', '....y....'],
   moon: ['..mmmm...', '.mmMn....', 'mmMn.....', 'mMMn.....', 'mMMMn...m', 'mmMMMnnMm', '.mmMMMMm.', '..nnnnn..'],
   hammer: ['.sssss...', 'ssSSSSs..', 'sSSSSSSs.', '.zzlwzzz.', '...lw....', '...lw....', '...lw....', '...lw....', '...WW....'],
@@ -30,7 +31,12 @@ const DRAWINGS = {
   drop: ['...A...', '...A...', '..AAV..', '.AXAVV.', 'AAXAVVV', 'AAAVVVC', 'AAVVVCC', '.VVVCC.', '..CCC..'],
   // A curl of bramble with its thorns out.
   thorn: ['....H....', '.H.ttt.H.', '..tT.Tt..', '.HT...tH.', '..T.t.T..', '.Hh.TtT..', '..hh..H..', '.H.hhhh.H', '....H..hh'],
-  // What it turns into.
+  // A word that was freed, one that can grow, and one that could be planted.
+  butterfly: ['.yy...yy.', 'yYYy.yYYy', 'yqqYkYqqy', '.YqYkYqY.', '..YYkYY..', '.yYqkqYy.', '.yYY.YYy.', '..y...y..'],
+  leaf: ['......gg', '....gggG', '..ggGggG', '.ggGgGG.', '.gGgGG..', 'GgGGG...', 'G.......'],
+  seed: ['...ll...', '..lwwl..', '.lwwwwW.', '.lwwwwW.', '.wwwwWW.', '..WWWW..'],
+  pause: ['mm..mm', 'mm..mm', 'mm..mm', 'mm..mm', 'mm..mm', 'nn..nn'],
+  // What a curl of bramble turns into.
   bloom: ['..pp.pp..', '.pqqpqqp.', '.pqyyyqp.', '..pyYyp..', '.pqyyyqp.', '.pqqpqqp.', '..pp.pp..', '....g.gg.', '....Ggg..'],
   heart: ['.qqq.qqq.', 'qpqqrqqrR', 'qpqrrrrrR', 'qqrrrrrrR', 'rrrrrrrRR', '.rrrrrRR.', '..rrrRR..', '...rRR...', '....R....'],
   // The place for one: hollow, with a soft edge of its own instead of the dark one.
@@ -58,6 +64,10 @@ const DRAWINGS = {
   // Clean 3-node connected network triangle (SkellyNet).
   strand: ['...yyy...', '...yYo...', '..c.o.c..', '.c.....c.', '.c.....c.', 'yy.....yy', 'yYoccccyY', 'oo.....oo', '.........'],
   book: ['rrrr.rrrr', 'rmmmrmmmR', 'rmnnrnnmR', 'rmmmrmmmR', 'rmnnrnnmR', 'rmmmrmmmR', 'RRRRRRRRR'],
+  // What there is to play in a town: a gym, a café and a garden.
+  barbell: ['.rr...rr.', 'zrR...rRz', 'zrRsssrRz', 'zrRSSSrRz', 'zrR...rRz', '.RR...RR.'],
+  cup: ['.mmmmm...', 'mWwwwWm..', 'mmWWWmmmm', 'mmmmmmm.m', 'mmmmmmm.m', 'mmmmmmnm.', '.mmmmn...', 'nnnnnnnnn'],
+  can: ['....ggg..', '...g...g.', 'g..gggggg', 'gg.gggGGg', '.gggggGGg', '..ggggGGg', '...gggGG.', '...gGGGG.'],
 } as const
 
 export type GlyphName = keyof typeof DRAWINGS

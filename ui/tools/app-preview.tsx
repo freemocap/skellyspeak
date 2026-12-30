@@ -6,9 +6,11 @@
  *
  * Query: title (as the app starts: on the whole globe), beginning, signedout, villages=a,b, tiers=cafe:1,shop:2, cleared=cafe:3, wishes=cat:black, asleep, coins, language, locale, palette=cool, dark, still, pace=ms,
  * way=picked (or typed, built), level=absolute_zero, stands=2,1 (how much they follow and how much they can say), nolines, words=many,
- * cards (phrases in Practice already), heard=text (what the microphone hears, whatever is said), take=1.5 (for how many seconds somebody speaks),
+ * cards (phrases in Practice already), takes=5 (how often the first of them has been said), heard=text (what the microphone hears, whatever is said), take=1.5 (for how many seconds somebody speaks),
+ * told=city-damascus (the place that somebody in the first village has told about),
  * instead=gym (what stands where the garden is; lot for an empty one), equipment=bag,speed_bag and rounds=3 (what stands in the gym, and how many rounds there were),
- * step=3 and shifts=1 (how long orders in the café are, and how many shifts there were)
+ * step=3 and shifts=1 (how long orders in the café are, and how many shifts there were), grown=2.4 and many=40 (how far things in the
+ * garden have grown, and how many of them there are), nights=3 (how often somebody was there at night)
  */
 import { mockIPC, mockWindows } from '@tauri-apps/api/mocks'
 import { parse as parseYaml } from 'yaml'
@@ -21,10 +23,12 @@ import { useBoardStore } from '../src/state/world/board'
 import { useSkyStore } from '../src/state/world/sky'
 import { useWorldStore } from '../src/state/world/world'
 import { createCafeStandIn } from '../tests/fixtures/cafe'
+import { createGardenStandIn } from '../tests/fixtures/garden'
 import { createGymStandIn } from '../tests/fixtures/gym'
 import { createMicrophoneStandIn } from '../tests/fixtures/microphone'
 import { createPracticeStandIn } from '../tests/fixtures/practice'
 import { lightningPicture } from '../tests/fixtures/sky'
+import { saidIn } from '../tests/fixtures/sounds'
 import { createWorkspaceStandIn } from '../tests/fixtures/workspace'
 import { createWorldStandIn, worldCatalog } from '../tests/fixtures/world'
 import recordings from './spectrogram-fixture.json'
@@ -45,10 +49,12 @@ const world = createWorldStandIn({
   ...(query.has('coins') ? { coins: Number(query.get('coins')) } : {}),
   ...(query.has('stands') ? { stands: list('stands').map(Number) as [number, number] } : {}),
   ...(query.has('instead') ? { instead: query.get('instead') as 'gym' | 'lot' } : {}),
+  ...(query.has('told') ? { told: query.get('told')! } : {}),
 })
 const gym = createGymStandIn(world, { equipment: list('equipment') as ('bag' | 'speed_bag')[], rounds: Number(query.get('rounds') ?? 0) }), cafe = createCafeStandIn(world, { step: Number(query.get('step') ?? 1), shifts: Number(query.get('shifts') ?? 0) })
-// For whoever plays a shift by itself (tools/space).
-Object.assign(window, { wanted: () => cafe.wanted() })
+const garden = createGardenStandIn(world, { grown: Number(query.get('grown') ?? 1.6), many: Number(query.get('many') ?? 12), rounds: Number(query.get('nights') ?? 0) })
+// For whoever plays by itself: what the guest wants, and what is being said (tools/space).
+Object.assign(window, { wanted: () => cafe.wanted(), saidIn })
 const workspace = createWorkspaceStandIn({
   world, signedOut: query.has('signedout'), withoutLines: query.has('nolines'), manyWords: query.get('words') === 'many', level: (query.get('level') ?? 'beginner') as Difficulty, pace: Number(query.get('pace') ?? 900), language: query.get('language') ?? 'spanish',
   preferences: {
@@ -58,10 +64,10 @@ const workspace = createWorkspaceStandIn({
   },
 })
 
-const practice = createPracticeStandIn({ cards: query.has('cards') })
+const practice = createPracticeStandIn({ cards: query.has('cards'), takes: Number(query.get('takes') ?? 0) })
 const recording = (recordings as unknown as AudioInspection[])[0], { spectrogram } = recording
 const spoken = query.has('take') ? { ...recording, spectrogram: { ...spectrogram, bins: spectrogram.bins.slice(0, Math.round(Number(query.get('take')) / spectrogram.frameSeconds)) } } : recording
-const microphone = createMicrophoneStandIn(spoken, query.get('heard') ?? 'Hola', (owner, recording) => owner.kind === 'drillItem' && !query.has('heard') ? gym.spoken(owner.id, recording) : null)
+const microphone = createMicrophoneStandIn(spoken, query.get('heard') ?? 'Hola', (owner, recording, mode) => owner.kind === 'drillItem' && !query.has('heard') ? garden.spoken(owner.id, recording, mode) ?? gym.spoken(owner.id, recording, mode) : null)
 
 if (query.has('way')) localStorage.setItem('skellyspeak:answer-ways', JSON.stringify({ used: [query.get('way')], hidden: [] })); else localStorage.removeItem('skellyspeak:answer-ways')
 const unanswered = new Set<string>()
@@ -80,7 +86,7 @@ mockIPC(async (command, args) => {
   if (command === 'get_cloud_picture') return cloudsOf((args as { day: string }).day)
   if (command === 'get_lightning_picture') return lightningPicture()
   let answer: unknown
-  for (const part of [cafe, gym, practice, microphone, workspace]) if ((answer = await part.answer(command, args)) !== undefined) break
+  for (const part of [cafe, garden, gym, practice, microphone, workspace]) if ((answer = await part.answer(command, args)) !== undefined) break
   if (answer === undefined) {
     unanswered.add(command)
     throw { code: 'internal', message: `This preview does not answer ${command}.`, retryable: false }

@@ -1,12 +1,12 @@
 //! What was said in the gym, as Practice keeps it, and how much of it that was.
-use super::judge::{Judged, judge};
+use super::judge::{Judged, judge, parts};
 use super::{GymOutcome, missing, refuse};
 use crate::configuration::Registry;
 use crate::configuration::gym::{GymPolicy, LAMPS};
 use crate::model::Result;
 use rusqlite::{Connection, OptionalExtension};
 
-pub(super) struct Take {
+pub(in crate::world) struct Take {
     /// What there was to say.
     pub text: String,
     pub transcript: String,
@@ -46,6 +46,12 @@ impl Take {
         Ok(take)
     }
 
+    /// Whether somebody has said something at all that can be relied on, whatever that was.
+    pub fn speaks(&self) -> bool {
+        let unsure = matches!(self.reason.as_deref(), Some("no_speech" | "low_confidence"));
+        !unsure && !parts(&self.transcript).is_empty()
+    }
+
     pub fn judged(&self) -> Judged {
         judge(&self.text, &self.transcript)
     }
@@ -71,7 +77,7 @@ pub(super) fn lamps(policy: &GymPolicy, percent: u32) -> u32 {
 
 /// Whether a take says anything about the line. Quiet does not, and neither does something else that was said. A
 /// recognizer that is not sure of itself is believed if what it wrote down is the line.
-pub(super) fn heard(policy: &GymPolicy, reason: Option<&str>, judged: &Judged) -> bool {
+pub(in crate::world) fn heard(policy: &GymPolicy, reason: Option<&str>, judged: &Judged) -> bool {
     let percent = judged.percent();
     match reason {
         Some("no_speech") => false,

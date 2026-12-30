@@ -1,7 +1,8 @@
 import { HistoryGrid } from './HistoryGrid'
 import { PracticeCredit } from '../../components/learning/PracticeCredit'
 import { useIsMobile } from '../../components/layout/useIsMobile'
-import { HistoryWordPreview, type HoveredHistoryWord } from './HistoryWordPreview'
+import { TargetText } from '../../components/reading/TargetText'
+import { comparedWords } from '../../domain/reading/text-part'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { useI18n } from '../../components/localization/i18n'
 import type { DrillAttemptView } from '../../generated/contracts'
@@ -19,7 +20,8 @@ const ARRIVAL_MS = 320
  * long to hold a letter compresses towards a ribbon instead of scrolling
  * sideways. A row is opened by clicking it and the whole word lives in the pairs
  * of the take expanded in place, so the strip never needs to be wider or more
- * legible than this. Hovering a cell names its word. */
+ * legible than this. A pointer that rests on a word gets its card, with what was
+ * heard instead of it. */
 export function AttemptRows({ attempts, selectedId, onSelect, rtl = false, arrivedId, onArrivalEnd, footerControls, renderDetails, hydratingId, reservationKey = "" }: {
   reservationKey?: string
   hydratingId?: string | null
@@ -30,7 +32,6 @@ export function AttemptRows({ attempts, selectedId, onSelect, rtl = false, arriv
   const mobile = useIsMobile()
   const [openId, setOpenId] = useState<string | null>(null)
   const detailsPrefix = useId()
-  const [hovered, setHovered] = useState<HoveredHistoryWord | null>(null)
   useEffect(() => {
     if (!arrivedId) return
     const timer = setTimeout(() => onArrivalEnd?.(), ARRIVAL_MS)
@@ -42,11 +43,10 @@ export function AttemptRows({ attempts, selectedId, onSelect, rtl = false, arriv
   const selected = selectedId ?? attempts[0]?.id
 
   return <>
-    {hovered && <HistoryWordPreview value={hovered} onClose={() => setHovered(null)} />}
     {/* A take arriving moves the takes it displaces rather than replacing them. */}
     <HistoryGrid motionKey={`${reservationKey}:${attempts.map(take => take.id).join("|")}`} expandedId={mobile ? null : selected ?? null} arriving={!!arrivedId && !hydratingId}>
       {attempts.map(take => {
-        const words = take.comparison.words.filter(word => word.kind !== 'extra')
+        const words = comparedWords(take.comparison).filter(word => word.target !== null)
         const scored = take.comparison.reliability?.accepted !== false
         // Use the measured result, without inventing pass/fail score cutoffs.
         const result = !scored || take.comparison.matchRatio === null ? 'uncertain'
@@ -65,12 +65,12 @@ export function AttemptRows({ attempts, selectedId, onSelect, rtl = false, arriv
           <span className="drill-word-row-number">#{String(take.sequence)}</span>
           <span className="drill-word-row-cells" dir={rtl ? 'rtl' : 'ltr'}
             style={{ gridTemplateColumns: `repeat(${Math.max(1, words.length)}, minmax(0, 1fr))`, columnGap: `min(var(--space-1), ${25 / Math.max(1, words.length)}%)` }}>
-            {words.map((word, index) => <span key={index} className="drill-word-cell"
-              data-outcome={scored ? word.kind : undefined}
-              onMouseEnter={event => setHovered({ anchor: event.currentTarget, word: word.target ?? '', attempt: word.transcript, outcome: scored ? word.kind : undefined })}
-              onMouseLeave={() => setHovered(null)}
-              title={`${word.target ?? ''}: ${scored ? outcome[word.kind] : tr("Not scored")}`}>
-              <bdi>{word.target}</bdi>
+            {words.map((word, index) => <span key={index} className="drill-word-cell" data-outcome={scored ? word.kind : undefined}>
+              <span className="drill-word-label"><TargetText {...word.target!} onKey more={() => <span className="drill-word-heard" data-outcome={scored ? word.kind : undefined}>
+                <small>{scored ? outcome[word.kind] : tr("Not scored")}</small>
+                {/* This is the card of a word already. */}
+                {word.transcript && <TargetText {...word.transcript} interactive={false} />}
+              </span>} /></span>
             </span>)}
           </span>
           <span className="drill-word-row-score">{scored ? percent(take.comparison.matchRatio) : tr("Not scored")}{take.countedAsPractice && <PracticeCredit size={12} />}</span>

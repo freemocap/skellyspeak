@@ -2,9 +2,9 @@ import type { GymLiftView, GymLineView, GymOutcome } from '../../../generated/co
 import { cover, firstStep, nextStep, type Load } from './load'
 
 /** How a round at the bar goes, from one line to the next. Nothing here knows of a screen, a microphone or a voice: whoever
- * runs a round brings those along. Everybody may say their line once. Then the learner lifts each of them a few times, with
- * more of it covered each time that it went well, and always tries before they hear it again. What came of a take stays in
- * sight until they have seen enough of it. */
+ * runs a round brings those along. A line is heard once, right before it is said for the first time. The learner lifts each of
+ * them a few times, with more of it covered each time that it went well, and always tries before they hear it again. What came of
+ * a take stays in sight for a moment, and then it goes on by itself. */
 
 /** What the learner said, as it was understood. */
 export interface Take { recordingId: string; text: string }
@@ -12,8 +12,8 @@ export interface Take { recordingId: string; text: string }
 /** What stands on the card at one moment. */
 export interface Scene {
   line: GymLineView
-  /** Which time around it is, or null while everybody says their line first. */
-  set: number | null
+  /** Which time around it is. */
+  set: number
   /** Which of the round's lines it is. */
   nth: number
   /** Whose turn it is: whoever says the line, the learner, nobody while the bar goes up, or whoever looks at what came of it. */
@@ -70,32 +70,24 @@ async function each(lines: () => readonly GymLineView[], work: (line: GymLineVie
 
 const NOTHING = { covered: new Set<number>(), outcomes: [], unheard: null, take: null, lift: null }
 
-/** Everybody says their line once. `signal` ends it early. */
-export const warmUp = (lines: () => readonly GymLineView[], tools: Tools, signal: AbortSignal): Promise<void> =>
-  each(lines, async (line, nth) => {
-    signal.throwIfAborted()
-    tools.show({ ...NOTHING, line, set: null, nth, turn: 'voice' })
-    await tools.say(line, signal)
-    await tools.wait(QUIET_MS, signal)
-  })
-
 /** One line at one time around, as often as somebody wants to say it. Gives its best score, or null if it was left out. */
-async function lift(line: GymLineView, set: number, nth: number, step: number, lines: () => readonly GymLineView[], tools: Tools, signal: AbortSignal): Promise<number | null> {
+async function lift(line: GymLineView, set: number, nth: number, step: number, heard: boolean, lines: () => readonly GymLineView[], tools: Tools, signal: AbortSignal): Promise<number | null> {
   const covered = cover(line.words.length, step, nth + set)
   const scene = (turn: Scene['turn'], change: Partial<Scene> = {}) => tools.show({ ...NOTHING, line, set, nth, turn, covered, ...change })
   let best: number | null = null
+  tools.load(line.words.length)
+  if (heard) { scene('voice', { covered: new Set() }); await tools.say(line, signal); await tools.wait(QUIET_MS, signal); signal.throwIfAborted() }
   for (;;) {
-    tools.load(line.words.length)
     scene('learner')
     let [take, came]: [Take | null, GymLiftView | null] = [null, null]
     while (!came) {
       take = await tools.take(line, covered.size, signal)
       signal.throwIfAborted()
       if (!take) break
-      const heard = await tools.lift(line, set, covered.size, take)
+      const lifted = await tools.lift(line, set, covered.size, take)
       signal.throwIfAborted()
       // What was not heard is no mistake. It is simply said again.
-      if (heard.heard) came = heard; else scene('learner', { unheard: heard.transcript, take })
+      if (lifted.heard) came = lifted; else scene('learner', { unheard: lifted.transcript, take })
     }
     // They threw it out instead, or left it.
     if (!came || !lines().some(({ itemId }) => itemId === line.itemId)) return best
@@ -112,15 +104,16 @@ async function lift(line: GymLineView, set: number, nth: number, step: number, l
     signal.throwIfAborted()
     tools.lower()
     if (next === 'on') return best
+    tools.load(line.words.length)
     await tools.wait(QUIET_MS, signal)
   }
 }
 
-/** Every line so many times around. */
-export async function lifts(lines: () => readonly GymLineView[], { load, times }: { load: Load; times: number }, tools: Tools, signal: AbortSignal): Promise<void> {
+/** Every line so many times around. With `heard` each of them is said once before the first time. */
+export async function lifts(lines: () => readonly GymLineView[], { load, times, heard }: { load: Load; times: number; heard: boolean }, tools: Tools, signal: AbortSignal): Promise<void> {
   const steps = new Map<string, number>()
   for (let set = 0; set < times; set += 1) await each(lines, async (line, nth) => {
-    const step = steps.get(line.itemId) ?? firstStep(line, load), score = await lift(line, set, nth, step, lines, tools, signal)
+    const step = steps.get(line.itemId) ?? firstStep(line, load), score = await lift(line, set, nth, step, heard && set === 0, lines, tools, signal)
     steps.set(line.itemId, score === null ? step : nextStep(step, score, load))
     if (lines().some(({ itemId }) => itemId === line.itemId)) tools.done(line, set, score)
   })

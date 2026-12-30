@@ -1,11 +1,12 @@
-//! The towns on SkellyNet: how large each is with its people and its rank, how far it is from one to the other, and who
-//! feeds whom. The network and what a next rank would bring are both worked out from this.
+//! The towns on SkellyNet: how large each is with its people, its rank and what is in it, how far it is from one to the other,
+//! and who feeds whom. The network and what a next rank would bring are both worked out from this.
 use super::network::{
-    base_link_km, base_radius_km, haversine_km, match_city_people_k, rank_link_mult,
-    rank_radius_mult,
+    MOST_LINK_KM, MOST_RADIUS_KM, base_link_km, base_radius_km, haversine_km, match_city_people_k,
+    rank_link_mult, rank_radius_mult,
 };
 use crate::configuration::Registry;
 use crate::model::Result;
+use crate::world::range;
 use rusqlite::Connection;
 use std::collections::BTreeMap;
 
@@ -22,31 +23,38 @@ pub(super) struct Town {
     /// How many thousand people live there, as far as anybody has counted them.
     pub people_k: Option<u32>,
     pub rank: u32,
+    /// How many times farther it reaches by what is cleared and built in it.
+    pub times: f64,
 }
 
-/// What a town has by its people and a rank alone.
+/// What a town has with nobody who feeds it.
 #[derive(Clone, Copy)]
 pub(super) struct Size {
+    /// How large it is by its people and its rank alone. Who feeds whom goes by that: whatever is built in a small town makes
+    /// it reach farther, and takes nothing from the large one beside it.
+    pub weight: f64,
     pub radius: f64,
     pub link: f64,
 }
 
 impl Size {
-    pub fn of(people_k: Option<u32>, rank: u32) -> Self {
+    pub fn of(people_k: Option<u32>, rank: u32, times: f64) -> Self {
+        let weight = base_radius_km(people_k) * rank_radius_mult(rank);
         Self {
-            radius: base_radius_km(people_k) * rank_radius_mult(rank),
-            link: base_link_km(people_k) * rank_link_mult(rank),
+            weight,
+            radius: weight * times,
+            link: base_link_km(people_k) * rank_link_mult(rank) * times,
         }
     }
 
     /// How far it reaches with so many smaller towns that feed it.
     pub fn radius_with(self, feeders: u32) -> f64 {
-        self.radius * (1.0 + (f64::from(feeders) * 0.08).min(0.50))
+        (self.radius * (1.0 + (f64::from(feeders) * 0.08).min(0.50))).min(MOST_RADIUS_KM)
     }
 
     /// The longest link it has with so many of them.
     pub fn link_with(self, feeders: u32) -> f64 {
-        self.link * (1.0 + (f64::from(feeders) * 0.10).min(0.50))
+        (self.link * (1.0 + (f64::from(feeders) * 0.10).min(0.50))).min(MOST_LINK_KM)
     }
 }
 
@@ -63,6 +71,10 @@ impl Towns {
             .prepare("SELECT village_id, rank FROM skellynet_nodes WHERE learner_id=?1")?
             .query_map([learner], |r| Ok((r.get(0)?, r.get(1)?)))?
             .collect::<rusqlite::Result<_>>()?;
+        let times: BTreeMap<String, f64> = range::towns(db, learner, config)?
+            .into_iter()
+            .map(|town| (town.village, town.standing.range(config).times()))
+            .collect();
         let rows = db
             .prepare(
                 "SELECT v.id, v.region_id, v.name, v.globe_lat, v.globe_lon, v.language_id, v.variety_id
@@ -85,6 +97,7 @@ impl Towns {
                     variety_id: r.get(6)?,
                     people_k: None,
                     rank: 1,
+                    times: 1.0,
                 })
             })?
             .collect::<rusqlite::Result<Vec<_>>>()?;
@@ -99,6 +112,7 @@ impl Towns {
                 .get(&town.village_id)
                 .map_or(1, |rank| *rank)
                 .clamp(1, 4);
+            town.times = times.get(&town.village_id).copied().unwrap_or(1.0);
             towns.add(town);
         }
         Ok(towns)
@@ -125,7 +139,8 @@ impl Towns {
     }
 
     pub fn at_rank(&self, i: usize, rank: u32) -> Size {
-        Size::of(self.list[i].people_k, rank)
+        let town = &self.list[i];
+        Size::of(town.people_k, rank, town.times)
     }
 
     /// Whether two towns are neighbors: no other one stands between them (Gabriel graph).
@@ -156,9 +171,9 @@ impl Towns {
             || !self.neighbors(i, j)
         {
             None
-        } else if a.radius > b.radius * 1.05 {
+        } else if a.weight > b.weight * 1.05 {
             Some(i)
-        } else if b.radius > a.radius * 1.05 {
+        } else if b.weight > a.weight * 1.05 {
             Some(j)
         } else {
             None

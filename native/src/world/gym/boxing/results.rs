@@ -7,9 +7,10 @@ use crate::configuration::Registry;
 use crate::configuration::gym::GymPolicy;
 use crate::drill::sessions;
 use crate::model::Result;
+use crate::world::board::games::{self, Done, Played, Word};
 use crate::world::cards;
 use crate::world::{earnings, snapshot, store};
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, OptionalExtension, params};
 
 /// Something that was said in one go in a bout, once it is over.
 struct Said {
@@ -20,7 +21,7 @@ struct Said {
     words: u32,
     seconds: Option<f64>,
     coins: u32,
-    /// Its card, where that was only made for this.
+    /// Its card, where that was only made for this. There is one for the whole bout by now.
     card: Option<String>,
 }
 
@@ -74,14 +75,14 @@ fn sum(policy: &GymPolicy, bout: &Bout, said: &[Said]) -> Sum {
     );
     let timed: Vec<(&Said, f64)> = said
         .iter()
-        .filter(|said| said.hits.is_some())
         .filter_map(|said| Some((said, said.seconds?)))
         .collect();
     let things: usize = timed.iter().map(|(said, _)| said.order.len()).sum();
     let seconds: f64 = timed.iter().map(|(_, seconds)| seconds).sum();
     let words: u32 = timed.iter().map(|(said, _)| said.words).sum();
-    let enough = policy.speed_bag.words_to_choose[0] as usize;
-    let fast = bout.station == GymStation::SpeedBag && things >= enough && seconds > 0.0;
+    // Of ten words somebody may have been silent at two.
+    let enough = things * 5 >= policy.speed_bag.words_to_choose[0] as usize * 4;
+    let fast = bout.station == GymStation::SpeedBag && enough && seconds > 0.0;
     Sum {
         score,
         words_per_minute: fast.then(|| (f64::from(words) * 60.0 / seconds).round() as u32),
@@ -90,22 +91,28 @@ fn sum(policy: &GymPolicy, bout: &Bout, said: &[Said]) -> Sum {
 }
 
 /// The best bout at this station before this one. The first one has nothing to be better than.
-fn best_before(db: &Connection, learner: &str, bout: &Bout) -> Result<Option<u32>> {
+fn best_before(
+    db: &Connection,
+    learner: &str,
+    policy: &GymPolicy,
+    bout: &Bout,
+) -> Result<Option<u32>> {
     let measure = match bout.station {
         GymStation::SpeedBag => "words_per_minute",
         GymStation::Bar | GymStation::Bag => "score",
     };
+    let whole = standing::whole_bout(policy);
     Ok(db.query_row(
         &format!(
             "SELECT MAX({measure}) FROM gym_bouts WHERE learner_id=?1 AND language_id=?2 AND station=?3 AND {measure}>0
-               AND rowid<(SELECT rowid FROM gym_bouts WHERE id=?4)"
+               AND {whole} AND rowid<(SELECT rowid FROM gym_bouts WHERE id=?4)"
         ),
         params![learner, bout.language, bout.station.key(), bout.id],
         |r| r.get(0),
     )?)
 }
 
-/// Whether it was better than any before, and what that pays.
+/// Whether it was better than any before, and what that pays. One that was broken off is not.
 fn record(
     db: &Connection,
     learner: &str,
@@ -113,7 +120,15 @@ fn record(
     bout: &Bout,
     sum: &Sum,
 ) -> Result<Option<u32>> {
-    let Some(best) = best_before(db, learner, bout)? else {
+    let whole: bool = db.query_row(
+        &format!(
+            "SELECT {} FROM gym_bouts WHERE id=?1",
+            standing::whole_bout(policy)
+        ),
+        [&bout.id],
+        |r| r.get(0),
+    )?;
+    let Some(best) = best_before(db, learner, policy, bout)?.filter(|_| whole) else {
         return Ok(None);
     };
     let (now, coins) = match bout.station {
@@ -142,12 +157,12 @@ pub(in crate::world::gym) fn settle(
         .query_map([learner], Bout::read)?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     for bout in over {
-        end(db, learner, config, &Bout::with_items(bout)?)?;
+        end(db, learner, config, &mut Bout::with_items(bout)?)?;
     }
     Ok(())
 }
 
-fn end(db: &Connection, learner: &str, config: &Registry, bout: &Bout) -> Result<()> {
+fn end(db: &Connection, learner: &str, config: &Registry, bout: &mut Bout) -> Result<()> {
     let policy = &config.behavioral_shaping().gym;
     let said = said(db, &bout.id)?;
     let sum = sum(policy, bout, &said);
@@ -157,13 +172,21 @@ fn end(db: &Connection, learner: &str, config: &Registry, bout: &Bout) -> Result
         "UPDATE gym_bouts SET score=?2,words_per_minute=?3,coins=?4,finished_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?1",
         params![bout.id, sum.score, sum.words_per_minute, coins],
     )?;
+    // Its own card says in the end what has come up in it, and nothing is kept of what never did.
+    let mut came_up: Vec<usize> = said.iter().flat_map(|said| said.order.clone()).collect();
+    came_up.sort_unstable();
+    came_up.dedup();
+    let texts = came_up
+        .into_iter()
+        .filter_map(|place| bout.items.get(place)?.text(db).ok());
+    let texts: Vec<String> = texts.collect();
+    if !texts.is_empty() {
+        bout.expects(db, texts.iter().map(String::as_str))?;
+    }
+    bout.forget_the_rest(db)?;
     // Cards that were only made for this are put away with it.
-    let own = bout.items.iter().filter(|item| item.own);
-    let own = own.map(|item| item.item.as_str());
-    cards::put_away(
-        db,
-        own.chain(said.iter().filter_map(|said| said.card.as_deref())),
-    )?;
+    let own = said.iter().filter_map(|said| said.card.as_deref());
+    cards::put_away(db, bout.own_cards().chain(own))?;
     if coins > 0 {
         earnings::record(
             db,
@@ -181,11 +204,68 @@ fn end(db: &Connection, learner: &str, config: &Registry, bout: &Bout) -> Result
             },
         )?;
     }
-    Ok(())
+    let many = said.iter().filter(|said| said.hits.is_some()).count();
+    let many = u32::try_from(many).unwrap_or(u32::MAX);
+    let words = boxed_with(db, policy, bout, &said)?;
+    let played = Played {
+        village: bout.village.as_deref(),
+        done: match bout.station {
+            GymStation::SpeedBag => Done::Hurried {
+                words: u32::try_from(words.len()).unwrap_or(u32::MAX),
+            },
+            GymStation::Bar | GymStation::Bag => Done::Boxed { combinations: many },
+        },
+        worth: sum.score,
+        words,
+    };
+    games::tell(db, learner, &played)
 }
 
-/// How each of the items did, wherever it came up.
+/// Everything that came up in a bout and was said, what went worst first.
+fn boxed_with(
+    db: &Connection,
+    policy: &GymPolicy,
+    bout: &Bout,
+    said: &[Said],
+) -> Result<Vec<Word>> {
+    let right = match bout.station {
+        GymStation::SpeedBag => policy.speed_bag.right_from_percent,
+        GymStation::Bar | GymStation::Bag => policy.bag.from_percent,
+    };
+    let landed = |place: usize| {
+        let mut said = said.iter().filter(|said| said.hits.is_some());
+        said.any(|said| said.order.contains(&place))
+    };
+    let mut items: Vec<GymItemResult> = items(bout, said)
+        .into_iter()
+        .enumerate()
+        .filter(|(place, _)| landed(*place))
+        .map(|(_, item)| item)
+        .collect();
+    items.sort_by_key(|item| item.score);
+    // Whoever it was that has said something in a talk is known by the card that it is on.
+    let mut card = db.prepare(
+        "SELECT i.text,(SELECT n.id FROM conversations c JOIN village_npcs n ON n.contact_id=c.contact_id
+                WHERE c.id=json_extract(i.source,'$.sourceRef.conversationId'))
+         FROM drill_items i WHERE i.id=?1",
+    )?;
+    let words = items.into_iter().map(|item| {
+        let card = card
+            .query_row([&item.item_id], |r| Ok((r.get(0)?, r.get(1)?)))
+            .optional()?;
+        let (text, npc) = card.unwrap_or_default();
+        Ok(Word {
+            text,
+            npc,
+            hard: item.score < right,
+        })
+    });
+    words.collect()
+}
+
+/// How each of the items did, wherever it came up. At the speed bag all of them do, once each.
 fn items(bout: &Bout, said: &[Said]) -> Vec<GymItemResult> {
+    let least = u32::from(bout.station == GymStation::SpeedBag && bout.combos.is_some());
     let all = bout.items.iter().enumerate();
     all.map(|(place, item)| {
         let (mut thrown, mut score) = (0, 0);
@@ -201,6 +281,7 @@ fn items(bout: &Bout, said: &[Said]) -> Vec<GymItemResult> {
                 score += hits.and_then(|hits| hits.get(at)).copied().unwrap_or(0);
             }
         }
+        let thrown = thrown.max(least);
         GymItemResult {
             item_id: item.item.clone(),
             thrown,

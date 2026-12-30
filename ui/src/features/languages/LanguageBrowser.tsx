@@ -5,6 +5,7 @@ import { InspectText } from '../../components/reading/InspectText'
 import { useEffect, useId, useState } from 'react'
 import { DetailDialog } from '../../components/dialogs/DetailDialog'
 import { useI18n } from '../../components/localization/i18n'
+import { OwnName } from '../../components/localization/OwnName'
 import { languageLabel } from '../../domain/language/language-label'
 import { translatedName } from '../../domain/localization'
 import { inspectLanguage } from '../../platform/ipc/content'
@@ -83,7 +84,7 @@ export function LanguageBrowser({ onClose, initialLanguage }: { onClose: () => v
             <button type="button" className="language-browser-item" aria-current={language === item.code ? 'true' : undefined}
               aria-label={languageLabel(item, tr.locale)} disabled={saving || savingLanguage} onClick={() => { setLanguage(item.code); setVariety(item.code === settings?.target_language ? settings.target_variety : settings?.target_varieties[item.code] ?? item.defaultVariety); setActionError(null); setNotice(null) }}>
               <LanguageBadge languageTag={item.languageTag} endonym={item.endonym} />
-              <span className="language-browser-names"><strong lang={item.languageTag} dir="auto">{item.endonym}</strong><small>{translatedName(tr.locale, item.name)}</small></span>
+              <span className="language-browser-names"><strong><OwnName lang={item.languageTag} dir="auto">{item.endonym}</OwnName></strong><small>{translatedName(tr.locale, item.name)}</small></span>
             </button>
           </div>)}
           </div>
@@ -96,7 +97,7 @@ export function LanguageBrowser({ onClose, initialLanguage }: { onClose: () => v
           <div className="language-browser-overview">
           <header className="language-browser-hero one-row">
             <LanguageBadge languageTag={selected.languageTag} endonym={selected.endonym} large />
-            <h3><span dir="auto" lang={selected.languageTag}>{selected.endonym}</span><InspectText text={selected.endonym} language={selected.code} variety={variety} />{selected.endonym !== translatedName(tr.locale, selected.name) && <small>{translatedName(tr.locale, selected.name)}</small>}</h3>
+            <h3><OwnName lang={selected.languageTag} dir="auto">{selected.endonym}</OwnName><InspectText text={selected.endonym} language={selected.code} variety={variety} />{selected.endonym !== translatedName(tr.locale, selected.name) && <small>{translatedName(tr.locale, selected.name)}</small>}</h3>
           </header>
           <label>{tr('Variety')}<select className="field" value={variety} disabled={saving || savingLanguage} onChange={event => { setVariety(event.target.value); setActionError(null); setNotice(null) }}>
             {selected.varieties.map(item => <option key={item.id} value={item.id}>{translatedName(tr.locale, item.label)}</option>)}

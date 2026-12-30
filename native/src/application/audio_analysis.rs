@@ -27,7 +27,7 @@ impl Application {
                         "The audio workspace changed.",
                     ));
                 }
-                if !owner.available(&store.connection)? {
+                if !owner.readable(&store.connection)? {
                     return Err(AppError::new(
                         ErrorCode::NotFound,
                         "The audio owner no longer exists.",

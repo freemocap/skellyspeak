@@ -4,6 +4,7 @@ import type { LocalPhrases } from '../../../domain/world/phrasebook'
 import type { VillageNpcView, WorldCatalog } from '../../../generated/contracts'
 import type { LanguageInfo } from '../../../platform/ipc/tauri'
 import { Coins } from '../Counters'
+import { PhraseLine } from '../PhraseLine'
 import { calledIn } from '../residents'
 import { ItemPicture } from './Goods'
 
@@ -11,11 +12,12 @@ import { ItemPicture } from './Goods'
  * for something is a real conversation in the village's language, in which it is bought by saying so,
  * and costs less; pointing at it always works. Things go by the name people here have for them, with
  * what that means underneath. */
-export function Shelves({ catalog, tier, keeper, language, goods, coins, busy, onAsk, onPoint }: {
+export function Shelves({ catalog, tier, keeper, language, varietyId, goods, coins, busy, onAsk, onPoint }: {
   catalog: WorldCatalog
   tier: number
   keeper: VillageNpcView
   language: LanguageInfo
+  varietyId: string
   goods: LocalPhrases['goods']
   coins: number
   busy: boolean
@@ -35,8 +37,7 @@ export function Shelves({ catalog, tier, keeper, language, goods, coins, busy, o
         return <li key={item.id}>
           <ItemPicture item={item} />
           <div className="shelf-name">
-            {local && <strong lang={language.languageTag} dir={language.direction}>{local.text}</strong>}
-            {local ? <span className="world-note">{local.romanized && `${local.romanized} · `}{label}</span> : <strong>{label}</strong>}
+            {local ? <PhraseLine line={local} meaning={label} language={language} varietyId={varietyId} /> : <strong>{label}</strong>}
           </div>
           <div className="shelf-ways">
             {/* This opens the conversation, so it never needs the coins first. */}

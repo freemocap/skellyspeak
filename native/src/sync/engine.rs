@@ -582,7 +582,8 @@ fn has_local_content(store: &Store) -> Result<bool> {
              OR EXISTS(SELECT 1 FROM villages WHERE town_xp > 0 OR town_level > 1)
              OR EXISTS(SELECT 1 FROM drill_attempts)
              OR EXISTS(SELECT 1 FROM gym_rounds)
-             OR EXISTS(SELECT 1 FROM cafe_shifts)",
+             OR EXISTS(SELECT 1 FROM cafe_shifts)
+             OR EXISTS(SELECT 1 FROM garden_rounds)",
         [],
         |r| r.get::<_, bool>(0),
     )?;

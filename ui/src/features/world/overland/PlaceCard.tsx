@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
+import { OwnName } from '../../../components/localization/OwnName'
 import { translatedName, UI_LOCALE_METADATA } from '../../../domain/localization'
 import { kmTo, type At } from '../../../domain/world/land'
 import { everybodyAt } from '../../../domain/world/spoken-there'
@@ -9,10 +10,11 @@ import type { NearMiss, NetNode } from '../board/net'
 import { Pips, RankOffer } from '../board/Offer'
 import { useMapPane } from '../map-pane'
 import { Glyph } from '../PixelArt'
+import { RangeFold } from '../RangeFold'
 import { wayTo, whereIs, type OverlandSpot, type SpotVisibility } from './state'
+import { ToldLine } from './ToldLine'
 import type { Called } from './tongue-names'
 
-const quote = (text: string) => `“${text}”`
 const cap = (text: string) => text ? text[0].toUpperCase() + text.slice(1) : text
 /** The language that is used to describe the places and the people in them. */
 const WRITTEN_IN = 'en'
@@ -67,7 +69,7 @@ export default function PlaceCard({ spot, visibility, talked, lit, called, hub, 
     return () => cancelAnimationFrame(frame)
   }, [spot, onLayout, card])
 
-  const { place, camp, told } = spot
+  const { place, camp, told, range } = spot
   const lines: string[] = []
   // To somebody who does not read that language a description is a riddle, and they do well without it.
   const readable = UI_LOCALE_METADATA[tr.locale].tag === WRITTEN_IN, who = isName(place.who) ? place.who : ''
@@ -95,8 +97,9 @@ export default function PlaceCard({ spot, visibility, talked, lit, called, hub, 
           : <span className="overland-city-stat">{tr('Range {km} km', { km: estimatedBaseLinkKm(peopleK) })}</span>}
         {hub && onOpenNetwork && <button type="button" className="world-button" onClick={() => onOpenNetwork(hub.villageId)}><Glyph name="strand" scale={1} /><span>{tr('SkellyNet')}</span></button>}
       </div>}
+      {range && <RangeFold range={range}>{hub?.reachKm !== undefined && tr('Land {land} km, links {links} km', { land: hub.reachKm, links: hub.maxLinkKm })}</RangeFold>}
       {lines.length > 0 && <div className="overland-about">{lines.map(line => <p key={line}>{line}</p>)}</div>}
-      {told && <figure className="overland-said"><blockquote dir="auto">{quote(told.said)}</blockquote>
+      {told && <figure className="overland-said"><blockquote><ToldLine told={told} /></blockquote>
         <figcaption>{told.where ? tr('{by} in {where}, {km} km {way}', { by: told.by, where: told.where, km, way: tr(wayTo(place, told) || 'nearby') }) : tr('{by}, {km} km {way}', { by: told.by, km, way: tr(wayTo(place, told) || 'nearby') })}
           {' '}<button type="button" className="md-term" onClick={() => onWhoTold(told)}>{tr('Show who mentioned it')}</button></figcaption></figure>}
       {hub && onUpgradeHub && <div className="overland-hub" role="group" aria-label={tr('SkellyNet')}>
@@ -110,7 +113,7 @@ export default function PlaceCard({ spot, visibility, talked, lit, called, hub, 
       {everybodyAt(whereIs(place).lat) ? <span className="overland-chip"><i aria-hidden="true" />{tr('Every language')}</span> : heardAt(whereIs(place).lat, whereIs(place).lon).map(tongue => {
         const { name, own, supported } = called(tongue.code, tongue.own)
         return <button key={tongue.code} type="button" className="overland-chip" aria-pressed={lit.has(tongue.code)} style={{ '--tongue': lit.get(tongue.code) } as React.CSSProperties} data-supported={supported || undefined}
-          title={tr('Light up everywhere people speak {language}', { language: name })} onClick={() => onLanguage(tongue)}><i aria-hidden="true" />{name}{own !== name && <small lang={tongue.code} dir="auto">{own}</small>}</button>
+          title={tr('Light up everywhere people speak {language}', { language: name })} onClick={() => onLanguage(tongue)}><i aria-hidden="true" />{name}{own !== name && <small><OwnName lang={tongue.code} dir="auto">{own}</OwnName></small>}</button>
       })}
       </span>
     </div>

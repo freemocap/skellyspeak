@@ -2,6 +2,7 @@ import { ErrorNotice } from '../../../components/feedback/ErrorNotice'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { translatedName } from '../../../domain/localization'
 import { useI18n } from '../../../components/localization/i18n'
+import { OwnName } from '../../../components/localization/OwnName'
 import { languages } from '../../../platform/ipc/tauri'
 import { languageLabel } from '../../../domain/language/language-label'
 import { useNavigationStore } from '../../../state/navigation/navigation'
@@ -102,7 +103,7 @@ export function LearningPicker() {
         <span className="learning-picker-identity">
           {/* The language's own name, then its name in the interface language; the
               second gives way first where the bar is short of room. */}
-          <span><span className="learning-picker-endonym" lang={selected.languageTag}>{selected.endonym}</span>{translatedName(tr.locale, selected.name) !== selected.endonym
+          <span><OwnName className="learning-picker-endonym" lang={selected.languageTag}>{selected.endonym}</OwnName>{translatedName(tr.locale, selected.name) !== selected.endonym
             && <span className="learning-picker-name"> ({translatedName(tr.locale, selected.name)})</span>}</span>
           <small>{selectedVariety && translatedName(tr.locale, selectedVariety.label)}</small>
         </span>
@@ -125,7 +126,7 @@ export function LearningPicker() {
                 }
               }}>
               <span className="language-dropdown-check" aria-hidden="true">{settings.target_language === item.code ? '✓' : ''}</span>
-              <span className="language-dropdown-label" lang={item.languageTag}>{languageLabel(item, tr.locale)}</span><span aria-hidden="true">▸</span>
+              <OwnName className="language-dropdown-label" lang={item.languageTag}>{languageLabel(item, tr.locale)}</OwnName><span aria-hidden="true">▸</span>
             </button>
             <button type="button" className="language-dropdown-info" disabled={disabled}
               aria-label={tr('Information') + ': ' + languageLabel(item, tr.locale)}

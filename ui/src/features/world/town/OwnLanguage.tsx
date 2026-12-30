@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { SourceLink } from '../../../components/controls/SourceLink'
 import { useI18n } from '../../../components/localization/i18n'
+import { OwnName } from '../../../components/localization/OwnName'
 import { amongThemselves } from '../../../domain/world/spoken-there'
 import type { VillageView } from '../../../generated/contracts'
 import { Glyph } from '../PixelArt'
@@ -14,7 +15,7 @@ export function OwnLanguage({ village, language, open }: { village: VillageView;
   const [, setClosed] = useState(0)
   const own = amongThemselves(village.globeLat, village.globeLon, village.languageId, open)
   if (!own || read.has(village.id)) return null
-  const theirs = own.tongues.slice(0, 2).map((tongue, nth) => <span key={tongue.code}>{nth > 0 && ' · '}<bdi>{tongue.own}</bdi></span>)
+  const theirs = own.tongues.slice(0, 2).map((tongue, nth) => <span key={tongue.code}>{nth > 0 && ' · '}<OwnName lang={tongue.code} dir="auto">{tongue.own}</OwnName></span>)
   return <aside className="own-language world-frame" aria-label={tr('The language of this place')}>
     <p><strong>{tr('People here speak:')} {theirs}</strong></p>
     <p>{own.supported ? tr('They still speak {language}: you met before their language was added.', { language }) : tr('Not supported yet: they speak {language}.', { language })}</p>

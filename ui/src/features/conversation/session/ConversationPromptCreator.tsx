@@ -55,6 +55,7 @@ export function ConversationPromptCreator({ conversationId, initial, topics, sav
       <StartOptions conversationId={conversationId} value={draft} disabled={saving} skillFocus onChange={change} />
       <label><input type="checkbox" checked={draft.direction.usePersonaDetails} disabled={saving} onChange={event => change({ ...draft, direction: { ...draft.direction, usePersonaDetails: event.target.checked } })} /> {tr('Use partner details')}</label>
       <details><summary>{tr('Partner background')}</summary><pre>{JSON.stringify(persona, null, 2)}</pre></details>
+      {/* These are the learner's own words, in whichever language they wrote them. */}
       <details><summary>{tr('Saved topics')}</summary>{savedTopics.filter(topic => !deletions.includes(topic.id)).map(topic => <div className="prompt-actions" key={topic.id}><button className="btn" disabled={saving} onClick={() => useTopic(topic.text)}>{topic.text}</button><button className="btn" disabled={saving} onClick={() => setDeletions(value => [...value, topic.id])}>{tr('Delete')}</button></div>)}
         {additions.map(text => <div className="prompt-actions" key={text}><button className="btn" disabled={saving} onClick={() => useTopic(text)}>{text} · {tr('Pending save')}</button><button className="btn" disabled={saving} onClick={() => setAdditions(items => items.filter(item => item !== text))}>{tr('Delete')}</button></div>)}
       </details>

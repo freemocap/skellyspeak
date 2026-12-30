@@ -14,17 +14,26 @@ fn town(workspace: &Store) -> VillageView {
 }
 
 /// The same with one on its lot.
-fn with_cafe(workspace: &Store) -> VillageView {
+pub(super) fn with_cafe(workspace: &Store) -> VillageView {
     let village = town(workspace);
     save_up(workspace, 70);
     raise_a(workspace, &village, "cafe").unwrap();
     village
 }
 
-fn begin(
+pub(super) fn begin(
     workspace: &Store,
     village: &VillageView,
     rush: bool,
+) -> crate::model::Result<CafeShiftView> {
+    begin_at(workspace, village, rush, None)
+}
+
+fn begin_at(
+    workspace: &Store,
+    village: &VillageView,
+    rush: bool,
+    step: Option<u8>,
 ) -> crate::model::Result<CafeShiftView> {
     cafe::start(
         &workspace.connection,
@@ -32,13 +41,14 @@ fn begin(
         &StartCafeShiftInput {
             village_id: village.id.clone(),
             rush,
+            step,
             explanation: "english".into(),
             explanation_variety: None,
         },
     )
 }
 
-fn serve(
+pub(super) fn serve(
     workspace: &Store,
     shift: &CafeShiftView,
     nth: u32,
@@ -57,7 +67,7 @@ fn serve(
     )
 }
 
-fn finish(workspace: &Store, shift: &CafeShiftView) -> CafeResultView {
+pub(super) fn finish(workspace: &Store, shift: &CafeShiftView) -> CafeResultView {
     cafe::finish(
         &workspace.connection,
         &workspace.session_id,
@@ -77,7 +87,7 @@ fn serve_all(workspace: &Store, shift: &CafeShiftView, read: bool) -> u32 {
     coins.sum()
 }
 
-fn other_than(wants: &[CafeItem]) -> Vec<CafeItem> {
+pub(super) fn other_than(wants: &[CafeItem]) -> Vec<CafeItem> {
     let mut tray = wants.to_vec();
     tray[0].count += 1;
     tray
@@ -258,6 +268,44 @@ fn the_rush_comes_after_a_first_shift_and_pays_for_more_guests_than_ever() {
     assert_eq!((best.record, best.cafe.best_rush), (true, Some(7)));
     // It says nothing about how long the orders should be.
     assert_eq!(best.cafe.step, 2);
+}
+
+#[test]
+fn orders_are_as_long_as_somebody_wants_them_and_go_on_from_there() {
+    let (_dir, workspace) = world();
+    let village = with_cafe(&workspace);
+    let read = || cafe::read(&workspace.connection, &workspace.config, &village.id).unwrap();
+    assert_eq!((read().step, read().steps), (1, 7));
+    for step in [0, 8] {
+        let refused = begin_at(&workspace, &village, false, Some(step)).unwrap_err();
+        assert_eq!(
+            refused.message,
+            "Orders do not get that long, or that short."
+        );
+    }
+    // Whoever only has a look at it stays where they are.
+    let shift = begin_at(&workspace, &village, false, Some(6)).unwrap();
+    assert_eq!(shift.menu.len(), 8);
+    assert_eq!(finish(&workspace, &shift).cafe.step, 1);
+    // From the one that was played it goes on by itself.
+    let shift = begin_at(&workspace, &village, false, Some(5)).unwrap();
+    serve_all(&workspace, &shift, false);
+    assert_eq!(finish(&workspace, &shift).cafe.step, 6);
+    let shift = begin(&workspace, &village, false).unwrap();
+    assert_eq!(shift.menu.len(), 8);
+    serve(&workspace, &shift, 0, &shift.guests[0].wants, false).unwrap();
+    assert_eq!(finish(&workspace, &shift).cafe.step, 6);
+    // The same is so of a rush, to which so many come that somebody wants as many different things as there can be. It is a step
+    // easier only if nobody has chosen one.
+    let rush = |step: Option<u8>| {
+        let rush = begin_at(&workspace, &village, true, step).unwrap();
+        let most = rush.guests.iter().map(|guest| guest.wants.len()).max();
+        serve(&workspace, &rush, 0, &rush.guests[0].wants, false).unwrap();
+        (most, finish(&workspace, &rush).cafe.step)
+    };
+    assert_eq!(rush(None), (Some(2), 6));
+    assert_eq!(rush(Some(6)), (Some(3), 6));
+    assert_eq!(rush(Some(3)), (Some(2), 3));
 }
 
 #[test]

@@ -1,5 +1,5 @@
 //! What the learner puts into a gym besides the bar, for coins.
-use super::super::{earnings, economy, snapshot, store};
+use super::super::{board::games, earnings, economy, overland, snapshot, store};
 use super::standing;
 use super::{AddGymEquipmentInput, GymAddedView, GymStation, refuse};
 use crate::configuration::Registry;
@@ -12,6 +12,15 @@ fn price(policy: &GymPolicy, station: GymStation) -> Option<u32> {
         GymStation::Bar => None,
         GymStation::Bag => Some(policy.equipment.bag),
         GymStation::SpeedBag => Some(policy.equipment.speed_bag),
+    }
+}
+
+/// What it is called by whoever tells of it.
+fn named(station: GymStation) -> &'static str {
+    match station {
+        GymStation::Bar => "barbell",
+        GymStation::Bag => "punching bag",
+        GymStation::SpeedBag => "speed bag",
     }
 }
 
@@ -49,6 +58,9 @@ pub(super) fn add(
         "INSERT INTO gym_equipment(village_id,station,price) VALUES(?1,?2,?3)",
         params![input.village_id, input.station.key(), price],
     )?;
+    // The town reaches farther now, and what lies there comes into sight.
+    overland::settle(db, &learner, config)?;
+    games::added(db, &learner, &input.village_id, named(input.station))?;
     Ok(GymAddedView {
         gym: standing::view(db, config, &learner, village, &town.language)?,
         snapshot: snapshot::read_world_snapshot(db, session, config)?,

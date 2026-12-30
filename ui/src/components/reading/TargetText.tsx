@@ -7,6 +7,7 @@ import { anchoredTokenGlosses } from '../../domain/reading/gloss-display'
 import { languageFor } from '../../platform/ipc/tauri'
 import { ReadingPreferencesProvider } from './ReadingPreferences'
 import { keepSame } from '../../domain/conversation/keep-same'
+import type { TextPart } from '../../domain/reading/text-part'
 import type { SavedGlossSegment } from '../../domain/reading/saved-gloss-index'
 import { createContext, useEffect, useRef, type ReactNode } from 'react'
 import type { GuidedToken, Settings } from '../../types'
@@ -32,14 +33,25 @@ export function ReadingProvider({ settings, children }: { settings: Settings | n
   </ReadingContext></ReadingScopeContext></ReadingPreferencesProvider>
 }
 
-export function TargetText({ text, interactive = true }: { text: string; interactive?: boolean }) {
+/** Text in the language that somebody learns, as it is drawn everywhere: each of its words opens. */
+export function TargetText({ text, part, interactive = true, onKey = false, more }: {
+  text: string
+  /** Only this part of it is drawn. Its words open as the words of all of it. */
+  part?: TextPart
+  interactive?: boolean
+  /** It stands on a key, and a press is for that. A pointer that rests on a word gets its card all the same. */
+  onKey?: boolean
+  /** What else there is in the open card of a word. It gets what closes that. */
+  more?: (close: () => void) => ReactNode
+}) {
   const saved = useSavedReading()
   const scope = useReadingScope()
   // Something new is known somewhere. It is drawn again only if that says anything about this text.
   const before = useRef<SavedGlossSegment[]>([])
   const segments = keepSame(before.current, scope ? saved(text, scope) : [])
   before.current = segments
-  return segments.length ? <SavedGlossText text={text} segments={segments} interactive={interactive} /> : <UnannotatedText text={text} interactive={interactive} />
+  if (segments.length) return <SavedGlossText text={text} part={part} segments={segments} interactive={interactive} onKey={onKey} more={more} />
+  return <UnannotatedText text={part ? text.slice(part.start, part.end) : text} source={part && { text, start: part.start }} interactive={interactive} onKey={onKey} more={more} />
 }
 
 export function AnnotatedText({ text, tokens, interactive = true }: { text: string; tokens: GuidedToken[]; interactive?: boolean }) {

@@ -11,8 +11,9 @@ import { ResidentRow } from './ResidentRow'
 import { Room } from '../Room'
 import { ScenePanel } from '../ScenePanel'
 import { pitchOf } from '../sound/voices'
-import { SpokenLine } from '../SpokenLine'
+import { Says } from './Says'
 import { Shelves } from './Shelves'
+import { more } from '../town-range'
 import type { Target } from './engine'
 import type { Covered } from '../covered'
 
@@ -58,14 +59,18 @@ export function PlacePanel({ building, inside, village, catalog, language, phras
   const [speaking, setSpeaking] = useState(true)
   const spoken = useCallback(() => setSpeaking(false), [])
   const elsewhere = archetype.role === 'plaza' ? village.buildings.filter(entry => entry.slotId !== building.slotId) : []
-  const lots = [{ archetypeId: 'gym', cost: gymPrice(catalog.behavioralShaping), note: tr('Say lines again, for coins') }, ...LOT_OPTIONS.map(option => ({ ...option, note: null }))]
+  const notes: Partial<Record<string, string>> = { gym: tr('Say lines again, for coins'), cafe: tr('Bring guests what they order'), garden: tr('Words grow here, beetles come') }
+  const lots = [{ archetypeId: 'gym', cost: gymPrice(catalog.behavioralShaping) }, ...LOT_OPTIONS].map(option => ({ ...option, note: notes[option.archetypeId] ?? null }))
+  const farther = (archetypeId: string) => {
+    const place = catalog.behavioralShaping.town_range.places.find(({ role }) => role === archetypeOf(catalog, archetypeId).role)
+    return place ? tr('Range {share}', { share: more(tr, place.percent) }) : null
+  }
   const availableLots = archetype.role === 'lot'
     ? lots.filter(opt => !village.buildings.some(entry => entry.archetypeId === opt.archetypeId))
     : []
   return <ScenePanel label={title} onClose={onClose} onCover={onCover} heading={<h2 className="world-heading">{title}</h2>} picture={host &&
     <Room catalog={catalog} village={village} npc={host} now={now} speaking={speaking}>
-      <SpokenLine text={language.greeting.text} language={language.languageTag} direction={language.direction} voice={pitchOf(catalog, village, host)} onSpoken={spoken} />
-      {language.greeting.romanized && <small>{language.greeting.romanized}</small>}
+      <Says line={language.greeting} language={language} varietyId={village.varietyId} voice={pitchOf(catalog, village, host)} onSpoken={spoken} />
     </Room>}>
     {here.map(npc => <ResidentRow key={npc.id} npc={npc} inside={inside} village={village} catalog={catalog} language={language} busy={busy} onTalk={() => onTalk(npc.id)} />)}
     {archetype.role === 'plaza' && building.tier > 0 && onBoard && (
@@ -73,7 +78,7 @@ export function PlacePanel({ building, inside, village, catalog, language, phras
         <button type="button" className="world-button primary" onClick={onBoard}>{tr('SkellyNet Message Board')}</button>
       </section>
     )}
-    {keeper && <Shelves catalog={catalog} tier={building.tier} keeper={keeper} language={language} goods={phrases?.goods ?? {}} coins={coins} busy={busy} onAsk={onAsk} onPoint={onPoint} />}
+    {keeper && <Shelves catalog={catalog} tier={building.tier} keeper={keeper} language={language} varietyId={village.varietyId} goods={phrases?.goods ?? {}} coins={coins} busy={busy} onAsk={onAsk} onPoint={onPoint} />}
     {archetype.role === 'lot' ? (
       <section className="scene-panel-part" aria-label={tr('Build on this lot')}>
         <h3 className="part-title">{tr('Build on this lot')}</h3>
@@ -92,7 +97,7 @@ export function PlacePanel({ building, inside, village, catalog, language, phras
                     disabled={busy || !canAfford || !onBuildLot}
                     onClick={() => onBuildLot?.(opt.archetypeId)}
                   >
-                    <span>{targetName}{opt.note && <small>{opt.note}</small>}</span>
+                    <span>{targetName}<small>{[opt.note, farther(opt.archetypeId)].filter(Boolean).join(' · ')}</small></span>
                     <Coins amount={opt.cost} />
                   </button>
                 </li>

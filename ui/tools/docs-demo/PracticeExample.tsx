@@ -29,7 +29,7 @@ export function PracticeExample() {
   return <>
     <h1>Repeat a practice card</h1><p className="docs-demo-explanation" role="status">{notice}</p>
     <div className="docs-demo-practice-grid">
-      <PhraseRail items={cards} selectedId={selected} busy={false} locked={recording} onSelect={setSelected}
+      <PhraseRail items={cards} directionOf={() => 'ltr'} selectedId={selected} busy={false} locked={recording} onSelect={setSelected}
         onDelete={async item => { const remaining = cards.filter(value => value.id !== item.id); setCards(remaining); if (selected === item.id) setSelected(remaining[0]?.id ?? ''); setAttempts(previous => previous.filter(value => value.card !== item.id)) }}
         onAddPhrases={() => { setCards(initialCards); setSelected(initialCards[0].id); setAttempts([]) }}>
         <button className="btn" type="button" disabled={recording} onClick={() => { setCards(initialCards); setSelected(initialCards[0].id); setAttempts([]) }}>Restore sample cards</button>

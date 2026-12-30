@@ -1,6 +1,6 @@
-import { ToolbarIcon, type ToolbarIconName } from '../../../components/controls/ToolbarIcon'
-import { useI18n } from '../../../components/localization/i18n'
-import type { Shown } from '../../../state/settings/line-help'
+import type { Shown } from '../../domain/conversation/answer-ways'
+import { ToolbarIcon, type ToolbarIconName } from '../controls/ToolbarIcon'
+import { useI18n } from '../localization/i18n'
 
 /** The help with everything that somebody can say, to be turned on and off. It has one place for all the ways to
  * answer, and is always there. */

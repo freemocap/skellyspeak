@@ -46,9 +46,9 @@
 .town:has(.room-bar) .town-notice { inset-block-start: calc(var(--control-height) + var(--control-height-sm) + 4 * var(--space-9)); }
 /* What was just walked up to comes first. */
 .town:has(.thing-card) .town-goal { visibility: hidden; }
-.thing-card { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-7); padding: var(--space-5) var(--space-8); font-size: var(--type-ui); }
-.thing-card > strong { font-size: var(--type-title); line-height: var(--leading-tight); }
-.thing-card > span:last-child { color: var(--world-ink-soft); }
+.thing-card { max-width: 100%; padding: var(--space-5) var(--space-8) var(--space-5) var(--space-6); }
+.thing-card .answer-text { font-size: calc(var(--type-title) * var(--reading-scale) * var(--script-scale)); line-height: var(--leading-tight); }
+.thing-card small { color: var(--world-ink-soft); font-size: var(--type-ui); }
 
 /* Names and words stay where they can be read: near the edge of the view, or of a window over
    it, they shift sideways, and only a bubble's tail stays with whoever is speaking. */
@@ -56,10 +56,15 @@
   bottom: calc(33 * var(--world-unit)); padding: var(--space-3) var(--space-7); background: var(--world-paper-lit); font-size: var(--type-body);
   transform: translateX(var(--label-lean)); transform-origin: calc(-1 * var(--label-lean)) 100%; animation: speech-pop var(--dur-slow) var(--ease-out) backwards;
 }
-/* What people say begins with a capital, in scripts that have them. */
-.speech > [lang] { display: inline-block; }
-:is(.speech > [lang], .spoken-line)::first-letter { text-transform: uppercase; }
-.speech > small { display: block; color: var(--world-ink-soft); font-size: var(--type-ui); font-weight: var(--weight-medium); text-align: center; }
+/* What people say are lines like any others. A press on a word opens it, and beside the words the ground is where it always is. */
+.speech :is(.reading-word, .hear-line) { pointer-events: auto; }
+:is(.speech, .spoken-line) .answer-text { display: inline-block; font-size: inherit; line-height: inherit; }
+.speech .line-words { display: grid; justify-items: center; gap: 0; }
+.speech .line-words > small { color: var(--world-ink-soft); font-size: var(--type-ui); text-align: center; }
+/* It begins with a capital, in scripts that have them. */
+:is(.speech .answer-text, .spoken-line, .spoken-line .answer-text)::first-letter { text-transform: uppercase; }
+/* The name on a key is as large as the key has it. */
+.name-tag :is(.target-text, .w) { font-size: inherit; line-height: inherit; }
 .speech::after { content: ''; position: absolute; left: calc(-1 * var(--label-lean) - 3px); top: 100%; width: 6px; height: 4px; background: var(--world-paper-lit); box-shadow: calc(-1 * var(--world-pixel-fine)) var(--world-pixel-fine) var(--world-edge), var(--world-pixel-fine) var(--world-pixel-fine) var(--world-edge), 0 calc(2 * var(--world-pixel-fine)) var(--world-edge); clip-path: inset(0 -4px -8px); }
 
 /* From somebody in the brambles whom the learner has not talked with yet, only a jumble of letters comes, and
@@ -84,7 +89,9 @@
 /* A conversation as it is seen from the village: the last line stands over whoever said it,
    and while an answer is on its way, dots do. */
 .speech.long { max-width: min(250px, var(--label-room)); }
-.speech.long > [dir] { display: -webkit-box; overflow: hidden; font-weight: var(--weight-medium); line-height: var(--leading-snug); text-align: center; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.speech.long .answer-text { display: -webkit-box; overflow: hidden; font-weight: var(--weight-medium); line-height: var(--leading-snug); text-align: center; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+/* A press on the ground ends a talk, and one on what was said in it does not. */
+.town[data-talking] .speech { pointer-events: auto; }
 .pondering { display: flex; gap: var(--space-3); padding: var(--space-3) var(--space-1); }
 .pondering > i { width: calc(3 * var(--world-pixel-fine)); height: calc(3 * var(--world-pixel-fine)); background: var(--world-ink); animation: ponder var(--dur-loop) steps(6) infinite; }
 .pondering > :nth-child(2) { animation-delay: calc(var(--dur-loop) / 6); }
@@ -159,6 +166,11 @@
 /* Their own words read in their own direction, from the side the rest of the card starts on. */
 .spoken-line { place-self: start; margin: 0; font-size: var(--type-reading); font-weight: var(--weight-medium); line-height: var(--leading-snug); overflow-wrap: anywhere; }
 .spoken-line .unspoken { visibility: hidden; }
+/* While somebody still speaks there is room for the key that says it again, so that nothing moves when that comes. What it means
+   begins under the words. */
+.room-said > .spoken-line > [aria-hidden] { display: inline-block; }
+.room-said > small, .room-said > .spoken-line > [aria-hidden] { margin-inline-start: calc(1.75rem + var(--space-2)); }
+@media (pointer: coarse) { .room-said > small, .room-said > .spoken-line > [aria-hidden] { margin-inline-start: calc(2rem + var(--space-2)); } }
 /* Talking is what they are there for, and everything else stands beside it. */
 .dialogue-choices { display: flex; gap: var(--space-6); margin-top: auto; padding-bottom: var(--space-1); }
 .dialogue-choices > .world-button { flex: 1 1 auto; min-width: 0; padding-inline: var(--space-5); }
@@ -181,6 +193,9 @@
 .shelves > li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-3) var(--space-8); }
 .shelves .item-picture { grid-row: span 2; align-self: start; }
 .shelf-name { display: grid; justify-items: start; min-width: 0; }
+.shelf-name .line-words { display: grid; justify-items: start; gap: 0; }
+.shelf-name .answer-text { font-size: calc(var(--type-body) * 1.1 * var(--reading-scale) * var(--script-scale)); font-weight: var(--weight-semibold); }
+.shelf-name small { color: var(--world-ink-soft); font-size: var(--type-ui); }
 /* Side by side and equally wide, or one above the other where a language needs the room. */
 .shelf-ways { display: flex; flex-wrap: wrap; gap: var(--space-7); }
 .shelf-ways .world-button { flex: 1 1 0; min-width: max-content; min-height: var(--control-height-sm); padding-inline: var(--space-5); }

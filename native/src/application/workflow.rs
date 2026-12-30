@@ -26,6 +26,13 @@ fn identifier(value: &str) -> std::io::Result<String> {
     ))
 }
 
+/// What a copy of the app is called that runs apart from the learner's own.
+#[cfg(feature = "workflow-capture")]
+pub(crate) fn isolated_identifier() -> Option<String> {
+    let isolation = std::env::var("SKELLYSPEAK_WORKFLOW_ISOLATION").ok()?;
+    identifier(&isolation).ok()
+}
+
 #[cfg(feature = "workflow-capture")]
 pub(super) fn configure<R: tauri::Runtime>(
     mut context: tauri::Context<R>,

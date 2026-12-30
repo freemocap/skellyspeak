@@ -1,8 +1,8 @@
 import { useMemo, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react'
 import { useUiDirection } from '../../../../components/localization/useUiDirection'
 import { SavedGlossText } from '../../../../components/reading/SavedGlossText'
+import type { Shown } from '../../../../domain/conversation/answer-ways'
 import type { WordForm, WordKind } from '../../../../generated/contracts'
-import type { Shown } from '../../../../state/settings/line-help'
 import type { Script } from './PickLines'
 
 const EDGES: Record<WordKind, string> = {

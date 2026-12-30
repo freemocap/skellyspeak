@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { renderHook } from '@testing-library/react'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { useLookedUp } from './useLookedUp'
 
 it('counts different words, units, all-words toggle, and translation of the last line, until there is another one to answer', () => {
@@ -19,4 +19,10 @@ it('counts different words, units, all-words toggle, and translation of the last
   rerender({ said: '¿Con café?' })
   expect(result.current.lookingUp).toBe(lookingUp)
   expect(result.current.found()).toEqual({})
+})
+
+it('tells of every word that is looked up, also in something older', () => {
+  const onWord = vi.fn(), { result } = renderHook(() => useLookedUp('¿Quieres pan?', onWord))
+  result.current.lookingUp.word('¿Quieres pan?', 9); result.current.lookingUp.word('¡Hola!', 1)
+  expect(onWord.mock.calls).toEqual([['¿Quieres pan?', 9], ['¡Hola!', 1]])
 })

@@ -1,6 +1,7 @@
 //! Compact world news ledger ("your story precedes you"). Deterministic, zero-LLM event log
 //! that feeds <=4 concise lines into board waves and <=2 concise lines into village talks
 //! (`facts.rs::known()`) in under 1 ms.
+use super::games;
 use crate::model::Result;
 use crate::world::ring;
 use rusqlite::{Connection, OptionalExtension, params};
@@ -82,6 +83,9 @@ fn clipped(text: &str, max_chars: usize) -> String {
 
 /// Formats one ledger record into a plain, concise 1-line factual summary for prompts.
 pub fn format_news_line(record: &NewsRecord) -> String {
+    if let Some(line) = games::line(record) {
+        return line;
+    }
     let place = arg_str(&record.args, "village")
         .or_else(|| arg_str(&record.args, "place"))
         .unwrap_or("a village");
@@ -169,6 +173,7 @@ fn read_record(row: &rusqlite::Row<'_>) -> rusqlite::Result<NewsRecord> {
 
 /// Sifts up to `limit` (capped at 4) unreferenced / highest-salience news lines for board waves.
 /// Returns `(record_id, concise_line)` pairs so callers can mark them referenced after adoption.
+/// What came of the games has posts of its own; see `games::to_write_about`.
 pub fn top_news_for_board(
     db: &Connection,
     learner: &str,
@@ -182,11 +187,11 @@ pub fn top_news_for_board(
         .prepare(
             "SELECT id,event_kind,village_id,npc_id,language_id,summary_key,salience,args_json,times_referenced,created_at
              FROM world_news_ledger
-             WHERE learner_id=?1
+             WHERE learner_id=?1 AND event_kind NOT IN (SELECT value FROM json_each(?3))
              ORDER BY times_referenced ASC, salience DESC, created_at DESC, rowid DESC
              LIMIT ?2",
         )?
-        .query_map(params![learner, capped as i64], read_record)?
+        .query_map(params![learner, capped as i64, games::kinds()], read_record)?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     Ok(rows
         .into_iter()
@@ -240,11 +245,13 @@ pub fn preceding_reputation_for_village(
                     v.globe_lat,v.globe_lon
              FROM world_news_ledger n
              LEFT JOIN villages v ON v.id = n.village_id
-             WHERE n.learner_id=?1
+             -- Who has played what is told for a few days, and in the town itself by whoever was there; see `games::known_to`.
+             WHERE n.learner_id=?1 AND (n.event_kind NOT IN (SELECT value FROM json_each(?2))
+               OR (n.village_id<>?3 AND json_extract(n.args_json,'$.day')>=?4))
              ORDER BY n.salience DESC, n.created_at DESC, n.rowid DESC
              LIMIT 32",
         )?
-        .query_map([learner], |r| {
+        .query_map(params![learner, games::kinds(), village_id, games::fresh_from(db)?], |r| {
             let rec = read_record(r)?;
             let v_lat: Option<f64> = r.get(10)?;
             let v_lon: Option<f64> = r.get(11)?;

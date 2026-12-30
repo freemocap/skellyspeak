@@ -1,12 +1,14 @@
 //! What a round at the bar comes to: its score and its medal, what it pays, and how long its lines rest after it.
 use super::super::{earnings, snapshot, store};
+use super::peeks;
 use super::rounds::{Carried, Round};
-use super::standing::{self, today};
+use super::standing::{self, WHOLE_ROUND, today};
 use super::{GymLineResult, GymMedal, GymResultView};
 use crate::configuration::Registry;
 use crate::configuration::gym::{GymPolicy, LAMPS};
 use crate::drill::sessions;
 use crate::model::Result;
+use crate::world::board::games::{self, Done, Played, Word};
 use rusqlite::{Connection, params};
 use std::collections::BTreeMap;
 
@@ -109,17 +111,27 @@ fn end(db: &Connection, learner: &str, config: &Registry, round: &Round) -> Resu
     let most = u32::try_from(round.lines.len()).unwrap_or(0) * round.lifts;
     let score = middle(lifted.iter().map(|(_, sum)| sum.score).sum(), most);
     let medal = medal(policy, score);
+    let purse = peeks::paid(db, &round.id)?;
     // A line that was thrown out has still been lifted.
     let coins = sums.values().map(|sum| sum.coins).sum::<u32>()
-        + medal.as_ref().map_or(0, |(_, coins)| *coins);
+        + medal.as_ref().map_or(0, |(_, coins)| *coins)
+        + purse;
     let today = today(db)?;
     for (carried, sum) in lifted {
         rest(db, policy, round.lifts, carried, sum, today)?;
     }
     let medal = medal.map(|(medal, _)| medal);
     db.execute(
-        "UPDATE gym_rounds SET score=?2,lamps=?3,medal=?4,coins=?5,finished_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?1",
-        params![round.id, score, lamps, medal.map(GymMedal::key), coins],
+        "UPDATE gym_rounds SET score=?2,lamps=?3,medal=?4,coins=?5,purse_paid=?6,
+           finished_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?1",
+        params![
+            round.id,
+            score,
+            lamps,
+            medal.map(GymMedal::key),
+            coins,
+            purse
+        ],
     )?;
     if coins > 0 {
         earnings::record(
@@ -132,11 +144,46 @@ fn end(db: &Connection, learner: &str, config: &Registry, round: &Round) -> Resu
                 reason: "favor_completed",
                 source_kind: "bonus_drop",
                 source: &format!("gym:{}", round.id),
-                details: serde_json::json!({ "kind": "gymRound", "medal": medal, "score": score }),
+                details: serde_json::json!({ "kind": "gymRound", "medal": medal, "score": score, "purse": purse }),
             },
         )?;
     }
-    Ok(())
+    let words = lifted_lines(db, policy, round, &sums)?;
+    let played = Played {
+        village: round.village.as_deref(),
+        done: Done::Lifted {
+            lines: u32::try_from(words.len()).unwrap_or(u32::MAX),
+        },
+        worth: score,
+        words,
+    };
+    games::tell(db, learner, &played)
+}
+
+/// The lines that were lifted in a round, those that went worst first.
+fn lifted_lines(
+    db: &Connection,
+    policy: &GymPolicy,
+    round: &Round,
+    sums: &BTreeMap<i64, Sum>,
+) -> Result<Vec<Word>> {
+    let mut said = db.prepare(
+        "SELECT i.text,l.npc_id FROM gym_lines l LEFT JOIN drill_items i ON i.id=l.drill_item_id WHERE l.id=?1",
+    )?;
+    let mut lines = Vec::with_capacity(sums.len());
+    for (line, sum) in sums {
+        let (text, npc): (Option<String>, Option<String>) =
+            said.query_row([line], |r| Ok((r.get(0)?, r.get(1)?)))?;
+        let score = sum.middle(round.lifts);
+        let word = Word {
+            text: text.unwrap_or_default(),
+            npc,
+            hard: score < policy.longer_rest_from_percent,
+        };
+        lines.push((score, word));
+    }
+    lines.sort_by_key(|(score, _)| *score);
+    Ok(lines.into_iter().map(|(_, word)| word).collect())
 }
 
 /// Only a rested line moves on. One that was lifted every time around rests longer from time to time, as long as it goes
@@ -189,16 +236,23 @@ pub(super) fn finish(
     let round = Round::find(db, &learner, id)?;
     sessions::close(db, &round.session, "left")?;
     earnings::settle(db, &learner, config)?;
-    let (score, kind, coins): (u32, Option<String>, u32) = db.query_row(
-        "SELECT score,medal,coins FROM gym_rounds WHERE id=?1",
+    let (score, kind, coins, purse): (u32, Option<String>, u32, u32) = db.query_row(
+        "SELECT score,medal,coins,purse_paid FROM gym_rounds WHERE id=?1",
         [id],
-        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
     )?;
     // The first round has nothing to be better than.
     let before: Option<u32> = db.query_row(
-        "SELECT MAX(score) FROM gym_rounds WHERE learner_id=?1 AND language_id=?2 AND score>0
-           AND rowid<(SELECT rowid FROM gym_rounds WHERE id=?3)",
+        &format!(
+            "SELECT MAX(score) FROM gym_rounds WHERE learner_id=?1 AND language_id=?2 AND score>0 AND {WHOLE_ROUND}
+               AND rowid<(SELECT rowid FROM gym_rounds WHERE id=?3)"
+        ),
         [&learner, &round.language, &round.id],
+        |r| r.get(0),
+    )?;
+    let whole: bool = db.query_row(
+        &format!("SELECT {WHOLE_ROUND} FROM gym_rounds WHERE id=?1"),
+        [&round.id],
         |r| r.get(0),
     )?;
     let sums = sums(db, id)?;
@@ -241,8 +295,9 @@ pub(super) fn finish(
         score,
         medal: kind.as_deref().and_then(GymMedal::parse),
         coins,
-        medal_coins: coins - lifts,
-        record: before.is_some_and(|before| score > before),
+        medal_coins: coins - lifts - purse,
+        purse,
+        record: whole && before.is_some_and(|before| score > before),
         lines,
     })
 }

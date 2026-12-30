@@ -254,7 +254,7 @@
 .reading-word { cursor: pointer; font: inherit; color: inherit; }
 /* Avoid decorating shaped Arabic glyphs on hover: the native screenshot
    showed the decoration without its glyphs. Highlight without reshaping. */
-.reading-word:hover { background-color: var(--interaction-tint); }
+:is(.reading-word, .word-on-key):hover { background-color: var(--interaction-tint); }
 .saved-word-help:has(> .token-audio) { padding-inline-end: calc(var(--space-11) + var(--space-4)); }
 .saved-word-help > .token-audio { position: absolute; inset-block-start: var(--space-1); inset-inline-end: var(--space-1); margin: 0; }
 .reading-word-help { font: var(--type-ui) / var(--leading-normal) var(--font-sans); text-align: start; white-space: normal; }

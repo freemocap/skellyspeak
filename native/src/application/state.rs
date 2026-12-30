@@ -23,7 +23,7 @@ pub(crate) struct Application {
     pub(super) window: std::sync::OnceLock<tauri::AppHandle>,
     /// What a window would have been told.
     #[cfg(test)]
-    pub(super) announced: tokio::sync::broadcast::Sender<(String, serde_json::Value)>,
+    pub(crate) announced: tokio::sync::broadcast::Sender<(String, serde_json::Value)>,
     /// Requests and answers on their way into the workspace.
     pub(super) content: super::content::Waiting,
     /// Requests that were allowed in the moment in which their step was taken.

@@ -141,7 +141,7 @@ function Preview() {
     <TopBar />
     <div className="content"><div className="page-holder"><section className="drill-page" style={{ '--drill-dock-height': dockHeight === null ? undefined : `${Math.round(dockHeight)}px` } as CSSProperties}>
       <DrillLayout onAddPhrases={() => {}} items={[phrase]} empty={false} selectedId="fixture" locked={false} onSelect={() => {}} reportResize={<div />} attempt={firstVisit ? null : attempt} rtl
-        rail={<PhraseRail items={[phrase]} selectedId="fixture" busy={false} locked={false} onSelect={() => {}} onDelete={async () => {}} onAddPhrases={() => {}}>
+        rail={<PhraseRail items={[phrase]} directionOf={() => 'rtl'} selectedId="fixture" busy={false} locked={false} onSelect={() => {}} onDelete={async () => {}} onAddPhrases={() => {}}>
           <p>Offline fixture; synthetic attempts. No microphone or AI.</p>
           <div className="drill-actions">{(['tap', 'hold', 'live'] as const).map(option => <button key={option} className="btn" onClick={() => setMode(option)}>Show {option}</button>)}</div>
         </PhraseRail>}

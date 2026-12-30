@@ -9,6 +9,9 @@ import { PlaybackCursor } from '../../../components/media/PlaybackCursor'
 import { PlaybackProgress } from '../../../components/media/PlaybackProgress'
 import { Slider } from '../../../components/controls/Slider'
 import { ToolbarIcon } from '../../../components/controls/ToolbarIcon'
+import { TargetPhrase } from '../../../components/reading/TargetPhrase'
+import { TargetText } from '../../../components/reading/TargetText'
+import { wordsInText } from '../../../domain/reading/text-part'
 import { useRecordingPlayback, type RecordingPlayback } from '../../../components/media/useRecordingPlayback'
 
 /** The full analysis of one chat recording. Its plots, words, cursor, time axis
@@ -44,7 +47,7 @@ export function TranscriptionInspector({ result, rate, volume, enabled, onClose,
       view.scrollLeft = Math.max(0, position - view.clientWidth * 0.2)
     }
   }, [time, zoom, follow, duration])
-  const selectedWord = wordTiming.words.find(word => word.index === selected)
+  const spoken = wordsInText(result.text, wordTiming.words.map(({ word }) => word)), nth = wordTiming.words.findIndex(word => word.index === selected), selectedWord = wordTiming.words[nth]
   const hasAudio = Boolean(result.audioBase64)
   const cursor = (label: string) => <PlaybackCursor time={time} duration={duration} direction="ltr" label={label}
     onSeek={hasAudio && enabled ? playback.seek : undefined} onScrubStart={playback.scrub.start} onScrub={playback.scrub.move} onScrubEnd={playback.scrub.end} />
@@ -53,7 +56,7 @@ export function TranscriptionInspector({ result, rate, volume, enabled, onClose,
     <section className="transcription-inspector">
       <h2>{tr("Recording inspection")}</h2>
       <p>{tr("Original recording · ")}{seconds(duration)} · {inspection.sampleRate.toLocaleString(tr.browserLocale)} {tr(" Hz")}</p>
-      <p className="inspection-transcript" dir="auto">{result.text || tr("No transcript text.")}</p>
+      <p className="inspection-transcript">{result.text ? <TargetPhrase text={result.text} addToDrill={false} /> : tr("No transcript text.")}</p>
       <div className="inspection-transport">
         <button type="button" className="btn" disabled={!hasAudio || !enabled} aria-label={tr(playback.preparing ? "Cancel speech preparation" : playback.playing ? "Pause" : "Play")} onClick={playback.toggle}>
           {playback.preparing ? <span className="activity-spinner" aria-hidden="true" /> : <ToolbarIcon name={playback.playing ? 'pause' : 'play'} size={14} />}{tr(playback.preparing ? "Cancel" : playback.playing ? "Pause" : "Play")}
@@ -74,15 +77,15 @@ export function TranscriptionInspector({ result, rate, volume, enabled, onClose,
       <div className="inspection-row"><h3>{tr("Spectrogram")}</h3><div className="inspection-plot"><Spectrogram data={spectrogram} duration={duration} zoom={zoom} /><SpectrogramFrequencyScale data={spectrogram} />{words}{cursor(tr("Spectrogram"))}</div></div>
       <div className="inspection-row"><h3>{tr("Activity")}</h3><ActivityTrack activity={activity} duration={duration} /></div>
       <div className="inspection-row"><span>{tr("Time")}</span><TimeAxis span={duration} visibleSpan={duration / zoom} /></div>
-      <TimedWords placement="track" timing={wordTiming} duration={duration} currentTime={time} selected={selected} onSelect={setSelected} onSeek={hasAudio && enabled ? playback.seek : undefined} />
+      <TimedWords placement="track" timing={wordTiming} text={result.text} duration={duration} currentTime={time} selected={selected} onSelect={setSelected} onSeek={hasAudio && enabled ? playback.seek : undefined} />
       </div></div>
       <div className="inspection-legend"><span>{spectrogram.dbMin} {tr(" dB")}</span><span className="inspection-heatmap-key" aria-hidden="true" /><span>{spectrogram.dbMax} {tr(" dB")}</span><span>{tr("Intensity")}</span></div>
       {wordTiming.status === 'unavailable' ? <WordTimingNote wordTiming={wordTiming} /> : <>
         <label className="inspection-word-toggle"><input type="checkbox" checked={overlay} onChange={event => setOverlay(event.target.checked)} />{tr("Word timing overlays")}</label>
-        {selectedWord && <p className="inspection-word-detail"><bdi>{selectedWord.word}</bdi> · {seconds(selectedWord.start)}–{seconds(selectedWord.end)}{selectedWord.clipped && tr(" · clipped from {value0}–{value1}", { value0: String(seconds(selectedWord.providerStart)), value1: String(seconds(selectedWord.providerEnd)) })}</p>}
+        {selectedWord && <p className="inspection-word-detail"><bdi><TargetText {...spoken[nth]} /></bdi> · {seconds(selectedWord.start)}–{seconds(selectedWord.end)}{selectedWord.clipped && tr(" · clipped from {value0}–{value1}", { value0: String(seconds(selectedWord.providerStart)), value1: String(seconds(selectedWord.providerEnd)) })}</p>}
       </>}
       {result.diagnostics != null && <details><summary>{tr("Diagnostics")}</summary><pre>{JSON.stringify(result.diagnostics, null, 2)}</pre></details>}
-      {wordTiming.unsupported.length > 0 && <section aria-label={tr("Words without supporting activity")}><h3>{tr("Words without supporting activity")}</h3><p>{tr("These words remain in the transcript.")}</p><ul>{wordTiming.unsupported.map(word => <li key={word.index}><bdi>{word.word}</bdi> · {seconds(word.providerStart)}–{seconds(word.providerEnd)} · {word.reason}</li>)}</ul></section>}
+      {wordTiming.unsupported.length > 0 && <section aria-label={tr("Words without supporting activity")}><h3>{tr("Words without supporting activity")}</h3><p>{tr("These words remain in the transcript.")}</p><ul>{wordTiming.unsupported.map(word => <li key={word.index}><bdi><TargetText text={word.word} /></bdi> · {seconds(word.providerStart)}–{seconds(word.providerEnd)} · {word.reason}</li>)}</ul></section>}
       <DetectionDetails activity={activity} spectrogram={spectrogram}>
         <p>{tr("Kept until the next recording or until you leave")}</p>
       </DetectionDetails>

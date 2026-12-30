@@ -42,12 +42,39 @@ pub struct GymEquipmentPolicy {
     pub speed_bag: u32,
 }
 
+/// Where it begins at each station, from 0 to 100.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct GymBeginsPolicy {
+    pub bar: u8,
+    pub bag: u8,
+    pub speed_bag: u8,
+}
+
+/// How hard lines are, and how that follows the learner from one round to the next.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct GymChallengePolicy {
+    pub begins_at: GymBeginsPolicy,
+    /// So much of a hundred should come off well. Where it does, nothing changes.
+    pub comes_off_percent: u32,
+    /// So far it goes up after a round in which everything came off, and so far down at most.
+    pub up: u32,
+    pub down_at_most: u32,
+    /// So many times as far up, as long as nothing has led down yet.
+    pub faster_at_first: u32,
+    /// One line of so many is easier than that, and by so much.
+    pub one_easier_in: u32,
+    pub easier_by: u32,
+}
+
 /// Combinations at the bag.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(deny_unknown_fields)]
 pub struct GymBagPolicy {
-    /// So many are called out in a bout.
+    /// So many are called out in a bout, and so many one can choose from.
     pub combos: u32,
+    pub combos_to_choose: Vec<u32>,
     /// Those there are, from easy to hard, as the numbers of the punches with a space between them.
     pub calls: Vec<String>,
     /// From so much of a combination on it pays, of a hundred, and from so much on it was a clean one.
@@ -89,6 +116,11 @@ pub struct GymPolicy {
     pub holds_from_percent: u32,
     pub coins_per_lift: u32,
     pub coins_per_rested_lift: u32,
+    /// So many coins are in the purse of a round for each of its lines. What is left of them is paid.
+    pub purse_per_line: u32,
+    /// What it takes out of the purse to open a covered word, and to hear a line of which some is covered.
+    pub coins_per_opened_word: u32,
+    pub coins_per_hearing: u32,
     /// Days a line rests, one step further each time that it went well.
     pub rest_days: Vec<u32>,
     /// From which score of a line in a round on it rests one step longer, and from which on as long as the last time.
@@ -98,6 +130,7 @@ pub struct GymPolicy {
     pub lamps_from_percent: Vec<u32>,
     /// By the score of a round.
     pub medals: MedalsPolicy,
+    pub challenge: GymChallengePolicy,
     pub bag: GymBagPolicy,
     pub speed_bag: GymSpeedBagPolicy,
 }
@@ -117,6 +150,28 @@ impl GymBagPolicy {
             .iter()
             .map(|call| call.split(' ').map(punch).collect())
             .collect()
+    }
+}
+
+impl GymChallengePolicy {
+    fn validate(&self, base: &str) -> Result<()> {
+        let begins = &self.begins_at;
+        let begins = [begins.bar, begins.bag, begins.speed_bag];
+        if begins.iter().any(|begins| *begins > 100)
+            || !(50..100).contains(&self.comes_off_percent)
+            || self.up == 0
+            || self.down_at_most < self.up
+            || self.faster_at_first == 0
+            || self.one_easier_in < 2
+            || self.easier_by > 100
+        {
+            return Err(error(
+                base,
+                "invalid_gym_challenge",
+                "It begins somewhere from 0 to 100, more than half of it should come off, and no round leads further up than another can lead down.",
+            ));
+        }
+        Ok(())
     }
 }
 
@@ -200,6 +255,16 @@ impl GymPolicy {
                 "Bronze, silver and gold take a higher score each, and none pays less than the one before.",
             );
         }
+        if self.purse_per_line == 0
+            || self.coins_per_opened_word == 0
+            || self.coins_per_hearing == 0
+        {
+            return refuse(
+                "invalid_gym_purse",
+                "There is something in the purse for every line, and help takes something out of it.",
+            );
+        }
+        self.challenge.validate(base)?;
         self.validate_bags(base)
     }
 
@@ -207,10 +272,16 @@ impl GymPolicy {
         let refuse = |code: &str, message: &str| Err(error(base, code, message));
         let bag = &self.bag;
         let calls = bag.combinations().unwrap_or_default();
-        if bag.combos == 0
-            || calls.is_empty()
-            || calls.windows(2).any(|pair| pair[0].len() > pair[1].len())
+        if !rises(&bag.combos_to_choose)
+            || bag.combos_to_choose[0] == 0
+            || !bag.combos_to_choose.contains(&bag.combos)
         {
+            return refuse(
+                "invalid_gym_combos_to_choose",
+                "A bout has as many combinations as one can choose.",
+            );
+        }
+        if calls.is_empty() || calls.windows(2).any(|pair| pair[0].len() > pair[1].len()) {
             return refuse(
                 "invalid_gym_calls",
                 "Combinations are the numbers of punches from 1 to 6, and none is shorter than the one before it.",

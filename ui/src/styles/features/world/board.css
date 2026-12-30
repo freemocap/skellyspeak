@@ -615,6 +615,7 @@
 .board-context-chip {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-2);
   padding: 0 var(--space-2);
   border: var(--border-width) solid var(--world-wood-worn);
   background: var(--world-paper-lit);

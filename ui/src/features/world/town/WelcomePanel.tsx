@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
+import { OwnName } from '../../../components/localization/OwnName'
 import { translatedName } from '../../../domain/localization'
 import type { LocalPhrases } from '../../../domain/world/phrasebook'
 import type { VillageBuildingView, VillageView, WorldCatalog } from '../../../generated/contracts'
@@ -12,9 +13,9 @@ import { archetypeOf, calledIn, goingOn, tierOf, villagersOf } from '../resident
 import { Room } from '../Room'
 import { ScenePanel } from '../ScenePanel'
 import { pitchOf } from '../sound/voices'
-import { SpokenLine } from '../SpokenLine'
 import { BuildPlan } from './BuildPlan'
 import type { Target } from './engine'
+import { Says } from './Says'
 
 /** The welcome center, for somebody who arrives knowing nothing: the first words, what
  * the language is like, and who lives where. Whoever runs it is one press away. */
@@ -45,8 +46,7 @@ export function WelcomePanel({ building, village, catalog, language, phrases, no
   const spokenOut = useCallback(() => setSpeaking(false), [])
   return <ScenePanel label={title} onClose={onClose} onCover={onCover} heading={<h2 className="world-heading">{title}</h2>}
     picture={guide && <Room catalog={catalog} village={village} npc={guide} now={now} speaking={speaking}>
-      <SpokenLine text={(phrases?.welcome ?? language.greeting).text} language={language.languageTag} direction={language.direction} voice={pitchOf(catalog, village, guide)} onSpoken={spokenOut} />
-      {phrases && <small>{[phrases.welcome.romanized, tr(phrases.welcome.meaning)].filter(Boolean).join(' · ')}</small>}
+      <Says line={phrases?.welcome ?? language.greeting} meaning={phrases && tr(phrases.welcome.meaning)} language={language} varietyId={village.varietyId} voice={pitchOf(catalog, village, guide)} onSpoken={spokenOut} />
     </Room>}
     footer={guide && <button type="button" className={met ? 'world-button' : 'world-button primary'} disabled={busy} onClick={() => onTalk(guide.id)}>{(guide.room ?? guide.talk).open
       ? tr('Keep talking with {name}', { name: calledIn(village.languageId, guide, tr.locale) }) : tr('Talk to {name}', { name: calledIn(village.languageId, guide, tr.locale) })}</button>}>
@@ -65,7 +65,7 @@ export function WelcomePanel({ building, village, catalog, language, phrases, no
       <ul className="plans">{others.map(npc => <li key={npc.id}>
         <button type="button" className="world-button neighbor-row" onClick={() => onVisit({ kind: 'villager', id: npc.id })}>
           <Portrait look={npc.look} id={npc.id} close scale={1} />
-          <span><strong><span lang={language.languageTag} dir={language.direction}>{npc.displayName}</span>{npc.romanizedName && <small>{npc.romanizedName}</small>}</strong>
+          <span><strong><OwnName lang={language.languageTag} dir={language.direction}>{npc.displayName}</OwnName>{npc.romanizedName && <small>{npc.romanizedName}</small>}</strong>
             <span className="world-note">{goingOn(village, npc, tr)}</span></span>
           <Glyph name="onward" />
         </button>

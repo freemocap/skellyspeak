@@ -16,9 +16,8 @@ pub(crate) struct IdMap {
     pub contacts: BTreeMap<String, String>,
     pub drill_items: BTreeMap<String, String>,
     pub gym_lines: BTreeMap<i64, i64>,
+    pub garden_plants: BTreeMap<i64, i64>,
     pub translators: BTreeMap<String, String>,
-    /// Empty-lot collisions where both devices built different archetypes on the same `(village_id, slot_id)`.
-    pub duplicate_lots: BTreeSet<(String, String)>,
     /// Incoming contacts that must be imported archived because another villager stays in town.
     pub put_away_contacts: BTreeSet<String>,
 }
@@ -70,6 +69,33 @@ impl IdMap {
             }
         }
         out
+    }
+}
+
+/// An empty lot stands in the list like a building, and is only a place for one.
+const LOT: &str = "lot";
+
+/// What stands on a plot of a town, or what was paid for one: how far it was improved, since when it is like that, and what it is.
+#[derive(Clone, Debug)]
+pub(crate) struct Building {
+    pub tier: i64,
+    pub since: String,
+    pub what: String,
+}
+
+impl Building {
+    pub(crate) fn is_lot(&self) -> bool {
+        self.what == LOT
+    }
+
+    /// Whether this one stays where another device has something else on the same plot. A lot never does. Of two buildings it is
+    /// the one that was improved further, and of two alike the first one. By the time alone a building would have to go for
+    /// having been improved last.
+    pub(crate) fn stays_over(&self, other: &Self) -> bool {
+        if self.is_lot() || other.is_lot() {
+            return !self.is_lot();
+        }
+        (other.tier, &self.since, &self.what) < (self.tier, &other.since, &other.what)
     }
 }
 
@@ -220,7 +246,7 @@ pub(crate) fn merge_towns(
         }
     }
 
-    // 2. Merge village_buildings (higher tier on same archetype; earliest stays on different empty-lot builds).
+    // 2. Merge village_buildings: on every plot the better of both stays, see `Building::stays_over`.
     let mut bstmt = src.prepare(
         "SELECT village_id, slot_id, archetype_id, tier, custom_name, updated_at FROM village_buildings",
     )?;
@@ -234,49 +260,45 @@ pub(crate) fn merge_towns(
             r.get::<_, String>(5)?,
         ))
     })? {
-        let (their_vid, slot_id, arch, tier, cname, updated) = row?;
+        let (their_vid, slot_id, what, tier, their_name, since) = row?;
         let vid = map.village(&their_vid).to_owned();
-        let existing: Option<(String, i64, Option<String>, String)> = dst
+        let theirs = Building { tier, since, what };
+        let existing: Option<(Building, Option<String>)> = dst
             .query_row(
-                "SELECT archetype_id, tier, custom_name, updated_at FROM village_buildings WHERE village_id=?1 AND slot_id=?2",
+                "SELECT archetype_id, tier, updated_at, custom_name FROM village_buildings WHERE village_id=?1 AND slot_id=?2",
                 params![vid, slot_id],
-                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+                |r| {
+                    let ours = Building {
+                        what: r.get(0)?,
+                        tier: r.get(1)?,
+                        since: r.get(2)?,
+                    };
+                    Ok((ours, r.get(3)?))
+                },
             )
             .optional()?;
-        if let Some((l_arch, l_tier, l_cname, l_updated)) = existing {
-            if l_arch == arch {
-                if tier > l_tier || (tier == l_tier && updated > l_updated && cname != l_cname) {
-                    let next_name = if updated >= l_updated {
-                        cname.or(l_cname)
-                    } else {
-                        l_cname.or(cname)
-                    };
-                    let next_updated = if updated > l_updated {
-                        updated
-                    } else {
-                        l_updated
-                    };
-                    dst.execute(
-                        "UPDATE village_buildings SET tier=?3, custom_name=?4, updated_at=?5 WHERE village_id=?1 AND slot_id=?2",
-                        params![vid, slot_id, l_tier.max(tier), next_name, next_updated],
-                    )?;
-                    rows += 1;
-                }
-            } else {
-                // Both built on an empty lot with different archetypes: earliest wins, other refunded.
-                map.duplicate_lots.insert((vid.clone(), slot_id.clone()));
-                if updated < l_updated {
-                    dst.execute(
-                        "UPDATE village_buildings SET archetype_id=?3, tier=?4, custom_name=?5, updated_at=?6 WHERE village_id=?1 AND slot_id=?2",
-                        params![vid, slot_id, arch, tier, cname, updated],
-                    )?;
-                    rows += 1;
-                }
+        if let Some((ours, our_name)) = existing {
+            let better = theirs.stays_over(&ours);
+            let our = || our_name.clone();
+            let name = match (theirs.what == ours.what, better) {
+                // One and the same building is called what it was called last.
+                (true, _) if theirs.since > ours.since => their_name.or_else(our),
+                (true, _) => our().or(their_name),
+                (false, true) => their_name,
+                (false, false) => our(),
+            };
+            if better || name != our_name {
+                let stays = if better { theirs } else { ours };
+                dst.execute(
+                    "UPDATE village_buildings SET archetype_id=?3, tier=?4, custom_name=?5, updated_at=?6 WHERE village_id=?1 AND slot_id=?2",
+                    params![vid, slot_id, stays.what, stays.tier, name, stays.since],
+                )?;
+                rows += 1;
             }
         } else {
             dst.execute(
                 "INSERT INTO village_buildings(village_id, slot_id, archetype_id, tier, custom_name, updated_at) VALUES(?1,?2,?3,?4,?5,?6)",
-                params![vid, slot_id, arch, tier, cname, updated],
+                params![vid, slot_id, theirs.what, theirs.tier, their_name, theirs.since],
             )?;
             rows += 1;
         }
@@ -518,3 +540,7 @@ fn max_opt_str(a: Option<String>, b: Option<String>) -> Option<String> {
         (None, None) => None,
     }
 }
+
+#[cfg(test)]
+#[path = "town_tests.rs"]
+mod tests;

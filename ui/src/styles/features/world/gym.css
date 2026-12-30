@@ -10,9 +10,9 @@
 .gym-lifted { display: inline-flex; flex: 0 1 auto; gap: var(--space-2); min-width: 0; overflow: hidden; }
 .gym-lifted > i { flex: none; width: 8px; height: 8px; background: var(--world-paper-worn); box-shadow: inset 0 0 0 1px var(--world-wood-worn); }
 .gym-lifted > i[data-first] { margin-inline-start: var(--space-3); }
-.gym-lifted > i[data-band='well'] { background: var(--world-leaf); }
-.gym-lifted > i[data-band='fair'] { background: var(--world-gold-worn); }
-.gym-lifted > i[data-band='poor'] { background: var(--world-heart); }
+:is(.gym-lifted, .gym-fill) > i[data-band='well'] { background: var(--world-leaf); }
+:is(.gym-lifted, .gym-fill) > i[data-band='fair'] { background: var(--world-gold-worn); }
+:is(.gym-lifted, .gym-fill) > i[data-band='poor'] { background: var(--world-heart); }
 .gym-lifted > i[data-lamps='3'] { background: var(--world-gold-lit); }
 .gym-lifted > i[data-left-out] { opacity: 0.45; }
 .gym-lifted > i[data-now] { box-shadow: inset 0 0 0 2px var(--world-ink); }
@@ -28,6 +28,8 @@
 .gym-room { position: relative; min-height: 0; overflow: hidden; }
 .gym-stage { position: absolute; inset: 0; width: 100%; height: 100%; }
 .gym-notice { position: absolute; bottom: var(--space-10); left: 50%; margin: 0; transform: translateX(-50%); }
+/* What there is to do now, beside him. */
+.gym-task { right: var(--space-8); left: auto; transform: none; }
 .gym-coin { position: fixed; z-index: var(--z-reward); pointer-events: none; }
 
 /* What stands before a round and after it. The way in lies at his feet, so that he can be seen. */
@@ -54,15 +56,17 @@
 .gym-result { display: grid; gap: var(--space-7); }
 .gym-came-to { display: flex; align-items: center; gap: var(--space-8); }
 .gym-came-to > div { flex: 1; min-width: 0; }
-.gym-came-to > .world-coins { font-size: var(--type-title); }
+.gym-came-to > .world-coins, .gym-paid > .world-coins { font-size: var(--type-title); }
+/* What was left in the purse is part of what it paid. */
+.gym-paid { display: grid; justify-items: end; }
+.gym-paid > small { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--world-ink-soft); font-size: var(--type-ui); font-variant-numeric: tabular-nums; }
 .gym-result > ul { display: grid; margin: 0; padding: 0; list-style: none; }
-.gym-result li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 var(--space-5); padding: var(--space-3) 0; }
-.gym-result li + li { border-top: var(--border-width) solid var(--world-paper-worn); }
-.gym-result li > small { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); grid-column: 1 / 3; grid-row: 2; color: var(--world-ink-soft); font-size: var(--type-ui); font-variant-numeric: tabular-nums; }
-.gym-result li > .gym-throw-out { grid-column: 3; grid-row: 1 / 3; align-self: center; }
-.world-page .gym-result-line { font: var(--weight-medium) var(--type-title)/var(--leading-snug) var(--font-serif); }
+.gym-result > ul:not(.line-list) > li { display: grid; gap: var(--space-2); padding: var(--space-4) 0; }
+.gym-result > ul > li + li { border-top: var(--border-width) solid var(--world-paper-worn); }
+.gym-result li > small { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); color: var(--world-ink-soft); font-size: var(--type-ui); font-variant-numeric: tabular-nums; }
 .gym-by-heart { padding: 0 var(--space-4); color: var(--world-gold-ink); background: var(--world-gold); font-size: var(--type-meta); font-weight: var(--weight-bold); }
-.gym-result > footer { display: flex; gap: var(--space-6); }
+/* However much there is to see, the way on is in sight. */
+.gym-result > footer { position: sticky; z-index: var(--z-raised); inset-block-end: 0; display: flex; gap: var(--space-6); margin-block-start: auto; padding-block: var(--space-3); background: var(--world-paper); }
 
 /* The line, the pictures of both voices, and the recorder under them. */
 .gym-panel { z-index: var(--z-raised); box-shadow: 0 calc(-1 * var(--world-pixel)) var(--world-wood), 0 calc(-2 * var(--world-pixel)) var(--world-edge); }
@@ -73,24 +77,17 @@
 .gym-nobody { display: grid; place-items: center; width: 72px; height: 72px; background: var(--world-paper-worn); }
 .gym-card-end { display: flex; align-items: center; gap: var(--space-5); }
 .gym-words { display: grid; gap: var(--space-1); min-width: 0; }
-.gym-who, .gym-reads { color: var(--world-ink-soft); font-size: var(--type-ui); }
-.world-page .gym-line { margin: 0; font: var(--weight-medium) calc(var(--type-display) * var(--reading-scale) * var(--script-scale))/1.4 var(--font-serif); word-spacing: var(--word-spacing); text-wrap: pretty; }
-.world-page .gym-line [lang] { font-family: inherit; }
-.gym-line:dir(rtl) { line-height: var(--leading-vocalized); }
-.gym-word[data-outcome] { transition: color var(--dur-fast) var(--ease-out); }
-.gym-word[data-outcome='came'] { color: var(--world-leaf); }
-.gym-word[data-outcome='nearly'] { color: color-mix(in srgb, var(--world-gold-worn) 82%, var(--world-ink)); text-decoration: underline dotted 2px; text-underline-offset: 5px; }
-.gym-word[data-outcome='missed'] { color: var(--world-heart); text-decoration: underline wavy 2px; text-underline-offset: 5px; }
-/* As wide as the word that is under it, so nothing moves when that comes to light. */
-button.gym-word { min-height: 0; padding: 0; border: 0; border-radius: 0; font: inherit; line-height: var(--leading-tight); cursor: pointer; }
-button.gym-word, .ring-card > [data-covered] { color: transparent; background: repeating-linear-gradient(135deg, var(--world-cover-worn) 0 4px, var(--world-cover) 4px 8px); box-shadow: 0 0 0 1px var(--world-cover-edge), inset 0 2px var(--world-cover-lit); }
-button.gym-word:hover { background: repeating-linear-gradient(135deg, var(--world-cover) 0 4px, var(--world-cover-lit) 4px 8px); }
-.gym-meaning { margin: 0; color: var(--world-ink-soft); font-size: var(--type-body); line-height: var(--leading-snug); }
-.gym-words > .error-notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6); margin: 0; font-size: var(--type-ui); }
+.gym-who { color: var(--world-ink-soft); font-size: var(--type-ui); }
+/* It is the line itself that one looks at here, so it is larger than among others. */
+.gym-words .msg.chat-message { padding: 0; border: 0; background: transparent; }
+.gym-words .msg.chat-message > [data-phrase-source] { font: var(--weight-medium) calc(var(--type-display) * var(--reading-scale) * var(--script-scale))/1.4 var(--font-serif); word-spacing: var(--word-spacing); text-wrap: pretty; }
+.gym-words .msg.chat-message > [data-phrase-source] :is(.w, .target-text) { font: inherit; line-height: inherit; }
+.gym-words .msg.chat-message.rtl > [data-phrase-source] { line-height: var(--leading-vocalized); }
+.gym-words .trans { color: var(--world-ink-soft); font: var(--type-body)/var(--leading-snug) var(--font-sans); }
 /* With nothing else there to read it is what one goes by. */
-.gym-words:not(:has(.gym-word:not([data-covered]))) > .gym-meaning { color: var(--world-ink); font-weight: var(--weight-semibold); }
+.gym-words[data-hides='all'] .trans { color: var(--world-ink); font-weight: var(--weight-semibold); }
 .gym-unheard { margin: 0; padding: var(--space-1) var(--space-5); justify-self: start; color: var(--world-ink); background: var(--world-paper-lit); font-size: var(--type-ui); }
-.world-button.icon.gym-throw-out { align-self: start; width: var(--control-height-sm); min-height: var(--control-height-sm); color: var(--world-ink-soft); }
+.gym-throw-out { color: var(--world-ink-soft); }
 
 /* How much of it came across. */
 .gym-score { display: grid; justify-items: end; align-content: center; padding: 0 var(--space-3); border: 0; color: inherit; background: transparent; text-align: end; }
@@ -102,6 +99,15 @@ button.gym-score:hover { background: var(--world-paper-lit); }
 .gym-small-score { min-width: 44px; min-height: 26px; padding: var(--space-1) var(--space-3); border: 0 solid var(--world-wood-worn); border-bottom-width: var(--border-width-thick); color: var(--world-ink); background: var(--world-paper-lit); font-size: var(--type-ui); font-variant-numeric: tabular-nums; text-align: center; }
 button.gym-small-score { cursor: pointer; }
 button.gym-small-score[aria-pressed='true'] { color: var(--world-paper-lit); background: var(--world-ink); }
+/* A take to look at once more, as full as it came across. */
+.gym-take-key { display: inline-flex; align-items: center; gap: var(--space-3); min-width: 44px; min-height: var(--control-height-sm); padding: 0 var(--space-3); border: 0; border-radius: 0; color: inherit; background: transparent; font-size: var(--type-ui); font-variant-numeric: tabular-nums; cursor: pointer; }
+.gym-combos .gym-take-key, .gym-take-key:hover { background: var(--world-paper-lit); }
+/* The room for a finger reaches over what is above and below. */
+.gym-result li > small > .gym-take-key { margin-block: calc((26px - var(--control-height-sm)) / 2); }
+.gym-take-key[aria-pressed='true'] { color: var(--world-gold-ink); background: var(--world-gold); }
+.gym-take-key > span { display: inline-flex; }
+.gym-fill { flex: none; width: 34px; height: 10px; background: var(--world-paper-worn); box-shadow: 0 0 0 1px var(--world-wood-worn); }
+.gym-fill > i { display: block; height: 100%; }
 
 /* The voice to come near to, and one's own under it, with the same words under each other. */
 .gym-match { flex: 1 1 auto; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: repeat(2, minmax(56px, 1fr)); gap: var(--space-2) var(--space-3); min-height: clamp(156px, 23dvh, 280px); padding: 0 var(--space-6); }
@@ -113,7 +119,7 @@ button.gym-small-score[aria-pressed='true'] { color: var(--world-paper-lit); bac
 .gym-sides { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-1); }
 .world-button.icon.gym-line-up { width: 72px; min-height: 24px; height: 24px; }
 .gym-line-up[aria-pressed='true'] { background: var(--world-gold); color: var(--world-gold-ink); }
-.gym-track { position: relative; min-width: 0; min-height: 0; background: var(--spectrogram-low); box-shadow: 0 0 0 1px var(--world-wood-worn); }
+.gym-track { position: relative; isolation: isolate; min-width: 0; min-height: 0; background: var(--spectrogram-low); box-shadow: 0 0 0 1px var(--world-wood-worn); }
 .gym-track > .inspection-plot { height: 100%; transition: width var(--dur-slow) var(--ease-out); }
 .gym-track .inspection-spectrogram { position: absolute; inset: 0; width: 100%; height: 100%; }
 .gym-track-empty { display: grid; place-items: center; height: 100%; padding: 0 var(--space-5); background: var(--world-paper-worn); }
@@ -135,6 +141,7 @@ button.gym-small-score[aria-pressed='true'] { color: var(--world-paper-lit); bac
 .gym-voice .live-cut-notice { display: none; }
 .gym-keys { display: inline-flex; gap: var(--space-4); margin-inline-start: auto; }
 .gym-keys > .world-button { min-height: var(--control-height-sm); white-space: nowrap; }
+.gym-again { display: inline-flex; align-items: center; gap: var(--space-3); }
 .gym-speed { padding-inline: var(--space-3); font: inherit; font-size: var(--type-ui); }
 /* It fills up while it is about to go on by itself. */
 .gym-next[data-soon] { background-image: linear-gradient(var(--world-gold-lit), var(--world-gold-lit)); background-repeat: no-repeat; animation: gym-soon linear both; }
@@ -149,60 +156,85 @@ button.gym-small-score[aria-pressed='true'] { color: var(--world-paper-lit); bac
 .gym-station:not([data-there]) > canvas { filter: grayscale(1); opacity: 0.6; }
 .gym-station > small { font-size: var(--type-ui); font-variant-numeric: tabular-nums; }
 /* The way in is always in sight, however much there is to choose. */
-.gym-hall > .world-button.primary { position: sticky; z-index: var(--z-raised); inset-block-end: 0; display: inline-flex; align-items: center; gap: var(--space-4); }
+.gym-hall > .world-button.primary { position: sticky; z-index: var(--z-raised); inset-block-end: 0; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-4); justify-self: stretch; }
 .gym-choices { display: grid; gap: var(--space-3); justify-self: stretch; }
 .gym-choice { display: grid; grid-template-columns: minmax(96px, 1fr) auto; align-items: center; gap: var(--space-5); font-size: var(--type-ui); text-align: start; }
 .gym-choice .segmented button { min-width: 34px; }
 .gym-more { justify-self: start; }
 .gym-corner { display: grid; gap: var(--space-3); justify-self: stretch; }
-.gym-corner > ol { display: grid; grid-template: repeat(3, auto) / repeat(2, minmax(0, 1fr)); grid-auto-flow: column; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; }
-.gym-corner > ol > li { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
-.gym-corner > ol > li[data-changing] { background: var(--world-paper-lit); }
-.gym-pick { flex: 1; display: grid; grid-template-columns: 20px auto minmax(0, 1fr); align-items: center; gap: 0 var(--space-3); min-width: 0; min-height: 38px; padding: var(--space-1) var(--space-3); border: 0; color: inherit; background: transparent; text-align: start; cursor: pointer; }
-.gym-pick:hover { background: var(--world-paper-lit); }
 .world-button.icon.gym-change { flex: none; width: var(--control-height-xs); min-height: var(--control-height-xs); }
-.gym-pick > b, .ring-card > b { color: var(--world-gold-ink); background: var(--world-gold); text-align: center; font-variant-numeric: tabular-nums; }
-.gym-pick > span { font: var(--weight-medium) var(--type-body)/var(--leading-snug) var(--font-serif); overflow-wrap: anywhere; }
-.gym-pick > small { grid-column: 3; color: var(--world-ink-soft); font-size: var(--type-ui); }
-.gym-pick > canvas { grid-row: 1 / 3; grid-column: 2; }
-.gym-pick > b { grid-row: 1 / 3; }
-.gym-others { display: flex; flex-wrap: wrap; gap: var(--space-3); max-height: 132px; margin: 0; padding: var(--space-3); overflow-y: auto; list-style: none; background: var(--world-paper-lit); }
-.gym-others .world-button { min-height: var(--control-height-sm); font-family: var(--font-serif); }
-.world-page .gym-words-ahead { margin: 0; max-height: 84px; overflow-y: auto; font: var(--weight-medium) var(--type-body)/var(--leading-normal) var(--font-serif); }
+.punch-number { flex: none; min-width: 20px; color: var(--world-gold-ink); background: var(--world-gold); text-align: center; font-variant-numeric: tabular-nums; }
+.world-button.gym-take { flex: none; min-height: var(--control-height-xs); }
+/* What the switches beside it are for stands before them. */
+.gym-ahead { justify-content: space-between; justify-self: stretch; gap: var(--space-5); font-size: var(--type-ui); text-align: start; }
+.gym-ahead small { margin-inline-start: var(--space-5); color: var(--world-ink-soft); font-size: inherit; }
 
 /* At the bag: what is on each number, and the numbers that are called out. */
 .ring-lines { flex: none; display: flex; align-items: center; gap: var(--space-5); padding: var(--space-4) var(--space-6) var(--space-3); }
 .ring-cards { flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-3); min-width: 0; margin: 0; padding: 0; list-style: none; }
-.ring-card { display: grid; grid-template: auto minmax(0, 1fr) / 20px minmax(0, 1fr); gap: var(--space-1) var(--space-3); align-items: start; width: 100%; height: 100%; min-height: 58px; padding: var(--space-3); border: var(--world-pixel) solid transparent; color: inherit; background: var(--world-paper-lit); box-shadow: 0 0 0 1px var(--world-wood-worn); text-align: start; cursor: pointer; }
-.ring-card:disabled { cursor: default; }
-.ring-card > [lang] { grid-column: 1 / 3; font: var(--weight-medium) var(--type-body)/var(--leading-snug) var(--font-serif); overflow-wrap: anywhere; }
+.ring-card { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--space-1); align-items: start; min-width: 0; min-height: 66px; padding: var(--space-2) var(--space-3); border: var(--world-pixel) solid transparent; background: var(--world-paper-lit); box-shadow: 0 0 0 1px var(--world-wood-worn); animation: ring-dealt var(--dur-deliberate) var(--ease-out) backwards; }
+.ring-card:nth-child(2) { animation-delay: var(--dur-stagger); }
+.ring-card:nth-child(3) { animation-delay: calc(2 * var(--dur-stagger)); }
+.ring-card:nth-child(4) { animation-delay: calc(3 * var(--dur-stagger)); }
+.ring-card:nth-child(5) { animation-delay: calc(4 * var(--dur-stagger)); }
+.ring-card:nth-child(6) { animation-delay: calc(5 * var(--dur-stagger)); }
+@keyframes ring-dealt { from { transform: rotateY(90deg); } to { transform: none; } }
+.ring-number { display: flex; align-items: center; justify-content: space-between; }
+.ring-card .line-to-say { display: flex; align-items: flex-start; }
+.ring-card .line-words { flex: 1; display: grid; justify-items: start; gap: 0; }
+.ring-card .answer-text { font-size: calc(var(--type-body) * var(--reading-scale) * var(--script-scale)); overflow-wrap: anywhere; }
+.ring-card .line-words > small { max-width: 100%; transition: opacity var(--dur-fast) var(--ease-out); }
+/* What a line means stays on it for whoever rests on it, and on those that need it now. */
+.ring-card:not([data-helps], :hover) .line-words > small { opacity: 0; }
 .ring-card[data-called]:not([data-band]) { border-color: var(--world-gold); }
-.ring-card[data-speaking] { background: var(--world-gold); }
+.ring-card[data-called] .punch-number { box-shadow: 0 0 0 var(--world-pixel) var(--world-gold-worn); }
+.ring-card[data-said] { background: var(--world-paper-worn); }
 /* They stand where nobody boxes. */
 .ring-call { position: absolute; inset: var(--space-9) auto auto 3%; display: flex; gap: var(--space-5); margin: 0; padding: 0; list-style: none; pointer-events: none; }
 .ring-call > li { display: grid; justify-items: center; min-width: 62px; padding: var(--space-3) var(--space-4) var(--space-1); color: var(--world-ink); background: var(--world-paper); box-shadow: 0 0 0 var(--world-pixel) var(--world-edge); opacity: 0.35; }
 .ring-call > li[data-called] { opacity: 1; animation: ring-called var(--dur-slow) var(--ease-out); }
-.ring-call > li[data-band] { border-bottom-style: solid; border-bottom-width: calc(var(--world-pixel) * 3); }
 .ring-call strong { font-size: calc(var(--type-display) * 1.5); font-variant-numeric: tabular-nums; line-height: var(--leading-none); }
-.ring-call small { min-height: 1.3em; font-size: var(--type-ui); font-variant-numeric: tabular-nums; }
 @keyframes ring-called { from { transform: scale(1.35); } to { transform: none; } }
 
 /* At the speed bag: the word to say now, and those that have been said in a row under it. */
 .speed-count { position: absolute; inset: 18% 0 auto; justify-self: center; width: max-content; margin-inline: auto; padding: var(--space-3) var(--space-10); color: var(--world-ink); background: var(--world-paper); box-shadow: 0 0 0 var(--world-pixel) var(--world-edge); font-size: calc(var(--type-display) * 2.4); font-variant-numeric: tabular-nums; line-height: var(--leading-none); animation: ring-called var(--dur-slow) var(--ease-out); }
-.speed-now { flex: none; display: flex; align-items: baseline; gap: var(--space-7); overflow: hidden; min-height: 58px; padding: var(--space-4) var(--space-8) 0; }
-.speed-now > strong { overflow: hidden; font: var(--weight-medium) calc(var(--type-display) * 1.6 * var(--reading-scale) * var(--script-scale))/var(--leading-snug) var(--font-serif); text-overflow: ellipsis; white-space: nowrap; animation: speed-comes var(--dur-fast) var(--ease-out); }
-.speed-now > small { flex: 1 1 auto; min-width: 0; overflow: hidden; color: var(--world-ink-soft); font-size: var(--type-body); text-overflow: ellipsis; white-space: nowrap; }
+.speed-now { flex: none; display: flex; align-items: baseline; overflow-x: clip; min-height: 62px; padding: var(--space-4) var(--space-8) 0; }
+.speed-now > .line-to-say { animation: speed-comes var(--dur-fast) var(--ease-out); }
+.speed-now .answer-text { font: var(--weight-medium) calc(var(--type-display) * 1.6 * var(--reading-scale) * var(--script-scale))/var(--leading-snug) var(--font-serif); }
+.speed-now .line-words { gap: var(--space-7); }
+.speed-now .line-words > small { font-size: var(--type-body); }
+.speed-limit { flex: none; display: block; height: calc(var(--world-pixel) * 2); margin-inline: var(--space-8); background: var(--world-gold-worn); transform-origin: 0 50%; animation: speed-runs linear forwards; }
+.speed-limit:dir(rtl) { transform-origin: 100% 50%; }
+.speed-limit[data-held] { animation-play-state: paused; }
+@keyframes speed-runs { to { transform: scaleX(0); } }
 @keyframes speed-comes { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }
-.speed-words { flex: none; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin: 0; padding: var(--space-5) var(--space-7) var(--space-3); list-style: none; }
-.speed-words > li { padding: var(--space-1) var(--space-4); border-bottom: var(--border-width-thick) solid transparent; color: var(--world-ink); font-family: var(--font-serif); }
-/* They keep their place, so that nothing moves when they come. */
-.speed-words > li[data-ahead] { visibility: hidden; }
-.gym-bout-lines { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 var(--space-8); }
-.gym-bout-line { display: flex; align-items: center; gap: var(--space-4); min-width: 0; min-height: var(--control-height-sm); padding: 0; border: 0; color: inherit; background: transparent; font: var(--weight-medium) var(--type-body)/var(--leading-snug) var(--font-serif); text-align: start; cursor: pointer; }
-.gym-bout-line:is(:hover, [data-speaking]) { background: var(--world-paper-lit); }
-.gym-replay { grid-column: 1 / -1; padding-top: var(--space-4); }
-.gym-trouble { position: absolute; z-index: var(--z-popover); inset: auto var(--space-8) var(--space-8); }
-:where(:root[data-motion='reduced']) :is(.ring-call > li[data-called], .speed-now > strong, .speed-count) { animation: none; }
+/* Everything that was said: the voice to come near to above, one's own under it, and what came of it. */
+.gym-belt { flex: 1 1 236px; display: flex; align-items: stretch; gap: var(--space-3); min-height: 132px; margin: 0; padding: var(--space-3) var(--space-6); overflow-x: auto; list-style: none; }
+.gym-belt > li { flex: none; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-1); min-width: 112px; max-width: 300px; padding-block-end: var(--space-1); border-bottom: calc(var(--world-pixel) * 2) solid var(--world-paper-worn); animation: speed-comes var(--dur-fast) var(--ease-out); }
+.gym-belt-pictures { display: grid; grid-template-rows: repeat(2, minmax(44px, 1fr)); gap: var(--space-hairline); width: 100%; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+button.gym-belt-pictures { cursor: pointer; }
+button.gym-belt-pictures:is(:hover, [aria-pressed='true']) { box-shadow: 0 0 0 var(--world-pixel) var(--world-gold); }
+.gym-belt-plot { position: relative; display: block; min-width: 0; overflow: hidden; background: var(--spectrogram-low); }
+/* A picture is as high as there is room for, however many tones there are in it. */
+.gym-belt-plot > * { display: block; height: 0; min-height: 100%; }
+.gym-belt-text { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.gym-belt-text .answer-text { font-size: calc(var(--type-body) * var(--reading-scale) * var(--script-scale)); }
+.gym-belt[data-looks] { flex-wrap: wrap; align-content: start; min-height: 0; padding-inline: 0; overflow: visible; }
+.gym-belt[data-looks] > li { grid-template-rows: 92px auto; animation: none; }
+/* Combinations that can be seen once more. */
+.gym-combos { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+/* What came of the combination before, for a moment beside the bag. */
+.ring-stamp { position: absolute; inset: 24% 7% auto auto; display: grid; justify-items: center; padding: var(--space-3) var(--space-7); border: calc(var(--world-pixel) * 2) solid; background: var(--world-paper); pointer-events: none; rotate: 5deg; animation: ring-stamped var(--dur-stamp) var(--ease-out) both; }
+.ring-stamp > strong { font-size: calc(var(--type-display) * 1.7); font-variant-numeric: tabular-nums; line-height: var(--leading-none); }
+.ring-stamp > small { font-size: var(--type-ui); font-weight: var(--weight-bold); }
+@keyframes ring-stamped { from { opacity: 0; scale: 1.7; } 12% { opacity: 1; scale: 1; } 74% { opacity: 1; scale: 1; } to { opacity: 0; scale: 1; } }
+/* It stops over the keys at the end, which stay where they are. */
+.gym-replay { grid-column: 1 / -1; padding-top: var(--space-4); scroll-margin-block-end: calc(var(--control-height) + var(--space-9)); }
+/* The last word stands where the frequencies are, and in a small picture there is no room for both. */
+.gym-replay .inspection-frequency-scale { display: none; }
+/* No larger than it has to be: the game goes on under it. */
+.gym-trouble { position: absolute; z-index: var(--z-popover); inset: auto var(--space-8) var(--space-8); width: fit-content; max-width: min(460px, 100% - 2 * var(--space-8)); margin-inline-start: auto; }
+:where(:root[data-motion='reduced']) :is(.ring-call > li[data-called], .ring-card, .speed-now > .line-to-say, .gym-belt > li, .speed-count) { animation: none; }
 
 /* What the gym is for, under its name in the list of what can be built. */
 .plan-row > span > small { display: block; color: var(--world-ink-soft); font-weight: var(--weight-regular); }
@@ -224,8 +256,14 @@ button.gym-small-score[aria-pressed='true'] { color: var(--world-paper-lit); bac
   .gym-voice.voice-panel[data-simple] .voice-grid { grid-template-columns: minmax(0, 1fr) 5rem; column-gap: var(--space-3); }
   .gym-voice.voice-panel[data-simple][data-pad='start'] .voice-grid { grid-template-columns: 5rem minmax(0, 1fr); }
   .gym-card { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-5); min-height: 0; padding: var(--space-4) var(--space-5) var(--space-2); }
-  .gym-card > .portrait, .gym-nobody { display: none; }
+  .gym-card > :is(.portrait, .gym-nobody, span:empty) { display: none; }
   .gym-tries { display: none; }
+  /* One row of them, so that the way on is in sight. */
+  .gym-combos { flex-wrap: nowrap; overflow-x: auto; }
+  .gym-combos > li { flex: none; }
+  /* The numbers tell how far a bout has gone. */
+  .gym[data-station$='bag'] .gym-head > .world-heading:has(+ :is(.gym-lifted, .gym-count)) { display: none; }
+  .gym-track .inspection-frequency-scale { display: none; }
   .gym-match, .gym-match[data-measures] { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: repeat(2, minmax(48px, 1fr)); min-height: clamp(116px, 16dvh, 180px); padding: 0 var(--space-3); }
   .gym-match[data-alone] { grid-template-rows: minmax(48px, 1fr); min-height: 60px; }
   .gym-match > .drill-measures { display: none; }
@@ -236,16 +274,23 @@ button.gym-small-score[aria-pressed='true'] { color: var(--world-paper-lit); bac
   .gym-hall > .world-button.primary { justify-self: stretch; justify-content: center; }
   .world-button.gym-station { min-height: 88px; font-size: var(--type-ui); }
   .gym-choice { grid-template-columns: minmax(0, 1fr) auto; }
-  .gym-choice .segmented button { min-width: 0; padding-inline: var(--space-4); }
+  .gym-choice .segmented button { min-width: 36px; padding-inline: var(--space-4); }
   .gym-keys { gap: var(--space-2); }
+  .gym-again > span { display: none; }
   /* How fast voices speak is among the settings of the recorder there. */
   .gym-keys > .gym-speed { display: none; }
   .ring-lines { padding: var(--space-3) var(--space-4) var(--space-2); }
-  .ring-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
-  .ring-card { min-height: 48px; padding: var(--space-2) var(--space-3); }
-  .ring-card > [lang] { font-size: var(--type-ui); }
-  .ring-call { inset: var(--space-5) 0 auto; justify-content: center; gap: var(--space-3); }
-  .gym-corner > ol { grid-template: none / minmax(0, 1fr); grid-auto-flow: row; }
+  /* Two beside each other, each with its number before it. How it went is stamped over the bag. */
+  .ring-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+  .ring-card { grid-template: auto / auto minmax(0, 1fr); gap: var(--space-3); min-height: 46px; padding: var(--space-1) var(--space-3); }
+  .ring-number > canvas, .ring-lines > .gym-score { display: none; }
+  .ring-card .answer-text { font-size: calc(var(--type-body) * 0.95 * var(--reading-scale) * var(--script-scale)); line-height: var(--leading-tight); }
+  .ring-card .line-words > small { line-height: var(--leading-tight); }
+  /* The numbers tell what there is to do. */
+  .gym-room:has(.ring-call) > .gym-task { display: none; }
+  .ring-stamp { inset: 6% 4% auto auto; padding: var(--space-2) var(--space-5); }
+  .gym-belt { min-height: 112px; padding-inline: var(--space-3); }
+  /* At his feet, so that he can be seen. */
+  .ring-call { inset: auto 0 var(--space-6); justify-content: center; gap: var(--space-3); }
   .ring-call > li { min-width: 46px; padding: var(--space-2) var(--space-3) 0; }
-  .speed-words { max-height: 92px; padding: var(--space-3) var(--space-5) var(--space-2); overflow-y: auto; }
 }

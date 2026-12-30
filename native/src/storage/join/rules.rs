@@ -14,7 +14,7 @@ pub(crate) enum MergeRule {
     Higher,
     /// Mutable preferences or labels: compare `last_changes` timestamp; newer wins.
     Newer,
-    /// Dedicated merge logic in `towns.rs`, `talks.rs`, or `mod.rs`.
+    /// Dedicated merge logic in `towns.rs`, `talks.rs`, `practice.rs`, `garden.rs`, `news.rs`, or `mod.rs`.
     Custom,
     /// Stays strictly on the originating device; never written to small saves.
     LocalOnly,
@@ -69,9 +69,8 @@ pub(crate) fn classify(table: &str) -> Option<(MergeRule, TravelPart)> {
         "streak_days" | "practice_coins" => (Custom, P::Now),
         "village_dewdrops" | "village_deeds" | "village_heard" | "village_visits"
         | "village_wishes" => (AddUp, P::Week),
-        "currency_ledger" | "effort_awards" | "skill_level_events" | "world_news_ledger" => {
-            (AddUp, P::Week)
-        }
+        "currency_ledger" | "effort_awards" | "skill_level_events" => (AddUp, P::Week),
+        "world_news_ledger" => (Custom, P::Week),
         "pacing_moves" | "place_marks" => (AddUpOrdered, P::Week),
         "atlas_discoveries" => (AddUp, P::Now),
         "cross_town_leads" => (Higher, P::Now),
@@ -89,9 +88,9 @@ pub(crate) fn classify(table: &str) -> Option<(MergeRule, TravelPart)> {
         }
         "board_thread_meta" | "board_reply_votes" => (Custom, P::Week),
 
-        // ── Practice, gym & café ────────────────────────────────────────────
+        // ── Practice, gym, café & garden ────────────────────────────────────
         "drill_items" => (Custom, P::NowAndWeekRef),
-        "gym_lines" => (Custom, P::NowAndWeekRef),
+        "gym_lines" | "garden_plants" => (Custom, P::NowAndWeekRef),
         "gym_equipment" => (AddUp, P::Now),
         "transcription_attempts"
         | "drill_sessions"
@@ -99,10 +98,13 @@ pub(crate) fn classify(table: &str) -> Option<(MergeRule, TravelPart)> {
         | "drill_attempts"
         | "gym_rounds"
         | "gym_lifts"
+        | "gym_peeks"
         | "gym_bouts"
         | "gym_combos"
         | "cafe_shifts"
-        | "cafe_guests" => (AddUp, P::Week),
+        | "cafe_guests"
+        | "garden_rounds"
+        | "garden_finds" => (AddUp, P::Week),
 
         // ── Device-local tables (never leave the device) ────────────────────
         "metadata"

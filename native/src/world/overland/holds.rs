@@ -1,10 +1,15 @@
 //! What holds the brambles back: the places and camps where somebody has been understood, and how far around each of them
-//! the land is free. It follows from what is marked on the map and from the rank a town has on SkellyNet. How far a place
-//! holds never depends on another one, so nothing that is freed can take land away again.
+//! the land is free. It follows from what is marked on the map, from the rank a town has on SkellyNet, and from what is
+//! cleared and built in it. How far a place holds never depends on another one, so nothing that is freed can take land away
+//! again.
 use super::{ResolvedPlace, resolve_place};
 use crate::configuration::Registry;
 use crate::model::Result;
-use crate::world::{board::network, ring};
+use crate::world::{
+    board::network,
+    range::{self, TownRange},
+    ring,
+};
 use rusqlite::Connection;
 use std::collections::{BTreeMap, HashMap};
 
@@ -90,10 +95,10 @@ impl PlaceRecord {
     }
 
     /// How far around a place with these marks the brambles are held back, in kilometers. `cleared` is how many people of a
-    /// camp have been got out, and how many patches are cleared there, and `rank` is the one of a town on SkellyNet. A town
-    /// that the brambles have taken back holds nothing, whatever its rank, and all of it again once somebody there has been
-    /// understood anew.
-    pub fn reach(&self, place: &ResolvedPlace, cleared: (u32, u32), rank: u32) -> f64 {
+    /// camp have been got out, and how many patches are cleared there, and `rank` is the one of a town on SkellyNet, which
+    /// reaches so many `times` farther by what is in it. A town that the brambles have taken back holds nothing, whatever it
+    /// has, and all of it again once somebody there has been understood anew.
+    pub fn reach(&self, place: &ResolvedPlace, cleared: (u32, u32), rank: u32, times: f64) -> f64 {
         let landed = if self.heart {
             ring::REACH_LANDING_KM
         } else {
@@ -110,7 +115,7 @@ impl PlaceRecord {
         if !self.freed {
             landed
         } else if place.kind == "village" {
-            ring::REACH_VILLAGE_KM * network::rank_radius_mult(rank)
+            ring::REACH_VILLAGE_KM * network::rank_radius_mult(rank) * times
         } else {
             ring::REACH_SIGHT_KM
         }
@@ -241,17 +246,38 @@ pub(in crate::world) struct Land {
     pub records: BTreeMap<String, PlaceRecord>,
     pub flags: HashMap<String, FlagInfo>,
     ranks: HashMap<String, u32>,
+    /// What each town reaches farther by, by its place on the map.
+    ranges: HashMap<String, TownRange>,
 }
 
 impl Land {
     pub fn read(db: &Connection, learner: &str, config: &Registry) -> Result<Self> {
         let marks = read_marks(db, learner)?;
+        let mut ranges: HashMap<String, TownRange> = HashMap::new();
+        for town in range::towns(db, learner, config)? {
+            let range = town.standing.range(config);
+            let known = ranges.get(&town.place);
+            if known.is_none_or(|known| known.percent < range.percent) {
+                ranges.insert(town.place, range);
+            }
+        }
         Ok(Self {
             records: replay_marks(&marks),
             marks,
             flags: read_flag_info(db, learner, config)?,
             ranks: read_ranks(db, learner)?,
+            ranges,
         })
+    }
+
+    /// What the range of a town is made of, once the learner has been there.
+    pub fn range(&self, id: &str) -> Option<&TownRange> {
+        self.ranges.get(id)
+    }
+
+    /// How many times farther a town reaches by what is in it.
+    pub fn times(&self, id: &str) -> f64 {
+        self.range(id).map_or(1.0, TownRange::times)
     }
 
     /// A place of the map, or a camp of the learner's.
@@ -287,7 +313,7 @@ impl Land {
         };
         let flag = self.flags.get(&place.id);
         let cleared = flag.map_or((0, 0), |flag| (flag.done, flag.cleared_patches));
-        rec.reach(place, cleared, rank)
+        rec.reach(place, cleared, rank, self.times(&place.id))
     }
 
     /// Whatever holds the brambles back anywhere.

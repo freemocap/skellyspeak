@@ -8,6 +8,7 @@
 //!
 //! No two people of a village begin with the same angle, and nobody comes back to one before they have been through all
 //! the others.
+use super::board::games::WORD_HAS_GONE_AROUND;
 use super::details::Teller;
 use super::here::Here;
 use crate::conversations::visit_prompt::OrganicVisit;
@@ -50,6 +51,10 @@ const SPARKS: &[&str] = &[
     "Comment candidly on how strange it feels having the town half-tangled in vines yet finally seeing new travelers show up again, and ask what made the visitor wander into this particular corner of the map.",
 ];
 
+/// The same for what the learner has done in the café, the gym or the garden here. It is the learner whom they are talking with,
+/// so nobody tells it like news of somebody else.
+const PLAYED: &str = "Mention what the visitor has been doing in this town, which your facts say, the way one brings it up with whoever it was: where you were when you saw it or who told you, and one detail that is in your facts. Then say in a few words what you go to that place for yourself, and ask one thing about it that you would like to know. No praise, no thanks, and nothing that is not in your facts.";
+
 /// The angles that need something the place is known for.
 const LOCAL: [usize; 3] = [0, 1, 13];
 /// The one for news from the message board.
@@ -63,6 +68,13 @@ fn has_board_news(facts: &[String]) -> bool {
     facts
         .iter()
         .any(|f| f.contains("SkellyNet") || f.contains("board"))
+}
+
+/// The learner has done something here that people talk about.
+fn has_played(facts: &[String]) -> bool {
+    facts
+        .iter()
+        .any(|fact| fact.starts_with(WORD_HAS_GONE_AROUND))
 }
 
 fn has_local_anchor(facts: &[String]) -> bool {
@@ -87,7 +99,8 @@ fn angle(here: &Here, teller: Teller, facts: &[String]) -> usize {
         .iter()
         .cycle()
         .nth(round % here.people.len().max(1));
-    if has_board_news(facts) && !has_it && turn == Some(&teller.nth) {
+    let news = has_board_news(facts) || has_played(facts);
+    if news && !has_it && turn == Some(&teller.nth) {
         NEWS
     } else {
         at(teller.nth)
@@ -108,7 +121,10 @@ pub(super) fn build(
     mechanical_opening: bool,
     mechanical_reply: bool,
 ) -> OrganicVisit {
-    let spark = SPARKS[angle(here, teller, facts)];
+    let spark = match angle(here, teller, facts) {
+        NEWS if has_played(facts) => PLAYED,
+        nth => SPARKS[nth],
+    };
 
     let place_label = if matches!(village_name, "Village" | "Sight" | "Wilderness" | "") {
         "this village"
@@ -303,6 +319,41 @@ mod tests {
                 let telling = opened[..3].iter().filter(|one| **one == NEWS);
                 assert_eq!(telling.count(), 1, "{visits}: {opened:?}");
             }
+        }
+    }
+
+    #[test]
+    fn what_the_learner_has_done_is_brought_up_with_them_and_comes_before_the_board() {
+        let here = towns().next().unwrap();
+        let played = format!("{WORD_HAS_GONE_AROUND} Today the learner served 6 customers.");
+        let facts = [news(), vec![played]].concat();
+        let opens = |visits: usize, facts: &[String]| -> Vec<bool> {
+            let teller = |nth| Teller {
+                nth,
+                visits,
+                ..Teller::default()
+            };
+            let all = (0..PEOPLE).map(|nth| {
+                let place = here.region.as_str();
+                build(
+                    &here,
+                    place,
+                    "",
+                    false,
+                    teller(nth),
+                    facts,
+                    false,
+                    false,
+                    false,
+                )
+            });
+            all.map(|visit| visit.opening_hook.contains(PLAYED))
+                .collect()
+        };
+        for visits in 0..PEOPLE {
+            let telling = opens(visits, &facts);
+            assert_eq!(telling.iter().filter(|tells| **tells).count(), 1);
+            assert!(!opens(visits, &news()).contains(&true));
         }
     }
 

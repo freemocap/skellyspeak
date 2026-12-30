@@ -1,7 +1,10 @@
+import type { TextPart } from '../reading/text-part'
+
 /** One changed region of an explicit correction: the learner's words and the
  * suggested words that replace them. Either side is empty for a pure insertion
- * or deletion. Both are exact substrings of the original strings. */
-export interface CorrectionChange { removed: string; added: string }
+ * or deletion. Both are exact substrings of the original strings, and `at` is
+ * where the suggested ones stand in theirs. */
+export interface CorrectionChange { removed: string; added: string; at: TextPart }
 
 /** Changed regions separated by at most this many unchanged words merge into one. */
 const MERGE_GAP_WORDS = 1
@@ -58,9 +61,16 @@ export function correctionChanges(original: string, replacement: string): Correc
     if (last && gapWords <= MERGE_GAP_WORDS) { last.left[1] = span.left[1]; last.right[1] = span.right[1] }
     else merged.push({ left: [...span.left], right: [...span.right] })
   }
-  const slice = (text: string, list: Token[], [from, to]: [number, number]) => from >= to ? '' : text.slice(list[from].start, list[to - 1].end).trim()
-  const changes = merged.map(span => ({ removed: slice(original, left, span.left), added: slice(replacement, right, span.right) }))
-    .filter(change => change.removed || change.added)
+  /** Where a span is, without the spaces around it. */
+  const place = (text: string, list: Token[], [from, to]: [number, number]): TextPart => {
+    if (from >= to) return { start: 0, end: 0 }
+    const { start } = list[from], { end } = list[to - 1], found = text.slice(start, end)
+    return { start: start + found.length - found.trimStart().length, end: end - found.length + found.trimEnd().length }
+  }
+  const changes = merged.map(span => {
+    const was = place(original, left, span.left), at = place(replacement, right, span.right)
+    return { removed: original.slice(was.start, was.end), added: replacement.slice(at.start, at.end), at }
+  }).filter(change => change.removed || change.added)
   const words = left.filter(token => token.word).length
   const changedWords = merged.reduce((sum, span) => sum + left.slice(span.left[0], span.left[1]).filter(token => token.word).length, 0)
   if (!changes.length || (words > 0 && changedWords / words > MAX_CHANGED_SHARE)) return null

@@ -36,7 +36,7 @@ const W = WIDE - 2 * SIDE
 /** The part of the middle that shows on the narrowest screens. */
 const RIGHT = { from: 112, to: 206 }
 
-function shelf(art: Sprite, left: number, y: number, width: number, wood: Ramp): void {
+export function shelf(art: Sprite, left: number, y: number, width: number, wood: Ramp): void {
   rect(art, left, y, width, 3, wood[4]); rect(art, left, y, width, 1, wood[5]); rect(art, left, y + 2, width, 1, wood[1])
   for (let x = left; x < left + width; x += 1) { glaze(art, x, y + 3, ACCENTS.deepShadow); glaze(art, x, y + 4, ACCENTS.shadow) }
   for (const x of [left + 5, left + width - 8]) { rect(art, x, y + 3, 3, 4, wood[3]); rect(art, x + 2, y + 3, 1, 4, wood[1]) }
@@ -89,10 +89,10 @@ function indoors(art: Sprite, { look, seed }: RoomPlan): void {
 }
 
 /** A window from inside, with curtains and whatever the sky is doing. */
-function lookout(art: Sprite, x: number, y: number, width: number, height: number, { look, night }: RoomPlan, cloth: Ramp): void {
-  window(art, sprite(W, H), { x, y, width, height, frame: RAMPS[look.frame], arched: look.arched })
+export function lookout(art: Sprite, x: number, y: number, width: number, height: number, { look, night }: RoomPlan, cloth: Ramp): void {
+  window(art, sprite(art.width, art.height), { x, y, width, height, frame: RAMPS[look.frame], arched: look.arched })
   for (let row = y; row < y + height; row += 1) for (let column = x; column < x + width; column += 1) {
-    const tone = art.data[row * W + column]
+    const tone = art.data[row * art.width + column]
     if (night && (tone === ACCENTS.glassDay || tone === ACCENTS.glassShine || tone === ACCENTS.glassDark)) put(art, column, row, hash2(column, row, 5) > 0.97 ? RAMPS.cream[5] : RAMPS.indigo[1])
     const drape = Math.min(column - x, x + width - 1 - column)
     if (drape < 5 - Math.sin(((row - y) / height) * Math.PI) * 2.4) put(art, column, row, shade(cloth, 0.72 - (drape % 3) * 0.2))
@@ -247,12 +247,12 @@ function darken(art: Sprite): void {
   for (let y = 0; y < art.height; y += 1) for (let x = 0; x < art.width; x += 1) glaze(art, x, y, dusk)
 }
 
-function mug(art: Sprite, x: number, foot: number, clay: Ramp): void {
+export function mug(art: Sprite, x: number, foot: number, clay: Ramp): void {
   rect(art, x, foot - 7, 7, 7, clay[3]); rect(art, x, foot - 7, 2, 7, clay[5]); rect(art, x + 6, foot - 7, 1, 7, clay[2]); rect(art, x, foot - 1, 7, 1, clay[1])
   rect(art, x + 1, foot - 7, 5, 1, RAMPS.wood[2]); for (const [dx, dy] of [[7, -6], [8, -5], [8, -4], [7, -3]]) put(art, x + dx, foot + dy, clay[2])
 }
 
-function teapot(art: Sprite, x: number, foot: number, clay: Ramp): void {
+export function teapot(art: Sprite, x: number, foot: number, clay: Ramp): void {
   for (let y = -11; y < 0; y += 1) for (let dx = -9; dx < 9; dx += 1) if ((dx / 9) ** 2 + ((y + 5.5) / 6) ** 2 < 1) put(art, x + 9 + dx, foot + y, shade(clay, 0.78 - (dx / 9) * 0.3 - (y + 11) * 0.03))
   line(art, x + 17, foot - 5, x + 22, foot - 11, clay[3]); line(art, x + 17, foot - 4, x + 23, foot - 11, clay[2])
   for (const [dx, dy] of [[-1, -9], [-2, -8], [-3, -7], [-3, -5], [-2, -4], [-3, -6]]) put(art, x + dx, foot + dy, clay[2])

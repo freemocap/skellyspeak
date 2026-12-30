@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
+import { Fragment } from 'react'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { bundledLanguages } from '../../../../tests/fixtures/languages'
 import { answerNative } from '../../../../tests/fixtures/native'
+import { createWordCards, wordCard } from '../../../../tests/fixtures/word-cards'
 import { createWorldStandIn, worldCatalog, type StandInOptions, type WorldStandIn } from '../../../../tests/fixtures/world'
 import { I18nProvider } from '../../../components/localization/i18n'
 import { askingPrice } from '../../../domain/world/economy'
@@ -38,7 +40,7 @@ beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockRetur
 
 /** Everything that a conversation held in the village puts into its window, around what is said in it. With `written` the
  * AI writes whole answers to it, which come from the chat. */
-async function talk(npcId: string, { inside = false, errand = null, difficulty = null, whole = false, ideas = true, written = false, bag = [], before = () => {}, ...options }: StandInOptions & Coming & { whole?: boolean; ideas?: boolean; written?: boolean; bag?: readonly string[]; before?: () => void } = {}) {
+async function talk(npcId: string, { inside = false, errand = null, difficulty = null, whole = false, ideas = true, written = false, opens = false, bag = [], before = () => {}, ...options }: StandInOptions & Coming & { whole?: boolean; ideas?: boolean; written?: boolean; /** The words on the screen open. */ opens?: boolean; bag?: readonly string[]; before?: () => void } = {}) {
   useLineHelpStore.getState().show({ ideas })
   stand = createWorldStandIn({ villages: ['oaxaca-valley'], ...options })
   for (const item of bag) stand.carry(item)
@@ -47,15 +49,15 @@ async function talk(npcId: string, { inside = false, errand = null, difficulty =
   await loadLanguages()
   await useWorldStore.getState().load()
   await act(async () => { await useWorldStore.getState().talkTo('village-1', npcId, { inside, errand, difficulty }) })
-  const [onWrite, onLeave, onExpand] = [vi.fn<TakeLine>(), vi.fn(), vi.fn()]
-  const both = (replies: number, moment: TalkMoment) => <I18nProvider locale="english"><TalkStage replies={replies} said={moment.mine?.turn ?? null}>
+  const [onWrite, onLeave, onExpand] = [vi.fn<TakeLine>(), vi.fn(), vi.fn()], { Around } = opens ? createWordCards() : { Around: Fragment }
+  const both = (replies: number, moment: TalkMoment) => <I18nProvider locale="english"><Around><TalkStage replies={replies} said={moment.mine?.turn ?? null}>
     <TalkHead replies={replies} moment={moment} tools={null} whole={whole} expanded={false} onExpand={onExpand} onLeave={onLeave} />
     <TalkScene whole={whole} />
     <TalkNews />
     <TalkIdeas moment={moment} written={written} help={<button type="button">Meanings</button>} />
     <TalkLines moment={moment} written={written && <Written />} onWrite={onWrite} />
     <Leaving doing={moment.doing} onLeave={onLeave} />
-  </TalkStage></I18nProvider>
+  </TalkStage></Around></I18nProvider>
   const view = render(both(0, QUIET))
   let replies = 0
   const mine = (turn: number) => turn > 0 ? { turn, text: 'Sí' } : null
@@ -481,6 +483,18 @@ describe('saying goodbye', () => {
     hears('¡Adiós! ¡Hasta mañana!')
     later(PARTING_MS / 2)
     expect(onLeave).not.toHaveBeenCalled()
+    later(PARTING_MS)
+    expect(onLeave).toHaveBeenCalledOnce()
+  })
+
+  it('has their own words open, and nobody walks away from the card of one', async () => {
+    const { does, onLeave } = await talk(GUIDE, { opens: true })
+    await does('goodbye', '', '¡Hasta mañana!')
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'mañana' })) })
+    expect(wordCard()).toHaveTextContent('sense of mañana')
+    later(3 * PARTING_MS)
+    expect(onLeave).not.toHaveBeenCalled()
+    fireEvent.keyDown(document, { key: 'Escape' })
     later(PARTING_MS)
     expect(onLeave).toHaveBeenCalledOnce()
   })

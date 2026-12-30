@@ -75,6 +75,10 @@ impl Admission {
         mut validate: impl FnMut() -> Result<()>,
     ) -> Result<OwnedSemaphorePermit> {
         validate()?;
+        // Several recordings can be on their way at once. Only one that finds no room has to wait.
+        if let Ok(permit) = self.network.clone().try_acquire_owned() {
+            return Ok(permit);
+        }
         let waiting = self.audio_waiters.clone().try_acquire_owned().map_err(|_| {
             crate::diagnostics::native_event("audio_queue_full", &[("limit", AUDIO_WAITING_CAPACITY as u64)]);
             AppError::new(
@@ -203,6 +207,32 @@ mod tests {
         assert!(admission.try_chat().is_none());
         drop((transcription, another_route));
         assert!(admission.try_chat().is_some());
+    }
+
+    #[tokio::test]
+    async fn recordings_that_begin_at_the_same_moment_do_not_keep_each_other_from_going() {
+        let admission = Arc::new(Admission::with_capacity(8));
+        let here = Arc::new(std::sync::Barrier::new(8));
+        let recordings: Vec<_> = (0..8)
+            .map(|_| {
+                let (admission, here) = (admission.clone(), here.clone());
+                std::thread::spawn(move || {
+                    here.wait();
+                    // Looking whether it is still wanted takes a moment.
+                    let wanted = || {
+                        std::thread::sleep(Duration::from_millis(5));
+                        Ok(())
+                    };
+                    tauri::async_runtime::block_on(admission.audio(wanted))
+                })
+            })
+            .collect();
+        let going: Vec<_> = recordings
+            .into_iter()
+            .map(|recording| recording.join().unwrap().unwrap())
+            .collect();
+        assert_eq!(going.len(), 8);
+        assert!(admission.try_chat().is_none());
     }
 
     #[tokio::test]

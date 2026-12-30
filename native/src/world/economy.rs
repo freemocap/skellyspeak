@@ -3,7 +3,8 @@
 //! so is in `deeds`.
 use super::{
     BuildOnLotInput, BuildOnLotResult, PurchaseMode, PurchaseShopItemInput, PurchaseShopItemResult,
-    UpgradeBuildingInput, UpgradeBuildingResult, earnings, snapshot, store, villagers,
+    UpgradeBuildingInput, UpgradeBuildingResult, board::games, earnings, overland, snapshot, store,
+    villagers,
 };
 use crate::configuration::Registry;
 use crate::model::{AppError, ErrorCode, Result};
@@ -206,6 +207,8 @@ pub fn upgrade_building(
          WHERE village_id=?2 AND slot_id=?3",
         params![next.tier, input.village_id, input.slot_id],
     )?;
+    // The town reaches farther now, and what lies there comes into sight.
+    overland::settle(db, &learner, config)?;
     Ok(UpgradeBuildingResult {
         snapshot: snapshot::read_world_snapshot(db, session_id, config)?,
         slot_id: input.slot_id,
@@ -295,6 +298,9 @@ pub fn build_on_lot(
         params![input.archetype_id, input.village_id, input.slot_id],
     )?;
     villagers::settle_in(db, &learner, config)?;
+    overland::settle(db, &learner, config)?;
+    let place = (input.village_id.as_str(), input.slot_id.as_str());
+    games::opened(db, &learner, config, place, true)?;
     Ok(BuildOnLotResult {
         snapshot: snapshot::read_world_snapshot(db, session_id, config)?,
         slot_id: input.slot_id,

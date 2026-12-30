@@ -31,13 +31,16 @@ export type TimeScale = 'fit' | 'shared' | 'words'
  * one time scale choice and one colour scale, so length, rhythm and loudness
  * can be read against each other. Each recording has its own play control
  * beside its own timeline, the way a media player does. */
-export function DrillComparison({ target, reference, referenceTime, onSeekReference, onPlayReference, playingReference, referenceNote, referenceFailure,
+export function DrillComparison({ target, targetText, attemptText, reference, referenceTime, onSeekReference, onPlayReference, playingReference, referenceNote, referenceFailure,
   attempt, attemptAudioReady = attempt !== null, preview, comparisonAccepted = true, attemptTime = 0, attemptLabel, attemptFailure, onRetryAttempt, attemptUnavailable, direction, rtl = false, onDirection, timeScale, onTimeScale,
   holding, playingAttempt, onPlayAttempt, playbackSpeed, onSeekAttempt, referenceScrub, attemptScrub }: {
   /** The phrase itself, in its reading bubble, or null when no card is
    * selected: the bubble area says so, the plots stay empty frames and
    * nothing can be played. */
   target: ReactNode | null
+  /** What is said in both recordings, for the words over them. */
+  targetText?: string
+  attemptText?: string
   playbackSpeed?: ReactNode
   reference: AudioInspection | null
   referenceTime: number
@@ -142,7 +145,7 @@ export function DrillComparison({ target, reference, referenceTime, onSeekRefere
       <div className="drill-timelines" data-time={direction}>
         {reference && scale ? <div className="drill-track" ref={referenceTrack}>
           <RecordingTrack spectrogram={reference.spectrogram} duration={reference.duration} sourceDuration={reference.duration} scale={scale} mapTime={undefined}
-            words={showWords ? reference.wordTiming : null} outcomes={matches?.reference ?? []} time={referenceTime} direction={direction} label={tr("Reference")}
+            words={showWords ? reference.wordTiming : null} text={targetText} outcomes={matches?.reference ?? []} time={referenceTime} direction={direction} label={tr("Reference")}
             onSeek={holding ? undefined : onSeekReference} onWordSeek={holding ? undefined : onSeekReference} scrub={referenceScrub}
             style={{ width: width(reference.duration) }} plotRef={undefined} attempt={false} />
         </div> : <div className="drill-track" ref={referenceTrack}>
@@ -167,7 +170,7 @@ export function DrillComparison({ target, reference, referenceTime, onSeekRefere
           {attemptSpectrum && scale
             ? <div className="drill-track" ref={attemptTrack}>
               <RecordingTrack spectrogram={attemptSpectrum} duration={attemptDuration} sourceDuration={rawDuration} scale={scale} mapTime={mapTime ?? undefined}
-                words={showWords && attempt ? attempt.wordTiming : null} outcomes={matches?.take ?? []} time={attemptTime} direction={direction} label={tr("Attempt")}
+                words={showWords && attempt ? attempt.wordTiming : null} text={attemptText} outcomes={matches?.take ?? []} time={attemptTime} direction={direction} label={tr("Attempt")}
                 onSeek={holding ? undefined : onSeekAttempt} onWordSeek={undefined} scrub={attemptScrub}
                 style={{ width: width(attemptDuration) }} plotRef={arrival} attempt />
             </div>

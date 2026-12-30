@@ -1,7 +1,7 @@
 //! Lazy daily cadence, unlock checks, network tier caps, deterministic met-NPC selection,
 //! difficulty-calibrated word budgets, and active feed window queries/pruning.
 use super::super::{overland, pace};
-use super::{BoardMediationView, BoardReplyView, BoardThreadView};
+use super::{BoardMediationView, BoardReplyView, BoardThreadView, games};
 use crate::configuration::Registry;
 use crate::learning::learner::pacing::record::Spot;
 use crate::model::{Difficulty, Result};
@@ -485,8 +485,13 @@ pub fn select_wave_authors(
         return Ok(Vec::new());
     }
     let news_npcs: BTreeSet<String> = db
-        .prepare("SELECT DISTINCT npc_id FROM world_news_ledger WHERE learner_id=?1 AND npc_id IS NOT NULL AND times_referenced=0")?
-        .query_map([learner], |r| r.get(0))?
+        .prepare(
+            "SELECT DISTINCT npc_id FROM world_news_ledger WHERE learner_id=?1 AND npc_id IS NOT NULL AND times_referenced=0
+               AND (event_kind NOT IN (SELECT value FROM json_each(?2)) OR json_extract(args_json,'$.day')>=?3)",
+        )?
+        .query_map(params![learner, games::kinds(), games::fresh_from(db)?], |r| {
+            r.get(0)
+        })?
         .collect::<rusqlite::Result<_>>()?;
 
     let mut scored: Vec<(u64, EligibleAuthor)> = candidates

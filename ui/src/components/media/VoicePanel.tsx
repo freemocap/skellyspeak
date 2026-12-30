@@ -65,8 +65,8 @@ export function VoicePanel({ simple = false, settingsOpen: asked, onSettings, la
   /** Shown in the toggle but not available here yet: pressing one says “Coming soon”. */
   laterModes?: readonly VoiceMode[]
   modesDisabled?: boolean
-  /** `goesOn` while a press does not record and only leads on: there is no microphone on it then. */
-  pad: { label: string; title?: string; disabled: boolean; action: PadAction; goesOn?: boolean }
+  /** `goesOn` while a press does not record and only leads on, or holds everything: there is no microphone on it then. */
+  pad: { label: string; title?: string; disabled: boolean; action: PadAction; goesOn?: boolean | 'holds' }
   /** One row under the face: the meter or Detect attempts, after the settings button and the lamp. An
    * owner with more to put there says where those two go. */
   controls?: ReactNode | ((own: ReactNode) => ReactNode)
@@ -165,7 +165,7 @@ export function VoicePanel({ simple = false, settingsOpen: asked, onSettings, la
       </div>}
       <button type="button" className="voice-pad" data-live={recording} aria-pressed={recording} aria-busy={phase === 'preparing' || phase === 'working'} aria-label={starting ? tr('Starting…') : pad.label} title={pad.title ?? pad.label}
         disabled={pad.disabled} {...padEvents}>
-        {phase === 'preparing' || phase === 'working' ? <ActivityIndicator label={phase === 'preparing' ? tr('Starting…') : tr('Transcribing…')} compact announce={false} /> : <ToolbarIcon name={pad.goesOn ? 'play' : 'mic'} size={30} />}
+        {phase === 'preparing' || phase === 'working' ? <ActivityIndicator label={phase === 'preparing' ? tr('Starting…') : tr('Transcribing…')} compact announce={false} /> : <ToolbarIcon name={pad.goesOn === 'holds' ? 'pause' : pad.goesOn ? 'play' : 'mic'} size={30} />}
       </button>
       <div className="voice-controls one-row">
         {typeof controls === 'function' ? controls(own) : <>{own}

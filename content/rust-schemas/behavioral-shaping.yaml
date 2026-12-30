@@ -265,6 +265,139 @@ definitions:
     - min_message_units
     - max_ratio_percent
     type: object
+  GardenBeginsPolicy:
+    additionalProperties: false
+    description: Where it begins in each game, from 0 to 100.
+    properties:
+      megaphone:
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
+      slingshot:
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
+      watering:
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
+    required:
+    - slingshot
+    - megaphone
+    - watering
+    type: object
+  GardenCoinsPolicy:
+    additionalProperties: false
+    properties:
+      flower:
+        description: Picking a flower.
+        format: uint32
+        minimum: 0
+        type: integer
+      freed_per_coin:
+        $ref: '#/definitions/GardenFreedPolicy'
+      grown:
+        description: A word that has grown.
+        format: uint32
+        minimum: 0
+        type: integer
+      per_watered:
+        description: A word that was said right while watering, once in a round.
+        format: uint32
+        minimum: 0
+        type: integer
+      record:
+        description: More beetles freed than in any round before.
+        format: uint32
+        minimum: 0
+        type: integer
+    required:
+    - grown
+    - flower
+    - record
+    - per_watered
+    - freed_per_coin
+    type: object
+  GardenFreedPolicy:
+    additionalProperties: false
+    description: So many freed beetles pay one coin, in each of the two games that have any.
+    properties:
+      megaphone:
+        format: uint32
+        minimum: 0
+        type: integer
+      slingshot:
+        format: uint32
+        minimum: 0
+        type: integer
+    required:
+    - slingshot
+    - megaphone
+    type: object
+  GardenPolicy:
+    additionalProperties: false
+    properties:
+      begins_at:
+        allOf:
+        - $ref: '#/definitions/GardenBeginsPolicy'
+        description: How hard it is at first. How that follows the learner from there on is the same as in the gym.
+      coins:
+        $ref: '#/definitions/GardenCoinsPolicy'
+      rest_days:
+        description: How many days a word rests once it has come so far, from a seed to a flower.
+        items:
+          format: uint32
+          minimum: 0
+          type: integer
+        type: array
+      right_from_percent:
+        description: From so much of it on a word that is watered was right, of a hundred.
+        format: uint32
+        minimum: 0
+        type: integer
+      rounds:
+        $ref: '#/definitions/GardenRoundsPolicy'
+    required:
+    - rounds
+    - rest_days
+    - right_from_percent
+    - begins_at
+    - coins
+    type: object
+  GardenRoundPolicy:
+    additionalProperties: false
+    description: So many words there are for a round, and so many new ones at most.
+    properties:
+      new:
+        format: uint32
+        minimum: 0
+        type: integer
+      words:
+        format: uint32
+        minimum: 0
+        type: integer
+    required:
+    - words
+    - new
+    type: object
+  GardenRoundsPolicy:
+    additionalProperties: false
+    description: How large a round is in each game.
+    properties:
+      megaphone:
+        $ref: '#/definitions/GardenRoundPolicy'
+      slingshot:
+        $ref: '#/definitions/GardenRoundPolicy'
+      watering:
+        $ref: '#/definitions/GardenRoundPolicy'
+    required:
+    - slingshot
+    - megaphone
+    - watering
+    type: object
   GrowthPolicy:
     additionalProperties: false
     description: How quickly friendships grow.
@@ -312,10 +445,16 @@ definitions:
         minimum: 0
         type: integer
       combos:
-        description: So many are called out in a bout.
+        description: So many are called out in a bout, and so many one can choose from.
         format: uint32
         minimum: 0
         type: integer
+      combos_to_choose:
+        items:
+          format: uint32
+          minimum: 0
+          type: integer
+        type: array
       from_percent:
         description: From so much of a combination on it pays, of a hundred, and from so much on it was a clean one.
         format: uint32
@@ -323,12 +462,80 @@ definitions:
         type: integer
     required:
     - combos
+    - combos_to_choose
     - calls
     - from_percent
     - coins_per_combo
     - clean_from_percent
     - coins_per_clean_combo
     - coins_for_a_record
+    type: object
+  GymBeginsPolicy:
+    additionalProperties: false
+    description: Where it begins at each station, from 0 to 100.
+    properties:
+      bag:
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
+      bar:
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
+      speed_bag:
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
+    required:
+    - bar
+    - bag
+    - speed_bag
+    type: object
+  GymChallengePolicy:
+    additionalProperties: false
+    description: How hard lines are, and how that follows the learner from one round to the next.
+    properties:
+      begins_at:
+        $ref: '#/definitions/GymBeginsPolicy'
+      comes_off_percent:
+        description: So much of a hundred should come off well. Where it does, nothing changes.
+        format: uint32
+        minimum: 0
+        type: integer
+      down_at_most:
+        format: uint32
+        minimum: 0
+        type: integer
+      easier_by:
+        format: uint32
+        minimum: 0
+        type: integer
+      faster_at_first:
+        description: So many times as far up, as long as nothing has led down yet.
+        format: uint32
+        minimum: 0
+        type: integer
+      one_easier_in:
+        description: One line of so many is easier than that, and by so much.
+        format: uint32
+        minimum: 0
+        type: integer
+      up:
+        description: So far it goes up after a round in which everything came off, and so far down at most.
+        format: uint32
+        minimum: 0
+        type: integer
+    required:
+    - begins_at
+    - comes_off_percent
+    - up
+    - down_at_most
+    - faster_at_first
+    - one_easier_in
+    - easier_by
     type: object
   GymEquipmentPolicy:
     additionalProperties: false
@@ -385,7 +592,18 @@ definitions:
     properties:
       bag:
         $ref: '#/definitions/GymBagPolicy'
+      challenge:
+        $ref: '#/definitions/GymChallengePolicy'
+      coins_per_hearing:
+        format: uint32
+        minimum: 0
+        type: integer
       coins_per_lift:
+        format: uint32
+        minimum: 0
+        type: integer
+      coins_per_opened_word:
+        description: What it takes out of the purse to open a covered word, and to hear a line of which some is covered.
         format: uint32
         minimum: 0
         type: integer
@@ -439,6 +657,11 @@ definitions:
         format: uint32
         minimum: 0
         type: integer
+      purse_per_line:
+        description: So many coins are in the purse of a round for each of its lines. What is left of them is paid.
+        format: uint32
+        minimum: 0
+        type: integer
       rest_days:
         description: Days a line rests, one step further each time that it went well.
         items:
@@ -462,11 +685,15 @@ definitions:
     - holds_from_percent
     - coins_per_lift
     - coins_per_rested_lift
+    - purse_per_line
+    - coins_per_opened_word
+    - coins_per_hearing
     - rest_days
     - longer_rest_from_percent
     - same_rest_from_percent
     - lamps_from_percent
     - medals
+    - challenge
     - bag
     - speed_bag
     type: object
@@ -522,6 +749,19 @@ definitions:
     - min_words
     - min_ratio_percent
     type: object
+  LocationRole:
+    enum:
+    - welcome
+    - plaza
+    - shop
+    - home
+    - cafe
+    - workshop
+    - garden
+    - camp
+    - lot
+    - gym
+    type: string
   MedalPolicy:
     additionalProperties: false
     description: What a round in the gym is worth from some score on.
@@ -628,6 +868,21 @@ definitions:
     - allow_text_and_listening_checkin
     - counts_toward_streak
     type: object
+  RangePlacePolicy:
+    additionalProperties: false
+    description: A place that not every town has.
+    properties:
+      percent:
+        description: So much it adds as soon as one can go in there.
+        format: uint32
+        minimum: 0
+        type: integer
+      role:
+        $ref: '#/definitions/LocationRole'
+    required:
+    - role
+    - percent
+    type: object
   ShopPricingPolicy:
     additionalProperties: false
     properties:
@@ -706,6 +961,30 @@ definitions:
     - whole_visit_at_least
     - left_for_their_own_talk
     - picked_lines_per_patch
+    type: object
+  TownRangePolicy:
+    additionalProperties: false
+    description: What a town reaches by its people and its rank is multiplied by one and by so many percent more.
+    properties:
+      cleared:
+        description: For every patch of brambles but those on the square, and less for a part of them.
+        format: uint32
+        minimum: 0
+        type: integer
+      improvement:
+        description: For each step that a place was improved by, and for each thing that was put into the gym.
+        format: uint32
+        minimum: 0
+        type: integer
+      places:
+        description: In the order in which they are listed for the learner.
+        items:
+          $ref: '#/definitions/RangePlacePolicy'
+        type: array
+    required:
+    - cleared
+    - places
+    - improvement
     type: object
   TransparencyCommitment:
     additionalProperties: false
@@ -816,6 +1095,8 @@ properties:
     $ref: '#/definitions/DifficultyPolicy'
   economy_rewards:
     $ref: '#/definitions/EconomyRewardsPolicy'
+  garden:
+    $ref: '#/definitions/GardenPolicy'
   growth:
     $ref: '#/definitions/GrowthPolicy'
   gym:
@@ -838,6 +1119,8 @@ properties:
     $ref: '#/definitions/ShopPricingPolicy'
   thorns:
     $ref: '#/definitions/ThornsPolicy'
+  town_range:
+    $ref: '#/definitions/TownRangePolicy'
   transparency:
     $ref: '#/definitions/TransparencyCommitment'
   variable_rewards:
@@ -856,7 +1139,9 @@ required:
 - economy_rewards
 - gym
 - cafe
+- garden
 - growth
+- town_range
 - near_miss
 - variable_rewards
 - difficulty

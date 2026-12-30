@@ -6,7 +6,7 @@ import { Resizable } from '../../../components/layout/Resizable'
 import { VoicePanel } from '../../../components/media/VoicePanel'
 import type { RecorderLayout } from '../../../components/media/useRecorderLayout'
 import { MessageToSay } from '../../../components/reading/MessageToSay'
-import type { Shown } from '../../../state/settings/line-help'
+import type { Shown } from '../../../domain/conversation/answer-ways'
 import type { Script } from './ways/PickLines'
 import { readOut, type Offered } from './ways/useAnswering'
 interface ComposerInputProps {

@@ -3,6 +3,7 @@
 //! A small save is an ordinary SQLite workspace of the current format, containing
 //! only the tables that travel, gzip-compressed. Because it uses the app's real
 //! schema, older small saves pass straight through the standard migration chain.
+use super::practice;
 use crate::configuration::Registry;
 use crate::model::{AppError, ErrorCode, Preferences, Result};
 use crate::storage::device::platform_kind;
@@ -270,6 +271,7 @@ pub(crate) fn weeks_in(db: &Connection) -> Result<Vec<String>> {
         "SELECT started_at FROM gym_rounds",
         "SELECT started_at FROM gym_bouts",
         "SELECT started_at FROM cafe_shifts",
+        "SELECT started_at FROM garden_rounds",
     ];
     let mut weeks = BTreeSet::new();
     for sql in queries {
@@ -420,6 +422,10 @@ pub(crate) fn fingerprint(db: &Connection, part: &Part) -> Result<String> {
                 "gym_equipment",
                 "SELECT COUNT(*), COALESCE(MAX(added_at),'') FROM gym_equipment",
             ),
+            (
+                "garden_plants",
+                "SELECT COUNT(*), COALESCE(SUM(step+left_out+looked_up+picked+COALESCE(due_on,0)),0) FROM garden_plants",
+            ),
         ];
         for (name, sql) in now_queries {
             let sig = query_signature(db, sql)?;
@@ -487,17 +493,20 @@ pub(crate) fn fingerprint(db: &Connection, part: &Part) -> Result<String> {
         }
 
         // Other weekly tables filtered by timestamp column
+        let awards = practice::awards("e.id||':'||e.claimed") + " ORDER BY e.id";
+        let takes = practice::takes("t.id||':'||t.state") + " ORDER BY t.id";
+        let attempts = practice::attempts("a.id") + " ORDER BY a.id";
+        let sessions = format!(
+            "SELECT s.id||':'||s.ended_at, s.started_at FROM drill_sessions s WHERE {} ORDER BY s.id",
+            practice::OVER
+        );
         let timed: &[(&str, &str, &str)] = &[
             (
                 "currency_ledger",
                 "SELECT id, created_at FROM currency_ledger ORDER BY id",
                 "",
             ),
-            (
-                "effort_awards",
-                "SELECT id||':'||claimed, created_at FROM effort_awards ORDER BY id",
-                "",
-            ),
+            ("effort_awards", &awards, ""),
             (
                 "skill_level_events",
                 "SELECT id||':'||claimed, '1970-01-05' FROM skill_level_events ORDER BY id",
@@ -515,7 +524,7 @@ pub(crate) fn fingerprint(db: &Connection, part: &Part) -> Result<String> {
             ),
             (
                 "world_news_ledger",
-                "SELECT id, created_at FROM world_news_ledger ORDER BY id",
+                "SELECT id||':'||times_referenced, created_at FROM world_news_ledger ORDER BY id",
                 "",
             ),
             (
@@ -533,21 +542,9 @@ pub(crate) fn fingerprint(db: &Connection, part: &Part) -> Result<String> {
                 "SELECT id, created_at FROM board_mediations ORDER BY id",
                 "",
             ),
-            (
-                "transcription_attempts",
-                "SELECT id||':'||state, started_at FROM transcription_attempts ORDER BY id",
-                "",
-            ),
-            (
-                "drill_sessions",
-                "SELECT id||':'||COALESCE(ended_at,''), started_at FROM drill_sessions WHERE ended_at IS NOT NULL ORDER BY id",
-                "",
-            ),
-            (
-                "drill_attempts",
-                "SELECT id, created_at FROM drill_attempts ORDER BY id",
-                "",
-            ),
+            ("transcription_attempts", &takes, ""),
+            ("drill_sessions", &sessions, ""),
+            ("drill_attempts", &attempts, ""),
             (
                 "gym_rounds",
                 "SELECT id||':'||COALESCE(finished_at,'')||':'||COALESCE(score,0), started_at FROM gym_rounds ORDER BY id",
@@ -556,6 +553,11 @@ pub(crate) fn fingerprint(db: &Connection, part: &Part) -> Result<String> {
             (
                 "gym_lifts",
                 "SELECT round_id||':'||line_id||':'||nth||':'||score, lifted_at FROM gym_lifts ORDER BY round_id,line_id,nth",
+                "",
+            ),
+            (
+                "gym_peeks",
+                "SELECT round_id||':'||peek, peeked_at FROM gym_peeks ORDER BY round_id,peek",
                 "",
             ),
             (
@@ -576,6 +578,16 @@ pub(crate) fn fingerprint(db: &Connection, part: &Part) -> Result<String> {
             (
                 "cafe_guests",
                 "SELECT shift_id||':'||nth||':'||COALESCE(served_at,''), COALESCE(served_at,'1970-01-05') FROM cafe_guests ORDER BY shift_id,nth",
+                "",
+            ),
+            (
+                "garden_rounds",
+                "SELECT id||':'||COALESCE(finished_at,'')||':'||COALESCE(freed,0), started_at FROM garden_rounds ORDER BY id",
+                "",
+            ),
+            (
+                "garden_finds",
+                "SELECT round_id||':'||nth||':'||COALESCE(score,0), found_at FROM garden_finds ORDER BY round_id,nth",
                 "",
             ),
         ];
@@ -681,6 +693,7 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
     let mut needed_npcs = BTreeSet::new();
     let mut needed_drill_items = BTreeSet::new();
     let mut needed_gym_lines = BTreeSet::new();
+    let mut needed_plants = BTreeSet::new();
 
     if include_week {
         // 1. Conversations in this week
@@ -816,13 +829,19 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
 
         // Ledger, awards, pacing, overland marks, news
         copy_filtered_by_week(src, &tx, "currency_ledger", "created_at", week_filter)?;
-        copy_filtered_by_week(src, &tx, "effort_awards", "created_at", week_filter)?;
+        practice::send_awards(src, &tx, week_filter)?;
         if week_filter.is_none() || week_filter == Some("1970-01-05") {
             copy_whole_table(src, &tx, "skill_level_events")?;
         }
         copy_filtered_by_week(src, &tx, "pacing_moves", "created_at", week_filter)?;
         copy_filtered_by_week(src, &tx, "place_marks", "created_at", week_filter)?;
         copy_filtered_by_week(src, &tx, "world_news_ledger", "created_at", week_filter)?;
+        // Towns that something was paid in, and those that were in the news with whoever was there, go along.
+        needed_villages.extend(named_in(
+            &tx,
+            "SELECT village_id FROM currency_ledger UNION SELECT village_id FROM world_news_ledger",
+        )?);
+        needed_npcs.extend(named_in(&tx, "SELECT npc_id FROM world_news_ledger")?);
 
         // Board threads & children
         let mut thread_ids = BTreeSet::new();
@@ -856,12 +875,13 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
         copy_filtered_by_set(src, &tx, "board_reply_links", "reply_id", &reply_ids)?;
         copy_filtered_by_set(src, &tx, "board_reply_votes", "reply_id", &reply_ids)?;
 
-        // Drill sessions (ended only), visits, transcription_attempts (redacted), drill_attempts (no audio)
+        // Drill sessions (those that are over), visits, transcription_attempts (redacted), drill_attempts (no audio)
         let mut session_ids = BTreeSet::new();
         {
-            let mut stmt = src.prepare(
-                "SELECT id, language_id, started_at, ended_at, end_reason FROM drill_sessions WHERE ended_at IS NOT NULL",
-            )?;
+            let mut stmt = src.prepare(&format!(
+                "SELECT s.id, s.language_id, s.started_at, s.ended_at, s.end_reason FROM drill_sessions s WHERE {}",
+                practice::OVER
+            ))?;
             for row in stmt.query_map([], |r| {
                 Ok((
                     r.get::<_, String>(0)?,
@@ -908,9 +928,9 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
         }
         let mut transcription_ids = BTreeSet::new();
         {
-            let mut stmt = src.prepare(
-                "SELECT id, conversation_id, drill_item_id, drill_visit_id, route, model, profile_revision, state, started_at, finished_at FROM transcription_attempts",
-            )?;
+            let mut stmt = src.prepare(&practice::takes(
+                "t.id, t.conversation_id, t.drill_item_id, t.drill_visit_id, t.route, t.model, t.profile_revision, t.state, t.started_at, t.finished_at",
+            ))?;
             for row in stmt.query_map([], |r| {
                 Ok((
                     r.get::<_, String>(0)?,
@@ -923,13 +943,15 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
                     r.get::<_, String>(7)?,
                     r.get::<_, String>(8)?,
                     r.get::<_, Option<String>>(9)?,
+                    r.get::<_, String>(10)?,
                 ))
             })? {
-                let (id, cid, item_id, vid, route, model, prev, state, started, finished) = row?;
+                let (id, cid, item_id, vid, route, model, prev, state, started, finished, at) =
+                    row?;
                 let belongs = if let Some(c) = &cid {
                     conv_ids.contains(c)
                 } else {
-                    week_filter.is_none_or(|w| week_of_iso(&started) == w)
+                    week_filter.is_none_or(|w| week_of_iso(&at) == w)
                 };
                 if !belongs {
                     continue;
@@ -946,9 +968,9 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
             }
         }
         {
-            let mut stmt = src.prepare(
-                "SELECT id, drill_item_id, transcription_attempt_id, visit_id, sequence, transcript, comparison, created_at FROM drill_attempts",
-            )?;
+            let mut stmt = src.prepare(&practice::attempts(
+                "a.id, a.drill_item_id, a.transcription_attempt_id, a.visit_id, a.sequence, a.transcript, a.comparison, a.created_at",
+            ))?;
             for row in stmt.query_map([], |r| {
                 Ok((
                     r.get::<_, String>(0)?,
@@ -959,10 +981,11 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
                     r.get::<_, String>(5)?,
                     r.get::<_, String>(6)?,
                     r.get::<_, String>(7)?,
+                    r.get::<_, String>(8)?,
                 ))
             })? {
-                let (id, item_id, ta_id, vid, seq, transcript, comparison, created) = row?;
-                if week_filter.is_some_and(|w| week_of_iso(&created) != w) {
+                let (id, item_id, ta_id, vid, seq, transcript, comparison, created, at) = row?;
+                if week_filter.is_some_and(|w| week_of_iso(&at) != w) {
                     continue;
                 }
                 needed_drill_items.insert(item_id.clone());
@@ -986,7 +1009,9 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
             &mut needed_villages,
         )?;
         {
-            let mut stmt = src.prepare("SELECT round_id, line_id FROM gym_lifts")?;
+            let mut stmt = src.prepare(
+                "SELECT round_id, line_id FROM gym_lifts UNION SELECT round_id, line_id FROM gym_peeks",
+            )?;
             for row in stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)))? {
                 let (rid, lid) = row?;
                 if round_ids.contains(&rid) {
@@ -995,6 +1020,7 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
             }
         }
         copy_filtered_by_set(src, &tx, "gym_lifts", "round_id", &round_ids)?;
+        copy_filtered_by_set(src, &tx, "gym_peeks", "round_id", &round_ids)?;
 
         let mut bout_ids = BTreeSet::new();
         copy_session_children(
@@ -1006,12 +1032,8 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
             &mut needed_villages,
         )?;
         copy_filtered_by_set(src, &tx, "gym_combos", "bout_id", &bout_ids)?;
-        {
-            let mut stmt = src
-                .prepare("SELECT drill_item_id FROM gym_combos WHERE drill_item_id IS NOT NULL")?;
-            for row in stmt.query_map([], |r| r.get::<_, String>(0))? {
-                needed_drill_items.insert(row?);
-            }
+        for (table, key) in [("gym_combos", "bout_id"), ("gym_bouts", "id")] {
+            needed_drill_items.extend(cards_of(src, table, key, &bout_ids)?);
         }
 
         let mut shift_ids = BTreeSet::new();
@@ -1045,6 +1067,32 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
                 }
             }
         }
+
+        // Rounds in the garden, what was found in them, and the plants that both speak of.
+        let mut garden_ids = BTreeSet::new();
+        copy_session_children(
+            src,
+            &tx,
+            "garden_rounds",
+            &session_ids,
+            &mut garden_ids,
+            &mut needed_villages,
+        )?;
+        copy_filtered_by_set(src, &tx, "garden_finds", "round_id", &garden_ids)?;
+        needed_drill_items.extend(cards_of(src, "garden_rounds", "id", &garden_ids)?);
+        {
+            let mut stmt = src.prepare(
+                "SELECT r.id,json_extract(p.value,'$.plant') FROM garden_rounds r, json_each(r.plants_json) p
+                 UNION SELECT round_id,plant_id FROM garden_finds
+                 UNION SELECT round_id,taken_id FROM garden_finds WHERE taken_id IS NOT NULL",
+            )?;
+            for row in stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)))? {
+                let (round, plant) = row?;
+                if garden_ids.contains(&round) {
+                    needed_plants.insert(plant);
+                }
+            }
+        }
     }
 
     if include_now {
@@ -1075,6 +1123,7 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
             "drill_items",
             "gym_lines",
             "gym_equipment",
+            "garden_plants",
         ] {
             copy_whole_table(src, &tx, table)?;
         }
@@ -1125,6 +1174,17 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
                 }
             }
         }
+        if !needed_plants.is_empty() {
+            let mut stmt = src.prepare("SELECT id, npc_id FROM garden_plants")?;
+            for row in stmt.query_map([], |r| {
+                Ok((r.get::<_, i64>(0)?, r.get::<_, Option<String>>(1)?))
+            })? {
+                let (id, npc) = row?;
+                if needed_plants.contains(&id) {
+                    needed_npcs.extend(npc);
+                }
+            }
+        }
         if !needed_npcs.is_empty() {
             let mut stmt = src.prepare("SELECT id, village_id, contact_id FROM village_npcs")?;
             for row in stmt.query_map([], |r| {
@@ -1160,7 +1220,10 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
         copy_filtered_by_set(src, &tx, "village_npcs", "id", &needed_npcs)?;
         copy_filtered_by_set(src, &tx, "drill_items", "id", &needed_drill_items)?;
         copy_filtered_by_i64_set(src, &tx, "gym_lines", "id", &needed_gym_lines)?;
+        copy_filtered_by_i64_set(src, &tx, "garden_plants", "id", &needed_plants)?;
     }
+
+    practice::send_put_away(src, &tx)?;
 
     // Populate sent_from envelope
     tx.execute(
@@ -1178,10 +1241,10 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
     // Null out dangling optional village_id/npc_id/drill_item_id FKs in Week-only exports if parent wasn't included
     if matches!(part, Part::Week(_)) {
         tx.execute_batch(
-            "UPDATE currency_ledger SET village_id=NULL WHERE village_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM villages WHERE id=currency_ledger.village_id);
-             UPDATE gym_rounds SET village_id=NULL WHERE village_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM villages WHERE id=gym_rounds.village_id);
+            "UPDATE gym_rounds SET village_id=NULL WHERE village_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM villages WHERE id=gym_rounds.village_id);
              UPDATE gym_bouts SET village_id=NULL WHERE village_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM villages WHERE id=gym_bouts.village_id);
              UPDATE cafe_shifts SET village_id=NULL WHERE village_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM villages WHERE id=cafe_shifts.village_id);
+             UPDATE garden_rounds SET village_id=NULL WHERE village_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM villages WHERE id=garden_rounds.village_id);
              UPDATE gym_combos SET drill_item_id=NULL WHERE drill_item_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM drill_items WHERE id=gym_combos.drill_item_id);",
         )?;
     }
@@ -1430,6 +1493,34 @@ fn table_columns(db: &Connection, table: &str) -> Result<Vec<String>> {
         .query_map([], |r| r.get::<_, String>(1))?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     Ok(cols)
+}
+
+/// The towns or people that rows which are already in there name.
+fn named_in(db: &Connection, sql: &str) -> Result<Vec<String>> {
+    let named = db
+        .prepare(sql)?
+        .query_map([], |r| r.get::<_, Option<String>>(0))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(named.into_iter().flatten().collect())
+}
+
+/// The cards of Practice that some rows of a table belong to.
+fn cards_of(
+    src: &Connection,
+    table: &str,
+    key: &str,
+    rows: &BTreeSet<String>,
+) -> Result<BTreeSet<String>> {
+    let sql = format!("SELECT {key}, drill_item_id FROM {table} WHERE drill_item_id IS NOT NULL");
+    let mut stmt = src.prepare(&sql)?;
+    let mut cards = BTreeSet::new();
+    for row in stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))? {
+        let (id, card) = row?;
+        if rows.contains(&id) {
+            cards.insert(card);
+        }
+    }
+    Ok(cards)
 }
 
 fn copy_whole_table(src: &Connection, dst: &Connection, table: &str) -> Result<()> {

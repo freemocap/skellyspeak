@@ -1,19 +1,23 @@
 import type { GymMedal, GymOutcome } from '../../../generated/contracts'
 import { countsFor } from '../../../platform/diagnostics/resources'
 import { bytesIn, css, letGo, sheetOf, toCanvas } from '../art/canvas'
-import { dumbbells, gymRoom, lampsOf, type Framed } from '../art/gym'
+import { shadeOf } from '../art/garden'
+import { dumbbells, gymRoom, lampsOf, planksFrom, type Framed } from '../art/gym'
 import { RAMPS } from '../art/palette'
 import type { View } from '../art/skeleton'
-import { createLifter } from './lifter'
+import { carried, standsIn, type Needs } from './frame'
+import { FLOOR, createLifter } from './lifter'
 
 /** The gym as somebody sees it: the room, Skelly under the bar, and the lamps over him. It is drawn in whole pixels, as large as
- * they can be while enough of him fits. What a lift comes to is told to it word by word. */
+ * they can be while enough of him fits. What a lift comes to is told to it word by word. Whatever there is stands behind him. */
 
 /** So many pixels of its own have to fit at least: on a computer, and on a phone, where it is not as high. */
 const LEAST = { wide: { width: 188, height: 178 }, narrow: { width: 172, height: 128 } }
 const NARROW = 700
-/** How far up the bar goes when all of a line has come across. */
+/** How far up the bar goes when all of a line has come across, from 0 to 1. */
 const TOP = 0.97
+/** How he stands in the picture there: up there the bar is right under the lamps, and the plates at its ends are in it. */
+export const AT_THE_BAR: Needs = { tall: 0.86, wide: 0.92, near: 0.9, over: [[22, 0.65], [3, 0.775]], floor: FLOOR }
 const SPECKS = { fall: 90, last: 0.7 }
 const CHEERS: Record<GymMedal, { lamps: number; height: number; glad: number }> = { gold: { lamps: 3, height: TOP, glad: 1 }, silver: { lamps: 2, height: TOP, glad: 0.8 }, bronze: { lamps: 1, height: 0.6, glad: 0.5 } }
 
@@ -48,16 +52,16 @@ export function createGymStage(canvas: HTMLCanvasElement, people: readonly Frame
   /** What stands before him and over him. It is made once, and not for every picture. */
   const [rack, bulbs] = [toCanvas(dumbbells()), [0, 1, 2, 3].map(count => toCanvas(lampsOf(count)))]
   let size = { width: 0, height: 0, unit: 1 }
+  /** What he keeps from the light, as wide as he stands there. */
+  let dark: HTMLCanvasElement | null = null
+  const shade = (scale: number) => { const wide = Math.round(scale * 0.56); if (dark?.width !== wide) dark = toCanvas(shadeOf(wide, 9)); return dark }
   let [lit, flash, count, came] = [0, 0, 0, 0]
   let specks: Speck[] = []
   let [active, frame, last] = [true, 0, 0]
   const release = countsFor('gym', () => bytesIn(canvas, room, rack, ...bulbs))
 
-  /** He stands in the middle, and what is in front of him hides where he ends. */
-  const view = (): View => {
-    const scale = Math.min(size.height * 0.86, size.width * 0.92)
-    return { x: Math.round(size.width / 2), y: Math.round(size.height * 0.67), scale }
-  }
+  /** He stands in the middle. */
+  const view = (): View => ({ x: Math.round(size.width / 2), ...standsIn(size, AT_THE_BAR) })
   const puff = (x: number, y: number, many: number, tone: string, up: number) => {
     if (still) return
     for (let nth = 0; nth < many; nth += 1) specks.push({ x, y, dx: (Math.random() - 0.5) * 100, dy: up * (0.3 - Math.random() * 1.3), age: 0, tone })
@@ -70,7 +74,9 @@ export function createGymStage(canvas: HTMLCanvasElement, people: readonly Frame
     const scale = Math.max(1, Math.floor(Math.min(wide / least.width, high / least.height)))
     const [width, height] = [Math.ceil(wide / scale), Math.ceil(high / scale)]
     if (width === size.width && height === size.height) return
+    const before = view()
     size = { width, height, unit: scale / ratio }
+    specks = carried(specks, before, view())
     canvas.width = width; canvas.height = height
     letGo(room)
     room = paper && sheetOf(gymRoom(width, height, people))
@@ -85,18 +91,18 @@ export function createGymStage(canvas: HTMLCanvasElement, people: readonly Frame
     paper.drawImage(room, 0, 0)
     if (width > 330) paper.drawImage(rack, 8, Math.round(height * 0.8) - 44)
     // The rack he stands in, with a hole for every height.
-    const [left, right] = [Math.round(at.x - at.scale * 0.36), Math.round(at.x + at.scale * 0.36)]
+    const [left, right] = [Math.round(at.x - at.scale * 0.36), Math.round(at.x + at.scale * 0.36)], low = planksFrom(height) + 3
     for (const x of [left, right]) {
-      box(x - 4, 10, 8, height - 10, RAMPS.grey[1]); box(x - 3, 10, 5, height - 10, RAMPS.grey[3])
-      for (let y = 24; y < height; y += 9) box(x - 1, y, 2, 3, RAMPS.grey[0])
+      box(x - 4, 10, 8, low - 10, RAMPS.grey[1]); box(x - 3, 10, 5, low - 10, RAMPS.grey[3])
+      for (let y = 24; y < low - 4; y += 9) box(x - 1, y, 2, 3, RAMPS.grey[0])
+      // Each post has a foot of its own.
+      box(x - 9, low - 3, 18, 4, RAMPS.grey[0]); box(x - 8, low - 2, 16, 2, RAMPS.grey[2]); box(x - 8, low - 2, 16, 1, RAMPS.grey[4])
     }
     box(left - 4, 8, right - left + 8, 9, RAMPS.grey[1]); box(left - 3, 9, right - left + 6, 2, RAMPS.grey[4])
     paper.drawImage(bulbs[lit], at.x - 33, 2)
+    const floor = Math.round(at.y + FLOOR * at.scale)
+    if (floor < height + 4) paper.drawImage(shade(at.scale), Math.round(at.x - shade(at.scale).width / 2), floor - 5)
     lifter.draw(paper, width, height, at)
-    const edge = Math.round(at.y + at.scale * 0.235)
-    box(0, edge, width, height - edge, RAMPS.wood[1]); box(0, edge + 1, width, 3, RAMPS.wood[4]); box(0, edge + 4, width, 7, RAMPS.wood[3])
-    box(0, edge, width, 1, RAMPS.wood[0]); box(0, edge + 11, width, 1, RAMPS.wood[0])
-    for (let x = 9; x < width; x += 34) box(x, edge + 6, 2, 2, RAMPS.gold[3])
     for (const { x, y, tone } of specks) { paper.fillStyle = tone; paper.fillRect(Math.round(x), Math.round(y), 2, 2) }
     if (flash > 0) { paper.globalAlpha = flash * 0.9; box(0, 0, width, height, RAMPS.cream[5]); paper.globalAlpha = 1 }
   }

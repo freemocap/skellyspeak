@@ -83,3 +83,11 @@ tauri-plugin-deep-link = "2"
 # Preserve its API while backporting Android queue draining and iOS scene fixes.
 [patch.crates-io]
 tao = { path = "vendor/tao" }
+
+# Full debug type info across this crate and its dependencies exceeds MSVC's 4 GB PDB limit (LNK1140).
+# Line tables keep file names and line numbers in backtraces while keeping dev/test PDBs small.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

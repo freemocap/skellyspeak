@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type Ref } from 'react'
 import { difficultyLabel } from '../../../components/controls/DifficultySelect'
 import { useI18n } from '../../../components/localization/i18n'
+import { OwnName } from '../../../components/localization/OwnName'
+import { LookingUpContext, type LookingUp } from '../../../components/reading/looking-up'
+import { TargetText } from '../../../components/reading/TargetText'
 import { translatedName } from '../../../domain/localization'
 import { nextGoal } from '../../../domain/world/economy'
 import { nextStep } from '../../../domain/world/next-step'
@@ -22,6 +25,7 @@ import { useSkyStore } from '../../../state/world/sky'
 import { NOTHING_COVERED, type Covered } from '../covered'
 import { muddle } from '../art/thorns'
 import { Patches } from '../Counters'
+import { SpokenHere } from '../FirstWords'
 import { Glyph, PixelArt } from '../PixelArt'
 import { firstSight, type Sight } from './camera'
 import { Dialogue } from './Dialogue'
@@ -35,6 +39,7 @@ import { OwnLanguage } from './OwnLanguage'
 import { PlacePanel } from './PlacePanel'
 import { PursePanel } from './PursePanel'
 import { RoomBar, ThingCard } from './RoomSigns'
+import { Said, useStays } from './Said'
 import { archetypeOf, calledIn, homeOfGuest, keeperOf, placeOf, stuckIn, tierOf, villagersOf } from '../residents'
 import { murmur, pitchOf } from '../sound/voices'
 import { drawVillage, forgetVillages, planKey, sceneryPlan } from './studio'
@@ -66,11 +71,12 @@ const THRESHOLD_MS = 190
 const WISHES_AT: Record<string, string> = { square: 'greeter-neighbor', awning: 'shopkeeper', cat: 'home-neighbor', sign: 'barista', vane: 'artisan', bed: 'gardener' }
 
 const pause = (ms: number) => new Promise<void>(done => setTimeout(done, ms))
+const nothing = () => {}
 /** What can change about a village while it is looked at. */
-interface Standing { village: string; awake: boolean; places: ReadonlyMap<string, { tier: number; cleared: number }>; free: ReadonlySet<string>; wishes: string }
+interface Standing { village: string; awake: boolean; places: ReadonlyMap<string, { tier: number; cleared: number }>; free: ReadonlySet<string>; /** Everybody who lives here, the ones in the brambles too. */ here: ReadonlySet<string>; wishes: string }
 const standingOf = (village: VillageView): Standing => ({
   village: village.id, awake: village.awake, places: new Map(village.buildings.map(({ slotId, tier, cleared }) => [slotId, { tier, cleared }])),
-  free: new Set(villagersOf(village).filter(npc => npc.free).map(npc => npc.id)), wishes: JSON.stringify(village.wishes),
+  free: new Set(villagersOf(village).filter(npc => npc.free).map(npc => npc.id)), here: new Set(villagersOf(village).map(npc => npc.id)), wishes: JSON.stringify(village.wishes),
 })
 const sameTarget = (a: Target | null, b: Target | null) => a?.kind === b?.kind && a?.id === b?.id
 /** Whoever can be met outside. Guests stay at their tables. */
@@ -112,7 +118,7 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
   /** They have walked into a building, or out of it. */
   onIndoors?: (indoors: boolean) => void
   /** They have walked into the gym, or behind the counter of the café, which are screens of their own. */
-  onGame?: (game: 'gym' | 'cafe') => void
+  onGame?: (game: 'gym' | 'cafe' | 'garden') => void
 }) {
   const tr = useI18n()
   const still = useReducedMotion()
@@ -182,8 +188,12 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
     const role = place && archetypeOf(catalog, place.archetypeId).role
     return place && role && place.tier > 0 && hasRoom(role) ? { place, role, host: villagersOf(village).find(npc => npc.slotId === slotId && npc.free) } : null
   }
-  /** The gym has a door like any other house, and behind it no room to walk about in. */
-  const isGym = (slotId: string) => { const place = village.buildings.find(entry => entry.slotId === slotId); return place !== undefined && place.tier > 0 && archetypeOf(catalog, place.archetypeId).role === 'gym' }
+  /** The gym has a door like any other house, and behind it no room to walk about in. The garden has none at all: whoever goes there
+   * is in the middle of it. */
+  const gameAt = (slotId: string) => {
+    const place = village.buildings.find(entry => entry.slotId === slotId), role = place && place.tier > 0 ? archetypeOf(catalog, place.archetypeId).role : null
+    return role === 'gym' || role === 'garden' ? role : null
+  }
   /** What a room looks like now, for whoever is in it. */
   const planOf = ({ role, place, host }: NonNullable<ReturnType<typeof roomAt>>) => {
     const ordered = snapshot.recentDeeds.filter(({ kind, npcId, sequence }) => kind === 'order' && npcId === host?.id && sequence > cameIn.current)
@@ -231,7 +241,9 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
       if (target.kind === 'villager') { setOpen(target); return }
       if (inside === null) {
         if (target.id === ROAD) { onLeave(); return }
-        if (onGame && isGym(target.id)) { payer.current = target; playEffect({ kind: 'door' }); onGame('gym'); return }
+        const game = gameAt(target.id)
+        // Whoever wants to see how the garden could grow gets its plans instead.
+        if (onGame && game && !(wanted && game === 'garden')) { payer.current = target; playEffect({ kind: game === 'gym' ? 'door' : 'open' }); onGame(game); return }
         if (roomAt(target.id) && !wanted) void go(target.id); else setOpen(target)
         return
       }
@@ -345,7 +357,11 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
       for (const { id } of freed) engine.hearts(id)
       if (scene.current) playRewardSound({ kind: 'milestone' }, scene.current)
       if (current.awake && !before.awake) tell(tr('{village} is awake.', { village: current.name }))
-      for (const npc of freed) tell(tr('The brambles let go of {name}.', { name: calledIn(current.languageId, npc, tr.locale) }), true)
+      for (const npc of freed) {
+        const name = calledIn(current.languageId, npc, tr.locale)
+        // Whoever comes with a new building was never held by anything.
+        tell(before.here.has(npc.id) ? tr('The brambles let go of {name}.', { name }) : tr('{name} has moved in.', { name }), true)
+      }
     }).catch((error: unknown) => { if (!gone) latest.current.onFailed(error) })
     return () => { gone = true; if (glanceTimer) clearTimeout(glanceTimer) }
   }, [engine, village.id, key, inside, talking]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -482,7 +498,6 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
   useWalkingKeys(active && talking === null ? engine : null, scene, leaveRoom)
 
   if (!language) throw new Error(`${village.name} speaks a language this app no longer has.`)
-  const speech = { lang: language.languageTag, dir: language.direction }
 
   async function build(slotId: string) {
     if (!engine) return
@@ -563,8 +578,13 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
     return building ? tr(tierOf(archetypeOf(catalog, building.archetypeId), building.tier).name) : ''
   }
   const labelOf = (target: Target) => target.kind === 'villager' ? tr('Talk to {name}', { name: nameOf(target) })
-    : target.id === DOORWAY ? tr('Go out') : target.id === ROAD ? (village.kind === 'village' ? tr('Leave {village}', { village: village.name }) : tr('World map')) : roomAt(target.id) || isGym(target.id) ? tr('Enter {name}', { name: nameOf(target) }) : tr('Look at: {place}', { place: nameOf(target) })
-  const overheard = useOverheard(guests.length, phrases, active && drawn && inside !== null && talking === null && !open)
+    : target.id === DOORWAY ? tr('Go out') : target.id === ROAD ? (village.kind === 'village' ? tr('Leave {village}', { village: village.name }) : tr('World map')) : roomAt(target.id) || gameAt(target.id) ? tr('Enter {name}', { name: nameOf(target) }) : tr('Look at: {place}', { place: nameOf(target) })
+  const { varietyId } = village
+  /** The card of a word is open in something that was said here. */
+  const [looked, setLooked] = useState(false)
+  const lookingUp = useMemo((): LookingUp => ({ word: nothing, translation: nothing, allWords: nothing, units: nothing, reads: setLooked }), [])
+  const overheard = useStays(useOverheard(guests.length, phrases, active && drawn && inside !== null && talking === null && !open), looked)
+  const [greets, takesLeave] = [useStays(greeting, looked), useStays(farewell, looked)]
   /** What somebody at a table is just saying to somebody else there. */
   const heardFrom = (npcId: string) => overheard && guests[overheard.guest]?.id === npcId ? overheard : null
   /** What somebody here calls a thing, and what that means. */
@@ -581,6 +601,8 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
   })
   const pressed = (target: Target, label = labelOf(target), goal = target) => ({
     'aria-label': label,
+    // During a talk nobody can be walked up to. What is said in it can still be looked into.
+    inert: talking !== null,
     onClick: () => { unlockRewardAudio(); void visit(goal) },
     onPointerEnter: () => engine?.point(target),
     onPointerLeave: () => engine?.point(null),
@@ -591,7 +613,7 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
   const place = subject?.kind === 'building' ? village.buildings.find(entry => entry.slotId === subject.id) : undefined
 
   // Only one of them speaks at a time.
-  const said = held && doing !== 'recording' ? overhead(held.moment) : null
+  const moment = useStays(held && doing !== 'recording' ? held.moment : null, looked), said = moment && overhead(moment)
   /** Something is being opened or built. Nothing else asks for attention meanwhile. */
   const busyHere = building !== null
 
@@ -606,13 +628,14 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
       if (inside !== null) void go(null)
       else onLeave()
       return true
-    }}><div className="town-labels" inert={talking !== null}><div ref={layer} className="town-layer">
+    }}><LookingUpContext value={lookingUp}><div className="town-labels"><div ref={layer} className="town-layer">
       {engine && inside !== null && things.map(id => {
         const target: Target = { kind: 'building', id }
         const word = wordFor(id)
         if (id !== DOORWAY && !word) return null
         return <div key={id} className={id === DOORWAY ? 'town-pin place way-out' : 'town-pin place thing'} {...pinned(target)}>
-          <button type="button" {...pressed(target, word ? `${word.text}: ${word.meaning}` : tr('Go out'))}><span className="name-tag">{word ? <><span {...speech}>{word.text}</span><small>{[word.romanized, word.meaning].filter(Boolean).join(' · ')}</small></> : tr('Go out')}</span></button>
+          {/* What it is called stands on the key that leads there. Its words open on the card that comes then. */}
+          <button type="button" {...pressed(target, word ? `${word.text}: ${word.meaning}` : tr('Go out'))}><span className="name-tag">{word ? <><SpokenHere language={language.code} variety={varietyId}><TargetText text={word.text} interactive={false} /></SpokenHere><small>{[word.romanized, word.meaning].filter(Boolean).join(' · ')}</small></> : tr('Go out')}</span></button>
         </div>
       })}
       {engine && drawn && inside === null && (
@@ -634,24 +657,24 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
         const from = homeName(npc)
         const heard = heardFrom(npc.id)
         // From somebody the learner has not talked with yet, only a jumble of letters comes through the brambles.
-        const calm = greeting === null && !open && !busyHere && talking === null
+        const calm = greets === null && !open && !busyHere && talking === null
         const muddled = calm && blocked && npc.visits === 0 && inside === null && !sameTarget(target, near)
         const calls = calm && !muddled && !npc.guest && (npc.visits === 0 || (inside === null && npc.asks))
         return <div key={npc.id} className={npc.guest ? 'town-pin person guest' : 'town-pin person'} {...pinned(target)}>
-          <button type="button" {...pressed(target, npc.guest ? tr('{name}, a guest from {place}', { name: nameOf(target), place: from }) : labelOf(target))}><span className="name-tag"><span {...npc.guest ? { dir: 'auto' } : speech}>{npc.displayName}</span>{npc.romanizedName && <small>{npc.romanizedName}</small>}{npc.guest && <small>{from}</small>}{blocked && <Patches gone={blocked.cleared} all={blocked.thorns} />}</span>
+          <button type="button" {...pressed(target, npc.guest ? tr('{name}, a guest from {place}', { name: nameOf(target), place: from }) : labelOf(target))}><span className="name-tag"><OwnName lang={npc.guest ? undefined : language.languageTag} dir={npc.guest ? 'auto' : language.direction}>{npc.displayName}</OwnName>{npc.romanizedName && <small>{npc.romanizedName}</small>}{npc.guest && <small>{from}</small>}{blocked && <Patches gone={blocked.cleared} all={blocked.thorns} />}</span>
             {calls && <span className="town-cue" aria-hidden="true"><Glyph name="call" scale={3} /></span>}</button>
-          {heard && <Said key={heard.nth} text={heard.phrase.text} romanized={[heard.phrase.romanized, tr(heard.phrase.meaning)].filter(Boolean).join(' · ')} speech={speech} />}
+          {heard && <Said key={heard.nth} line={heard.phrase} meaning={tr(heard.phrase.meaning)} language={language} varietyId={varietyId} />}
           {inside === null && talking === null && !open && blocked && blocked.thorns > 0 && <BrambleBar gone={blocked.cleared} all={blocked.thorns} />}
           {muddled && <span className="speech muddle" style={{ '--label-turn': stuck.indexOf(npc) } as CSSProperties} aria-hidden="true"><PixelArt art={muddle(stuck.indexOf(npc) * 7 + 3)} /></span>}
-          {talking !== null ? talking === npc.id && (doing === 'puzzled' ? <span className="speech"><Glyph name="puzzled" scale={3} /></span> : said?.theirs ? <span key={held!.moment.theirs!.turn} className="speech long"><span dir="auto" lang={speech.lang}>{said.theirs}</span></span> : doing === 'thinking' && <span className="speech"><Pondering /></span>)
-            : farewell === npc.id && phrases ? !open && <Said {...phrases.farewell} speech={speech} />
-            : greeting === npc.id && !open && <Said {...language.greeting} speech={speech} />}
+          {talking !== null ? talking === npc.id && (doing === 'puzzled' ? <span className="speech"><Glyph name="puzzled" scale={3} /></span> : said?.theirs ? <Said key={moment!.theirs!.turn} talk line={{ text: said.theirs, romanized: null }} language={language} varietyId={varietyId} /> : doing === 'thinking' && <span className="speech"><Pondering /></span>)
+            : takesLeave === npc.id && phrases ? !open && <Said line={phrases.farewell} language={language} varietyId={varietyId} />
+            : greets === npc.id && !open && <Said line={language.greeting} language={language} varietyId={varietyId} />}
         </div>
       })}
       {engine && held && <div className="town-pin person hero" ref={engine.pinHero}>
-        {doing === 'recording' ? <span className="speech"><Glyph name="voice" /></span> : said?.mine && <span key={held.moment.mine!.turn} className="speech long"><span dir="auto" lang={speech.lang}>{said.mine}</span></span>}
+        {doing === 'recording' ? <span className="speech"><Glyph name="voice" /></span> : said?.mine && <Said key={moment!.mine!.turn} talk line={{ text: said.mine, romanized: null }} language={language} varietyId={varietyId} />}
       </div>}
-    </div></div></Grounds>
+    </div></div></LookingUpContext></Grounds>
     <TownHud village={village} catalog={catalog} now={now} timeZone={village.timeZone} night={darkness(sun) > 0.6} coins={coins} counterRef={counter}
       bagCount={snapshot.inventory.reduce((sum, item) => sum + item.quantity, 0)} purseOpen={open === 'purse'} busy={talking !== null} onMap={onLeave} onPurse={() => setOpen(open === 'purse' ? null : 'purse')} />
     {village.pace.offer && !open && !building && !notice && talking === null
@@ -688,11 +711,6 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
 
 /** Three dots that take turns, while somebody works out what to say. */
 const Pondering = () => <span className="pondering" aria-hidden="true"><i /><i /><i /></span>
-
-/** Words over somebody's head, with how they sound where the script does not tell. */
-function Said({ text, romanized, speech }: { text: string; romanized?: string | null; speech: { lang: string | undefined; dir: 'ltr' | 'rtl' } }) {
-  return <span className="speech"><span {...speech}>{text}</span>{romanized && <small>{romanized}</small>}</span>
-}
 
 /** Always-visible bramble health bar under a blocked villager/place in town, draining as patches clear. */
 function BrambleBar({ gone, all }: { gone: number; all: number }) {

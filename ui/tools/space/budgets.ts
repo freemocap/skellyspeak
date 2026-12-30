@@ -14,6 +14,8 @@ export interface Measured {
   uneven: string[]
   /** Words that can be read, without what is only read aloud. */
   words: number
+  /** Every text they stand in, and how many of them are in it. */
+  texts: readonly { text: string; words: number }[]
   /** How much of the talk its messages have, from 0 to 1, or null when there is no talk. */
   messages: number | null
   /** How high the recorder's picture of what is said is, in CSS pixels, and how much of the recorder's width it has, or
@@ -52,6 +54,9 @@ export const SCREENS: Record<string, { words: Each; messages?: Each; records?: t
   // Every language stands there twice, in the reader's words and in its own. That was asked for on 27 December 2026.
   languages: { words: { phone: 70, desktop: 150 } },
   language: { words: { phone: 70, desktop: 148 } },
+  // How far a town reaches came on 30 December 2026. It stands open here, with everything that it is made of.
+  'own town': { words: { phone: 64, desktop: 76 } },
+  network: { words: { phone: 80, desktop: 82 } },
   town: { words: { phone: 30, desktop: 45 } },
   bag: { words: { phone: 22, desktop: 38 } },
   rules: { words: { phone: 57, desktop: 65 } },
@@ -60,11 +65,23 @@ export const SCREENS: Record<string, { words: Each; messages?: Each; records?: t
   gym: { words: { phone: 62, desktop: 72 } },
   'gym while recording': { words: { phone: 44, desktop: 50 }, records: true },
   'gym after a take': { words: { phone: 42, desktop: 72 }, records: true },
+  // From the second set on words are covered, and a purse with coins stands among the tools of the line.
+  'gym with covered words': { words: { phone: 44, desktop: 50 }, records: true },
   'gym at the end': { words: { phone: 54, desktop: 62 } },
   'punching bag': { words: { phone: 68, desktop: 106 } },
-  'bag after a combination': { words: { phone: 48, desktop: 82 }, records: true },
+  // The table of measures went from here on 30 December 2026, and at the end only the lines that went worst are there at first.
+  'bag after a combination': { words: { phone: 48, desktop: 70 }, records: true },
+  'bag at the end': { words: { phone: 50, desktop: 60 } },
   'speed bag': { words: { phone: 66, desktop: 76 } },
   'speed bag while recording': { words: { phone: 34, desktop: 44 }, records: true },
+  'speed bag at the end': { words: { phone: 36, desktop: 58 } },
+  // The garden came on 30 December 2026. This is what its screens had then, with a little room.
+  garden: { words: { phone: 46, desktop: 54 } },
+  'garden with the slingshot': { words: { phone: 24, desktop: 34 } },
+  'garden with the megaphone': { words: { phone: 28, desktop: 38 }, records: true },
+  'garden while watering': { words: { phone: 28, desktop: 36 }, records: true },
+  'garden after a take': { words: { phone: 28, desktop: 58 }, records: true },
+  'garden at the end': { words: { phone: 32, desktop: 42 } },
   // So did serving in the café. Eight things are on its menu by then, each with what it is called.
   'café': { words: { phone: 44, desktop: 52 } },
   'café with a guest': { words: { phone: 42, desktop: 50 } },
@@ -86,6 +103,13 @@ export const SCREENS: Record<string, { words: Each; messages?: Each; records?: t
   settings: { words: { phone: 25, desktop: 38 } },
 }
 
+/** What takes the most words on a screen comes first, and what stands there several times is named once. */
+function mostWords(texts: Measured['texts']): string {
+  const all = new Map<string, { times: number; words: number }>()
+  for (const { text, words } of texts) { const { times, words: before } = all.get(text) ?? { times: 0, words: 0 }; all.set(text, { times: times + 1, words: before + words }) }
+  return [...all].sort(([, one], [, other]) => other.words - one.words).map(([text, { times }]) => times > 1 ? `${text} (${times} times)` : text).join(' | ')
+}
+
 /** What is wrong with a screen. Words are only counted in English: other languages need more of them for the same thing. */
 export function faultsOf(screen: string, size: Size, measured: Measured, english: boolean): string[] {
   const budget = SCREENS[screen]
@@ -101,7 +125,7 @@ export function faultsOf(screen: string, size: Size, measured: Measured, english
   for (const text of measured.cut) faults.push(`"${text}" is cut through or lies over something`)
   if (measured.uneven.length) faults.push(`the lines to pick from have different sizes: ${measured.uneven.join(', ')}`)
   if (measured.over > 1) faults.push(`the page is ${measured.over} px wider than the window`)
-  if (english && measured.words > budget.words[size]) faults.push(`${measured.words} words, ${budget.words[size]} at most`)
+  if (english && measured.words > budget.words[size]) faults.push(`${measured.words} words, ${budget.words[size]} at most: ${mostWords(measured.texts)}`)
   if (budget.messages) {
     if (measured.messages === null) faults.push('no talk to measure')
     else if (measured.messages < budget.messages[size]) faults.push(`the messages have ${Math.round(measured.messages * 100)} % of the talk, at least ${Math.round(budget.messages[size] * 100)} % is theirs`)

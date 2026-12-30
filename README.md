@@ -367,7 +367,7 @@ see [privacy and data flow](https://github.com/freemocap/skellyspeak/blob/d16874
 
 Run `npm run check:fast` before committing. It checks Rust formatting, localization
 catalogs and source usage, unused message candidates, the length and wording of
-interface texts, diagnostic policy, styles, thin rows, and the validation tooling's
+interface texts, diagnostic policy, styles, thin rows, words that open, and the validation tooling's
 types and regression tests. It needs installed npm
 dependencies and Rust with `rustfmt`, but performs no compilation or live AI calls.
 It reports all failed checks and exits nonzero. Review unused-message candidates
@@ -381,7 +381,8 @@ wait for successful CI before tagging a release.
 
 After a change to anything that can be seen, run `npm run space:check` as well. It opens the
 app on a phone and on a desktop in an installed Chrome, Edge or Chromium, and measures what the
-screens do with their room; see "Space" in [ui/README.md](ui/README.md).
+screens do with their room. It plays the games too, which takes some minutes; `-- --only map,talks`
+looks at some of it. See "Space" in [ui/README.md](ui/README.md).
 
 ```sh
 npm run check:fast
