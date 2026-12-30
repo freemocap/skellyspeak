@@ -82,6 +82,8 @@ export interface StoredTurn {
   turnId?: string
   replacesTurnId?: string | null
   replacedBy?: string | null
+  /// True when this turn arrived from another device without AI execution records.
+  received?: boolean
   /// Revisions sent in place of this message's earlier versions.
   fixes?: number
   userSavedGloss?: import('./generated/contracts').WordGlossView | null

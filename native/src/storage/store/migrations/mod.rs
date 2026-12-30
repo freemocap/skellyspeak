@@ -52,6 +52,7 @@ mod v91_board_living;
 mod v92_gym;
 mod v93_cafe;
 mod v94_gym;
+mod v95_sync;
 
 const MIN_VERSION: i32 = 45;
 const BASELINE: &str = include_str!("v45.sql");
@@ -309,6 +310,11 @@ const STEPS: &[Step] = &[
         apply: v94_gym::apply,
         validate: v94_gym::validate,
     },
+    Step {
+        from: 94,
+        apply: v95_sync::apply,
+        validate: v95_sync::validate,
+    },
 ];
 
 fn upgrade_46(db: &Connection) -> Result<()> {
@@ -371,7 +377,7 @@ pub(super) fn validate_registry() -> Result<()> {
     check_chain(STEPS, SCHEMA_VERSION)
 }
 
-pub(super) fn upgrade(
+pub(crate) fn upgrade(
     db: &mut Connection,
     path: &Path,
     config: &crate::configuration::Registry,

@@ -44,7 +44,16 @@ pub(super) fn current_using(
         engine,
     }) = saved
     else {
-        return Ok(None);
+        let received: Option<(String, String)> = db
+            .query_row(
+                "SELECT n.id, n.result FROM received_notes n JOIN turns t ON t.id=n.turn_id WHERE n.turn_id=?1 AND n.kind=?2 AND t.state NOT IN ('cancelled','invalidated')",
+                params![turn, kind],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?;
+        return received
+            .map(|(id, raw)| Ok((id, serde_json::from_str(&raw)?)))
+            .transpose();
     };
     if let Some(current) = runtime
         .map(|runtime| runtime.persisted_attempt_is_current(db, &engine, &run, &node, &attempt))
@@ -108,15 +117,32 @@ pub(super) fn current_using(
 }
 
 pub(super) fn disclosure(db: &Connection, id: &str) -> Result<Option<String>> {
-    Ok(db
+    if let Some(decision) = db
         .query_row(
             "SELECT decision FROM conversation_graph_disclosures WHERE assessment_id=?1",
+            [id],
+            |r| r.get::<_, String>(0),
+        )
+        .optional()?
+    {
+        return Ok(Some(decision));
+    }
+    Ok(db
+        .query_row(
+            "SELECT decision FROM received_notes WHERE id=?1 AND decision IS NOT NULL",
             [id],
             |r| r.get(0),
         )
         .optional()?)
 }
 pub(super) fn disclose(db: &Connection, id: &str, value: &Value) -> Result<()> {
+    let updated = db.execute(
+        "UPDATE received_notes SET decision=?2 WHERE id=?1",
+        params![id, value.to_string()],
+    )?;
+    if updated > 0 {
+        return Ok(());
+    }
     db.execute("INSERT INTO conversation_graph_disclosures(assessment_id,decision) VALUES(?1,?2) ON CONFLICT(assessment_id) DO UPDATE SET decision=excluded.decision",params![id,value.to_string()])?;
     Ok(())
 }

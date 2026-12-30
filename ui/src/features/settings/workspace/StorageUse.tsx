@@ -24,7 +24,7 @@ const PARTS: Record<StorageKind, { name: string; tip?: string }> = {
 }
 const MB = 1_000_000, MOST = 100_000
 
-const everything = ({ bytes, logBytes, practiceAudioBytes, updateCopiesBytes }: StorageReport) => bytes + logBytes + practiceAudioBytes + updateCopiesBytes
+const everything = ({ bytes, logBytes, practiceAudioBytes, updateCopiesBytes, syncBytes }: StorageReport) => bytes + logBytes + practiceAudioBytes + updateCopiesBytes + syncBytes
 
 /** Where the room on the disk goes, to the last byte, and what can be made smaller. */
 export function StorageUse() {
@@ -36,6 +36,7 @@ export function StorageUse() {
         { name: tr('Latest changes'), bytes: report.logBytes, tip: tr('On their way into the save') },
         { name: tr('Practice recordings'), bytes: report.practiceAudioBytes },
         { name: tr('Copies from before updates'), bytes: report.updateCopiesBytes, key: <DeleteCopies onDone={again} /> },
+        ...(report.syncBytes > 0 ? [{ name: tr('Sync data'), bytes: report.syncBytes }] : []),
       ]} />
       <Limit bytes={report.shares.find(({ limitBytes }) => limitBytes !== null)!.limitBytes!} onSaved={again} />
     </>}

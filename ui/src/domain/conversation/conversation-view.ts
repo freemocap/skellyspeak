@@ -18,7 +18,7 @@ export function conversationTurns(snapshot: ConversationSnapshot): StoredTurn[] 
     let turn = byIdentity.get(message.turnId)
     if (!turn) {
       const execution = executions.get(message.turnId)
-      turn = { replyState: replyState(execution, snapshot), execution, id: message.sequence, turnId: message.turnId, replacesTurnId: message.replacesTurnId, replacedBy: message.replacedBy, fixes: fixCount(message.turnId, executions), user: null, assistant: null, analysisState: null }
+      turn = { replyState: replyState(execution, snapshot), execution, id: message.sequence, turnId: message.turnId, replacesTurnId: message.replacesTurnId, replacedBy: message.replacedBy, received: Boolean(message.received), fixes: fixCount(message.turnId, executions), user: null, assistant: null, analysisState: null }
       byIdentity.set(message.turnId, turn)
       turns.push(turn)
     }

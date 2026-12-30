@@ -4318,6 +4318,7 @@ dependencies = [
  "ndk-context",
  "regex",
  "reqwest 0.12.28",
+ "ring",
  "rusqlite",
  "schemars 1.2.3",
  "serde",

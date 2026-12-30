@@ -27,6 +27,7 @@ server/app/diagnostics/*
 !server/app/identity/__init__.py
 !server/app/identity/auth.py
 !server/app/identity/auth_store.py
+!server/app/identity/drive.py
 !server/app/admission/__init__.py
 !server/app/admission/admission.py
 !server/app/admission/entry.py

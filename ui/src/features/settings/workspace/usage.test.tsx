@@ -13,7 +13,7 @@ vi.mock('../../../platform/ipc/tauri', () => api)
 
 const share = (kind: StorageReport['shares'][number]['kind'], bytes: number, limitBytes: number | null = null) => ({ kind, bytes, items: 1, renewable: false, limitBytes })
 const report = (updateCopiesBytes = 20_000_000): StorageReport => ({
-  bytes: 100_000_000, logBytes: 0, practiceAudioBytes: 5_000_000, updateCopiesBytes,
+  bytes: 100_000_000, logBytes: 0, practiceAudioBytes: 5_000_000, updateCopiesBytes, syncBytes: 0,
   shares: [share('talks', 9_960_000), share('recordings', 30_000_000, 268_000_000), share('speech', 60_000_000, 268_000_000), share('settings', 40_000), share('free', 0)],
 })
 const timing = (turnId: string, answer: number | null): TurnTiming => ({ turnId, conversationId: 'c', atMs: 0, understoodAfterMs: null, sentAfterMs: null, saved: 5, firstRequest: 20, firstWords: answer, answered: answer, speechRequest: answer, firstSound: answer === null ? null : answer + 1000,

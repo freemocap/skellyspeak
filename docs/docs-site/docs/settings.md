@@ -43,6 +43,17 @@ The app stops audio when it becomes inactive. Returning to it enables new playba
 
 Open **Shortcuts**, select a shortcut field and press the combination you want. Pressing **Escape** while recording a shortcut restores its default. Message drafts also support Enter to send and Shift+Enter for a new line.
 
+## Saves and sync
+
+Open **Saves** on the first screen or in Settings to manage save slots. Use
+**Save to a file** and **Add from a file** to carry a compact `.skelly` save
+between devices without an account, choosing **Join both saves** or **Keep
+separate**.
+
+Turn on **Sync with Google Drive** to sync automatically across devices using
+encrypted files in your own Google Drive. Turning it off stops sync on that
+device; **Delete copies in Drive** removes the copies stored in Google Drive.
+
 ## Save a copy of your data
 
 Open **Your data → Save a copy of my data**. The app copies the database, its supporting files and editable configuration to a folder in Downloads, then displays the saved location.
@@ -55,4 +66,4 @@ Practice recording audio has its own [Recording storage](./practice#keep-recordi
 
 Use **Delete my data and close** only when you intend to reset this device. The confirmation describes the data being removed and requires typing **DELETE**. The app closes; reopen it to complete the reset.
 
-This removes local conversations, coach memory, skill evidence and progress, settings, credentials and other app-owned data. It does not delete your hosted account, server billing or usage records, or exports outside app storage. Save a copy first if you need to retain your conversations and progress. See [Privacy](./privacy) for hosted-account requests.
+This removes local conversations, coach memory, skill evidence and progress, settings, credentials and other app-owned data. It does not delete your hosted account, server billing or usage records, exports outside app storage, or encrypted copies kept in Google Drive unless you used **Delete copies in Drive**. Save a copy first if you need to retain your conversations and progress. See [Privacy](./privacy) for hosted-account requests.

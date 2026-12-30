@@ -58,6 +58,8 @@ pub struct StorageReport {
     pub practice_audio_bytes: u64,
     #[ts(type = "number")]
     pub update_copies_bytes: u64,
+    #[ts(type = "number")]
+    pub sync_bytes: u64,
 }
 
 /// `None` for the sounds and answers themselves, which belong to whoever refers to them.
@@ -88,7 +90,9 @@ fn kind_of(table: &str) -> Option<Option<StorageKind>> {
         | "turns"
         | "contacts"
         | "personas"
-        | "saved_topics" => Talks,
+        | "saved_topics"
+        | "received_turns"
+        | "received_notes" => Talks,
         "graph_engines"
         | "graph_records"
         | "graph_archives"
@@ -153,6 +157,9 @@ fn kind_of(table: &str) -> Option<Option<StorageKind>> {
         | "reward_settings"
         | "voice_playback"
         | "drill_storage"
+        | "last_changes"
+        | "deleted_items"
+        | "sent_from"
         | "sqlite_sequence" => Settings,
         "sqlite_schema" | "sqlite_master" => Structure,
         _ => return None,
@@ -280,12 +287,21 @@ pub(crate) fn report(db: &Connection) -> Result<StorageReport> {
         log.push("-wal");
         std::fs::metadata(log).map_or(0, |file| file.len())
     });
+    let sync_file_bytes = path
+        .map(|p| p.with_file_name(crate::sync::engine::SYNC_FILE))
+        .and_then(|p| std::fs::metadata(p).ok())
+        .map_or(0, |m| m.len());
+    let sync_staging_bytes = path
+        .and_then(|p| p.parent())
+        .map(|dir| folder(&dir.join("sync-staging")))
+        .unwrap_or(0);
     Ok(StorageReport {
         bytes,
         shares,
         log_bytes,
         practice_audio_bytes: beside("drill-audio"),
         update_copies_bytes: beside("migration-backups"),
+        sync_bytes: sync_file_bytes + sync_staging_bytes,
     })
 }
 

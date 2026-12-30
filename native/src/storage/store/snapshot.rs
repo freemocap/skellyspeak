@@ -25,7 +25,7 @@ fn decode<T: serde::de::DeserializeOwned>(
     })
 }
 
-pub(super) fn read_snapshot(
+pub(crate) fn read_snapshot(
     connection: &Connection,
     session_id: &str,
     config: &crate::configuration::Registry,

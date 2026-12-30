@@ -6,6 +6,7 @@ import { languageFor } from '../../platform/ipc/tauri'
 import { nativeError } from '../../platform/ipc/workspace'
 import { ErrorNotice } from '../feedback/ErrorNotice'
 import { useI18n } from '../localization/i18n'
+import { SaveSync } from './SaveSync'
 
 /** Lists unlimited local save profiles and lets the player load, create, rename,
  * or delete saves. App login, models, and display settings remain shared. */
@@ -269,5 +270,7 @@ export function SaveSlots({ variant = 'panel', onSwitched = reloadForSave }: {
         })}
       </ul>
     )}
+
+    <SaveSync variant={variant} activeSaveId={list?.activeId ?? null} onJoined={onSwitched} />
   </div>
 }

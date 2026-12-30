@@ -107,8 +107,9 @@ pub(crate) fn view(captured: &Value) -> Result<Option<CoachObservationView>> {
         items: observation.items.iter().map(summary).collect(),
         candidates_sent: captured["candidateConstructs"]
             .as_array()
-            .ok_or_else(|| invalid("Missing captured candidates."))?
-            .len(),
+            .map(Vec::len)
+            .or_else(|| captured["candidatesSent"].as_u64().map(|n| n as usize))
+            .unwrap_or(0),
         items_returned: observation.items.len(),
     }))
 }

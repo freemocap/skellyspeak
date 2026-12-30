@@ -157,6 +157,7 @@ pub fn run() {
                 super::scheduler::check_later(&state);
             }
             tauri::async_runtime::spawn(scheduler(state.clone()));
+            tauri::async_runtime::spawn(commands::sync::background_sync_loop(state.clone()));
             open_main_window(app)?;
             Ok(())
         })
@@ -230,6 +231,14 @@ pub fn run() {
             commands::saves::switch_save,
             commands::saves::rename_save,
             commands::saves::delete_save,
+            commands::sync::save_to_file,
+            commands::sync::look_into_file,
+            commands::sync::add_save_from_file,
+            commands::sync::get_sync_status,
+            commands::sync::connect_google_drive,
+            commands::sync::enable_drive_sync,
+            commands::sync::sync_now,
+            commands::sync::disable_drive_sync,
             commands::workspace::get_startup_state,
             commands::workspace::retry_credential_cleanup,
             commands::workspace::get_snapshot,

@@ -617,3 +617,14 @@ Cards in Practice that were only made for a bout are put away at its end, and ta
 Verification: `the_gym_v94_keeps_every_lift_with_a_score_and_rolls_back` in the migration tests, `native/src/world/tests/lifting.rs` and `boxing.rs`, and a copy of a real save of 334 MB on
 29 December 2026. Its two rounds and sixteen lifts kept their lamps, medals and coins, and no other table lost anything but what every start clears (receipts and what the AI has answered long ago). After that
 a round at the bar, a bout at the bag and a run at the speed bag were played in it.
+
+## Format 95: cross-device save joining and sync metadata
+
+Implementation: the consecutive 94-to-95 step adds five empty tables (`last_changes`, `deleted_items`, `received_turns`, `received_notes`, `sent_from`), the `change_clock` view, and triggers tracking mutable field updates and deletions.
+
+- `last_changes` records the monotonic timestamp of mutable traveling preferences and labels so the newer edit wins across devices.
+- `deleted_items` records deletions of talks, turns, partners, cards, attempts, topics, and bag items so other devices do not resurrect deleted records.
+- `received_turns` and `received_notes` retain provenance and coach notes for turns imported from another device without bringing over local AI execution records.
+- `sent_from` carries the header envelope inside compact `.skelly` saves and stays empty in ordinary workspaces.
+
+Verification: `the_sync_step_v95_begins_empty_and_rolls_back`, `only_what_travels_counts_as_a_change`, `a_deleted_talk_leaves_one_line_and_a_deleted_turn_its_own`, `a_change_is_newer_than_everything_received`, and `native/src/storage/join/tests.rs`.

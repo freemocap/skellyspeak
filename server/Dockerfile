@@ -6,7 +6,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 COPY __init__.py ./server/
 COPY app/main.py app/config.py app/transactions.py app/__init__.py ./server/app/
-COPY app/identity/auth.py app/identity/auth_store.py app/identity/__init__.py ./server/app/identity/
+COPY app/identity/auth.py app/identity/auth_store.py app/identity/drive.py app/identity/__init__.py ./server/app/identity/
 COPY app/admission/admission.py app/admission/entry.py app/admission/work_admission.py app/admission/__init__.py ./server/app/admission/
 COPY app/inference/retry.py app/inference/decisions.py app/inference/audio_service.py app/inference/audio_contracts.py app/inference/elevenlabs.py app/inference/voices.py app/inference/groq_transcription.py app/inference/transcription_profiles.py app/inference/transcription_languages.py app/inference/speech_catalog.py app/inference/synthesis_stream.py app/inference/speech_streaming.py app/inference/grouped.py app/inference/model_routing.py app/inference/contracts.py app/inference/audio_input.py app/inference/streaming.py app/inference/__init__.py ./server/app/inference/
 COPY app/accounting/usage_limits.py app/accounting/quota.py app/accounting/budget.py app/accounting/__init__.py ./server/app/accounting/

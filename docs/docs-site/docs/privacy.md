@@ -93,8 +93,21 @@ Stated explicitly, because these are the things people reasonably worry about:
 - **No conversation content.** What you say to the tutor and what it says back
   are passed through to the AI provider and are never written to our storage.
 - **No Google credentials.** Sign-in requests online-only access, so Google
-  never issues us a long-lived token for your account. We read your identifier
-  and email once and discard the rest.
+  never issues us a long-lived token for your account. If you opt into Google
+  Drive sync, the server exchanges your Drive sign-in code directly and returns
+  the tokens to your device without writing any Google token to storage or logs;
+  only one random 32-byte encryption key per Google account (`sync_keys/{google:<id>}`)
+  is kept so your other devices can unlock your encrypted files in Drive.
+
+## Optional Google Drive sync
+
+Sync is off until you turn on **Sync with Google Drive** on the Saves screen.
+When enabled, the app writes encrypted compact save parts into your own Google
+Drive hidden app folder (`appDataFolder`) using AES-256-GCM. Google stores the
+encrypted files and cannot open them; our server stores only the account's
+encryption key and never receives any save file. Switching off stops sync on
+that device; **Delete copies in Drive** removes the encrypted copies from your
+Google Drive. Deleting your hosted account also removes `sync_keys/{google:<id>}`.
 
 Google Cloud describes its [automatic request logging](https://docs.cloud.google.com/run/docs/logging). Firestore describes its [asynchronous TTL deletion](https://firebase.google.com/docs/firestore/ttl).
 
@@ -155,7 +168,8 @@ Source code: [github.com/freemocap/skellyspeak](https://github.com/freemocap/ske
 The app keeps a local workspace database for conversations, partners, coach
 exchanges, practice cards and attempts, learner evidence, earned credit and
 preferences. Recording audio and reusable speech or reading results also use
-local storage. There is no automatic cross-device workspace synchronization.
+local storage. Cross-device synchronization is opt in, either by exporting and
+joining a `.skelly` file by hand or through your own Google Drive (`appDataFolder`).
 
 AI operations send the content needed for that operation through the configured
 connection. This can include conversation context, the message being assessed,

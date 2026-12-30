@@ -23,6 +23,7 @@ app/diagnostics/*
 !app/identity/__init__.py
 !app/identity/auth.py
 !app/identity/auth_store.py
+!app/identity/drive.py
 !app/admission/__init__.py
 !app/admission/admission.py
 !app/admission/entry.py

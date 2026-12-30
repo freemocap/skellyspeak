@@ -9,9 +9,9 @@ use uuid::Uuid;
 mod commands;
 mod creation;
 pub(crate) mod log;
-mod migrations;
-mod schema;
-mod snapshot;
+pub(crate) mod migrations;
+pub(crate) mod schema;
+pub(crate) mod snapshot;
 mod startup;
 mod workspace;
 

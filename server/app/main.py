@@ -66,6 +66,7 @@ import server.app.accounting.budget as budget
 import server.app.inference.contracts as contracts
 import server.app.identity.auth as auth
 import server.app.identity.auth_store as auth_store
+import server.app.identity.drive as drive
 import server.app.config as config
 import server.app.accounting.quota as quota
 import server.app.inference.streaming as streaming
@@ -245,6 +246,7 @@ def auth_start(
     code_challenge: str,
     code_challenge_method: str = auth.CHALLENGE_METHOD,
     app_state: str = "",
+    purpose: str = "account",
 ) -> RedirectResponse:
     """Open this in the SYSTEM browser, never an embedded webview.
 
@@ -264,6 +266,8 @@ def auth_start(
             status_code=400,
             detail="Only Google sign-in is available.",
         )
+    if purpose not in ("account", "drive"):
+        raise HTTPException(status_code=400, detail="Unsupported sign-in purpose.")
     try:
         target = auth.validate_redirect_uri(redirect_uri)
         challenge = auth.validate_challenge(code_challenge, code_challenge_method)
@@ -279,6 +283,7 @@ def auth_start(
             "redirect_uri": target,
             "app_state": app_state,
             "code_challenge": challenge,
+            "purpose": purpose,
             "created_at": firestore.SERVER_TIMESTAMP,
             "expires_at": int(time.time()) + auth.AUTH_STATE_TTL_SECONDS,
             # Abandoned sign-ins are never read again and would otherwise sit
@@ -286,6 +291,14 @@ def auth_start(
             "ttl": quota.ttl_after(1),
         }
     )
+    if purpose == "drive":
+        return RedirectResponse(
+            drive.drive_authorize_url(
+                client_id=CFG.google_client_id,
+                redirect_uri=CFG.google_redirect_uri,
+                state=state,
+            )
+        )
     return RedirectResponse(
         auth.google_authorize_url(
             client_id=CFG.google_client_id,
@@ -325,6 +338,29 @@ async def auth_callback_google(request: Request, code: str = "", state: str = ""
                                          code=state, validate=validate_state)
     except auth.AuthError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    if stored.get("purpose") == "drive":
+        # Hold Google's one-time code for 120s without creating an account or session,
+        # and without ever storing an access or refresh token in Firestore.
+        login_code = auth.issue_code(purpose="drive", signing_key=CFG.jwt_signing_key)
+        await asyncio.to_thread(
+            db.collection(quota.LOGIN_CODES).document(login_code).set,
+            {
+                "purpose": "drive",
+                "google_code": code,
+                "code_challenge": stored.get("code_challenge", ""),
+                "expires_at": int(time.time()) + auth.LOGIN_CODE_TTL_SECONDS,
+                "ttl": quota.ttl_after(1),
+            },
+        )
+        redirect = stored["redirect_uri"]
+        joiner = "&" if "?" in redirect else "?"
+        passthrough = (
+            f"&state={quote(str(stored['app_state']), safe='')}"
+            if stored.get("app_state")
+            else ""
+        )
+        return RedirectResponse(f"{redirect}{joiner}code={login_code}{passthrough}")
 
     async with httpx.AsyncClient(timeout=20) as client:
         token_payload = await provider_json(client,
@@ -415,6 +451,92 @@ async def auth_exchange(request: Request) -> dict[str, str | int]:
                                           token_version=int(stored["token_version"])),
         "expires_in": auth.SESSION_TTL_SECONDS,
     }
+
+
+@app.post("/auth/drive/exchange")
+async def auth_drive_exchange(request: Request) -> dict[str, str | int]:
+    """Exchange a PKCE-bound Drive sign-in code for Google tokens and the account's sync key."""
+    body = await read_capped_body(request, 4096, "Drive sign-in request")
+    try:
+        payload = json.loads(body)
+    except (json.JSONDecodeError, UnicodeError, RecursionError) as exc:
+        raise HTTPException(status_code=400, detail="Malformed Drive sign-in request.") from exc
+    if not isinstance(payload, dict) or set(payload) != {"code", "code_verifier"}:
+        raise HTTPException(status_code=400, detail="code and code_verifier are required.")
+    if not all(isinstance(value, str) for value in payload.values()):
+        raise HTTPException(status_code=400, detail="Drive sign-in fields must be strings.")
+
+    def validate_code(stored: dict[str, object]) -> None:
+        if stored.get("purpose") != "drive":
+            raise auth.AuthError("Invalid Drive sign-in code.")
+        auth.verify_code_verifier(payload["code_verifier"], challenge=str(stored["code_challenge"]))
+
+    try:
+        auth.verify_issued_code(payload["code"], purpose="drive", signing_key=CFG.jwt_signing_key)
+        await asyncio.to_thread(admission.take, db, lane="auth", subject="public")
+        stored = await asyncio.to_thread(
+            auth_store.consume, db, collection=quota.LOGIN_CODES,
+            code=payload["code"], validate=validate_code,
+        )
+    except auth.AuthError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    async with httpx.AsyncClient(timeout=20) as client:
+        token_payload = await provider_json(
+            client,
+            auth.GOOGLE_TOKEN_URL,
+            limit=65536,
+            data={
+                "code": str(stored["google_code"]),
+                "client_id": CFG.google_client_id,
+                "client_secret": CFG.google_client_secret,
+                "redirect_uri": CFG.google_redirect_uri,
+                "grant_type": "authorization_code",
+            },
+        )
+    try:
+        return await asyncio.to_thread(
+            drive.build_exchange_response,
+            token_payload,
+            client_id=CFG.google_client_id,
+            jwks_client=_google_jwks,
+            db=db,
+        )
+    except auth.AuthError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/auth/drive/refresh")
+async def auth_drive_refresh(request: Request) -> dict[str, str | int]:
+    """Mint a fresh Google Drive access token from the device's refresh token."""
+    body = await read_capped_body(request, 4096, "Drive refresh request")
+    try:
+        payload = json.loads(body)
+    except (json.JSONDecodeError, UnicodeError, RecursionError) as exc:
+        raise HTTPException(status_code=400, detail="Malformed Drive refresh request.") from exc
+    if not isinstance(payload, dict) or set(payload) != {"refresh_token"}:
+        raise HTTPException(status_code=400, detail="refresh_token is required.")
+    refresh_token = payload["refresh_token"]
+    if not isinstance(refresh_token, str) or not refresh_token.strip() or len(refresh_token) > 2048:
+        raise HTTPException(status_code=400, detail="Invalid refresh_token.")
+
+    await asyncio.to_thread(admission.take, db, lane="auth", subject="public")
+    async with httpx.AsyncClient(timeout=20) as client:
+        token_payload = await provider_json(
+            client,
+            auth.GOOGLE_TOKEN_URL,
+            limit=65536,
+            data={
+                "refresh_token": refresh_token,
+                "client_id": CFG.google_client_id,
+                "client_secret": CFG.google_client_secret,
+                "grant_type": "refresh_token",
+            },
+        )
+    try:
+        return drive.build_refresh_response(token_payload)
+    except auth.AuthError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
 
 @dataclass(frozen=True)
 class Session:

@@ -195,6 +195,11 @@ Follow [native/README.md](native/README.md). Native code stays under `native/src
   replay checks and receipt commit; partner, learning, conversation and assistance
   handlers borrow that transaction and must not commit independently. Keep store
   tests grouped by workspace, schema, preferences, transactions and lifecycle.
+  `join/` owns compact `.skelly` save export, validation, and transactional cross-device
+  joining; `device.rs` owns `device.json` outside individual saves.
+- `sync/`: opt-in encrypted cross-device synchronization over the learner's own
+  Google Drive `appDataFolder` (`lock.rs` AES-256-GCM, `drive.rs` Drive REST/resumable
+  client, `sign_in.rs` PKCE/keychain tokens, `engine.rs` non-blocking pull/join/push).
 - `language/`: language lookup, emoji/Unicode handling, linguistics and local fixtures.
 - `configuration/`: loading and validating editable source defaults from root
   `content/`. Editable data stays in `content/`; executable prompt assembly stays
@@ -341,7 +346,8 @@ to review. Distinguish design review, source implementation, automated verificat
 and a running application. Explain exactly what is ready to inspect.
 
 Keep product design finite and specific to SkellySpeak. Do not reopen settled
-platform, AI access or on-device/no-sync decisions through generic questionnaires.
+platform or AI access decisions through generic questionnaires; sync is opt in,
+through the learner's own Google Drive, and nothing of the save is stored on our server.
 Defer nonblocking details to focused design passes. Learning feedback and rich local
 statistics deserve focused review before technical contracts; avoid repeated approval
 questions for routine details.

@@ -59,7 +59,7 @@ impl Runtime {
         message: &str,
         regenerate: bool,
     ) -> Result<Option<(String, Option<SpeechCommand>)>> {
-        let row: Option<(String,String,String,String)> = db.query_row("SELECT t.id,t.conversation_id,m.text,t.context FROM messages m JOIN turns t ON t.id=m.turn_id JOIN turn_execution_owners o ON o.turn_id=t.id JOIN conversations c ON c.id=t.conversation_id JOIN contacts p ON p.id=c.contact_id WHERE m.id=?1 AND m.role='assistant' AND o.executor='graph' AND o.channel IN ('persona_reply','persona_opening') AND c.archived=0 AND p.archived=0 AND t.state NOT IN ('cancelled','invalidated') AND NOT EXISTS(SELECT 1 FROM turns child WHERE child.replaces_turn_id=t.id)",[message],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).optional()?;
+        let row: Option<(String,String,String,String)> = db.query_row("SELECT t.id,t.conversation_id,m.text,t.context FROM messages m JOIN turns t ON t.id=m.turn_id JOIN turn_execution_owners o ON o.turn_id=t.id JOIN conversations c ON c.id=t.conversation_id JOIN contacts p ON p.id=c.contact_id WHERE m.id=?1 AND m.role='assistant' AND (o.executor='graph' OR EXISTS(SELECT 1 FROM received_turns r WHERE r.turn_id=t.id)) AND o.channel IN ('persona_reply','persona_opening') AND c.archived=0 AND p.archived=0 AND t.state NOT IN ('cancelled','invalidated') AND NOT EXISTS(SELECT 1 FROM turns child WHERE child.replaces_turn_id=t.id)",[message],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).optional()?;
         let Some((turn, conversation, text, raw)) = row else {
             let native: bool = db.query_row("SELECT EXISTS(SELECT 1 FROM messages m JOIN turn_execution_owners o ON o.turn_id=m.turn_id WHERE m.id=?1 AND o.executor='graph')",[message],|r|r.get(0))?;
             if native {

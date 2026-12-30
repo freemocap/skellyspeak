@@ -11,6 +11,7 @@ pub mod partners;
 pub mod speech;
 pub mod statistics;
 pub mod storage;
+pub mod sync;
 pub(crate) mod updates;
 pub mod world;
 

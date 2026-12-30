@@ -1,6 +1,6 @@
 # One save on all your devices
 
-- **Status:** a plan of 29 December 2026. Nothing is built.
+- **Status:** implemented on 29 December 2026 (workspace format 95, file-based `.skelly` export/join, encrypted Google Drive `appDataFolder` sync, server Drive OAuth/key routes, Saves UI across all 8 locales, and docs). Server deployment and Google Cloud console Drive scope activation remain pending user action.
 - **Asked for:** the same save on computer and phone, nothing of the learner on our server, opt in. It is fine if two devices differ for a while.
 - **Chosen by the user:** Google Drive as the place in between, and one plan for joining saves and for Drive.
 - **Chosen by Claude, open to change:** everything else on this page.

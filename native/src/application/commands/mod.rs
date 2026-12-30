@@ -7,6 +7,7 @@ pub(super) mod hosted;
 pub(super) mod local_server;
 pub(super) mod partners;
 pub(super) mod saves;
+pub(super) mod sync;
 pub(super) mod workspace;
 
 pub(super) mod reading;

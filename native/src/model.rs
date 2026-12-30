@@ -640,6 +640,15 @@ pub fn bindings() -> String {
         crate::statistics::storage::StorageReport::decl(&config),
         crate::storage::saves::SaveSlot::decl(&config),
         crate::storage::saves::SaveList::decl(&config),
+        crate::storage::join::small::SaveSummary::decl(&config),
+        crate::storage::join::small::SentFrom::decl(&config),
+        crate::storage::join::Joined::decl(&config),
+        crate::sync::engine::DeviceSyncInfo::decl(&config),
+        crate::sync::engine::SyncStatus::decl(&config),
+        crate::sync::engine::RemoteSavePreview::decl(&config),
+        crate::sync::engine::SavedToFile::decl(&config),
+        crate::sync::engine::FileSavePreview::decl(&config),
+        crate::sync::engine::DriveConnectResult::decl(&config),
         crate::application::turn_timing::TurnTiming::decl(&config),
         crate::application::conversation_reads::TalkUpdate::decl(&config),
         crate::application::speech_reads::TalkAnswered::decl(&config),
@@ -1281,6 +1290,10 @@ pub struct ChatMessage {
     pub role: String,
     pub text: String,
     pub created_at: String,
+    /// True when this turn arrived from another device without its AI execution records.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub received: Option<bool>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]

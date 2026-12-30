@@ -31,7 +31,7 @@ launcher. From the repository root, administrative tools run with
 
 ### Application and test subfolders
 
-`app/identity/` owns authentication; `admission/` groups request limits and work
+`app/identity/` owns authentication (`auth.py`, `auth_store.py`, `admin_auth.py`) and opt-in Google Drive sync OAuth/key custody (`drive.py`: `/auth/start?purpose=drive`, `/auth/drive/exchange`, `/auth/drive/refresh`, and per-account `sync_keys/{google:<id>}` without storing learner files or Google tokens); `admission/` groups request limits and work
 claims; `inference/` groups AI contracts, routing, grouped execution, streaming and
 audio input; `accounting/` holds budget/quota; `diagnostics/` holds account reports
 and request logging. `main.py`, `config.py` and `transactions.py` remain at the app

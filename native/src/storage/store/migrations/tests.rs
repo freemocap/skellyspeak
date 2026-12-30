@@ -1072,3 +1072,124 @@ fn the_gym_v94_keeps_every_lift_with_a_score_and_rolls_back() {
         assert!(rows(&db, table).is_empty(), "{table}");
     }
 }
+
+#[test]
+fn the_sync_step_v95_begins_empty_and_rolls_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = at(&dir.path().join("sync95"), 94);
+    let kept = ["learner", "drill_items", "currency_ledger", "gym_lines"];
+    let before = kept.map(|table| rows(&db, table));
+    let refused = |_: &Connection| Err(AppError::new(ErrorCode::Storage, "injected"));
+    assert!(run_chain(&mut db, 94, 95, &STEPS[..50], refused).is_err());
+    assert_eq!(version(&db), 94);
+    assert!(db.prepare("SELECT item FROM last_changes").is_err());
+
+    run_chain(&mut db, 94, 95, &STEPS[..50], v95_sync::validate).unwrap();
+    assert_eq!(version(&db), 95);
+    assert_eq!(kept.map(|table| rows(&db, table)), before);
+    for table in [
+        "last_changes",
+        "deleted_items",
+        "received_turns",
+        "received_notes",
+        "sent_from",
+    ] {
+        assert!(rows(&db, table).is_empty(), "{table}");
+    }
+}
+
+#[test]
+fn only_what_travels_counts_as_a_change() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(&dir.path().join("sync-triggers.sqlite3")).unwrap();
+    let db = &store.connection;
+    db.execute(
+        "UPDATE learner SET preferences = json_set(preferences, '$.theme', 'light') WHERE singleton=1",
+        [],
+    )
+    .unwrap();
+    assert!(rows(db, "last_changes").is_empty());
+
+    db.execute(
+        "UPDATE learner SET preferences = json_set(preferences, '$.myLanguages', json('[\"spanish\",\"french\"]')) WHERE singleton=1",
+        [],
+    )
+    .unwrap();
+    let items: Vec<String> = db
+        .prepare("SELECT item FROM last_changes")
+        .unwrap()
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .collect::<rusqlite::Result<_>>()
+        .unwrap();
+    assert_eq!(items, ["settings/myLanguages"]);
+}
+
+#[test]
+fn a_deleted_talk_leaves_one_line_and_a_deleted_turn_its_own() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut store = Store::open(&dir.path().join("sync-deletes.sqlite3")).unwrap();
+    store.prepare_chat().unwrap();
+    let talk_id = store.snapshot().unwrap().conversations[0].id.clone();
+    say(&mut store, &talk_id, "First line");
+    say(&mut store, &talk_id, "Second line");
+    let db = &store.connection;
+    let turns: Vec<String> = db
+        .prepare("SELECT id FROM turns WHERE conversation_id=?1 ORDER BY rowid")
+        .unwrap()
+        .query_map([&talk_id], |r| r.get(0))
+        .unwrap()
+        .collect::<rusqlite::Result<_>>()
+        .unwrap();
+    assert!(turns.len() >= 2);
+    db.execute("DELETE FROM turns WHERE id=?1", [&turns[0]])
+        .unwrap();
+    let deleted: Vec<(String, String)> = db
+        .prepare("SELECT kind, id FROM deleted_items ORDER BY kind, id")
+        .unwrap()
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<_>>()
+        .unwrap();
+    assert_eq!(deleted, [("turn".into(), turns[0].clone())]);
+
+    db.execute("DELETE FROM conversations WHERE id=?1", [&talk_id])
+        .unwrap();
+    let deleted: Vec<(String, String)> = db
+        .prepare("SELECT kind, id FROM deleted_items ORDER BY kind, id")
+        .unwrap()
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<_>>()
+        .unwrap();
+    assert_eq!(
+        deleted,
+        [("talk".into(), talk_id), ("turn".into(), turns[0].clone()),]
+    );
+}
+
+#[test]
+fn a_change_is_newer_than_everything_received() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(&dir.path().join("sync-clock.sqlite3")).unwrap();
+    let db = &store.connection;
+    let far_future: i64 = 9_999_999_999_000;
+    db.execute(
+        "INSERT INTO last_changes(item, changed_ms) VALUES('town/some-region', ?1)",
+        [far_future],
+    )
+    .unwrap();
+    db.execute(
+        "UPDATE learner SET preferences = json_set(preferences, '$.myLanguages', json('[\"german\"]')) WHERE singleton=1",
+        [],
+    )
+    .unwrap();
+    let ms: i64 = db
+        .query_row(
+            "SELECT changed_ms FROM last_changes WHERE item='settings/myLanguages'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert!(ms > far_future);
+}
