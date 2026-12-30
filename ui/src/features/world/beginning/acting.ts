@@ -11,8 +11,8 @@ export type Gesture = 'hello' | 'show' | 'shock' | 'bones' | 'go' | 'ask' | 'bye
 
 /** Where a hand is, seen from the middle of his chest, where its fingers and its palm point, and how far
  * each finger is bent, the thumb first. */
-interface Hold { at: Spot; point: Spot; palm: Spot; curl: readonly [number, number, number, number, number] }
-interface Stance {
+export interface Hold { at: Spot; point: Spot; palm: Spot; curl: readonly [number, number, number, number, number] }
+export interface Stance {
   /** Turned to the right of the picture, bent forward, and leaning over, in degrees; and where he is. */
   chest: { turn: number; bend: number; lean: number; at: Spot }
   /** The same for his head. He never looks straight at anybody: a skull that does is no friend. */
@@ -23,8 +23,8 @@ interface Stance {
   glad: number
 }
 
-const OPEN = [0.12, 0.06, 0.05, 0.08, 0.14] as const
-const LOOSE = [0.3, 0.22, 0.32, 0.4, 0.48] as const
+export const OPEN = [0.12, 0.06, 0.05, 0.08, 0.14] as const
+export const LOOSE = [0.3, 0.22, 0.32, 0.4, 0.48] as const
 const POINTING = [0.4, 0.02, 0.75, 0.9, 0.95] as const
 /** The hand that the little one stands on. */
 const CARRIES: Hold = { at: [0.21, -0.07, 0.27], point: [1, 0.12, 0.25], palm: [-0.12, 1, 0.12], curl: OPEN }
@@ -127,7 +127,8 @@ function fingersOf(side: 'right' | 'left', wrist: Spot, { point, palm, curl }: H
     return joints as unknown as Fingers[number]
   })]
 }
-function armOf(side: 'right' | 'left', chest: Frame, hold: Hold): Arm {
+/** `elbow` is which way his elbow goes. They hang down, and a little away from him, where nothing else is said. */
+export function armOf(side: 'right' | 'left', chest: Frame, hold: Hold, elbow: Spot = side === 'right' ? [-0.55, -0.8, 0.35] : [0.05, -1, -0.3]): Arm {
   const rest = inFrame(chest, [side === 'right' ? 0.162 : -0.162, -0.012, 0.12])
   const wish = plus([0, 0, 0], hold.at)
   // A shoulder goes along with a hand that reaches for something.
@@ -136,9 +137,8 @@ function armOf(side: 'right' | 'left', chest: Frame, hold: Hold): Arm {
   const far = Math.min(UPPER + LOWER - 0.006, Math.max(0.1, long(minus(wish, shoulder))))
   const wrist = plus(shoulder, way, far)
   const along = (UPPER ** 2 - LOWER ** 2 + far ** 2) / (2 * far)
-  // Elbows hang down, and a little away from him.
-  const elbow = plus(plus(shoulder, way, along), unit(across(side === 'right' ? [-0.55, -0.8, 0.35] : [0.05, -1, -0.3], way)), Math.sqrt(Math.max(0, UPPER ** 2 - along ** 2)))
-  return { shoulder, elbow, wrist, fingers: fingersOf(side, wrist, hold) }
+  const bent = plus(plus(shoulder, way, along), unit(across(elbow, way)), Math.sqrt(Math.max(0, UPPER ** 2 - along ** 2)))
+  return { shoulder, elbow: bent, wrist, fingers: fingersOf(side, wrist, hold) }
 }
 export function bodyOf({ chest: { turn, bend, lean, at }, head, right, left }: Stance, tail: readonly Spot[]): Body {
   const chest = turnedTo(at, turn, bend, lean)
@@ -175,28 +175,47 @@ const [NODES, LINK] = [15, 0.036]
 /** The loose end of his scarf when nothing moves. */
 const hangs = (from: Spot): Spot[] => Array.from({ length: NODES }, (_, nth) => [from[0] - nth * LINK * 0.94, from[1] - 0.012 * nth + Math.sin(nth * 0.72) * 0.0036 * nth, from[2] - 0.03])
 
-export interface Actor {
-  perform: (gesture: Gesture) => void
+/** Somebody who goes from one pose to the next as a living being does. */
+export interface Mover {
   speak: (speaking: boolean) => void
   /** Something surprised or pleased him: a small jump of his head. */
   start: () => void
-  /** Where the world hangs, in meters from his chest, and how large it is. */
-  see: (world: Spot, round: number) => void
   step: (dt: number) => void
-  /** Without any movement: as he stands when he has done what he does. */
+  /** Without any movement: he stands as his pose has him. */
   freeze: () => void
   readonly body: Body
   readonly face: Face
 }
 
+export interface Actor extends Mover {
+  perform: (gesture: Gesture) => void
+  /** Where the world hangs, in meters from his chest, and how large it is. */
+  see: (world: Spot, round: number) => void
+}
+
 export function createActor(): Actor {
   let [gesture, world, round]: [Gesture, Spot, number] = ['hello', [0.75, 0.1, 0], 0.2]
   let since = 0
+  const mover = createMover(() => stanceOf(gesture, since, world, round), () => gesture === 'shock' && since < 2.4)
+  return {
+    perform(next) { if (next !== gesture) { gesture = next; since = 0 } },
+    see(at, size) { world = at; round = size },
+    freeze() { since = 1.2; mover.freeze() },
+    step(dt) { since += dt; mover.step(dt) },
+    speak: mover.speak,
+    start: mover.start,
+    get body(): Body { return mover.body },
+    get face(): Face { return mover.face },
+  }
+}
+
+/** `pose` is what he does right now, and `aghast` whether his mouth is wide open for it. */
+export function createMover(pose: () => Stance, aghast: () => boolean = () => false): Mover {
   let clock = 0
   let speaking = false
   let [mouth, lid, spark] = [0.55, 0, 0]
   let beat = { at: 0, up: 0 }
-  const target = () => flat(stanceOf(gesture, since, world, round))
+  const target = () => flat(pose())
   let now = target()
   let nearly = [...now]
   let speed = now.map(() => 0)
@@ -225,13 +244,10 @@ export function createActor(): Actor {
   }
 
   return {
-    perform(next) { if (next !== gesture) { gesture = next; since = 0 } },
     speak(on) { speaking = on },
     start() { spark = 1 },
-    see(at, size) { world = at; round = size },
-    freeze() { since = 1.2; mouth = 0.6; lid = 0; settle() },
+    freeze() { mouth = 0.6; lid = 0; settle() },
     step(dt) {
-      since += dt
       clock += dt
       const goal = target()
       // Nobody is ever quite still: he breathes, his weight shifts, and his hands hang from long arms.
@@ -258,7 +274,7 @@ export function createActor(): Actor {
       }
       // Whatever else he does, he does not look straight ahead at the viewer.
       now[6] = Math.max(26, now[6])
-      const wide = gesture === 'shock' && since < 2.4 ? 1.55 : 0.5 + now[9] * 0.35
+      const wide = aghast() ? 1.55 : 0.5 + now[9] * 0.35
       const says = speaking ? 0.12 + 1.05 * Math.abs(Math.sin(clock * 9.5) * Math.sin(clock * 5.3 + 1)) + wide * 0.18 : wide
       mouth += (says - mouth) * Math.min(1, dt * 17)
       const blinks = clock % 4.7 < 0.14 || (clock % 11.3 > 5 && clock % 11.3 < 5.12)

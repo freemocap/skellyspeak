@@ -290,9 +290,7 @@ pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Re
                 continue;
             }
             let place = config.village_templates().archetype(&slot.archetype_id);
-            let open = place.is_some_and(|place| {
-                matches!(place.role, LocationRole::Welcome | LocationRole::Lot)
-            });
+            let open = place.is_some_and(|place| place.role.stands_open());
             db.execute(
                 "INSERT INTO village_buildings(village_id,slot_id,archetype_id,tier)
                  VALUES(?1,?2,?3,?4) ON CONFLICT(village_id,slot_id) DO NOTHING",

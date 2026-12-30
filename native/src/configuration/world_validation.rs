@@ -80,14 +80,11 @@ impl VillageTemplates {
             if archetypes.insert(&archetype.id, archetype).is_some() {
                 return Err(error(&path, "duplicate_id", "Duplicate archetype id."));
             }
-            // Welcome centers and empty lots stand open; thorns hold every other place.
-            let open_by_default =
-                matches!(archetype.role, LocationRole::Welcome | LocationRole::Lot);
-            if open_by_default != (archetype.thorns == 0) {
+            if archetype.role.stands_open() != (archetype.thorns == 0) {
                 return Err(error(
                     &path,
                     "invalid_thorns",
-                    "Welcome centers and empty lots stand open; brambles have every other place.",
+                    "Welcome centers, empty lots and gyms stand open; brambles have every other place.",
                 ));
             }
             if archetype.tiers.is_empty() {

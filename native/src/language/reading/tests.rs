@@ -16,6 +16,7 @@ fn input() -> ReadingInput {
         explanation: "english".into(),
         explanation_variety: None,
         aid: ReadingAid::WordGloss,
+        voice: None,
     }
 }
 

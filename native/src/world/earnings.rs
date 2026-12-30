@@ -5,7 +5,7 @@
 //! The ledger allows one entry per source and reason, so settling is safe to repeat and does not
 //! depend on which screen was open. Its `reason` is one of a few broad words that the workspace
 //! format fixes; `kind` in the details says exactly what an entry was for.
-use super::{deeds, pace, thorns, visits, wishes};
+use super::{cafe, deeds, gym, pace, thorns, visits, wishes};
 use crate::configuration::Registry;
 use crate::learning::coaching::AnswerWay;
 use crate::model::{Difficulty, Result};
@@ -118,6 +118,8 @@ pub(super) fn settle(db: &Connection, learner: &str, config: &Registry) -> Resul
     settle_messages(db, learner, config, &from)?;
     thorns::settle(db, learner, config)?;
     settle_practice(db, learner, config, &from)?;
+    gym::settle(db, learner, config)?;
+    cafe::settle(db, learner, config)?;
     settle_visits(db, learner, config)?;
     wishes::settle(db, learner, config)?;
     deeds::settle(db, learner, config)
@@ -288,17 +290,29 @@ fn settle_messages(db: &Connection, learner: &str, config: &Registry, from: &str
     Ok(())
 }
 
-/// Everything that is practice without being a message, wherever it was done.
+/// Everything that is practice without being a message, wherever it was done. A line that is said aloud pays so many times
+/// a day and no more, or one could say the same one a hundred times. What is lifted in the gym or said behind the counter of
+/// a café pays there.
 fn settle_practice(db: &Connection, learner: &str, config: &Registry, from: &str) -> Result<()> {
+    let rewards = &config.behavioral_shaping().economy_rewards;
     let done = db
         .prepare(
-            "SELECT a.dimension,a.source_id,n.id,n.village_id
+            "WITH takes AS (
+               SELECT a.id,ROW_NUMBER() OVER (
+                 PARTITION BY COALESCE(t.drill_item_id,a.source_id),date(a.created_at,'localtime','-4 hours') ORDER BY a.rowid) AS nth
+               FROM effort_awards a
+               LEFT JOIN transcription_attempts t ON t.id=a.source_id
+               WHERE a.dimension='practice_attempts' AND a.created_at>=?2
+                 AND NOT EXISTS(SELECT 1 FROM drill_visits v WHERE v.id=t.drill_visit_id
+                   AND v.session_id IN (SELECT session_id FROM gym_rounds UNION SELECT session_id FROM gym_bouts UNION SELECT session_id FROM cafe_shifts)))
+             SELECT a.dimension,a.source_id,n.id,n.village_id
              FROM effort_awards a
              LEFT JOIN conversations c ON c.id=a.conversation_id
              LEFT JOIN village_npcs n ON n.contact_id=c.contact_id
              WHERE a.created_at>=?2
-               AND (a.dimension IN ('revisions_sent','explorations','practice_attempts')
-                    OR (a.dimension='bot' AND a.source_id LIKE 'inspection:%'))
+               AND (a.dimension IN ('revisions_sent','explorations')
+                    OR (a.dimension='bot' AND a.source_id LIKE 'inspection:%')
+                    OR a.id IN (SELECT id FROM takes WHERE nth<=?3))
                AND NOT EXISTS(
                  SELECT 1 FROM currency_ledger l
                  WHERE l.learner_id=?1 AND l.source_kind=CASE a.dimension WHEN 'revisions_sent' THEN 'turn' ELSE 'observation' END
@@ -306,7 +320,7 @@ fn settle_practice(db: &Connection, learner: &str, config: &Registry, from: &str
                    AND l.reason=CASE a.dimension WHEN 'revisions_sent' THEN 'self_repair' ELSE 'favor_completed' END)
              ORDER BY a.rowid",
         )?
-        .query_map(params![learner, from], |r| {
+        .query_map(params![learner, from, rewards.paid_takes_per_line_a_day], |r| {
             Ok((
                 r.get::<_, String>(0)?,
                 r.get::<_, String>(1)?,
@@ -315,7 +329,6 @@ fn settle_practice(db: &Connection, learner: &str, config: &Registry, from: &str
             ))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
-    let rewards = &config.behavioral_shaping().economy_rewards;
     for (dimension, source, npc, village) in &done {
         let (coins, kind) = match dimension.as_str() {
             "revisions_sent" => (rewards.coins_per_self_repair, "ownCorrection"),

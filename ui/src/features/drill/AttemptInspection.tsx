@@ -1,9 +1,8 @@
 import { useI18n } from '../../components/localization/i18n'
 import { PracticeCredit } from '../../components/learning/PracticeCredit'
 import { ToolbarIcon } from '../../components/controls/ToolbarIcon'
-import { useSeconds } from '../../components/media/InspectionTracks'
-import { speechTiming, type SpeechTiming } from '../../domain/drill/timing'
-import { WordPairs } from './WordPairs'
+import { TakeMeasures } from '../../components/learning/TakeMeasures'
+import { WordPairs } from '../../components/learning/WordPairs'
 import type { AudioInspection, DrillAttemptView } from '../../generated/contracts'
 import { facts, match } from './AttemptLog'
 
@@ -23,26 +22,13 @@ export function AttemptInspection({ attempt, audio, reference, rtl, onDelete, de
   deleting: boolean
 }) {
   const tr = useI18n()
-  const seconds = useSeconds()
   const comparison = attempt.comparison
   const words = comparison.words
   const exact = words.filter(word => word.kind === 'same').length
   const counted = words.filter(word => word.kind !== 'extra').length
-  const yours = audio && speechTiming(audio.activity, counted)
-  const theirs = reference && speechTiming(reference.activity, counted)
   const recording = attempt.audioPrunedAt !== null ? { value: tr("Removed"), note: tr("Recording deleted to save space. The text stays.") }
     : attempt.audioBytes === null ? { value: tr("Not kept"), note: tr("Storage is set to keep no recordings.") }
     : { value: tr("{value0} kB", { value0: tr.number(Number(attempt.audioBytes) / 1000, { maximumFractionDigits: 0 }) }), note: null }
-  const pace = (timing: SpeechTiming | null) => !timing || timing.wordsPerSecond === null ? tr("—")
-    : tr("{value0} words/s", { value0: tr.number(timing.wordsPerSecond, { maximumFractionDigits: 1 }) })
-  const pauses = (timing: SpeechTiming | null) => !timing ? tr("—") : timing.longestPause === null ? tr("None")
-    : tr("{value0} · longest {value1}", { value0: String(timing.pauses), value1: seconds(timing.longestPause) })
-  const measures = [
-    { label: tr("Length"), yours: audio ? seconds(audio.duration) : tr("—"), theirs: reference ? seconds(reference.duration) : tr("—") },
-    { label: tr("Speaking time"), yours: yours ? seconds(yours.speaking) : tr("—"), theirs: theirs ? seconds(theirs.speaking) : tr("—") },
-    { label: tr("Pace"), yours: pace(yours), theirs: pace(theirs) },
-    { label: tr("Pauses inside"), yours: pauses(yours), theirs: pauses(theirs) },
-  ]
 
   return (
     <section className="drill-inspection" aria-label={tr("Attempt {value0}", { value0: String(attempt.sequence) })}>
@@ -64,10 +50,7 @@ export function AttemptInspection({ attempt, audio, reference, rtl, onDelete, de
       {comparison.reliability?.accepted === false ? <bdi>{attempt.transcript}</bdi> : <WordPairs words={words} rtl={rtl} />}
       {comparison.scriptNote === 'mismatch' && <p role="note">{tr("The transcript uses another script. The score is the same.")}</p>}
 
-      <table className="drill-measures" title={tr("Measured from the sound")}>
-        <thead><tr><td /><th scope="col">{tr("You")}</th><th scope="col">{tr("Reference")}</th></tr></thead>
-        <tbody>{measures.map(row => <tr key={row.label}><th scope="row">{row.label}</th><td>{row.yours}</td><td>{row.theirs}</td></tr>)}</tbody>
-      </table>
+      <TakeMeasures take={audio} reference={reference} words={counted} />
 
       {/* The summary above is a reading of these numbers, never a replacement
           for them: the measurement the comparison actually produced stays here. */}

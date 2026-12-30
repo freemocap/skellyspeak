@@ -95,6 +95,7 @@ async fn speech_request(reference: bool) {
                 explanation: "english".into(),
                 explanation_variety: None,
                 aid: crate::language::reading::ReadingAid::Speech,
+                voice: None,
             },
         )
         .unwrap();
@@ -107,6 +108,7 @@ async fn speech_request(reference: bool) {
         explanation: "english".into(),
         explanation_variety: None,
         aid: reading::ReadingAid::Speech,
+        voice: None,
     };
     let independent =
         reading::Request::capture(&state.lock().unwrap(), companion_input.clone()).unwrap();
@@ -247,6 +249,7 @@ async fn speech_request(reference: bool) {
             explanation: "english".into(),
             explanation_variety: None,
             aid: reading::ReadingAid::Speech,
+            voice: None,
         };
         let cached_id = state
             .reading
@@ -342,6 +345,7 @@ async fn translation_runs_the_conversation_translation_contract_and_is_counted()
                 explanation: "english".into(),
                 explanation_variety: None,
                 aid: reading::ReadingAid::Translation,
+                voice: None,
             },
         )
         .unwrap();
@@ -418,6 +422,7 @@ async fn unclear_translation_fails_with_a_receipt_and_still_counts_usage() {
                 explanation: "english".into(),
                 explanation_variety: None,
                 aid: reading::ReadingAid::Translation,
+                voice: None,
             },
         )
         .unwrap();
@@ -488,6 +493,7 @@ async fn word_gloss_runs_the_conversation_gloss_contract_and_keeps_partial_meani
                 explanation: "english".into(),
                 explanation_variety: None,
                 aid: reading::ReadingAid::WordGloss,
+                voice: None,
             },
         )
         .unwrap();
@@ -545,6 +551,7 @@ async fn explanations_run_the_conversation_support_contract_against_the_source()
                 explanation: "english".into(),
                 explanation_variety: None,
                 aid: reading::ReadingAid::Explanations,
+                voice: None,
             },
         )
         .unwrap();

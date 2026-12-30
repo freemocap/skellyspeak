@@ -23,7 +23,7 @@ pub struct ConversationDrillPage {
     pub preview: DrillGenerationPreview,
     pub next_cursor: Option<String>,
 }
-fn revision(text: &str) -> String {
+pub(crate) fn revision(text: &str) -> String {
     format!("{:x}", Sha256::digest(text.as_bytes()))
 }
 

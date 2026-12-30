@@ -919,3 +919,156 @@ fn board_living_v91_backfills_and_rolls_back() {
     assert_eq!(reply_votes, 1);
     assert!(rows(&db, "board_seen_state").is_empty());
 }
+
+#[test]
+fn the_gym_v92_begins_empty_and_rolls_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = at(&dir.path().join("gym92"), 91);
+    let kept = ["learner", "drill_items", "currency_ledger", "villages"];
+    let before = kept.map(|table| rows(&db, table));
+    let refused = |_: &Connection| Err(AppError::new(ErrorCode::Storage, "injected"));
+    assert!(run_chain(&mut db, 91, 92, &STEPS[..47], refused).is_err());
+    assert_eq!(version(&db), 91);
+    assert!(db.prepare("SELECT id FROM gym_lines").is_err());
+
+    run_chain(&mut db, 91, 92, &STEPS[..47], v92_gym::validate).unwrap();
+    assert_eq!(version(&db), 92);
+    assert_eq!(kept.map(|table| rows(&db, table)), before);
+    for table in ["gym_lines", "gym_rounds", "gym_lifts"] {
+        assert!(rows(&db, table).is_empty(), "{table}");
+    }
+}
+
+#[test]
+fn the_cafe_v93_begins_empty_and_rolls_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = at(&dir.path().join("cafe93"), 92);
+    let kept = ["learner", "drill_items", "currency_ledger", "gym_lines"];
+    let before = kept.map(|table| rows(&db, table));
+    let refused = |_: &Connection| Err(AppError::new(ErrorCode::Storage, "injected"));
+    assert!(run_chain(&mut db, 92, 93, &STEPS[..48], refused).is_err());
+    assert_eq!(version(&db), 92);
+    assert!(db.prepare("SELECT id FROM cafe_shifts").is_err());
+
+    run_chain(&mut db, 92, 93, &STEPS[..48], v93_cafe::validate).unwrap();
+    assert_eq!(version(&db), 93);
+    assert_eq!(kept.map(|table| rows(&db, table)), before);
+    for table in ["cafe_shifts", "cafe_guests"] {
+        assert!(rows(&db, table).is_empty(), "{table}");
+    }
+}
+
+#[test]
+fn the_gym_v94_keeps_every_lift_with_a_score_and_rolls_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = at(&dir.path().join("gym94"), 93);
+    // A round that is over, in which one line was lifted three times and another only once, and one that is not.
+    db.execute_batch(
+        r#"INSERT INTO drill_items(id,language_id,variety_id,explanation_language,explanation_variety_id,text)
+             VALUES('one','spanish','spanish-mexico','english','english-united-states','¿Te gusta la comida con picante?'),
+                   ('two','spanish','spanish-mexico','english','english-united-states','Ven mañana por la tarde.');
+           INSERT INTO drill_sessions(id,language_id,ended_at,end_reason) VALUES('first','spanish','2026-12-29T19:14:00.000Z','left'),('second','spanish',NULL,NULL);
+           INSERT INTO gym_lines(id,learner_id,language_id,view,drill_item_id,step,rested_on)
+             SELECT 1,id,'spanish','te gusta la comida con picante','one',1,20817 FROM learner;
+           INSERT INTO gym_lines(id,learner_id,language_id,view,drill_item_id)
+             SELECT 2,id,'spanish','ven manana por la tarde','two' FROM learner;
+           INSERT INTO gym_rounds(id,learner_id,language_id,session_id,lines_json,started_at,finished_at,lamps,medal,coins)
+             SELECT 'over',id,'spanish','first','[{"line":1,"rested":true},{"line":2,"rested":true}]',
+                    '2026-12-29T19:11:01.709Z','2026-12-29T19:13:52.393Z',9,'bronze',11 FROM learner;
+           INSERT INTO gym_rounds(id,learner_id,language_id,session_id,lines_json,started_at)
+             SELECT 'open',id,'spanish','second','[{"line":2,"rested":false}]','2026-12-29T19:20:00.000Z' FROM learner;
+           INSERT INTO gym_lifts(round_id,line_id,shown,recording_id,words,came,nearly,lamps,coins,day,lifted_at)
+             VALUES('over',1,'whole','a',6,6,0,3,2,20816,'2026-12-29T19:11:15.757Z'),
+                   ('over',1,'half','b',6,2,1,1,2,20816,'2026-12-29T19:12:00.286Z'),
+                   ('over',1,'meaning','c',6,5,1,3,2,20816,'2026-12-29T19:12:50.551Z'),
+                   ('over',2,'half','d',5,4,0,2,2,20816,'2026-12-29T19:13:19.016Z'),
+                   ('open',2,'meaning','e',5,0,1,0,0,20816,'2026-12-29T19:20:30.000Z');"#,
+    )
+    .unwrap();
+    let kept = [
+        "learner",
+        "drill_items",
+        "gym_lines",
+        "cafe_shifts",
+        "currency_ledger",
+    ];
+    let before = kept.map(|table| rows(&db, table));
+    let lifts = rows(&db, "gym_lifts");
+    let refused = |_: &Connection| Err(AppError::new(ErrorCode::Storage, "injected"));
+    assert!(run_chain(&mut db, 93, 94, &STEPS[..49], refused).is_err());
+    assert_eq!(version(&db), 93);
+    assert_eq!(rows(&db, "gym_lifts"), lifts);
+    assert!(db.prepare("SELECT village_id FROM gym_equipment").is_err());
+
+    run_chain(&mut db, 93, 94, &STEPS[..49], v94_gym::validate).unwrap();
+    assert_eq!(version(&db), 94);
+    assert_eq!(kept.map(|table| rows(&db, table)), before);
+    type Lift = (String, i64, u32, u32, String, u32, u32, u32, String);
+    let lifts: Vec<Lift> = db
+        .prepare(
+            "SELECT round_id,line_id,nth,covered,recording_id,score,lamps,coins,lifted_at FROM gym_lifts ORDER BY rowid",
+        )
+        .unwrap()
+        .query_map([], |r| {
+            Ok((
+                r.get(0)?,
+                r.get(1)?,
+                r.get(2)?,
+                r.get(3)?,
+                r.get(4)?,
+                r.get(5)?,
+                r.get(6)?,
+                r.get(7)?,
+                r.get(8)?,
+            ))
+        })
+        .unwrap()
+        .collect::<rusqlite::Result<_>>()
+        .unwrap();
+    let lift = |round: &str, line, nth, covered, recording: &str, score, lamps, coins, at: &str| {
+        let at = format!("2026-12-29T19:{at}Z");
+        (
+            round.into(),
+            line,
+            nth,
+            covered,
+            recording.into(),
+            score,
+            lamps,
+            coins,
+            at,
+        )
+    };
+    assert_eq!(
+        lifts,
+        [
+            lift("over", 1, 0, 0, "a", 100, 3, 2, "11:15.757"),
+            lift("over", 1, 1, 3, "b", 41, 1, 2, "12:00.286"),
+            lift("over", 1, 2, 6, "c", 91, 3, 2, "12:50.551"),
+            lift("over", 2, 1, 2, "d", 80, 2, 2, "13:19.016"),
+            lift("open", 2, 2, 5, "e", 10, 0, 0, "20:30.000"),
+        ]
+    );
+    let round = |id: &str| -> (Option<u32>, u32, Option<u32>, Option<String>, Option<u32>) {
+        let sql = "SELECT score,lifts_per_line,lamps,medal,coins FROM gym_rounds WHERE id=?1";
+        db.query_row(sql, [id], |r| {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))
+        })
+        .unwrap()
+    };
+    // Six times something could have been lifted, and four times it was.
+    assert_eq!(
+        round("over"),
+        (Some(52), 3, Some(9), Some("bronze".into()), Some(11))
+    );
+    assert_eq!(round("open"), (None, 3, None, None, None));
+    let broken: i64 = db
+        .query_row("SELECT COUNT(*) FROM pragma_foreign_key_check", [], |r| {
+            r.get(0)
+        })
+        .unwrap();
+    assert_eq!(broken, 0);
+    for table in ["gym_equipment", "gym_bouts", "gym_combos"] {
+        assert!(rows(&db, table).is_empty(), "{table}");
+    }
+}

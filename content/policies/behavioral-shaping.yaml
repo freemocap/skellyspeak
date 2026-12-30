@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=../rust-schemas/behavioral-shaping.yaml
 schema_version: 1
-revision: behavioral-shaping-2026-12-28.1
-policy_id: open-book-town-v12
+revision: behavioral-shaping-2026-12-29.1
+policy_id: open-book-town-v13
 transparency:
   open_book: true
   no_deception: true
@@ -67,6 +67,8 @@ economy_rewards:
   coins_per_lookup: 2
   coins_per_inspection: 2
   coins_per_practice: 3
+  # The same line pays so many times a day in Practice, and as many times in the gym. It can be said as often as one likes.
+  paid_takes_per_line_a_day: 3
   # Things that are done by saying them: deciding something for a villager, saying goodbye oneself
   # and handing over a present.
   coins_per_wish: 10
@@ -76,6 +78,104 @@ economy_rewards:
   coins_per_finished_visit: 10
   # Added to a finished visit for each level above the easiest.
   coins_per_level_step: 5
+# The gym. Four lines that villagers have said to the learner are lifted three times around: with the words there, with every
+# other one covered, and from what they mean alone. One says the line first and hears it afterward, which keeps more than
+# repeating it [@kang_gollan_pashler2013; @kapnoula_samuel2023]. Every word that comes across is a plate. Lamps say how much of
+# the line came off, as at a contest. It pays by how well that went and not for turning up [@cameron_banko_pierce2001].
+gym:
+  # What it costs to put one on an empty lot. One is enough for a language: the lines of all its towns are in it.
+  price: 90
+  # The bar comes with it. Everything else is added by the learner, to the gym of that village.
+  equipment: { bag: 60, speed_bag: 40 }
+  # How many lines there are in a round, unless one chooses another number of these, and how often each of them is lifted.
+  lines_per_round: 4
+  lines_to_choose: [2, 4, 6, 8]
+  lifts_per_line: 3
+  # From so many words to so many. Whoever does not mind gets lines of any of these lengths.
+  lengths: { short: [2, 4], middle: [4, 7], long: [7, 12] }
+  # With this score a line holds with as many of its words covered as there were, and can begin there the next time.
+  holds_from_percent: 80
+  coins_per_lift: 1
+  # Lines rest like muscles do, and pay more after that [@kim_webb2022_spacing].
+  coins_per_rested_lift: 2
+  # How many days a line rests: one more step each time that so much of it came across in the middle of all its lifts.
+  rest_days: [1, 2, 4, 8, 16]
+  longer_rest_from_percent: 78
+  # From here on it rests as long as the last time, and with less it is there again tomorrow.
+  same_rest_from_percent: 55
+  # How much of a line has to come across for each of the three lamps. Whoever misses one short word of nine still gets all.
+  lamps_from_percent: [25, 60, 90]
+  # From this score of a round on, and what it pays on top.
+  medals:
+    bronze: { from_percent: 25, coins: 3 }
+    silver: { from_percent: 70, coins: 6 }
+    gold: { from_percent: 90, coins: 10 }
+  # Boxing at the bag: up to six lines stand on the numbers of the punches, which are jab, cross, left hook, right hook, left
+  # uppercut and right uppercut. Combinations are called out, and the learner says what belongs to their numbers.
+  bag:
+    combos: 8
+    # Those that are trained in boxing, the short ones first. A bout begins with easy ones and goes on to harder ones.
+    calls:
+      - '1 2'
+      - '1 1'
+      - '2 1'
+      - '1 1 2'
+      - '1 2 1'
+      - '1 2 3'
+      - '2 3 2'
+      - '1 2 5'
+      - '3 2 3'
+      - '1 6 3'
+      - '1 4 3'
+      - '1 2 1 2'
+      - '1 2 3 2'
+      - '1 2 5 2'
+      - '1 6 3 2'
+      - '1 4 5 2'
+      - '2 3 6 3'
+      - '1 1 2 3 2'
+      - '1 2 3 6 3'
+      - '1 2 5 6 3'
+      - '1 2 3 4 5 6'
+    # A combination pays from so much of it on, and more if it was a clean one.
+    from_percent: 60
+    coins_per_combo: 1
+    clean_from_percent: 90
+    coins_per_clean_combo: 2
+    # A better bout than any before. The first one has nothing to be better than.
+    coins_for_a_record: 5
+  # Boxing at the speed bag: one word after the other, as quick as they come. It counts how many were right to the minute.
+  speed_bag:
+    words: 10
+    words_to_choose: [10, 20, 30]
+    right_from_percent: 70
+    right_per_coin: 4
+    coins_for_a_record: 5
+# Behind the counter of a café. Guests say what they would like, and the learner has to have understood it to bring it. What
+# they order gets longer from step to step, by itself and for each language, and shorter again when it was too much. It goes
+# by whole shifts, and hearing an order again or reading it never counts against anybody.
+cafe:
+  guests_per_shift: 6
+  # So many different things are on the menu, one guest wants so many of them at most and so many of each, and tells it in
+  # these ways besides the plain one: something is added, something has nothing to do with it, or they change their mind.
+  steps:
+    - { menu: 3, things: 1, of_each: 1, tells: [] }
+    - { menu: 4, things: 1, of_each: 2, tells: [] }
+    - { menu: 5, things: 2, of_each: 1, tells: [] }
+    - { menu: 6, things: 2, of_each: 2, tells: [more] }
+    - { menu: 7, things: 2, of_each: 3, tells: [more, remark] }
+    - { menu: 8, things: 3, of_each: 2, tells: [more, remark, instead] }
+    - { menu: 9, things: 3, of_each: 3, tells: [more, remark, instead] }
+  # A shift with so many guests served right at once, and by ear alone, leads one step up, and one with fewer than that down.
+  up_from: 5
+  down_below: 3
+  coins_at_once: 2
+  coins_later: 1
+  # Whoever says the order back, as waiters do, gets a tip.
+  coins_for_a_tip: 1
+  coins_for_all_at_once: 3
+  # Several guests at a time and a clock, for whoever has done it without. It pays less by the minute than calm shifts do.
+  rush: { opens_after_shifts: 1, seconds: 90, at_once: 3, guests: 30, coins_per_guest: 1, coins_for_a_record: 5 }
 # Pointing at something on the shelf always works and costs full price. The language price is for
 # whoever asks the shopkeeper for it in a talk and says that they will take it.
 shop_pricing:

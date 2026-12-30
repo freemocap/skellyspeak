@@ -1,0 +1,136 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+definitions:
+  CafeGood:
+    additionalProperties: false
+    description: Something from the menu. They stand in the order in which they come onto it.
+    properties:
+      id:
+        type: string
+      label:
+        description: Interface text.
+        type: string
+    required:
+    - id
+    - label
+    type: object
+  CafeLanguage:
+    additionalProperties: false
+    properties:
+      goods:
+        additionalProperties:
+          items:
+            type: string
+          type: array
+        description: One, two and three of it, as somebody says it who orders it.
+        type: object
+      instead:
+        items:
+          type: string
+        type: array
+      more:
+        description: How something is added to one, and how somebody changes their mind and wants only what they say then.
+        items:
+          type: string
+        type: array
+      orders:
+        description: How an order is told.
+        items:
+          type: string
+        type: array
+      remarks:
+        description: What somebody says before that has nothing to do with it.
+        items:
+          type: string
+        type: array
+      review:
+        $ref: '#/definitions/ReviewStatus'
+      three:
+        type: string
+      two:
+        description: How two and three things are said together.
+        type: string
+      varieties:
+        additionalProperties:
+          $ref: '#/definitions/CafeVariety'
+        default: {}
+        type: object
+    required:
+    - review
+    - goods
+    - two
+    - three
+    - orders
+    - more
+    - instead
+    - remarks
+    type: object
+  CafeVariety:
+    additionalProperties: false
+    description: Only what a variety says differently.
+    properties:
+      goods:
+        additionalProperties:
+          items:
+            type: string
+          type: array
+        default: {}
+        type: object
+      instead:
+        default: []
+        items:
+          type: string
+        type: array
+      more:
+        default: []
+        items:
+          type: string
+        type: array
+      orders:
+        default: []
+        items:
+          type: string
+        type: array
+      remarks:
+        default: []
+        items:
+          type: string
+        type: array
+      three:
+        default: null
+        type:
+        - string
+        - 'null'
+      two:
+        default: null
+        type:
+        - string
+        - 'null'
+    type: object
+  ReviewStatus:
+    enum:
+    - needs_review
+    - reviewed
+    type: string
+properties:
+  goods:
+    items:
+      $ref: '#/definitions/CafeGood'
+    type: array
+  languages:
+    additionalProperties:
+      $ref: '#/definitions/CafeLanguage'
+    type: object
+  revision:
+    type: string
+  schema_version:
+    format: uint32
+    minimum: 0
+    type: integer
+required:
+- schema_version
+- revision
+- goods
+- languages
+title: CafeBook
+type: object

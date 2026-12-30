@@ -32,6 +32,13 @@ describe('the improvement to aim for', () => {
     const goal = nextGoal(village({ plaza: 3, shop: 3, home: 3, welcome: 3 }), worldCatalog, 900)
     expect(goal).toBeNull()
   })
+
+  it('is a gym on an empty lot, but not where the language has one already', () => {
+    const [here] = createWorldStandIn({ regionId: 'oaxaca-valley', instead: 'lot' }).snapshot.villages, { price } = policy.gym
+    expect(nextGoal(here, worldCatalog, price, false)).toMatchObject({ slotId: 'north-garden', archetypeId: 'gym', tierName: 'Gym', cost: price, short: 0 })
+    expect(nextGoal(here, worldCatalog, price - 5, false)).toMatchObject({ archetypeId: 'gym', short: 5 })
+    expect(nextGoal(here, worldCatalog, price)?.archetypeId).not.toBe('gym')
+  })
 })
 
 it('counts the places that are open', () => {

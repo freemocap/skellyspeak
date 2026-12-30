@@ -65,6 +65,8 @@ interface WorldState {
   buyItem: (villageId: string, itemId: string, purchaseMode: PurchaseMode) => Promise<PurchaseShopItemResult | null>
   upgradeBuilding: (villageId: string, slotId: string) => Promise<UpgradeBuildingResult | null>
   buildOnLot: (villageId: string, slotId: string, archetypeId: string) => Promise<BuildOnLotResult | null>
+  /** Keeps the village as it is after something that has a screen of its own, which also says what went wrong with it. */
+  elsewhere: <T extends { snapshot: WorldSnapshot }>(work: (sessionId: string) => Promise<T>) => Promise<T>
   talkTo: (villageId: string, npcId: string, coming?: Coming) => Promise<OpenNpcConversationResult | null>
   /** The villager being visited has answered this many times. */
   heard: (replies: number) => void
@@ -176,6 +178,15 @@ export const useWorldStore = create<WorldState>((set, get) => {
 
     buildOnLot: (villageId, slotId, archetypeId) =>
       change(session => ipcBuildOnLot(session, { villageId, slotId, archetypeId, actionId: newAction('build') }), result => result.snapshot),
+
+    elsewhere: async work => {
+      const { snapshot } = get()
+      if (!snapshot) throw new Error('There is no village yet.')
+      const number = ++sent
+      const result = await work(snapshot.sessionId)
+      keep(number, result.snapshot)
+      return result
+    },
 
     talkTo: async (villageId, npcId, { inside = false, errand = null, difficulty = null, restart = false } = {}) => {
       const result = await change(session => ipcOpenNpcConversation(session, villageId, npcId, inside, difficulty, restart), opened => opened.snapshot)

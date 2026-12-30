@@ -116,7 +116,37 @@ fn decode(value: &str) -> Result<Vec<f32>, String> {
         .map(|sample| f32::from_le_bytes(*sample))
         .collect())
 }
+/// Sound out of a file in the place of a microphone, so that whatever begins with somebody speaking can be tried in the real app
+/// with nobody in front of it. It is heard once each time that the microphone goes on, and after that it is quiet.
+fn from_file(path: std::ffi::OsString) -> Result<Capture, String> {
+    let mut reader = hound::WavReader::open(path).map_err(|_| failure())?;
+    let rate = reader.spec().sample_rate;
+    let samples = reader.samples::<i16>();
+    let samples: Vec<f32> = samples
+        .map(|sample| sample.map(|sample| f32::from(sample) / 32768.0))
+        .collect::<hound::Result<_>>()
+        .map_err(|_| failure())?;
+    Ok(audio::replay_capture(rate, move |buffers, stop| {
+        let block = rate as usize / 50;
+        let quiet = vec![0.0; block];
+        let mut said = samples.chunks(block);
+        let epoch = Instant::now();
+        for nth in 1.. {
+            let due = Duration::from_millis(20) * nth;
+            if stop
+                .recv_timeout(due.saturating_sub(epoch.elapsed()))
+                .is_ok()
+            {
+                break;
+            }
+            audio::push(&buffers, said.next().unwrap_or(&quiet), rate as usize * 120);
+        }
+    }))
+}
 pub(super) fn start(device: Option<&str>) -> Result<Capture, String> {
+    if let Some(path) = std::env::var_os("SKELLYSPEAK_WORKFLOW_MICROPHONE") {
+        return from_file(path);
+    }
     let Some(call) = workflow::microphone_call().map_err(|_| failure())? else {
         return audio::start_live(device, None);
     };

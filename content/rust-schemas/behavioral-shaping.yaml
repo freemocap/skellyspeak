@@ -17,6 +17,131 @@ definitions:
     - days
     - steps
     type: object
+  CafePolicy:
+    additionalProperties: false
+    description: 'Behind the counter of a café: what guests order, and what serving them pays.'
+    properties:
+      coins_at_once:
+        format: uint32
+        minimum: 0
+        type: integer
+      coins_for_a_tip:
+        format: uint32
+        minimum: 0
+        type: integer
+      coins_for_all_at_once:
+        format: uint32
+        minimum: 0
+        type: integer
+      coins_later:
+        format: uint32
+        minimum: 0
+        type: integer
+      down_below:
+        format: uint32
+        minimum: 0
+        type: integer
+      guests_per_shift:
+        format: uint32
+        minimum: 0
+        type: integer
+      rush:
+        $ref: '#/definitions/CafeRushPolicy'
+      steps:
+        items:
+          $ref: '#/definitions/CafeStep'
+        type: array
+      up_from:
+        description: Guests of a shift that were served right at once, and by ear alone.
+        format: uint32
+        minimum: 0
+        type: integer
+    required:
+    - guests_per_shift
+    - steps
+    - up_from
+    - down_below
+    - coins_at_once
+    - coins_later
+    - coins_for_a_tip
+    - coins_for_all_at_once
+    - rush
+    type: object
+  CafeRushPolicy:
+    additionalProperties: false
+    properties:
+      at_once:
+        format: uint32
+        minimum: 0
+        type: integer
+      coins_for_a_record:
+        format: uint32
+        minimum: 0
+        type: integer
+      coins_per_guest:
+        format: uint32
+        minimum: 0
+        type: integer
+      guests:
+        description: So many come at most.
+        format: uint32
+        minimum: 0
+        type: integer
+      opens_after_shifts:
+        format: uint32
+        minimum: 0
+        type: integer
+      seconds:
+        format: uint32
+        minimum: 0
+        type: integer
+    required:
+    - opens_after_shifts
+    - seconds
+    - at_once
+    - guests
+    - coins_per_guest
+    - coins_for_a_record
+    type: object
+  CafeStep:
+    additionalProperties: false
+    description: How much one guest of a café wants, and how they put it.
+    properties:
+      menu:
+        description: So many things are on the menu.
+        format: uint32
+        minimum: 0
+        type: integer
+      of_each:
+        format: uint32
+        minimum: 0
+        type: integer
+      tells:
+        items:
+          $ref: '#/definitions/CafeTell'
+        type: array
+      things:
+        format: uint32
+        minimum: 0
+        type: integer
+    required:
+    - menu
+    - things
+    - of_each
+    - tells
+    type: object
+  CafeTell:
+    description: A way of telling an order besides the plain one.
+    oneOf:
+    - const: more
+      description: Something is added to it.
+      type: string
+    - const: remark
+      description: Something that has nothing to do with it comes before.
+      type: string
+    - const: instead
+      description: They change their mind.
+      type: string
   DifficultyPolicy:
     additionalProperties: false
     description: How hard talks are, by how the learner's own talks have gone.
@@ -105,12 +230,18 @@ definitions:
         format: uint32
         minimum: 0
         type: integer
+      paid_takes_per_line_a_day:
+        description: How often a day the same line pays, wherever it is said.
+        format: uint32
+        minimum: 0
+        type: integer
     required:
     - coins_per_message
     - coins_per_self_repair
     - coins_per_lookup
     - coins_per_inspection
     - coins_per_practice
+    - paid_takes_per_line_a_day
     - coins_per_wish
     - coins_per_goodbye
     - coins_per_gift
@@ -155,6 +286,226 @@ definitions:
     - friendship_xp_per_understood_turn
     - friendship_xp_per_finished_visit
     type: object
+  GymBagPolicy:
+    additionalProperties: false
+    description: Combinations at the bag.
+    properties:
+      calls:
+        description: Those there are, from easy to hard, as the numbers of the punches with a space between them.
+        items:
+          type: string
+        type: array
+      clean_from_percent:
+        format: uint32
+        minimum: 0
+        type: integer
+      coins_for_a_record:
+        format: uint32
+        minimum: 0
+        type: integer
+      coins_per_clean_combo:
+        format: uint32
+        minimum: 0
+        type: integer
+      coins_per_combo:
+        format: uint32
+        minimum: 0
+        type: integer
+      combos:
+        description: So many are called out in a bout.
+        format: uint32
+        minimum: 0
+        type: integer
+      from_percent:
+        description: From so much of a combination on it pays, of a hundred, and from so much on it was a clean one.
+        format: uint32
+        minimum: 0
+        type: integer
+    required:
+    - combos
+    - calls
+    - from_percent
+    - coins_per_combo
+    - clean_from_percent
+    - coins_per_clean_combo
+    - coins_for_a_record
+    type: object
+  GymEquipmentPolicy:
+    additionalProperties: false
+    description: What it costs to put something into a gym.
+    properties:
+      bag:
+        format: uint32
+        minimum: 0
+        type: integer
+      speed_bag:
+        format: uint32
+        minimum: 0
+        type: integer
+    required:
+    - bag
+    - speed_bag
+    type: object
+  GymLengthsPolicy:
+    additionalProperties: false
+    description: How long lines are, from so many words to so many.
+    properties:
+      long:
+        items:
+          format: uint32
+          minimum: 0
+          type: integer
+        maxItems: 2
+        minItems: 2
+        type: array
+      middle:
+        items:
+          format: uint32
+          minimum: 0
+          type: integer
+        maxItems: 2
+        minItems: 2
+        type: array
+      short:
+        items:
+          format: uint32
+          minimum: 0
+          type: integer
+        maxItems: 2
+        minItems: 2
+        type: array
+    required:
+    - short
+    - middle
+    - long
+    type: object
+  GymPolicy:
+    additionalProperties: false
+    description: 'The gym: how a round goes, how long lines rest, what else can stand there, and what comes of it.'
+    properties:
+      bag:
+        $ref: '#/definitions/GymBagPolicy'
+      coins_per_lift:
+        format: uint32
+        minimum: 0
+        type: integer
+      coins_per_rested_lift:
+        format: uint32
+        minimum: 0
+        type: integer
+      equipment:
+        $ref: '#/definitions/GymEquipmentPolicy'
+      holds_from_percent:
+        description: From this score on a line holds with as many of its words covered as there were.
+        format: uint32
+        minimum: 0
+        type: integer
+      lamps_from_percent:
+        description: How much of a line has to come across for each lamp, of a hundred.
+        items:
+          format: uint32
+          minimum: 0
+          type: integer
+        type: array
+      lengths:
+        $ref: '#/definitions/GymLengthsPolicy'
+      lifts_per_line:
+        description: How often each of them is lifted.
+        format: uint32
+        minimum: 0
+        type: integer
+      lines_per_round:
+        description: So many lines there are in a round, and so many one can choose from.
+        format: uint32
+        minimum: 0
+        type: integer
+      lines_to_choose:
+        items:
+          format: uint32
+          minimum: 0
+          type: integer
+        type: array
+      longer_rest_from_percent:
+        description: From which score of a line in a round on it rests one step longer, and from which on as long as the last time.
+        format: uint32
+        minimum: 0
+        type: integer
+      medals:
+        allOf:
+        - $ref: '#/definitions/MedalsPolicy'
+        description: By the score of a round.
+      price:
+        description: What it costs on an empty lot.
+        format: uint32
+        minimum: 0
+        type: integer
+      rest_days:
+        description: Days a line rests, one step further each time that it went well.
+        items:
+          format: uint32
+          minimum: 0
+          type: integer
+        type: array
+      same_rest_from_percent:
+        format: uint32
+        minimum: 0
+        type: integer
+      speed_bag:
+        $ref: '#/definitions/GymSpeedBagPolicy'
+    required:
+    - price
+    - equipment
+    - lines_per_round
+    - lines_to_choose
+    - lifts_per_line
+    - lengths
+    - holds_from_percent
+    - coins_per_lift
+    - coins_per_rested_lift
+    - rest_days
+    - longer_rest_from_percent
+    - same_rest_from_percent
+    - lamps_from_percent
+    - medals
+    - bag
+    - speed_bag
+    type: object
+  GymSpeedBagPolicy:
+    additionalProperties: false
+    description: Words at the speed bag.
+    properties:
+      coins_for_a_record:
+        format: uint32
+        minimum: 0
+        type: integer
+      right_from_percent:
+        description: From so much of it on something was right, of a hundred.
+        format: uint32
+        minimum: 0
+        type: integer
+      right_per_coin:
+        description: So many right ones pay one coin.
+        format: uint32
+        minimum: 0
+        type: integer
+      words:
+        description: So many come in a bout, and so many one can choose from.
+        format: uint32
+        minimum: 0
+        type: integer
+      words_to_choose:
+        items:
+          format: uint32
+          minimum: 0
+          type: integer
+        type: array
+    required:
+    - words
+    - words_to_choose
+    - right_from_percent
+    - right_per_coin
+    - coins_for_a_record
+    type: object
   HeavyLookup:
     additionalProperties: false
     properties:
@@ -170,6 +521,36 @@ definitions:
     required:
     - min_words
     - min_ratio_percent
+    type: object
+  MedalPolicy:
+    additionalProperties: false
+    description: What a round in the gym is worth from some score on.
+    properties:
+      coins:
+        format: uint32
+        minimum: 0
+        type: integer
+      from_percent:
+        format: uint32
+        minimum: 0
+        type: integer
+    required:
+    - from_percent
+    - coins
+    type: object
+  MedalsPolicy:
+    additionalProperties: false
+    properties:
+      bronze:
+        $ref: '#/definitions/MedalPolicy'
+      gold:
+        $ref: '#/definitions/MedalPolicy'
+      silver:
+        $ref: '#/definitions/MedalPolicy'
+    required:
+    - bronze
+    - silver
+    - gold
     type: object
   MessageCoins:
     additionalProperties: false
@@ -429,12 +810,16 @@ definitions:
     - letters
     type: object
 properties:
+  cafe:
+    $ref: '#/definitions/CafePolicy'
   difficulty:
     $ref: '#/definitions/DifficultyPolicy'
   economy_rewards:
     $ref: '#/definitions/EconomyRewardsPolicy'
   growth:
     $ref: '#/definitions/GrowthPolicy'
+  gym:
+    $ref: '#/definitions/GymPolicy'
   near_miss:
     $ref: '#/definitions/NearMissPolicy'
   onboarding:
@@ -469,6 +854,8 @@ required:
 - shop_pricing
 - thorns
 - economy_rewards
+- gym
+- cafe
 - growth
 - near_miss
 - variable_rewards

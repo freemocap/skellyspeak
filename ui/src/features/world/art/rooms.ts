@@ -291,7 +291,7 @@ const camp: Place = { around({ back, front }, plan) {
   disc(front, 180, TABLE + 2, 4, 2.4, stone[2])
 } }
 
-const ROOMS: Record<LocationRole | 'table', Place> = { welcome, plaza, shop, home, cafe, table, workshop, garden, camp, lot: plaza }
+const ROOMS: Record<LocationRole | 'table', Place> = { welcome, plaza, shop, home, cafe, table, workshop, garden, camp, lot: plaza, gym: plaza }
 
 export function room(role: LocationRole | 'table', plan: RoomPlan): RoomArt {
   const { look } = plan

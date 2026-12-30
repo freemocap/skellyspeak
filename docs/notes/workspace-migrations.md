@@ -569,3 +569,51 @@ little at a time while nothing is going on (`ai/results/tidy.rs`), so the step i
 Retired: the second copy of each spoken answer, which stood as base64 in the kept response of the speech service. The sound itself,
 its receipt, its timing and the rest of that response stay. Nothing a learner has said or earned is touched; recordings come back
 byte for byte.
+
+## Format 92: the gym
+
+Implementation: the consecutive 91-to-92 step adds three empty tables and changes nothing else. Nobody has been in a gym before.
+
+- `gym_lines`: a line that was in a round, once for each language however often it was said, with how long it rests. It refers to its card in
+  Practice (`drill_items`) and to whoever said it. Whoever throws the card away does not want the line either: the reference goes, the line stays as
+  known and is never picked again.
+- `gym_rounds`: one round, its lines in order and what came of it. It goes with its session of Practice.
+- `gym_lifts`: one line said once, with how many of its words came across and what that paid. A recording can only be one lift.
+
+What a gym costs and pays is one entry each in `currency_ledger`, whose shape is the same as before. Awards for practice that were earned before stay as they are; from
+now on the same line pays three times a day in Practice (`settle_practice`), and what is said in a round is paid there and not twice.
+
+Verification: `the_gym_v92_begins_empty_and_rolls_back` in the migration tests, `native/src/world/tests/lifting.rs`, and a copy of a played save of 289 MB
+that was upgraded and played with on 29 December 2026.
+
+## Format 93: serving in the café
+
+Implementation: the consecutive 92-to-93 step adds two empty tables and changes nothing else. Nobody has stood behind a counter before.
+
+- `cafe_shifts`: one shift, with or without a clock, how long its orders were, and what came of it. It goes with its session of Practice.
+- `cafe_guests`: everybody who came in it, what they said and wanted, how often they were brought something else, and what they paid. `drill_item_id` is the card that
+  a recording belongs to when an order is said back. Cards made only for that are put away at the end of the shift.
+
+What a shift pays is one entry in `currency_ledger`, whose shape is the same as before.
+
+Verification: `the_cafe_v93_begins_empty_and_rolls_back` in the migration tests, `native/src/world/tests/serving.rs`, and a copy of the same save, in which a shift and a rush
+were played on 29 December 2026.
+
+## Format 94: scores and boxing in the gym
+
+Implementation: the consecutive 93-to-94 step rebuilds two tables with every row in them and adds three empty ones.
+
+- `gym_rounds` gets `lifts_per_line`, which is 3 for every round until now, and `score`, how much of everything that could have been lifted came across. For rounds that are over it is worked
+  out from their lifts. Their lamps, medals and coins stay as they were.
+- `gym_lifts` goes by which time around it was (`nth`) and how many words were covered (`covered`) instead of `shown`: all of the line there to read is the first time with nothing covered, every
+  other word covered is the second time with half of the words, and only the meaning is the third time with all of them. Its `score` is the share of its words that came, with half for one that
+  nearly did, which is what its lamps went by. New lifts get the percentage that Practice has for the same recording.
+- `gym_equipment`: what the learner has put into the gym of a village besides the bar, and for how much. It goes with its village.
+- `gym_bouts`: one bout at a bag, what was said in it and what came of it. It goes with its session of Practice.
+- `gym_combos`: several things said in one go, with the best recording of it, how much of each came across, how long it took and what it paid.
+
+Cards in Practice that were only made for a bout are put away at its end, and taken out again when the same thing is said once more, so that there are not more of them with every bout.
+
+Verification: `the_gym_v94_keeps_every_lift_with_a_score_and_rolls_back` in the migration tests, `native/src/world/tests/lifting.rs` and `boxing.rs`, and a copy of a real save of 334 MB on
+29 December 2026. Its two rounds and sixteen lifts kept their lamps, medals and coins, and no other table lost anything but what every start clears (receipts and what the AI has answered long ago). After that
+a round at the bar, a bout at the bag and a run at the speed bag were played in it.

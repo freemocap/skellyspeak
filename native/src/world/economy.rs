@@ -21,7 +21,7 @@ fn require_action(action_id: &str) -> Result<()> {
     Ok(())
 }
 
-fn afford(db: &Connection, learner: &str, cost: u32) -> Result<()> {
+pub(super) fn afford(db: &Connection, learner: &str, cost: u32) -> Result<()> {
     let balance = earnings::balance(db, learner)?;
     if balance < i64::from(cost) {
         return Err(refuse(format!(
@@ -215,8 +215,9 @@ pub fn upgrade_building(
 }
 
 /// Coin cost to construct a new building on an empty village lot.
-pub fn lot_build_cost(archetype_id: &str) -> Option<u32> {
+pub fn lot_build_cost(config: &Registry, archetype_id: &str) -> Option<u32> {
     match archetype_id {
+        "gym" => Some(config.behavioral_shaping().gym.price),
         "home" => Some(60),
         "cafe" => Some(70),
         "garden" => Some(75),
@@ -248,7 +249,7 @@ pub fn build_on_lot(
     if current_archetype != "lot" {
         return Err(refuse("Something already stands on that lot."));
     }
-    let cost = lot_build_cost(&input.archetype_id).ok_or_else(|| {
+    let cost = lot_build_cost(config, &input.archetype_id).ok_or_else(|| {
         refuse(format!(
             "'{}' cannot be built on an empty lot.",
             input.archetype_id

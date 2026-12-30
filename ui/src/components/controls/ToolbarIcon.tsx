@@ -1,5 +1,5 @@
 import {
-  ArrowUp, AudioLines, Blocks, Bot, BicepsFlexed, BookOpen, BookOpenText, Check, ChevronDown, ChevronLeft, CircleCheck, Cloud, Cpu,
+  AlignHorizontalJustifyCenter, ArrowUp, AudioLines, Blocks, Bot, BicepsFlexed, BookOpen, BookOpenText, Check, ChevronDown, ChevronLeft, CircleCheck, Cloud, Cpu,
   Database, Download, Ellipsis, ExternalLink, Globe, KeyRound, Languages,
   Keyboard, Layers, Lightbulb, ListChecks, LockKeyhole, Maximize2, Menu, MessageSquare, Mic,
   Minimize2, Moon, PanelTopClose, Pause, Pencil, Play, ScanSearch,
@@ -18,6 +18,7 @@ const LIBRARY_ICONS = {
   back: ChevronLeft,
   translate: Languages,
   words: WholeWord,
+  align: AlignHorizontalJustifyCenter,
   analysis: ScanSearch,
   clean: CircleCheck,
   alert: TriangleAlert,

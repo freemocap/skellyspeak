@@ -31,11 +31,10 @@ impl ClipCapture {
         self.ignored + self.detector.ignored()
     }
     pub fn speaking(&self) -> bool {
-        self.mode == ListeningMode::Manual
-            || (self.mode == ListeningMode::Auto && self.detector.speaking())
+        self.mode == ListeningMode::Manual || (self.mode.by_pauses() && self.detector.speaking())
     }
     pub fn finish(&mut self) -> Option<Clip> {
-        if self.mode == ListeningMode::Auto {
+        if self.mode.by_pauses() {
             return self.detector.finish_on_stop();
         }
         if self.manual.is_empty() {
@@ -67,14 +66,15 @@ impl ClipCapture {
             self.mode = mode;
         }
         self.detector.tune(settings)?;
-        if mode != ListeningMode::Auto {
+        self.detector.follow_room(mode == ListeningMode::Once);
+        if !mode.by_pauses() {
             // Measure levels while monitoring, without accumulating hidden auto takes
             // or allowing the silence timeout to stop a deliberately live microphone.
             self.detector = Segmenter::new(self.rate, settings)?;
             self.detector.set_offset(self.cursor);
         }
         let automatic = self.detector.push(pcm)?;
-        if mode == ListeningMode::Auto {
+        if mode.by_pauses() {
             clips.extend(automatic);
         }
         if mode == ListeningMode::Manual {
@@ -88,7 +88,7 @@ impl ClipCapture {
         Ok(clips)
     }
     pub fn silence_expired(&self) -> bool {
-        self.mode == ListeningMode::Auto && self.detector.silence_expired()
+        self.mode.by_pauses() && self.detector.silence_expired()
     }
 }
 

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { matchTimedWords, wordAlignment } from './word-alignment'
+import { alike, matchTimedWords, soundTiming, wordAlignment } from './word-alignment'
 import type { InspectionWordTiming } from '../../generated/contracts'
 
 const timing = (words: string[], scale = 1): InspectionWordTiming => ({
@@ -36,6 +36,13 @@ it('pairs repeated words in order without crossing anchors', () => {
   const source = timing(['one', 'two', 'one'])
   const take = timing(['one', 'one'])
   expect(matchTimedWords(source, take, 4, 3)?.pairs).toEqual([{ reference: 0, take: 0 }, { reference: 2, take: 1 }])
+})
+
+it('lines up a take whose last word was cut off with the recording', () => {
+  const source = timing(['one', 'two']), take = timing(['one', 'two'])
+  Object.assign(take.words[1], { end: 1.7, providerEnd: 2.1, clipped: true })
+  expect(wordAlignment(source, take, 2, 1.7)?.(1.2)).toBeCloseTo(1.2)
+  expect(matchTimedWords(source, take, 2, 1.7)?.pairs).toHaveLength(2)
 })
 
 it('disables unavailable, overlapping, clipped and non-finite timing without guessing', () => {
@@ -80,4 +87,27 @@ it('allows words at file edges and adjacent words without inventing a silence re
   expect(map(0)).toBeCloseTo(0.2)
   expect(map(1.2)).toBeCloseTo(1.2)
   expect(map(3)).toBeCloseTo(3)
+})
+
+it.each([['café', 'cafe'], ['كِتَاب', 'كتاب'], ['Mañana,', 'manana'], ['reservaciones', 'reservasiones'], ['हिन्दी', 'हिन्दि']])(
+  'takes words for the same that are alike to a reader, if asked to: %s', (reference, take) => {
+    expect(matchTimedWords(timing([reference]), timing([take]), 2, 2)?.pairs).toEqual([])
+    expect(matchTimedWords(timing([reference]), timing([take]), 2, 2, alike)?.pairs).toEqual([{ reference: 0, take: 0 }])
+  })
+
+it('takes no two words for the same that only share a letter', () => {
+  expect(alike('mesa', 'plaza')).toBe(false)
+  expect(alike('…', '…')).toBe(false)
+  expect(alike('sí', 'no')).toBe(false)
+})
+
+it('leaves out a word that stands where nobody can have said it, and keeps the others', () => {
+  const words = timing(['one', 'two', 'three', 'four'])
+  Object.assign(words.words[1], { start: 0.7 })
+  Object.assign(words.words[2], { start: 5, end: 5.4 })
+  Object.assign(words.words[3], { end: 4.2, clipped: true })
+  const sound = soundTiming({ ...words, unsupported: [{ index: 9, word: 'x', providerStart: 0, providerEnd: 0, reason: 'none' }] }, 4)
+  expect(sound.words.map(({ word, start, end }) => [word, start, end])).toEqual([['one', 0.2, 0.8], ['two', 0.8, 1.8], ['four', 3.2, 4]])
+  expect(wordAlignment(sound, sound, 4, 4)?.(1.2)).toBeCloseTo(1.2)
+  expect(soundTiming({ ...words, words: [] }, 4).status).toBe('unavailable')
 })

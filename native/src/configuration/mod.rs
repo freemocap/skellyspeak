@@ -3,6 +3,7 @@
 pub mod appearance;
 pub mod authoring;
 pub mod behavioral_shaping;
+pub mod cafe;
 mod citations;
 pub mod communication;
 pub mod communication_guides;
@@ -16,6 +17,7 @@ pub mod first_words;
 pub mod guests;
 pub(crate) mod guide_translation;
 pub mod guides;
+pub mod gym;
 pub(crate) mod hearing;
 pub(crate) mod lines;
 pub mod local_stories;
@@ -96,6 +98,7 @@ pub struct Registry {
     village_templates: world::VillageTemplates,
     phrasebook: phrasebook::Phrasebook,
     first_words: first_words::FirstWords,
+    cafe: cafe::CafeBook,
     stories: stories::Stories,
     wild_catalog: wild::WildCatalog,
     local_stories: local_stories::LocalStories,
@@ -204,6 +207,10 @@ impl Registry {
     }
     pub fn first_words(&self) -> &first_words::FirstWords {
         &self.first_words
+    }
+    /// What guests order in a café, and how.
+    pub fn cafe(&self) -> &cafe::CafeBook {
+        &self.cafe
     }
     /// Who comes to a café from somewhere else, and what they talk about.
     pub fn guests(&self) -> &guests::Guests {

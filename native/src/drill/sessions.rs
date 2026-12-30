@@ -32,7 +32,7 @@ fn unavailable() -> AppError {
     )
 }
 
-fn close(db: &Connection, id: &str, reason: &str) -> Result<()> {
+pub(crate) fn close(db: &Connection, id: &str, reason: &str) -> Result<()> {
     db.execute("UPDATE drill_visits SET left_at=COALESCE(left_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')) WHERE session_id=?1", [id])?;
     db.execute("UPDATE drill_sessions SET ended_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),end_reason=?2 WHERE id=?1 AND ended_at IS NULL", params![id,reason])?;
     Ok(())
@@ -44,6 +44,22 @@ pub(crate) fn recover(db: &Connection) -> Result<()> {
     tx.execute("UPDATE drill_sessions SET ended_at=strftime('%Y-%m-%dT%H:%M:%fZ','now'),end_reason='interrupted' WHERE ended_at IS NULL", [])?;
     tx.commit()?;
     Ok(())
+}
+/// Begins a session, and ends whichever was going on. There is only ever one.
+pub(crate) fn begin(db: &Connection, language: &str) -> Result<String> {
+    let active: Vec<String> = db
+        .prepare("SELECT id FROM drill_sessions WHERE ended_at IS NULL")?
+        .query_map([], |r| r.get(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    for id in active {
+        close(db, &id, "replaced")?;
+    }
+    let id = uuid::Uuid::new_v4().to_string();
+    db.execute(
+        "INSERT INTO drill_sessions(id,language_id) VALUES(?1,?2)",
+        params![id, language],
+    )?;
+    Ok(id)
 }
 pub(crate) fn active_visit(db: &Connection, item: &str) -> Result<String> {
     use rusqlite::OptionalExtension;
@@ -65,18 +81,7 @@ impl Store {
         // Resolve a real supported practice language without trusting a label.
         self.config.resolve_pair(language, None, "english", None)?;
         let tx = self.connection.transaction()?;
-        let active: Vec<String> = tx
-            .prepare("SELECT id FROM drill_sessions WHERE ended_at IS NULL")?
-            .query_map([], |r| r.get(0))?
-            .collect::<rusqlite::Result<_>>()?;
-        for id in active {
-            close(&tx, &id, "replaced")?;
-        }
-        let id = uuid::Uuid::new_v4().to_string();
-        tx.execute(
-            "INSERT INTO drill_sessions(id,language_id) VALUES(?1,?2)",
-            params![id, language],
-        )?;
+        let id = begin(&tx, language)?;
         tx.commit()?;
         Ok(id)
     }

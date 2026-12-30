@@ -49,6 +49,9 @@ mod v88_atlas_and_leads;
 mod v89_town_message_board;
 mod v90_skellynet;
 mod v91_board_living;
+mod v92_gym;
+mod v93_cafe;
+mod v94_gym;
 
 const MIN_VERSION: i32 = 45;
 const BASELINE: &str = include_str!("v45.sql");
@@ -290,6 +293,21 @@ const STEPS: &[Step] = &[
         from: 90,
         apply: v91_board_living::apply,
         validate: v91_board_living::validate,
+    },
+    Step {
+        from: 91,
+        apply: v92_gym::apply,
+        validate: v92_gym::validate,
+    },
+    Step {
+        from: 92,
+        apply: v93_cafe::apply,
+        validate: v93_cafe::validate,
+    },
+    Step {
+        from: 93,
+        apply: v94_gym::apply,
+        validate: v94_gym::validate,
     },
 ];
 

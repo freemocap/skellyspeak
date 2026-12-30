@@ -6,7 +6,9 @@
  *
  * Query: title (as the app starts: on the whole globe), beginning, signedout, villages=a,b, tiers=cafe:1,shop:2, cleared=cafe:3, wishes=cat:black, asleep, coins, language, locale, palette=cool, dark, still, pace=ms,
  * way=picked (or typed, built), level=absolute_zero, stands=2,1 (how much they follow and how much they can say), nolines, words=many,
- * cards (phrases in Practice already), heard=text (what the microphone hears, whatever is said)
+ * cards (phrases in Practice already), heard=text (what the microphone hears, whatever is said), take=1.5 (for how many seconds somebody speaks),
+ * instead=gym (what stands where the garden is; lot for an empty one), equipment=bag,speed_bag and rounds=3 (what stands in the gym, and how many rounds there were),
+ * step=3 and shifts=1 (how long orders in the café are, and how many shifts there were)
  */
 import { mockIPC, mockWindows } from '@tauri-apps/api/mocks'
 import { parse as parseYaml } from 'yaml'
@@ -18,6 +20,8 @@ import { useNavigationStore } from '../src/state/navigation/navigation'
 import { useBoardStore } from '../src/state/world/board'
 import { useSkyStore } from '../src/state/world/sky'
 import { useWorldStore } from '../src/state/world/world'
+import { createCafeStandIn } from '../tests/fixtures/cafe'
+import { createGymStandIn } from '../tests/fixtures/gym'
 import { createMicrophoneStandIn } from '../tests/fixtures/microphone'
 import { createPracticeStandIn } from '../tests/fixtures/practice'
 import { lightningPicture } from '../tests/fixtures/sky'
@@ -40,7 +44,11 @@ const world = createWorldStandIn({
   villages: list('villages'), tiers: numbers('tiers'), cleared: numbers('cleared'), wishes: Object.fromEntries(list('wishes').map(pair => pair.split(':'))), asleep: query.has('asleep'),
   ...(query.has('coins') ? { coins: Number(query.get('coins')) } : {}),
   ...(query.has('stands') ? { stands: list('stands').map(Number) as [number, number] } : {}),
+  ...(query.has('instead') ? { instead: query.get('instead') as 'gym' | 'lot' } : {}),
 })
+const gym = createGymStandIn(world, { equipment: list('equipment') as ('bag' | 'speed_bag')[], rounds: Number(query.get('rounds') ?? 0) }), cafe = createCafeStandIn(world, { step: Number(query.get('step') ?? 1), shifts: Number(query.get('shifts') ?? 0) })
+// For whoever plays a shift by itself (tools/space).
+Object.assign(window, { wanted: () => cafe.wanted() })
 const workspace = createWorkspaceStandIn({
   world, signedOut: query.has('signedout'), withoutLines: query.has('nolines'), manyWords: query.get('words') === 'many', level: (query.get('level') ?? 'beginner') as Difficulty, pace: Number(query.get('pace') ?? 900), language: query.get('language') ?? 'spanish',
   preferences: {
@@ -51,7 +59,9 @@ const workspace = createWorkspaceStandIn({
 })
 
 const practice = createPracticeStandIn({ cards: query.has('cards') })
-const microphone = createMicrophoneStandIn((recordings as unknown as AudioInspection[])[0], query.get('heard') ?? 'Hola')
+const recording = (recordings as unknown as AudioInspection[])[0], { spectrogram } = recording
+const spoken = query.has('take') ? { ...recording, spectrogram: { ...spectrogram, bins: spectrogram.bins.slice(0, Math.round(Number(query.get('take')) / spectrogram.frameSeconds)) } } : recording
+const microphone = createMicrophoneStandIn(spoken, query.get('heard') ?? 'Hola', (owner, recording) => owner.kind === 'drillItem' && !query.has('heard') ? gym.spoken(owner.id, recording) : null)
 
 if (query.has('way')) localStorage.setItem('skellyspeak:answer-ways', JSON.stringify({ used: [query.get('way')], hidden: [] })); else localStorage.removeItem('skellyspeak:answer-ways')
 const unanswered = new Set<string>()
@@ -70,7 +80,7 @@ mockIPC(async (command, args) => {
   if (command === 'get_cloud_picture') return cloudsOf((args as { day: string }).day)
   if (command === 'get_lightning_picture') return lightningPicture()
   let answer: unknown
-  for (const part of [practice, microphone, workspace]) if ((answer = await part.answer(command, args)) !== undefined) break
+  for (const part of [cafe, gym, practice, microphone, workspace]) if ((answer = await part.answer(command, args)) !== undefined) break
   if (answer === undefined) {
     unanswered.add(command)
     throw { code: 'internal', message: `This preview does not answer ${command}.`, retryable: false }

@@ -26,7 +26,7 @@ it('says again what this world is about', () => {
 it('shows one subject at a time, and none until one is asked for', () => {
   open()
   const folds = [...document.querySelectorAll<HTMLDetailsElement>('.folds > details')]
-  expect(folds.map(one => one.querySelector('summary')!.textContent)).toEqual(['Babel brambles', 'Earning coins', 'Spending coins', 'Visits', 'Difficulty', 'Friendship', 'Sources'])
+  expect(folds.map(one => one.querySelector('summary')!.textContent)).toEqual(['Babel brambles', 'Earning coins', 'Gym', 'Café', 'Spending coins', 'Visits', 'Difficulty', 'Friendship', 'Sources'])
   expect(folds.some(one => one.open)).toBe(false)
   // The browser closes one when another of the same name opens.
   expect(new Set(folds.map(one => one.name)).size).toBe(1)
@@ -49,7 +49,7 @@ it('lists every amount the village pays and takes, straight from the policy in f
     'Correct your own message': String(pay.coins_per_self_repair),
     'Look up a word': String(pay.coins_per_lookup),
     'Look into the AI': String(pay.coins_per_inspection),
-    'Speak in Practice': String(pay.coins_per_practice),
+    'Speak in Practice': String(pay.coins_per_practice), 'Paid takes of one line a day': String(pay.paid_takes_per_line_a_day),
     'Decide something for them': String(pay.coins_per_wish),
     'Say goodbye': String(pay.coins_per_goodbye),
     'Give a present': String(pay.coins_per_gift),
@@ -57,6 +57,20 @@ it('lists every amount the village pays and takes, straight from the policy in f
     'Extra for each level above Absolute zero': String(pay.coins_per_level_step),
     'Gain a heart': String(pay.coins_per_new_heart),
     ...Object.fromEntries(tips.drop_table.map(tip => [`${tip.label}: ${Math.round(tip.probability * 100)}% of messages`, String(tip.coin_amount)])),
+  })
+  const { gym } = policy
+  expect(table('Gym')).toEqual({
+    'Build it on an empty lot': String(gym.price), 'Punching bag': String(gym.equipment.bag), 'Speed bag': String(gym.equipment.speed_bag), 'Lift a line': String(gym.coins_per_lift), 'Lift a new or rested line': String(gym.coins_per_rested_lift),
+    'Bronze, from 25%': String(gym.medals.bronze.coins), 'Silver, from 70%': String(gym.medals.silver.coins), 'Gold, from 90%': String(gym.medals.gold.coins),
+    'Score for each lamp': '25% · 60% · 90%', 'Days of rest, each time it goes well': '1 · 2 · 4 · 8 · 16',
+    'A combination, from 60%': String(gym.bag.coins_per_combo), 'A combination, from 90%': String(gym.bag.coins_per_clean_combo), 'Right words for a coin': String(gym.speed_bag.right_per_coin), 'A new record at a bag': String(gym.bag.coins_for_a_record),
+  })
+  expect(fold('Gym')).toHaveTextContent('A line pays three times a day.')
+  const { cafe } = policy
+  expect(table('Café')).toEqual({
+    'A guest served right at once': String(cafe.coins_at_once), 'A guest served later': String(cafe.coins_later), 'Saying an order back': String(cafe.coins_for_a_tip),
+    'Every guest right at once': String(cafe.coins_for_all_at_once), 'Right by ear, for longer orders': `${cafe.up_from} / ${cafe.guests_per_shift}`,
+    'A guest in the rush': String(cafe.rush.coins_per_guest), 'A new record in the rush': String(cafe.rush.coins_for_a_record),
   })
   expect(table('Spending coins')).toEqual({
     'Discount for asking': `-${shop.target_language_discount_percent}%`,

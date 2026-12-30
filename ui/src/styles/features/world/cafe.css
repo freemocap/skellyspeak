@@ -1,0 +1,77 @@
+/* Behind the counter of the café (features/world/cafe). The room, its head and its boards are those of the gym (gym.css). */
+/* Whoever stands at the counter can be pressed to hand them the tray. Nothing of that is drawn: the picture is under it. */
+.cafe-guest { position: absolute; width: 150px; height: 190px; padding: 0; transform: translate(-50%, 0); border: 0; background: transparent; cursor: pointer; }
+.cafe-guest:disabled { cursor: default; }
+.cafe-guest:focus-visible { outline: var(--world-pixel) solid var(--world-gold); }
+
+/* What they say, over their head, with a tail that points at them. */
+.cafe-bubble { position: absolute; z-index: var(--z-raised); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2) var(--space-5); box-sizing: border-box; width: max-content; max-width: min(420px, 88cqw); min-height: 44px; padding: var(--space-3) var(--space-6); transform: translate(-50%, calc(-100% - var(--space-6))); color: var(--world-ink); background: var(--world-paper-lit); box-shadow: 0 0 0 var(--world-pixel) var(--world-edge); animation: panel-rise var(--dur-base) var(--ease-out); }
+.cafe-bubble::after { content: ''; position: absolute; left: calc(50% + var(--bubble-tail)); top: 100%; width: 10px; height: 8px; transform: translateX(-50%); background: var(--world-paper-lit); clip-path: polygon(0 0, 100% 0, 50% 100%); filter: drop-shadow(0 var(--world-pixel) 0 var(--world-edge)); }
+.world-page .cafe-bubble > p { margin: 0; font: var(--weight-medium) calc(var(--type-title) * var(--reading-scale) * var(--script-scale))/var(--leading-snug) var(--font-serif); text-align: center; text-wrap: balance; }
+.world-page .cafe-bubble [lang] { font-family: var(--font-serif); }
+.cafe-bubble > p:dir(rtl) { line-height: var(--leading-vocalized); }
+.cafe-bubble > b { font-family: var(--font-serif); font-size: var(--type-title); }
+.cafe-bubble[data-mood='glad'] { background: var(--world-gold); }
+.cafe-bubble[data-mood='puzzled'] { animation: cafe-no var(--dur-slow) var(--ease-out); }
+@keyframes cafe-no { 25% { translate: calc(-1 * var(--space-5)); } 55% { translate: var(--space-5); } 80% { translate: calc(-1 * var(--space-3)); } }
+/* Side by side there is only room for one who speaks. */
+.cafe-bubble[data-busy] { max-width: min(320px, 74cqw); }
+.cafe-bubble[data-speaking] { z-index: var(--z-sticky); }
+.cafe-again { display: grid; place-items: center; min-width: 44px; min-height: 36px; padding: 0; border: 0; color: inherit; background: transparent; cursor: pointer; }
+.cafe-again:hover { background: var(--world-paper-worn); }
+.cafe-bars { display: flex; align-items: center; gap: var(--world-pixel); height: 22px; }
+.cafe-bars > i { width: 4px; height: 100%; background: var(--world-leaf); transform-origin: center; animation: cafe-says calc(var(--dur-deliberate) * 0.65) steps(4) infinite alternate; }
+.cafe-bars > i:nth-child(2n) { animation-duration: calc(var(--dur-deliberate) * 0.5); animation-delay: calc(var(--dur-deliberate) * -0.26); }
+.cafe-bars > i:nth-child(3n) { animation-duration: calc(var(--dur-deliberate) * 0.8); animation-delay: calc(var(--dur-deliberate) * -0.11); }
+@keyframes cafe-says { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+:where(:root[data-motion='reduced']) :is(.cafe-bubble, .cafe-bars > i) { animation: none; }
+.cafe-wants { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+
+/* The shelf, and what one does with the tray. */
+/* The recorder stands where the shelf is, which keeps its room, so that nothing over it moves. */
+.cafe-hands { display: grid; min-height: 0; }
+.cafe-hands > * { grid-area: 1 / 1; min-width: 0; }
+.cafe-shelf[data-away] { visibility: hidden; }
+.cafe-says { display: grid; align-content: end; }
+.cafe-shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 132px)); justify-content: center; gap: var(--space-4); min-height: 0; padding: var(--space-6) var(--space-7) var(--space-2); overflow-y: auto; }
+.world-button.cafe-good { position: relative; display: grid; justify-items: center; align-content: center; gap: var(--space-1); min-height: 64px; padding: var(--space-3) var(--space-3); font-size: var(--type-ui); line-height: var(--leading-snug); text-align: center; text-wrap: balance; }
+.cafe-good > span[lang], .cafe-named > span[lang] { font-family: var(--font-serif); }
+.cafe-many { position: absolute; top: 2px; inset-inline-end: 4px; min-width: 20px; padding: 0 var(--space-2); color: var(--world-gold-ink); background: var(--world-gold); font-size: var(--type-ui); font-variant-numeric: tabular-nums; }
+.cafe-keys { gap: var(--space-5); padding: var(--space-3) var(--space-7) var(--space-4); }
+.cafe-keys > .world-button { min-height: var(--control-height); white-space: nowrap; }
+.cafe-keys > .world-button[aria-pressed='true'] { background: var(--world-gold); color: var(--world-gold-ink); }
+.cafe-back { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-6); margin: 0; padding: var(--space-5) var(--space-7) 0; }
+.world-page .cafe-back > b { font: var(--weight-medium) calc(var(--type-title) * var(--reading-scale) * var(--script-scale))/var(--leading-snug) var(--font-serif); }
+.cafe-back > small { color: var(--world-ink-soft); font-size: var(--type-ui); }
+.cafe-panel > .error-notice { margin: 0 var(--space-7); }
+
+/* Guests do not come in fours. */
+.cafe .gym-lifted > i:nth-child(4n + 1):not(:first-child) { margin-inline-start: 0; }
+
+/* The time that is left in the rush, and who has been served in it. */
+.cafe-clock { display: inline-flex; flex: 0 1 240px; align-items: center; gap: var(--space-4); min-width: 0; font-variant-numeric: tabular-nums; }
+.cafe-time { flex: 1 1 0; min-width: 32px; height: 10px; overflow: hidden; background: var(--world-paper-worn); box-shadow: 0 0 0 1px var(--world-wood-worn); }
+.cafe-time > i { display: block; height: 100%; background: var(--world-gold); transition: inline-size var(--dur-deliberate) linear; }
+.cafe-count { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+/* The menu before a shift, and what is new on it after one. It stands where the guests will. */
+.gym-board:has(> .cafe-door) { place-content: safe center end; padding-inline-end: var(--space-12); }
+.cafe-menu { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); max-width: 420px; margin: 0; padding: 0; list-style: none; }
+.cafe-named { display: grid; justify-items: center; align-content: end; gap: var(--space-2); width: 104px; min-height: 74px; padding: var(--space-3); border: 0; color: inherit; background: transparent; font-size: var(--type-ui); line-height: var(--leading-snug); text-align: center; text-wrap: balance; cursor: pointer; }
+.cafe-named:hover { background: var(--world-paper-lit); }
+.cafe-door > footer, .cafe-result > footer { display: flex; flex-wrap: wrap; justify-content: center; justify-self: stretch; gap: var(--space-5); }
+.cafe-door > footer small { display: block; font-weight: var(--weight-regular); }
+.cafe-result > .cafe-menu { justify-content: start; }
+
+@container world (max-width: 700px) {
+  .cafe-guest { width: 112px; height: 150px; }
+  .cafe-shelf { grid-template-columns: repeat(auto-fit, minmax(66px, 1fr)); gap: var(--space-3); padding: var(--space-5) var(--space-5) var(--space-2); }
+  .cafe-keys { gap: var(--space-3); padding: var(--space-2) var(--space-5) var(--space-3); }
+  .cafe-bubble[data-busy] { max-width: 58cqw; }
+  .cafe-clock { flex-basis: 128px; }
+  .gym-board:has(> .cafe-door) { padding: 0; }
+}
+/* On the narrowest phones the key to say it back is only its picture, whose name is told to whoever cannot see it. */
+@container world (max-width: 380px) {
+  .cafe-keys > .cafe-back-key > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

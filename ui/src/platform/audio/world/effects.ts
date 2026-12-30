@@ -14,6 +14,15 @@ export type Effect =
   /** A town is on SkellyNet: the wave that goes out from there. And its line has reached another one, the `nth` from 0 on. */
   | { kind: 'wave' }
   | { kind: 'line'; nth: number }
+  /** In the gym: the `nth` plate goes up, one stays down, and a lamp is lit. */
+  | { kind: 'clank'; nth: number }
+  | { kind: 'thud' | 'lamp' }
+  /** With gloves on: a fist lands on the bag, as hard as `power` from 0 to 1, or it goes past. The small bag rattles against its board, and
+   * a bell rings for a round. */
+  | { kind: 'punch'; power: number }
+  | { kind: 'whiff' | 'rattle' | 'bell' }
+  /** In the café: something is put on the tray, and somebody comes in through the door with the bell on it. */
+  | { kind: 'cup' | 'shop bell' }
   /** Brambles growing over everything, for as long as they take. */
   | { kind: 'brambles'; seconds: number }
   /** One syllable of somebody's voice, at their pitch in Hz. */
@@ -34,8 +43,25 @@ function leaves(rate: number): Float32Array<ArrayBuffer> {
   return samples
 }
 
+/** So many slaps there are, and never the same one twice in a row. */
+export const SLAPS = 5
+/** Leather on leather: many small pieces of it give way at once, and none of them rings on. */
+export function slap(rate: number, take: number): Float32Array<ArrayBuffer> {
+  const random = noise(311 + take * 23)
+  const chance = () => (random() + 1) / 2
+  const samples = new Float32Array(Math.floor(rate * 0.13))
+  for (let piece = 0; piece < 70; piece += 1) {
+    const tone = 310 * 10 ** (chance() ** 1.4)
+    ring(samples, rate, { at: 0.0015 + 0.017 * chance() ** 2, tone, fades: 0.002 + 2.2 / tone * (0.4 + chance()), loud: (0.3 + chance()) * (420 / tone) ** 0.3 })
+  }
+  let most = 0
+  for (const sample of samples) most = Math.max(most, Math.abs(sample))
+  for (let index = 0; index < samples.length; index += 1) samples[index] *= 0.9 / most
+  return samples
+}
+
 export function createEffects(context: BaseAudioContext, out: AudioNode, instruments: Instruments, sounding: Sounding) {
-  let last = 0
+  let [last, slapped] = [0, 0]
   const tread = createFootsteps(context, out, instruments, sounding)
 
   function puff({ type, tone, sharp, long, loud, to, rise = 0.003 }: Puff, at: number): void {
@@ -109,6 +135,42 @@ export function createEffects(context: BaseAudioContext, out: AudioNode, instrum
         for (const [index, pitch] of [48, 55, 60].entries()) plucked('marimba', pitch, now + index * 0.09, 0.13)
         return
       case 'line': plucked('bell', STEPS[Math.min(effect.nth, STEPS.length - 1)], now, 0.13); plucked('marimba', STEPS[Math.min(effect.nth, STEPS.length - 1)] - 12, now, 0.08); return
+      // Iron on iron: overtones that are no multiples of one another, each gone sooner than the one below it.
+      case 'clank': {
+        const low = 440 * 2 ** ((STEPS[effect.nth % STEPS.length] - 69) / 12)
+        for (const [over, loud, long] of [[1, 0.1, 0.42], [2.76, 0.05, 0.3], [5.4, 0.026, 0.17], [8.93, 0.013, 0.09]]) tone(low * over, now, long, loud)
+        return
+      }
+      case 'thud': tone(120, now, 0.16, 0.2, 'sine', 60); return
+      case 'lamp': plucked('bell', 86, now, 0.14); return
+      // The weight of the bag is below, the leather over it, and the chain rings a little when it was hit hard.
+      case 'punch': {
+        const power = Math.max(0, Math.min(1, effect.power)), take = slapped = (slapped + 1 + Math.floor(Math.random() * (SLAPS - 1))) % SLAPS
+        tone(112 - power * 14, now, 0.13 + power * 0.1, 0.08 + power * 0.19, 'sine', 42)
+        tone(240 - power * 30, now, 0.05 + power * 0.035, 0.05 + power * 0.11, 'triangle', 120)
+        played({ buffer: instruments.keep(`slap${take}`, () => slap(context.sampleRate, take)), rate: 1.16 - power * 0.3 }, now, 0.13 + power * 0.43)
+        if (power > 0.6) for (const [nth, high] of [1480, 2110].entries()) tone(high * (0.97 + Math.random() * 0.06), now + 0.045 + nth * 0.05, 0.07, 0.012 * power)
+        return
+      }
+      // Air that is pushed aside, dark and over at once.
+      case 'whiff': puff({ type: 'lowpass', tone: 260, sharp: 2, long: 0.09, loud: 0.42, rise: 0.075, to: 620 }, now); return
+      // It hits the board before it, behind it, and before it again.
+      case 'rattle':
+        for (const [nth, loud] of [0.32, 0.21, 0.14].entries()) {
+          const at = now + nth * 0.064, low = 236 * (0.95 + Math.random() * 0.1) * (nth === 1 ? 0.88 : 1)
+          tone(low, at, 0.055, loud, 'triangle', low * 0.66); tone(low * 2.9, at, 0.026, loud * 0.42)
+        }
+        return
+      case 'bell':
+        for (const [over, loud, long] of [[1, 0.09, 1.5], [1.005, 0.055, 1.35], [2.02, 0.042, 0.85], [2.74, 0.03, 0.5], [4.07, 0.014, 0.24]]) tone(830 * over, now, long, loud)
+        return
+      // Porcelain on silver, never quite the same.
+      case 'cup': {
+        const high = 1900 * (0.94 + Math.random() * 0.12)
+        for (const [over, loud, long] of [[1, 0.07, 0.09], [1.72, 0.045, 0.07], [2.9, 0.02, 0.05]]) tone(high * over, now, long, loud)
+        return
+      }
+      case 'shop bell': for (const [nth, pitch] of [91, 88, 91].entries()) plucked('bell', pitch, now + nth * 0.085, 0.055 - nth * 0.012); return
       case 'open': plucked('marimba', 67, now, 0.13); plucked('marimba', 74, now + 0.06, 0.13); return
       case 'close': plucked('marimba', 71, now, 0.1); plucked('marimba', 64, now + 0.06, 0.1); return
       // A latch, hinges, and the door falling to.

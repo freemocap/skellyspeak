@@ -1,0 +1,779 @@
+# yaml-language-server: $schema=../rust-schemas/cafe.yaml
+# What guests order at the counter, for whoever serves them in the café. Every open language in world-regions.yaml needs an
+# entry here.
+#
+# An order is put together: what somebody wants, one, two or three of it, in the form it has when it is ordered. So all of
+# `orders`, `more` and `instead` have to take that same form. `two` and `three` join several things. In `more` both parts are
+# wanted. In `instead` somebody changes their mind, and only the second part is. A `remark` comes before an order and has
+# nothing to do with it.
+#
+# An order that begins a sentence gets a capital letter, wherever the script has them. That is not right for a Turkish i, so
+# Turkish orders never begin one. Nobody greets by the time of day, and nothing depends on whether a guest is a man or a woman,
+# because the game does not know either while it is put together. A variety lists only what it says differently.
+#
+# Every line still needs a speaker's review.
+schema_version: 1
+revision: cafe-2026-12-29.1
+# In the order in which they come onto the menu. `label` is interface text.
+goods:
+  - { id: coffee, label: Coffee }
+  - { id: tea, label: Tea }
+  - { id: water, label: Water }
+  - { id: cake, label: Cake }
+  - { id: juice, label: Orange juice }
+  - { id: sandwich, label: Sandwich }
+  - { id: milk-coffee, label: Coffee with milk }
+  - { id: chocolate, label: Hot chocolate }
+  - { id: ice-cream, label: Ice cream }
+languages:
+  english:
+    review: needs_review
+    goods:
+      coffee: [a coffee, two coffees, three coffees]
+      tea: [a tea, two teas, three teas]
+      water: [a glass of water, two glasses of water, three glasses of water]
+      cake: [a piece of cake, two pieces of cake, three pieces of cake]
+      juice: [an orange juice, two orange juices, three orange juices]
+      sandwich: [a sandwich, two sandwiches, three sandwiches]
+      milk-coffee: [a coffee with milk, two coffees with milk, three coffees with milk]
+      chocolate: [a hot chocolate, two hot chocolates, three hot chocolates]
+      ice-cream: [an ice cream, two ice creams, three ice creams]
+    two: '{0} and {1}'
+    three: '{0}, {1} and {2}'
+    orders: ['{order}, please.', 'I’d like {order}, please.', 'Hello! {order}, please.', 'Could I have {order}, please?', '{order} for me, please.']
+    more: ['{0}, please. Oh, and {1}.']
+    instead: ['{0}, please. No, sorry, {1} instead.']
+    remarks: ['What a nice place!', 'It smells so good here.']
+  spanish:
+    review: needs_review
+    goods:
+      coffee: [un café, dos cafés, tres cafés]
+      tea: [un té, dos tés, tres tés]
+      water: [un vaso de agua, dos vasos de agua, tres vasos de agua]
+      cake: [una rebanada de pastel, dos rebanadas de pastel, tres rebanadas de pastel]
+      juice: [un jugo de naranja, dos jugos de naranja, tres jugos de naranja]
+      sandwich: [un sándwich, dos sándwiches, tres sándwiches]
+      milk-coffee: [un café con leche, dos cafés con leche, tres cafés con leche]
+      chocolate: [un chocolate caliente, dos chocolates calientes, tres chocolates calientes]
+      ice-cream: [un helado, dos helados, tres helados]
+    two: '{0} y {1}'
+    three: '{0}, {1} y {2}'
+    orders: ['{order}, por favor.', 'Quisiera {order}, por favor.', '¡Hola! {order}, por favor.', '¿Me da {order}, por favor?', 'Para mí, {order}.']
+    more: ['{0}, por favor. Ah, y {1}.']
+    instead: ['{0}, por favor. No, perdón, mejor {1}.']
+    remarks: ['¡Qué lugar tan bonito!', 'Aquí huele muy bien.']
+    varieties:
+      spanish-spain:
+        goods:
+          cake: [un trozo de tarta, dos trozos de tarta, tres trozos de tarta]
+          juice: [un zumo de naranja, dos zumos de naranja, tres zumos de naranja]
+        orders: ['{order}, por favor.', 'Quería {order}, por favor.', '¡Hola! {order}, por favor.', '¿Me pone {order}, por favor?', 'Para mí, {order}.']
+        remarks: ['¡Qué sitio tan bonito!', 'Aquí huele muy bien.']
+  arabic:
+    review: needs_review
+    goods:
+      coffee: ['فِنْجَان قَهْوِة', 'فِنْجَانَيْن قَهْوِة', 'تْلَات فَنَاجِين قَهْوِة']
+      tea: ['كَاسِة شَاي', 'كَاسْتَيْن شَاي', 'تْلَات كَاسَات شَاي']
+      water: ['كَاسِة مَيّ', 'كَاسْتَيْن مَيّ', 'تْلَات كَاسَات مَيّ']
+      cake: ['قِطْعِة كَيْك', 'قِطِعْتَيْن كَيْك', 'تْلَات قِطَع كَيْك']
+      juice: ['كَاسِة عَصِير بُرْدُقَان', 'كَاسْتَيْن عَصِير بُرْدُقَان', 'تْلَات كَاسَات عَصِير بُرْدُقَان']
+      sandwich: ['سَنْدْوِيشِة', 'سَنْدْوِيشْتَيْن', 'تْلَات سَنْدْوِيشَات']
+      milk-coffee: ['فِنْجَان قَهْوِة مَعْ حَلِيب', 'فِنْجَانَيْن قَهْوِة مَعْ حَلِيب', 'تْلَات فَنَاجِين قَهْوِة مَعْ حَلِيب']
+      chocolate: ['كَاسِة شُوكُولَا سُخْنِة', 'كَاسْتَيْن شُوكُولَا سُخْنِة', 'تْلَات كَاسَات شُوكُولَا سُخْنِة']
+      ice-cream: ['بُوظَة وَحْدِة', 'بُوظْتَيْن', 'تْلَات بُوظَات']
+    two: '{0} وْ{1}'
+    three: '{0} وْ{1} وْ{2}'
+    orders: ['{order}، لَوْ سَمَحْت.', 'بِدِّي {order}، لَوْ سَمَحْت.', 'مَرْحَبَا! {order}، لَوْ سَمَحْت.', 'مُمْكِن {order}؟', 'إِلِي {order}.']
+    more: ['{0}، لَوْ سَمَحْت. آه، وْ{1} كَمَان.']
+    instead: ['{0}، لَوْ سَمَحْت. لَا، لَا، {1} أَحْسَن.']
+    remarks: ['شُو حِلُو هَالمَحَلّ!', 'الرِّيحَة هُون كْتِير طَيِّبِة.']
+    varieties:
+      arabic-modern-standard:
+        goods:
+          coffee: ['فِنْجَانَ قَهْوَةٍ', 'فِنْجَانَيْ قَهْوَةٍ', 'ثَلَاثَةَ فَنَاجِينِ قَهْوَةٍ']
+          tea: ['كُوبَ شَايٍ', 'كُوبَيْ شَايٍ', 'ثَلَاثَةَ أَكْوَابِ شَايٍ']
+          water: ['كُوبَ مَاءٍ', 'كُوبَيْ مَاءٍ', 'ثَلَاثَةَ أَكْوَابِ مَاءٍ']
+          cake: ['قِطْعَةَ كَعْكٍ', 'قِطْعَتَيْ كَعْكٍ', 'ثَلَاثَ قِطَعِ كَعْكٍ']
+          juice: ['كُوبَ عَصِيرِ بُرْتُقَالٍ', 'كُوبَيْ عَصِيرِ بُرْتُقَالٍ', 'ثَلَاثَةَ أَكْوَابِ عَصِيرِ بُرْتُقَالٍ']
+          sandwich: ['شَطِيرَةً', 'شَطِيرَتَيْنِ', 'ثَلَاثَ شَطَائِرَ']
+          milk-coffee: ['فِنْجَانَ قَهْوَةٍ بِالحَلِيبِ', 'فِنْجَانَيْ قَهْوَةٍ بِالحَلِيبِ', 'ثَلَاثَةَ فَنَاجِينِ قَهْوَةٍ بِالحَلِيبِ']
+          chocolate: ['كُوبَ شُوكُولَاتَةٍ سَاخِنَةٍ', 'كُوبَيْ شُوكُولَاتَةٍ سَاخِنَةٍ', 'ثَلَاثَةَ أَكْوَابِ شُوكُولَاتَةٍ سَاخِنَةٍ']
+          ice-cream: ['كُوبَ مُثَلَّجَاتٍ', 'كُوبَيْ مُثَلَّجَاتٍ', 'ثَلَاثَةَ أَكْوَابِ مُثَلَّجَاتٍ']
+        two: '{0} وَ{1}'
+        three: '{0} وَ{1} وَ{2}'
+        orders: ['{order}، مِنْ فَضْلِكَ.', 'أُرِيدُ {order}، مِنْ فَضْلِكَ.', 'مَرْحَبًا! {order}، مِنْ فَضْلِكَ.', 'هَلْ يُمْكِنُنِي أَنْ أَطْلُبَ {order}؟']
+        more: ['{0}، مِنْ فَضْلِكَ. آه، وَ{1} أَيْضًا.']
+        instead: ['{0}، مِنْ فَضْلِكَ. لَا، عَفْوًا، أُفَضِّلُ {1}.']
+        remarks: ['مَا أَجْمَلَ هَذَا المَكَانَ!', 'الرَّائِحَةُ هُنَا طَيِّبَةٌ جِدًّا.']
+  french:
+    review: needs_review
+    goods:
+      coffee: [un café, deux cafés, trois cafés]
+      tea: [un thé, deux thés, trois thés]
+      water: [un verre d’eau, deux verres d’eau, trois verres d’eau]
+      cake: [une part de gâteau, deux parts de gâteau, trois parts de gâteau]
+      juice: [un jus d’orange, deux jus d’orange, trois jus d’orange]
+      sandwich: [un sandwich, deux sandwichs, trois sandwichs]
+      milk-coffee: [un café au lait, deux cafés au lait, trois cafés au lait]
+      chocolate: [un chocolat chaud, deux chocolats chauds, trois chocolats chauds]
+      ice-cream: [une glace, deux glaces, trois glaces]
+    two: '{0} et {1}'
+    three: '{0}, {1} et {2}'
+    orders: ['{order}, s’il vous plaît.', 'Je voudrais {order}, s’il vous plaît.', 'Excusez-moi, {order}, s’il vous plaît.', 'Je vais prendre {order}.', 'Pour moi, {order}.']
+    more: ['{0}, s’il vous plaît. Ah, et {1}.']
+    instead: ['{0}, s’il vous plaît. Non, pardon, plutôt {1}.']
+    remarks: ['Quel joli endroit !', 'Ça sent très bon ici.']
+    varieties:
+      french-canada:
+        goods:
+          cake: [un morceau de gâteau, deux morceaux de gâteau, trois morceaux de gâteau]
+          ice-cream: [une crème glacée, deux crèmes glacées, trois crèmes glacées]
+        remarks: ['Quelle belle place !', 'Ça sent bon ici.']
+  portuguese:
+    review: needs_review
+    goods:
+      coffee: [um café, dois cafés, três cafés]
+      tea: [um chá, dois chás, três chás]
+      water: [um copo d’água, dois copos d’água, três copos d’água]
+      cake: [uma fatia de bolo, duas fatias de bolo, três fatias de bolo]
+      juice: [um suco de laranja, dois sucos de laranja, três sucos de laranja]
+      sandwich: [um sanduíche, dois sanduíches, três sanduíches]
+      milk-coffee: [um café com leite, dois cafés com leite, três cafés com leite]
+      chocolate: [um chocolate quente, dois chocolates quentes, três chocolates quentes]
+      ice-cream: [um sorvete, dois sorvetes, três sorvetes]
+    two: '{0} e {1}'
+    three: '{0}, {1} e {2}'
+    orders: ['{order}, por favor.', 'Eu queria {order}, por favor.', 'Oi! {order}, por favor.', 'Me vê {order}, por favor?', 'Para mim, {order}.']
+    more: ['{0}, por favor. Ah, e {1}.']
+    instead: ['{0}, por favor. Não, desculpa, melhor {1}.']
+    remarks: ['Que lugar bonito!', 'Que cheirinho bom aqui!']
+  italian:
+    review: needs_review
+    goods:
+      coffee: [un caffè, due caffè, tre caffè]
+      tea: [un tè, due tè, tre tè]
+      water: [un bicchiere d’acqua, due bicchieri d’acqua, tre bicchieri d’acqua]
+      cake: [una fetta di torta, due fette di torta, tre fette di torta]
+      juice: [un succo d’arancia, due succhi d’arancia, tre succhi d’arancia]
+      sandwich: [un panino, due panini, tre panini]
+      milk-coffee: [un caffellatte, due caffellatte, tre caffellatte]
+      chocolate: [una cioccolata calda, due cioccolate calde, tre cioccolate calde]
+      ice-cream: [un gelato, due gelati, tre gelati]
+    two: '{0} e {1}'
+    three: '{0}, {1} e {2}'
+    orders: ['{order}, per favore.', 'Vorrei {order}, per favore.', 'Salve! {order}, per favore.', 'Per me {order}, grazie.', 'Mi dà {order}, per favore?']
+    more: ['{0}, per favore. Ah, e {1}.']
+    instead: ['{0}, per favore. No, scusi, meglio {1}.']
+    remarks: ['Che bel posto!', 'Che buon profumo qui!']
+  romanian:
+    review: needs_review
+    goods:
+      coffee: [o cafea, două cafele, trei cafele]
+      tea: [un ceai, două ceaiuri, trei ceaiuri]
+      water: [un pahar cu apă, două pahare cu apă, trei pahare cu apă]
+      cake: [o felie de tort, două felii de tort, trei felii de tort]
+      juice: [un suc de portocale, două sucuri de portocale, trei sucuri de portocale]
+      sandwich: [un sandviș, două sandvișuri, trei sandvișuri]
+      milk-coffee: [o cafea cu lapte, două cafele cu lapte, trei cafele cu lapte]
+      chocolate: [o ciocolată caldă, două ciocolate calde, trei ciocolate calde]
+      ice-cream: [o înghețată, două înghețate, trei înghețate]
+    two: '{0} și {1}'
+    three: '{0}, {1} și {2}'
+    orders: ['{order}, vă rog.', 'Aș vrea {order}, vă rog.', 'Bună! {order}, vă rog.', 'Pentru mine {order}.', 'Îmi dați {order}, vă rog?']
+    more: ['{0}, vă rog. A, și {1}.']
+    instead: ['{0}, vă rog. Nu, scuze, mai bine {1}.']
+    remarks: ['Ce frumos e aici!', 'Ce bine miroase aici!']
+  catalan:
+    review: needs_review
+    goods:
+      coffee: [un cafè, dos cafès, tres cafès]
+      tea: [un te, dos tes, tres tes]
+      water: [un got d’aigua, dos gots d’aigua, tres gots d’aigua]
+      cake: [un tros de pastís, dos trossos de pastís, tres trossos de pastís]
+      juice: [un suc de taronja, dos sucs de taronja, tres sucs de taronja]
+      sandwich: [un entrepà, dos entrepans, tres entrepans]
+      milk-coffee: [un cafè amb llet, dos cafès amb llet, tres cafès amb llet]
+      chocolate: [una xocolata calenta, dues xocolates calentes, tres xocolates calentes]
+      ice-cream: [un gelat, dos gelats, tres gelats]
+    two: '{0} i {1}'
+    three: '{0}, {1} i {2}'
+    orders: ['{order}, si us plau.', 'Voldria {order}, si us plau.', 'Hola! {order}, si us plau.', 'Em posa {order}, si us plau?', 'Per a mi, {order}.']
+    more: ['{0}, si us plau. Ah, i {1}.']
+    instead: ['{0}, si us plau. No, perdó, millor {1}.']
+    remarks: ['Quin lloc tan bonic!', 'Quina bona olor que fa aquí!']
+  galician:
+    review: needs_review
+    goods:
+      coffee: [un café, dous cafés, tres cafés]
+      tea: [un té, dous tés, tres tés]
+      water: [un vaso de auga, dous vasos de auga, tres vasos de auga]
+      cake: [un anaco de torta, dous anacos de torta, tres anacos de torta]
+      juice: [un zume de laranxa, dous zumes de laranxa, tres zumes de laranxa]
+      sandwich: [un bocadillo, dous bocadillos, tres bocadillos]
+      milk-coffee: [un café con leite, dous cafés con leite, tres cafés con leite]
+      chocolate: [un chocolate quente, dous chocolates quentes, tres chocolates quentes]
+      ice-cream: [un xeado, dous xeados, tres xeados]
+    two: '{0} e {1}'
+    three: '{0}, {1} e {2}'
+    orders: ['{order}, por favor.', 'Quería {order}, por favor.', 'Ola! {order}, por favor.', 'Pode poñerme {order}, por favor?', 'Para min, {order}.']
+    more: ['{0}, por favor. Ah, e {1}.']
+    instead: ['{0}, por favor. Non, perdón, mellor {1}.']
+    remarks: ['Que lugar tan bonito!', 'Que ben cheira aquí!']
+  german:
+    review: needs_review
+    goods:
+      coffee: [einen Kaffee, zwei Kaffee, drei Kaffee]
+      tea: [einen Tee, zwei Tee, drei Tee]
+      water: [ein Glas Wasser, zwei Gläser Wasser, drei Gläser Wasser]
+      cake: [ein Stück Kuchen, zwei Stück Kuchen, drei Stück Kuchen]
+      juice: [einen Orangensaft, zwei Orangensaft, drei Orangensaft]
+      sandwich: [ein Sandwich, zwei Sandwiches, drei Sandwiches]
+      milk-coffee: [einen Kaffee mit Milch, zwei Kaffee mit Milch, drei Kaffee mit Milch]
+      chocolate: [eine heiße Schokolade, zwei heiße Schokoladen, drei heiße Schokoladen]
+      ice-cream: [ein Eis, zwei Eis, drei Eis]
+    two: '{0} und {1}'
+    three: '{0}, {1} und {2}'
+    orders: ['{order}, bitte.', 'Ich hätte gern {order}, bitte.', 'Hallo! {order}, bitte.', 'Für mich {order}, bitte.', 'Ich nehme {order}.']
+    more: ['{0}, bitte. Ach, und {1}.']
+    instead: ['{0}, bitte. Nein, Entschuldigung, lieber {1}.']
+    remarks: ['Schön ist es hier!', 'Hier riecht es so gut.']
+  dutch:
+    review: needs_review
+    goods:
+      coffee: [een koffie, twee koffie, drie koffie]
+      tea: [een thee, twee thee, drie thee]
+      water: [een glas water, twee glazen water, drie glazen water]
+      cake: [een stuk taart, twee stukken taart, drie stukken taart]
+      juice: [een sinaasappelsap, twee sinaasappelsap, drie sinaasappelsap]
+      sandwich: [een broodje, twee broodjes, drie broodjes]
+      milk-coffee: [een koffie met melk, twee koffie met melk, drie koffie met melk]
+      chocolate: [een warme chocolademelk, twee warme chocolademelk, drie warme chocolademelk]
+      ice-cream: [een ijsje, twee ijsjes, drie ijsjes]
+    two: '{0} en {1}'
+    three: '{0}, {1} en {2}'
+    orders: ['{order}, alstublieft.', 'Ik wil graag {order}.', 'Hallo! {order}, alstublieft.', 'Mag ik {order}?', 'Voor mij {order}, graag.']
+    more: ['{0}, alstublieft. O, en {1}.']
+    instead: ['{0}, alstublieft. Nee, sorry, toch liever {1}.']
+    remarks: ['Wat is het hier mooi!', 'Het ruikt hier lekker.']
+  swedish:
+    review: needs_review
+    goods:
+      coffee: [en kaffe, två kaffe, tre kaffe]
+      tea: [en te, två te, tre te]
+      water: [ett glas vatten, två glas vatten, tre glas vatten]
+      cake: [en bit tårta, två bitar tårta, tre bitar tårta]
+      juice: [en apelsinjuice, två apelsinjuice, tre apelsinjuice]
+      sandwich: [en smörgås, två smörgåsar, tre smörgåsar]
+      milk-coffee: [en kaffe med mjölk, två kaffe med mjölk, tre kaffe med mjölk]
+      chocolate: [en varm choklad, två koppar varm choklad, tre koppar varm choklad]
+      ice-cream: [en glass, två glassar, tre glassar]
+    two: '{0} och {1}'
+    three: '{0}, {1} och {2}'
+    orders: ['{order}, tack.', 'Jag skulle vilja ha {order}, tack.', 'Hej! {order}, tack.', 'Kan jag få {order}?', 'Jag tar {order}, tack.']
+    more: ['{0}, tack. Just det, och {1}.']
+    instead: ['{0}, tack. Nej, förlåt, hellre {1}.']
+    remarks: ['Vad fint det är här!', 'Vad gott det luktar här!']
+  norwegian:
+    review: needs_review
+    goods:
+      coffee: [en kaffe, to kaffe, tre kaffe]
+      tea: [en te, to te, tre te]
+      water: [et glass vann, to glass vann, tre glass vann]
+      cake: [et stykke kake, to stykker kake, tre stykker kake]
+      juice: [en appelsinjuice, to appelsinjuice, tre appelsinjuice]
+      sandwich: [et smørbrød, to smørbrød, tre smørbrød]
+      milk-coffee: [en kaffe med melk, to kaffe med melk, tre kaffe med melk]
+      chocolate: [en varm sjokolade, to varme sjokolader, tre varme sjokolader]
+      ice-cream: [en is, to is, tre is]
+    two: '{0} og {1}'
+    three: '{0}, {1} og {2}'
+    orders: ['{order}, takk.', 'Jeg vil gjerne ha {order}.', 'Hei! {order}, takk.', 'Kan jeg få {order}?', 'Jeg tar {order}, takk.']
+    more: ['{0}, takk. Å, og {1}.']
+    instead: ['{0}, takk. Nei, unnskyld, heller {1}.']
+    remarks: ['Så fint det er her!', 'Så godt det lukter her!']
+  danish:
+    review: needs_review
+    goods:
+      coffee: [en kaffe, to kaffe, tre kaffe]
+      tea: [en te, to te, tre te]
+      water: [et glas vand, to glas vand, tre glas vand]
+      cake: [et stykke kage, to stykker kage, tre stykker kage]
+      juice: [en appelsinjuice, to appelsinjuice, tre appelsinjuice]
+      sandwich: [en sandwich, to sandwicher, tre sandwicher]
+      milk-coffee: [en kaffe med mælk, to kaffe med mælk, tre kaffe med mælk]
+      chocolate: [en varm chokolade, to varme chokolader, tre varme chokolader]
+      ice-cream: [en is, to is, tre is]
+    two: '{0} og {1}'
+    three: '{0}, {1} og {2}'
+    orders: ['{order}, tak.', 'Jeg vil gerne have {order}.', 'Hej! {order}, tak.', 'Må jeg få {order}?', 'Jeg tager {order}, tak.']
+    more: ['{0}, tak. Nå ja, og {1}.']
+    instead: ['{0}, tak. Nej, undskyld, hellere {1}.']
+    remarks: ['Hvor er her hyggeligt!', 'Her dufter så godt.']
+  finnish:
+    review: needs_review
+    goods:
+      coffee: [yksi kahvi, kaksi kahvia, kolme kahvia]
+      tea: [yksi tee, kaksi teetä, kolme teetä]
+      water: [lasi vettä, kaksi lasia vettä, kolme lasia vettä]
+      cake: [pala kakkua, kaksi palaa kakkua, kolme palaa kakkua]
+      juice: [yksi appelsiinimehu, kaksi appelsiinimehua, kolme appelsiinimehua]
+      sandwich: [yksi voileipä, kaksi voileipää, kolme voileipää]
+      milk-coffee: [yksi maitokahvi, kaksi maitokahvia, kolme maitokahvia]
+      chocolate: [yksi kaakao, kaksi kaakaota, kolme kaakaota]
+      ice-cream: [yksi jäätelö, kaksi jäätelöä, kolme jäätelöä]
+    two: '{0} ja {1}'
+    three: '{0}, {1} ja {2}'
+    orders: ['{order}, kiitos.', 'Hei! {order}, kiitos.', 'Minulle {order}, kiitos.', 'Anteeksi, {order}, kiitos.']
+    more: ['{0}, kiitos. Ai niin, ja {1}.']
+    instead: ['{0}, kiitos. Ei, anteeksi, sittenkin {1}.']
+    remarks: ['Onpa täällä kaunista!', 'Täällä tuoksuu hyvältä.']
+  estonian:
+    review: needs_review
+    goods:
+      coffee: [üks kohv, kaks kohvi, kolm kohvi]
+      tea: [üks tee, kaks teed, kolm teed]
+      water: [klaas vett, kaks klaasi vett, kolm klaasi vett]
+      cake: [tükk kooki, kaks tükki kooki, kolm tükki kooki]
+      juice: [üks apelsinimahl, kaks apelsinimahla, kolm apelsinimahla]
+      sandwich: [üks võileib, kaks võileiba, kolm võileiba]
+      milk-coffee: [üks piimaga kohv, kaks piimaga kohvi, kolm piimaga kohvi]
+      chocolate: [üks kuum šokolaad, kaks kuuma šokolaadi, kolm kuuma šokolaadi]
+      ice-cream: [üks jäätis, kaks jäätist, kolm jäätist]
+    two: '{0} ja {1}'
+    three: '{0}, {1} ja {2}'
+    orders: ['{order}, palun.', 'Palun mulle {order}.', 'Tere! {order}, palun.', 'Mulle {order}, palun.']
+    more: ['{0}, palun. Ahjaa, ja {1}.']
+    instead: ['{0}, palun. Ei, vabandust, parem {1}.']
+    remarks: ['Kui ilus siin on!', 'Siin lõhnab nii hästi.']
+  hungarian:
+    review: needs_review
+    goods:
+      coffee: [egy kávét, két kávét, három kávét]
+      tea: [egy teát, két teát, három teát]
+      water: [egy pohár vizet, két pohár vizet, három pohár vizet]
+      cake: [egy szelet tortát, két szelet tortát, három szelet tortát]
+      juice: [egy narancslevet, két narancslevet, három narancslevet]
+      sandwich: [egy szendvicset, két szendvicset, három szendvicset]
+      milk-coffee: [egy tejeskávét, két tejeskávét, három tejeskávét]
+      chocolate: [egy forró csokit, két forró csokit, három forró csokit]
+      ice-cream: [egy fagyit, két fagyit, három fagyit]
+    two: '{0} és {1}'
+    three: '{0}, {1} és {2}'
+    orders: ['{order} kérek.', 'Szeretnék {order}.', 'Szia! {order} kérek.', 'Nekem {order}, legyen szíves.', 'Kaphatnék {order}?']
+    more: ['{0} kérek. Ja, és {1}.']
+    instead: ['{0} kérek. Nem, bocsánat, inkább {1}.']
+    remarks: ['De szép hely!', 'De jó illat van itt!']
+  polish:
+    review: needs_review
+    goods:
+      coffee: [jedną kawę, dwie kawy, trzy kawy]
+      tea: [jedną herbatę, dwie herbaty, trzy herbaty]
+      water: [szklankę wody, dwie szklanki wody, trzy szklanki wody]
+      cake: [kawałek ciasta, dwa kawałki ciasta, trzy kawałki ciasta]
+      juice: [jeden sok pomarańczowy, dwa soki pomarańczowe, trzy soki pomarańczowe]
+      sandwich: [jedną kanapkę, dwie kanapki, trzy kanapki]
+      milk-coffee: [jedną kawę z mlekiem, dwie kawy z mlekiem, trzy kawy z mlekiem]
+      chocolate: [jedną gorącą czekoladę, dwie gorące czekolady, trzy gorące czekolady]
+      ice-cream: [porcję lodów, dwie porcje lodów, trzy porcje lodów]
+    two: '{0} i {1}'
+    three: '{0}, {1} i {2}'
+    orders: ['Poproszę {order}.', '{order}, proszę.', 'Cześć! Poproszę {order}.', 'Dla mnie {order}, proszę.', 'Czy mogę prosić o {order}?']
+    more: ['Poproszę {0}. A, i jeszcze {1}.']
+    instead: ['Poproszę {0}. Nie, przepraszam, jednak {1}.']
+    remarks: ['Jak tu ładnie!', 'Jak tu ładnie pachnie!']
+  czech:
+    review: needs_review
+    goods:
+      coffee: [jednu kávu, dvě kávy, tři kávy]
+      tea: [jeden čaj, dva čaje, tři čaje]
+      water: [sklenici vody, dvě sklenice vody, tři sklenice vody]
+      cake: [kousek dortu, dva kousky dortu, tři kousky dortu]
+      juice: [jeden pomerančový džus, dva pomerančové džusy, tři pomerančové džusy]
+      sandwich: [jeden sendvič, dva sendviče, tři sendviče]
+      milk-coffee: [jednu kávu s mlékem, dvě kávy s mlékem, tři kávy s mlékem]
+      chocolate: [jednu horkou čokoládu, dvě horké čokolády, tři horké čokolády]
+      ice-cream: [jednu zmrzlinu, dvě zmrzliny, tři zmrzliny]
+    two: '{0} a {1}'
+    three: '{0}, {1} a {2}'
+    orders: ['{order}, prosím.', 'Dám si {order}.', 'Ahoj! {order}, prosím.', 'Pro mě {order}, prosím.', 'Můžu dostat {order}?']
+    more: ['{0}, prosím. Jo, a ještě {1}.']
+    instead: ['{0}, prosím. Ne, pardon, radši {1}.']
+    remarks: ['Tady je to hezké!', 'Tady to krásně voní!']
+  slovak:
+    review: needs_review
+    goods:
+      coffee: [jednu kávu, dve kávy, tri kávy]
+      tea: [jeden čaj, dva čaje, tri čaje]
+      water: [pohár vody, dva poháre vody, tri poháre vody]
+      cake: [kúsok torty, dva kúsky torty, tri kúsky torty]
+      juice: [jeden pomarančový džús, dva pomarančové džúsy, tri pomarančové džúsy]
+      sandwich: [jeden sendvič, dva sendviče, tri sendviče]
+      milk-coffee: [jednu kávu s mliekom, dve kávy s mliekom, tri kávy s mliekom]
+      chocolate: [jednu horúcu čokoládu, dve horúce čokolády, tri horúce čokolády]
+      ice-cream: [jednu zmrzlinu, dve zmrzliny, tri zmrzliny]
+    two: '{0} a {1}'
+    three: '{0}, {1} a {2}'
+    orders: ['{order}, prosím.', 'Dám si {order}.', 'Ahoj! {order}, prosím.', 'Pre mňa {order}, prosím.', 'Môžem dostať {order}?']
+    more: ['{0}, prosím. Aha, a ešte {1}.']
+    instead: ['{0}, prosím. Nie, prepáčte, radšej {1}.']
+    remarks: ['Je tu pekne!', 'Krásne to tu vonia!']
+  bosnian-croatian-serbian:
+    review: needs_review
+    goods:
+      coffee: [jednu kavu, dvije kave, tri kave]
+      tea: [jedan čaj, dva čaja, tri čaja]
+      water: [čašu vode, dvije čaše vode, tri čaše vode]
+      cake: [komad torte, dva komada torte, tri komada torte]
+      juice: [jedan sok od naranče, dva soka od naranče, tri soka od naranče]
+      sandwich: [jedan sendvič, dva sendviča, tri sendviča]
+      milk-coffee: [jednu kavu s mlijekom, dvije kave s mlijekom, tri kave s mlijekom]
+      chocolate: [jednu toplu čokoladu, dvije tople čokolade, tri tople čokolade]
+      ice-cream: [jedan sladoled, dva sladoleda, tri sladoleda]
+    two: '{0} i {1}'
+    three: '{0}, {1} i {2}'
+    orders: ['{order}, molim.', 'Dajte mi {order}, molim vas.', 'Zdravo! {order}, molim.', 'Za mene {order}.', 'Uzet ću {order}.']
+    more: ['{0}, molim. A, i {1}.']
+    instead: ['{0}, molim. Ne, oprostite, ipak {1}.']
+    remarks: ['Kako je ovdje lijepo!', 'Kako ovdje lijepo miriše!']
+    varieties:
+      bosnian-croatian-serbian-serbia:
+        goods:
+          coffee: [jednu kafu, dve kafe, tri kafe]
+          water: [čašu vode, dve čaše vode, tri čaše vode]
+          cake: [parče torte, dva parčeta torte, tri parčeta torte]
+          juice: [jedan sok od pomorandže, dva soka od pomorandže, tri soka od pomorandže]
+          milk-coffee: [jednu kafu sa mlekom, dve kafe sa mlekom, tri kafe sa mlekom]
+          chocolate: [jednu toplu čokoladu, dve tople čokolade, tri tople čokolade]
+        orders: ['{order}, molim.', 'Dajte mi {order}, molim vas.', 'Zdravo! {order}, molim.', 'Za mene {order}.', 'Uzeću {order}.']
+        instead: ['{0}, molim. Ne, izvinite, ipak {1}.']
+        remarks: ['Kako je ovde lepo!', 'Kako ovde lepo miriše!']
+      bosnian-croatian-serbian-bosnia:
+        goods:
+          coffee: [jednu kafu, dvije kafe, tri kafe]
+          juice: [jedan sok od narandže, dva soka od narandže, tri soka od narandže]
+          milk-coffee: [jednu kafu s mlijekom, dvije kafe s mlijekom, tri kafe s mlijekom]
+        instead: ['{0}, molim. Ne, izvinite, ipak {1}.']
+  russian:
+    review: needs_review
+    goods:
+      coffee: [один кофе, два кофе, три кофе]
+      tea: [один чай, два чая, три чая]
+      water: [стакан воды, два стакана воды, три стакана воды]
+      cake: [кусок торта, два куска торта, три куска торта]
+      juice: [один апельсиновый сок, два апельсиновых сока, три апельсиновых сока]
+      sandwich: [один бутерброд, два бутерброда, три бутерброда]
+      milk-coffee: [один кофе с молоком, два кофе с молоком, три кофе с молоком]
+      chocolate: [один горячий шоколад, два горячих шоколада, три горячих шоколада]
+      ice-cream: [одно мороженое, два мороженых, три мороженых]
+    two: '{0} и {1}'
+    three: '{0}, {1} и {2}'
+    orders: ['{order}, пожалуйста.', 'Можно мне {order}, пожалуйста?', 'Здравствуйте! {order}, пожалуйста.', 'Мне, пожалуйста, {order}.', 'Я буду {order}.']
+    more: ['{0}, пожалуйста. А, и ещё {1}.']
+    instead: ['{0}, пожалуйста. Нет, извините, лучше {1}.']
+    remarks: ['Как у вас красиво!', 'Как здесь вкусно пахнет!']
+  ukrainian:
+    review: needs_review
+    goods:
+      coffee: [одну каву, дві кави, три кави]
+      tea: [один чай, два чаї, три чаї]
+      water: [склянку води, дві склянки води, три склянки води]
+      cake: [шматок торта, два шматки торта, три шматки торта]
+      juice: [один апельсиновий сік, два апельсинові соки, три апельсинові соки]
+      sandwich: [один бутерброд, два бутерброди, три бутерброди]
+      milk-coffee: [одну каву з молоком, дві кави з молоком, три кави з молоком]
+      chocolate: [один гарячий шоколад, два гарячі шоколади, три гарячі шоколади]
+      ice-cream: [одне морозиво, два морозива, три морозива]
+    two: '{0} і {1}'
+    three: '{0}, {1} і {2}'
+    orders: ['{order}, будь ласка.', 'Можна мені {order}, будь ласка?', 'Вітаю! {order}, будь ласка.', 'Мені, будь ласка, {order}.', 'Я візьму {order}.']
+    more: ['{0}, будь ласка. А, і ще {1}.']
+    instead: ['{0}, будь ласка. Ні, вибачте, краще {1}.']
+    remarks: ['Як у вас гарно!', 'Як тут смачно пахне!']
+  belarusian:
+    review: needs_review
+    goods:
+      coffee: [адну каву, дзве кавы, тры кавы]
+      tea: [адну гарбату, дзве гарбаты, тры гарбаты]
+      water: [шклянку вады, дзве шклянкі вады, тры шклянкі вады]
+      cake: [кавалак торта, два кавалкі торта, тры кавалкі торта]
+      juice: [адзін апельсінавы сок, два апельсінавыя сокі, тры апельсінавыя сокі]
+      sandwich: [адзін бутэрброд, два бутэрброды, тры бутэрброды]
+      milk-coffee: [адну каву з малаком, дзве кавы з малаком, тры кавы з малаком]
+      chocolate: [адзін гарачы шакалад, два гарачыя шакалады, тры гарачыя шакалады]
+      ice-cream: [адно марозіва, два марозівы, тры марозівы]
+    two: '{0} і {1}'
+    three: '{0}, {1} і {2}'
+    orders: ['{order}, калі ласка.', 'Можна мне {order}, калі ласка?', 'Вітаю! {order}, калі ласка.', 'Мне, калі ласка, {order}.', 'Я вазьму {order}.']
+    more: ['{0}, калі ласка. А, і яшчэ {1}.']
+    instead: ['{0}, калі ласка. Не, прабачце, лепш {1}.']
+    remarks: ['Як у вас прыгожа!', 'Як тут смачна пахне!']
+  bulgarian:
+    review: needs_review
+    goods:
+      coffee: [едно кафе, две кафета, три кафета]
+      tea: [един чай, два чая, три чая]
+      water: [една чаша вода, две чаши вода, три чаши вода]
+      cake: [едно парче торта, две парчета торта, три парчета торта]
+      juice: [един портокалов сок, два портокалови сока, три портокалови сока]
+      sandwich: [един сандвич, два сандвича, три сандвича]
+      milk-coffee: [едно кафе с мляко, две кафета с мляко, три кафета с мляко]
+      chocolate: [един горещ шоколад, два горещи шоколада, три горещи шоколада]
+      ice-cream: [един сладолед, два сладоледа, три сладоледа]
+    two: '{0} и {1}'
+    three: '{0}, {1} и {2}'
+    orders: ['{order}, моля.', 'Искам {order}, моля.', 'Здравейте! {order}, моля.', 'За мен {order}.', 'Може ли {order}, моля?']
+    more: ['{0}, моля. А, и {1}.']
+    instead: ['{0}, моля. Не, извинете, по-добре {1}.']
+    remarks: ['Колко е хубаво тук!', 'Колко хубаво мирише тук!']
+  macedonian:
+    review: needs_review
+    goods:
+      coffee: [едно кафе, две кафиња, три кафиња]
+      tea: [еден чај, два чаја, три чаја]
+      water: [една чаша вода, две чаши вода, три чаши вода]
+      cake: [едно парче торта, две парчиња торта, три парчиња торта]
+      juice: [еден сок од портокал, два сока од портокал, три сока од портокал]
+      sandwich: [еден сендвич, два сендвича, три сендвича]
+      milk-coffee: [едно кафе со млеко, две кафиња со млеко, три кафиња со млеко]
+      chocolate: [едно топло чоколадо, две топли чоколада, три топли чоколада]
+      ice-cream: [еден сладолед, два сладоледа, три сладоледа]
+    two: '{0} и {1}'
+    three: '{0}, {1} и {2}'
+    orders: ['{order}, ве молам.', 'Сакам {order}, ве молам.', 'Здраво! {order}, ве молам.', 'За мене {order}.', 'Може ли {order}, ве молам?']
+    more: ['{0}, ве молам. А, и {1}.']
+    instead: ['{0}, ве молам. Не, извинете, подобро {1}.']
+    remarks: ['Колку е убаво тука!', 'Колку убаво мириса тука!']
+  greek:
+    review: needs_review
+    goods:
+      coffee: [έναν καφέ, δύο καφέδες, τρεις καφέδες]
+      tea: [ένα τσάι, δύο τσάγια, τρία τσάγια]
+      water: [ένα ποτήρι νερό, δύο ποτήρια νερό, τρία ποτήρια νερό]
+      cake: [ένα κομμάτι κέικ, δύο κομμάτια κέικ, τρία κομμάτια κέικ]
+      juice: [έναν χυμό πορτοκάλι, δύο χυμούς πορτοκάλι, τρεις χυμούς πορτοκάλι]
+      sandwich: [ένα σάντουιτς, δύο σάντουιτς, τρία σάντουιτς]
+      milk-coffee: [έναν καφέ με γάλα, δύο καφέδες με γάλα, τρεις καφέδες με γάλα]
+      chocolate: [μία ζεστή σοκολάτα, δύο ζεστές σοκολάτες, τρεις ζεστές σοκολάτες]
+      ice-cream: [ένα παγωτό, δύο παγωτά, τρία παγωτά]
+    two: '{0} και {1}'
+    three: '{0}, {1} και {2}'
+    orders: ['{order}, παρακαλώ.', 'Θα ήθελα {order}, παρακαλώ.', 'Γεια σας! {order}, παρακαλώ.', 'Για μένα {order}.', 'Μπορώ να έχω {order}, παρακαλώ;']
+    more: ['{0}, παρακαλώ. Α, και {1}.']
+    instead: ['{0}, παρακαλώ. Όχι, συγγνώμη, καλύτερα {1}.']
+    remarks: ['Τι ωραία που είναι εδώ!', 'Τι ωραία που μυρίζει εδώ!']
+  turkish:
+    review: needs_review
+    goods:
+      coffee: [bir kahve, iki kahve, üç kahve]
+      tea: [bir çay, iki çay, üç çay]
+      water: [bir bardak su, iki bardak su, üç bardak su]
+      cake: [bir dilim pasta, iki dilim pasta, üç dilim pasta]
+      juice: [bir portakal suyu, iki portakal suyu, üç portakal suyu]
+      sandwich: [bir sandviç, iki sandviç, üç sandviç]
+      milk-coffee: [bir sütlü kahve, iki sütlü kahve, üç sütlü kahve]
+      chocolate: [bir sıcak çikolata, iki sıcak çikolata, üç sıcak çikolata]
+      ice-cream: [bir dondurma, iki dondurma, üç dondurma]
+    two: '{0} ve {1}'
+    three: '{0}, {1} ve {2}'
+    orders: ['Ben {order} alayım.', 'Ben {order} istiyorum.', 'Merhaba, {order} lütfen.', 'Bana {order} lütfen.', 'Ben {order} alabilir miyim?']
+    more: ['Bana {0} lütfen. Ha, ayrıca {1}.']
+    instead: ['Bana {0} lütfen. Yok, pardon, {1} olsun.']
+    remarks: ['Ne güzel bir yer!', 'Burası çok güzel kokuyor.']
+  hindi:
+    review: needs_review
+    goods:
+      coffee: [एक कॉफ़ी, दो कॉफ़ी, तीन कॉफ़ी]
+      tea: [एक चाय, दो चाय, तीन चाय]
+      water: [एक गिलास पानी, दो गिलास पानी, तीन गिलास पानी]
+      cake: [केक का एक टुकड़ा, केक के दो टुकड़े, केक के तीन टुकड़े]
+      juice: [एक गिलास संतरे का जूस, दो गिलास संतरे का जूस, तीन गिलास संतरे का जूस]
+      sandwich: [एक सैंडविच, दो सैंडविच, तीन सैंडविच]
+      milk-coffee: [एक दूध वाली कॉफ़ी, दो दूध वाली कॉफ़ी, तीन दूध वाली कॉफ़ी]
+      chocolate: [एक हॉट चॉकलेट, दो हॉट चॉकलेट, तीन हॉट चॉकलेट]
+      ice-cream: [एक आइसक्रीम, दो आइसक्रीम, तीन आइसक्रीम]
+    two: '{0} और {1}'
+    three: '{0}, {1} और {2}'
+    orders: ['{order} दीजिए।', 'मुझे {order} चाहिए।', 'नमस्ते! {order} दीजिए।', 'मेरे लिए {order}, प्लीज़।']
+    more: ['{0} दीजिए। और हाँ, {1} भी।']
+    instead: ['{0} दीजिए। नहीं, माफ़ कीजिए, {1} दीजिए।']
+    remarks: ['कितनी अच्छी जगह है!', 'यहाँ बहुत अच्छी ख़ुशबू है।']
+  urdu:
+    review: needs_review
+    goods:
+      coffee: ['ایک کافی', 'دو کافی', 'تین کافی']
+      tea: ['ایک چائے', 'دو چائے', 'تین چائے']
+      water: ['ایک گلاس پانی', 'دو گلاس پانی', 'تین گلاس پانی']
+      cake: ['کیک کا ایک ٹکڑا', 'کیک کے دو ٹکڑے', 'کیک کے تین ٹکڑے']
+      juice: ['ایک گلاس مالٹے کا جوس', 'دو گلاس مالٹے کا جوس', 'تین گلاس مالٹے کا جوس']
+      sandwich: ['ایک سینڈوچ', 'دو سینڈوچ', 'تین سینڈوچ']
+      milk-coffee: ['ایک دودھ والی کافی', 'دو دودھ والی کافی', 'تین دودھ والی کافی']
+      chocolate: ['ایک ہاٹ چاکلیٹ', 'دو ہاٹ چاکلیٹ', 'تین ہاٹ چاکلیٹ']
+      ice-cream: ['ایک آئس کریم', 'دو آئس کریم', 'تین آئس کریم']
+    two: '{0} اور {1}'
+    three: '{0}، {1} اور {2}'
+    orders: ['{order} دے دیجیے۔', 'مجھے {order} چاہیے۔', 'السلام علیکم! {order} دے دیجیے۔', 'میرے لیے {order}، پلیز۔']
+    more: ['{0} دے دیجیے۔ اور ہاں، {1} بھی۔']
+    instead: ['{0} دے دیجیے۔ نہیں، معاف کیجیے، {1} دے دیجیے۔']
+    remarks: ['کتنی اچھی جگہ ہے!', 'یہاں بہت اچھی خوشبو ہے۔']
+  bengali:
+    review: needs_review
+    goods:
+      coffee: [এক কাপ কফি, দুই কাপ কফি, তিন কাপ কফি]
+      tea: [এক কাপ চা, দুই কাপ চা, তিন কাপ চা]
+      water: [এক গ্লাস পানি, দুই গ্লাস পানি, তিন গ্লাস পানি]
+      cake: [এক টুকরা কেক, দুই টুকরা কেক, তিন টুকরা কেক]
+      juice: [এক গ্লাস কমলার রস, দুই গ্লাস কমলার রস, তিন গ্লাস কমলার রস]
+      sandwich: [একটা স্যান্ডউইচ, দুইটা স্যান্ডউইচ, তিনটা স্যান্ডউইচ]
+      milk-coffee: [এক কাপ দুধ-কফি, দুই কাপ দুধ-কফি, তিন কাপ দুধ-কফি]
+      chocolate: [এক কাপ হট চকলেট, দুই কাপ হট চকলেট, তিন কাপ হট চকলেট]
+      ice-cream: [একটা আইসক্রিম, দুইটা আইসক্রিম, তিনটা আইসক্রিম]
+    two: '{0} আর {1}'
+    three: '{0}, {1} আর {2}'
+    orders: ['আমাকে {order} দিন।', 'আমি {order} চাই।', 'হ্যালো! {order} দিন, প্লিজ।', 'আমার জন্য {order}।']
+    more: ['{0} দিন। ও হ্যাঁ, আর {1}।']
+    instead: ['{0} দিন। না, মাফ করবেন, {1} দিন।']
+    remarks: ['কী সুন্দর জায়গা!', 'এখানে খুব সুন্দর গন্ধ।']
+  malayalam:
+    review: needs_review
+    goods:
+      coffee: [ഒരു കാപ്പി, രണ്ട് കാപ്പി, മൂന്ന് കാപ്പി]
+      tea: [ഒരു ചായ, രണ്ട് ചായ, മൂന്ന് ചായ]
+      water: [ഒരു ഗ്ലാസ് വെള്ളം, രണ്ട് ഗ്ലാസ് വെള്ളം, മൂന്ന് ഗ്ലാസ് വെള്ളം]
+      cake: [ഒരു കഷണം കേക്ക്, രണ്ട് കഷണം കേക്ക്, മൂന്ന് കഷണം കേക്ക്]
+      juice: [ഒരു ഓറഞ്ച് ജ്യൂസ്, രണ്ട് ഓറഞ്ച് ജ്യൂസ്, മൂന്ന് ഓറഞ്ച് ജ്യൂസ്]
+      sandwich: [ഒരു സാൻഡ്‌വിച്ച്, രണ്ട് സാൻഡ്‌വിച്ച്, മൂന്ന് സാൻഡ്‌വിച്ച്]
+      milk-coffee: [ഒരു പാൽക്കാപ്പി, രണ്ട് പാൽക്കാപ്പി, മൂന്ന് പാൽക്കാപ്പി]
+      chocolate: [ഒരു ഹോട്ട് ചോക്ലേറ്റ്, രണ്ട് ഹോട്ട് ചോക്ലേറ്റ്, മൂന്ന് ഹോട്ട് ചോക്ലേറ്റ്]
+      ice-cream: [ഒരു ഐസ്ക്രീം, രണ്ട് ഐസ്ക്രീം, മൂന്ന് ഐസ്ക്രീം]
+    two: '{0}, പിന്നെ {1}'
+    three: '{0}, {1}, പിന്നെ {2}'
+    orders: ['{order} തരൂ.', 'എനിക്ക് {order} വേണം.', 'നമസ്കാരം! {order} തരൂ.', '{order} തരാമോ?']
+    more: ['{0} തരൂ. ആ, പിന്നെ {1} കൂടി.']
+    instead: ['{0} തരൂ. അല്ല, ക്ഷമിക്കണം, {1} തരൂ.']
+    remarks: ['എന്ത് നല്ല സ്ഥലം!', 'ഇവിടെ നല്ല മണമുണ്ട്.']
+  indonesian:
+    review: needs_review
+    goods:
+      coffee: [satu kopi, dua kopi, tiga kopi]
+      tea: [satu teh, dua teh, tiga teh]
+      water: [satu gelas air putih, dua gelas air putih, tiga gelas air putih]
+      cake: [satu potong kue, dua potong kue, tiga potong kue]
+      juice: [satu jus jeruk, dua jus jeruk, tiga jus jeruk]
+      sandwich: [satu roti lapis, dua roti lapis, tiga roti lapis]
+      milk-coffee: [satu kopi susu, dua kopi susu, tiga kopi susu]
+      chocolate: [satu cokelat panas, dua cokelat panas, tiga cokelat panas]
+      ice-cream: [satu es krim, dua es krim, tiga es krim]
+    two: '{0} dan {1}'
+    three: '{0}, {1}, dan {2}'
+    orders: ['{order}, ya.', 'Saya mau {order}.', 'Halo! {order}, ya.', 'Saya pesan {order}.', 'Bisa minta {order}?']
+    more: ['{0}, ya. Oh, dan {1}.']
+    instead: ['{0}, ya. Eh, maaf, {1} saja.']
+    remarks: ['Tempatnya bagus sekali!', 'Wangi sekali di sini.']
+  vietnamese:
+    review: needs_review
+    goods:
+      coffee: [một ly cà phê, hai ly cà phê, ba ly cà phê]
+      tea: [một ly trà, hai ly trà, ba ly trà]
+      water: [một ly nước lọc, hai ly nước lọc, ba ly nước lọc]
+      cake: [một miếng bánh ngọt, hai miếng bánh ngọt, ba miếng bánh ngọt]
+      juice: [một ly nước cam, hai ly nước cam, ba ly nước cam]
+      sandwich: [một ổ bánh mì, hai ổ bánh mì, ba ổ bánh mì]
+      milk-coffee: [một ly cà phê sữa, hai ly cà phê sữa, ba ly cà phê sữa]
+      chocolate: [một ly sô-cô-la nóng, hai ly sô-cô-la nóng, ba ly sô-cô-la nóng]
+      ice-cream: [một cây kem, hai cây kem, ba cây kem]
+    two: '{0} và {1}'
+    three: '{0}, {1} và {2}'
+    orders: ['Cho tôi {order}.', 'Xin chào! Cho tôi {order}.', 'Tôi muốn {order}.', 'Cho tôi xin {order}.', 'Tôi lấy {order}.']
+    more: ['Cho tôi {0}. À, và {1} nữa.']
+    instead: ['Cho tôi {0}. À không, xin lỗi, cho tôi {1}.']
+    remarks: ['Quán đẹp quá!', 'Ở đây thơm quá.']
+  thai:
+    review: needs_review
+    goods:
+      coffee: [กาแฟหนึ่งแก้ว, กาแฟสองแก้ว, กาแฟสามแก้ว]
+      tea: [ชาหนึ่งแก้ว, ชาสองแก้ว, ชาสามแก้ว]
+      water: [น้ำเปล่าหนึ่งแก้ว, น้ำเปล่าสองแก้ว, น้ำเปล่าสามแก้ว]
+      cake: [เค้กหนึ่งชิ้น, เค้กสองชิ้น, เค้กสามชิ้น]
+      juice: [น้ำส้มหนึ่งแก้ว, น้ำส้มสองแก้ว, น้ำส้มสามแก้ว]
+      sandwich: [แซนด์วิชหนึ่งชิ้น, แซนด์วิชสองชิ้น, แซนด์วิชสามชิ้น]
+      milk-coffee: [กาแฟใส่นมหนึ่งแก้ว, กาแฟใส่นมสองแก้ว, กาแฟใส่นมสามแก้ว]
+      chocolate: [ช็อกโกแลตร้อนหนึ่งแก้ว, ช็อกโกแลตร้อนสองแก้ว, ช็อกโกแลตร้อนสามแก้ว]
+      ice-cream: [ไอศกรีมหนึ่งถ้วย, ไอศกรีมสองถ้วย, ไอศกรีมสามถ้วย]
+    two: '{0}กับ{1}'
+    three: '{0} {1} กับ{2}'
+    orders: ['ขอ{order}', 'ขอ{order}หน่อย', 'สวัสดี ขอ{order}หน่อย', 'เอา{order}', 'ขอสั่ง{order}']
+    more: ['ขอ{0}หน่อย อ้อ แล้วก็{1}ด้วย']
+    instead: ['ขอ{0}หน่อย ไม่ใช่สิ ขอโทษ เอา{1}ดีกว่า']
+    remarks: ['ที่นี่สวยจัง', 'ที่นี่หอมจัง']
+  mandarin:
+    review: needs_review
+    goods:
+      coffee: [一杯咖啡, 两杯咖啡, 三杯咖啡]
+      tea: [一杯茶, 两杯茶, 三杯茶]
+      water: [一杯水, 两杯水, 三杯水]
+      cake: [一块蛋糕, 两块蛋糕, 三块蛋糕]
+      juice: [一杯橙汁, 两杯橙汁, 三杯橙汁]
+      sandwich: [一个三明治, 两个三明治, 三个三明治]
+      milk-coffee: [一杯加奶的咖啡, 两杯加奶的咖啡, 三杯加奶的咖啡]
+      chocolate: [一杯热巧克力, 两杯热巧克力, 三杯热巧克力]
+      ice-cream: [一个冰淇淋, 两个冰淇淋, 三个冰淇淋]
+    two: '{0}和{1}'
+    three: '{0}、{1}和{2}'
+    orders: ['请给我{order}。', '我想要{order}，谢谢。', '你好！我要{order}。', '麻烦给我{order}。', '来{order}吧。']
+    more: ['我要{0}。哦，再来{1}。']
+    instead: ['我要{0}。不对，不好意思，还是要{1}吧。']
+    remarks: ['这里真漂亮！', '这里好香啊。']
+  cantonese:
+    review: needs_review
+    goods:
+      coffee: [一杯咖啡, 兩杯咖啡, 三杯咖啡]
+      tea: [一杯茶, 兩杯茶, 三杯茶]
+      water: [一杯水, 兩杯水, 三杯水]
+      cake: [一件蛋糕, 兩件蛋糕, 三件蛋糕]
+      juice: [一杯橙汁, 兩杯橙汁, 三杯橙汁]
+      sandwich: [一份三文治, 兩份三文治, 三份三文治]
+      milk-coffee: [一杯加奶嘅咖啡, 兩杯加奶嘅咖啡, 三杯加奶嘅咖啡]
+      chocolate: [一杯熱朱古力, 兩杯熱朱古力, 三杯熱朱古力]
+      ice-cream: [一個雪糕, 兩個雪糕, 三個雪糕]
+    two: '{0}同{1}'
+    three: '{0}、{1}同{2}'
+    orders: ['唔該，{order}。', '我想要{order}，唔該。', '你好！我要{order}，唔該。', '唔該畀我{order}。']
+    more: ['我要{0}，唔該。哦，仲要{1}。']
+    instead: ['我要{0}。唔係，唔好意思，都係要{1}。']
+    remarks: ['呢度好靚呀！', '呢度好香呀。']
+  japanese:
+    review: needs_review
+    goods:
+      coffee: [コーヒーを一つ, コーヒーを二つ, コーヒーを三つ]
+      tea: [お茶を一つ, お茶を二つ, お茶を三つ]
+      water: [お水を一つ, お水を二つ, お水を三つ]
+      cake: [ケーキを一つ, ケーキを二つ, ケーキを三つ]
+      juice: [オレンジジュースを一つ, オレンジジュースを二つ, オレンジジュースを三つ]
+      sandwich: [サンドイッチを一つ, サンドイッチを二つ, サンドイッチを三つ]
+      milk-coffee: [カフェオレを一つ, カフェオレを二つ, カフェオレを三つ]
+      chocolate: [ココアを一つ, ココアを二つ, ココアを三つ]
+      ice-cream: [アイスクリームを一つ, アイスクリームを二つ, アイスクリームを三つ]
+    two: '{0}と{1}'
+    three: '{0}と、{1}と、{2}'
+    orders: ['{order}お願いします。', 'すみません、{order}ください。', 'あの、{order}お願いします。', '{order}いただけますか。', 'えっと、{order}ください。']
+    more: ['{0}お願いします。あ、あと{1}。']
+    instead: ['{0}お願いします。あ、すみません、やっぱり{1}お願いします。']
+    remarks: ['すてきなお店ですね。', 'いい匂いがしますね。']
+  korean:
+    review: needs_review
+    goods:
+      coffee: [커피 한 잔, 커피 두 잔, 커피 세 잔]
+      tea: [차 한 잔, 차 두 잔, 차 세 잔]
+      water: [물 한 잔, 물 두 잔, 물 세 잔]
+      cake: [케이크 한 조각, 케이크 두 조각, 케이크 세 조각]
+      juice: [오렌지 주스 한 잔, 오렌지 주스 두 잔, 오렌지 주스 세 잔]
+      sandwich: [샌드위치 한 개, 샌드위치 두 개, 샌드위치 세 개]
+      milk-coffee: [카페라테 한 잔, 카페라테 두 잔, 카페라테 세 잔]
+      chocolate: [핫초코 한 잔, 핫초코 두 잔, 핫초코 세 잔]
+      ice-cream: [아이스크림 한 개, 아이스크림 두 개, 아이스크림 세 개]
+    two: '{0}하고 {1}'
+    three: '{0}, {1}하고 {2}'
+    orders: ['{order} 주세요.', '안녕하세요. {order} 주세요.', '저는 {order} 할게요.', '{order} 부탁드려요.', '여기요, {order} 주세요.']
+    more: ['{0} 주세요. 아, {1}도 주세요.']
+    instead: ['{0} 주세요. 아니, 죄송해요, {1} 주세요.']
+    remarks: ['여기 정말 예쁘네요!', '냄새가 정말 좋네요.']

@@ -1,7 +1,7 @@
 //! Open-book behavioral shaping policy for SkellySpeak's town game loop.
 //! Every pacing threshold, shop discount, reward multiplier, and drop rate is
 //! declarative, validated at startup, and inspectable in-app.
-use super::{Result, difficulty::LEVELS, error, pacing::DifficultyPolicy};
+use super::{Result, difficulty::LEVELS, error, gym::GymPolicy, pacing::DifficultyPolicy};
 use crate::learning::coaching::AnswerWay;
 use crate::model::Difficulty;
 use schemars::JsonSchema;
@@ -114,6 +114,8 @@ pub struct EconomyRewardsPolicy {
     pub coins_per_inspection: u32,
     /// Saying something aloud in practice.
     pub coins_per_practice: u32,
+    /// How often a day the same line pays, wherever it is said.
+    pub paid_takes_per_line_a_day: u32,
     /// Deciding something for a villager by saying it.
     pub coins_per_wish: u32,
     /// Saying goodbye oneself, once at every visit.
@@ -124,6 +126,113 @@ pub struct EconomyRewardsPolicy {
     pub coins_per_finished_visit: u32,
     /// Added to a finished visit for each level above the easiest.
     pub coins_per_level_step: u32,
+}
+
+/// A way of telling an order besides the plain one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "snake_case")]
+pub enum CafeTell {
+    /// Something is added to it.
+    More,
+    /// Something that has nothing to do with it comes before.
+    Remark,
+    /// They change their mind.
+    Instead,
+}
+
+/// How much one guest of a café wants, and how they put it.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct CafeStep {
+    /// So many things are on the menu.
+    pub menu: u32,
+    pub things: u32,
+    pub of_each: u32,
+    pub tells: Vec<CafeTell>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct CafeRushPolicy {
+    pub opens_after_shifts: u32,
+    pub seconds: u32,
+    pub at_once: u32,
+    /// So many come at most.
+    pub guests: u32,
+    pub coins_per_guest: u32,
+    pub coins_for_a_record: u32,
+}
+
+/// Behind the counter of a café: what guests order, and what serving them pays.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(deny_unknown_fields)]
+pub struct CafePolicy {
+    pub guests_per_shift: u32,
+    pub steps: Vec<CafeStep>,
+    /// Guests of a shift that were served right at once, and by ear alone.
+    pub up_from: u32,
+    pub down_below: u32,
+    pub coins_at_once: u32,
+    pub coins_later: u32,
+    pub coins_for_a_tip: u32,
+    pub coins_for_all_at_once: u32,
+    pub rush: CafeRushPolicy,
+}
+
+impl CafePolicy {
+    fn validate(&self, base: &str) -> Result<()> {
+        let refuse = |code: &str, message: &str| Err(error(base, code, message));
+        let most = u32::try_from(super::cafe::MOST).unwrap_or(u32::MAX);
+        let fits = |step: &CafeStep| {
+            (1..=most).contains(&step.things)
+                && (1..=most).contains(&step.of_each)
+                && step.menu > step.things
+                // Whoever adds something or changes their mind wants more than one thing.
+                && (step.things > 1 || step.tells.iter().all(|tell| *tell == CafeTell::Remark))
+        };
+        if self.steps.is_empty()
+            || !self.steps.iter().all(fits)
+            || self
+                .steps
+                .windows(2)
+                .any(|pair| pair[0].menu > pair[1].menu)
+        {
+            return refuse(
+                "invalid_cafe_steps",
+                "Every step has more on its menu than one guest wants, and no less than the step before.",
+            );
+        }
+        if self.guests_per_shift == 0
+            || self.up_from > self.guests_per_shift
+            || self.down_below >= self.up_from
+        {
+            return refuse(
+                "invalid_cafe_shift",
+                "A shift has guests, and it takes more of them to go up a step than to stay on it.",
+            );
+        }
+        if self.coins_later == 0 || self.coins_at_once < self.coins_later {
+            return refuse(
+                "invalid_cafe_coins",
+                "Every guest pays, and never less for being served right at once.",
+            );
+        }
+        let rush = &self.rush;
+        if rush.seconds == 0 || rush.at_once == 0 || rush.guests < rush.at_once {
+            return refuse(
+                "invalid_cafe_rush",
+                "The rush takes some time, and there are at least as many guests as stand at the counter.",
+            );
+        }
+        // Whoever is in a hurry must not earn more for it.
+        if rush.coins_per_guest > self.coins_later {
+            return refuse(
+                "invalid_cafe_rush",
+                "A guest pays no more in the rush than without it.",
+            );
+        }
+        Ok(())
+    }
 }
 
 /// How quickly friendships grow.
@@ -179,6 +288,8 @@ pub struct BehavioralShapingPolicy {
     pub shop_pricing: ShopPricingPolicy,
     pub thorns: ThornsPolicy,
     pub economy_rewards: EconomyRewardsPolicy,
+    pub gym: GymPolicy,
+    pub cafe: CafePolicy,
     pub growth: GrowthPolicy,
     pub near_miss: NearMissPolicy,
     pub variable_rewards: VariableRewardsPolicy,
@@ -211,6 +322,15 @@ impl BehavioralShapingPolicy {
             ));
         }
         self.difficulty.validate(base)?;
+        self.gym.validate(base)?;
+        self.cafe.validate(base)?;
+        if self.economy_rewards.paid_takes_per_line_a_day == 0 {
+            return Err(error(
+                base,
+                "invalid_paid_takes",
+                "A line that is said aloud pays at least once a day.",
+            ));
+        }
         if self.onboarding.arrival_steps.is_empty()
             || self
                 .onboarding

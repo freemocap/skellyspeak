@@ -446,8 +446,7 @@ async fn listen(state: Arc<Application>, session: Arc<Session>, id: String) {
                     crate::speech::analysis::spectrogram::LiveAnalysis::new(
                         rate,
                         f64::from(POLICY.max_take_seconds)
-                            + f64::from(*POLICY.pause_options_ms.last().expect("pause options"))
-                                / 1000.0
+                            + f64::from(POLICY.longest_pause_ms) / 1000.0
                             + 1.0,
                     )
                 })
@@ -492,6 +491,8 @@ async fn listen(state: Arc<Application>, session: Arc<Session>, id: String) {
         if stopping && let Some(clip) = detector.finish() {
             clips.push(clip);
         }
+        // Where it goes by the room that is not what was set.
+        let heard_from = detector.detector.levels().threshold_db;
         {
             let levels = detector.detector.levels();
             let mut status = session.status.lock().expect("listening status");
@@ -502,15 +503,17 @@ async fn listen(state: Arc<Application>, session: Arc<Session>, id: String) {
             status.threshold_db = levels.threshold_db;
             status.ignored_takes = ignored_before + detector.ignored();
         }
+        // Whoever wanted one take has it, and the microphone is off before anybody else says something.
+        let enough = |accepted: u32| mode == ListeningMode::Once && accepted > 0;
         for clip in clips {
-            if session.stop.load(Ordering::SeqCst) == 2 {
+            if session.stop.load(Ordering::SeqCst) == 2 || enough(accepted) {
                 break;
             }
             if accepted >= POLICY.max_takes {
                 session.fail("Listening reached its 100-take limit. Start again to continue.");
                 break;
             }
-            let Some(clip) = super::clip_trim::trim(clip, rate, settings.threshold_db) else {
+            let Some(clip) = super::clip_trim::trim(clip, rate, heard_from) else {
                 ignored_before += 1;
                 session
                     .status
@@ -567,7 +570,7 @@ async fn listen(state: Arc<Application>, session: Arc<Session>, id: String) {
             status.queued += 1;
             accepted += 1;
         }
-        if stopping || session.stop.load(Ordering::SeqCst) == 2 {
+        if stopping || enough(accepted) || session.stop.load(Ordering::SeqCst) == 2 {
             break;
         }
     }

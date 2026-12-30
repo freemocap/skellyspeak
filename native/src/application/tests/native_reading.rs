@@ -30,6 +30,7 @@ async fn native_sentence_completion_validates_source_before_product_publication(
                     explanation: "english".into(),
                     explanation_variety: None,
                     aid: reading::ReadingAid::Completions,
+                    voice: None,
                 },
             )
             .unwrap();
@@ -112,6 +113,7 @@ async fn native_explanations_reject_invalid_results_and_do_not_publish_to_closed
                     explanation: "english".into(),
                     explanation_variety: None,
                     aid: reading::ReadingAid::Explanations,
+                    voice: None,
                 },
             )
             .unwrap();

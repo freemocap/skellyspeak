@@ -12,4 +12,6 @@ export function setMicrophoneLevel(next: number | null): void {
 }
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener) } }
 const now = () => level
+/** For whoever draws many times a second and looks for themselves. */
+export const microphoneLevel = (): number => level ?? 0
 export const useMicrophoneLevel = (): number | null => useSyncExternalStore(subscribe, now, now)

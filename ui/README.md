@@ -40,7 +40,7 @@ infrastructure.
 | --- | --- |
 | `app/` | `shell/`, `windows/`, `navigation/`, `shortcuts/`; startup and composition remain at the root |
 | `features/conversation/` | `session/`, `messages/`, `composer/`, `reading/`, `coaching/`, `partners/`, `progress/`, `speech/`; composed by `ConversationPage.tsx` |
-| `features/world/` | The home screen: `beginning/`, `overland/` (the globe and the map), `town/`, `pace/` (how hard talks are: the sign and the page about it) and the pixel-art `art/` they are drawn with; `WorldPage.tsx` moves between them and `VisitStrip.tsx` sits over a villager's chat |
+| `features/world/` | The home screen: `beginning/`, `overland/` (the globe and the map), `town/`, `gym/` (lines from talks, lifted again), `cafe/` (guests who order, and whoever serves them), `pace/` (how hard talks are: the sign and the page about it) and the pixel-art `art/` they are drawn with; `WorldPage.tsx` moves between them and `VisitStrip.tsx` sits over a villager's chat |
 | `features/drill/` | Manual phrase/attempt composition, session/visit lifecycle and recording storage controls; uses shared reading components and `platform/audio/` |
 | `features/skills/` | `overview/`, `evidence/`, `learner/`; composed by `SkillsPage.tsx` |
 | `features/settings/` | `access/`, `appearance/`, `language/`, `workspace/`; composed by the settings dialog/modal |
@@ -122,6 +122,28 @@ What lies over the globe has one switch each (`Layers.tsx`, kept by `state/world
 seen. No layer asks about the switch of another. From close by, a switch is there as long as its layer is, and brambles that are
 switched off are off in the villages too. The light of a place grows with its people (`acrossOf` in `overland/state.ts`), and a press
 counts as far as its light goes (`hit()` in `overland/engine.ts`).
+
+The gym (`gym/`) is a screen of its own over the village, with a room for each thing in it: `BarRoom.tsx`, `BagRoom.tsx` and
+`SpeedRoom.tsx`, all in the frame of `GymFrame.tsx` and entered from `GymHall.tsx`, where things are added and everything is chosen
+(`choices.ts`). How each game goes is a file of its own that knows of no microphone, voice or screen (`round.ts`, `bout.ts`,
+`speed.ts`); `useBar.ts` and the rooms bring those along, and `useTakes.ts` is one take of one card. `load.ts` says how much of a line
+is covered, and `ear.ts` when somebody has said something, by nothing but how loud it is. The core judges what was said and decides
+what it pays.
+
+What was said stands under the voice it was held against (`Match.tsx`), in the pictures of Practice: `RecordingTrack`, bent by
+`useAnimatedAlignment` until the same words stand under each other, with the clip that flies there (`useClipArrival`). Words are
+matched by their letters alone here (`alike` in `domain/audio/word-alignment.ts`), as the score is. `useSounds.ts` gets voices and takes
+with everything that was measured of them, `useDuet.ts` plays them one after the other, never both at once, and `pictures.ts` puts
+several voices together for a combination.
+
+`stage.ts` draws the room with the great Skelly of the opening under the bar (`lifter.ts`), and `ring.ts` has him box
+(`boxer.ts`: his guard and six punches; `art/boxing.ts`: gloves and bags as solid things in the same picture). `createRing` with
+`byHand` goes on picture by picture, for tests and for looking at a punch.
+
+The café (`cafe/`) is another one, in the same frame. `counter.ts` is how a shift goes: who comes, whose turn it is to speak, and who
+has what they wanted. It knows of no voice and no core; `useCafe.ts` brings those along, `stage.ts` draws the room and the guests, and
+`waiter.ts` is the great Skelly with a tray. What both games need that go on by themselves and can be left at any time is in
+`going.ts`, and how a game goes, in three pictures for its door, in `HowTo.tsx`.
 
 Whatever is drawn here is light. A scene gives its memory back the moment it goes (`letGo()` in `art/canvas.ts`), because
 the browser keeps a canvas for as long as it likes, and every cache has a bound. Sprites stay in ordinary memory

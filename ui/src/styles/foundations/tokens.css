@@ -266,6 +266,11 @@
   --world-cloud: #e8f0f7;
   --world-focus: #ffe9a8;
   /* One drawn pixel of an interface frame, and of a small control. */
+  /* What lies over a word that is to be known by heart. */
+  --world-cover: #5d4389;
+  --world-cover-lit: #7a5cab;
+  --world-cover-worn: #4a3370;
+  --world-cover-edge: #2a1b45;
   --world-pixel: 3px;
   --world-pixel-fine: 2px;
   /* A conversation held in the village, from the card it opens on to its goodbye. */
@@ -496,6 +501,7 @@
   --lamp-level: 0;
   --name-x: 50%;
   --name-y: 50%;
+  --bubble-tail: 0px;
   --drill-dock-height: auto;
   --drill-reference-row: 1fr;
   --drill-attempt-row: minmax(8rem, 18dvh);

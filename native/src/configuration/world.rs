@@ -67,12 +67,22 @@ pub enum LocationRole {
     Garden,
     Camp,
     Lot,
+    Gym,
 }
 
 impl LocationRole {
-    /// Somebody can walk into it. Open-air places (square, garden, camp, empty lot) have no walls.
+    /// Somebody can walk into it. Open-air places (square, garden, camp, empty lot) have no walls, and in the gym one
+    /// lifts instead of walking about.
     pub fn has_room(self) -> bool {
-        !matches!(self, Self::Plaza | Self::Garden | Self::Camp | Self::Lot)
+        !matches!(
+            self,
+            Self::Plaza | Self::Garden | Self::Camp | Self::Lot | Self::Gym
+        )
+    }
+
+    /// No brambles ever have it: what is built on a lot is built there because it is free.
+    pub fn stands_open(self) -> bool {
+        matches!(self, Self::Welcome | Self::Lot | Self::Gym)
     }
 }
 

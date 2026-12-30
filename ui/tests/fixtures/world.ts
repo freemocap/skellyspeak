@@ -9,7 +9,7 @@ import policySource from '../../../content/policies/behavioral-shaping.yaml?raw'
 import placesSource from '../../../content/world/places.yaml?raw'
 import citiesSource from '../../../content/world/cities.yaml?raw'
 import type {
-  AnswerWay, BehavioralShapingPolicy, CurrencyLedgerEntry, DeedKind, DeedView, EnterPlaceInput, EnterPlaceResult, HeldLand, OpenNpcConversationResult, OverlandPlaceView, OverlandSnapshot, PersonLook,
+  AnswerWay, BehavioralShapingPolicy, BuildOnLotInput, BuildOnLotResult, CurrencyLedgerEntry, DeedKind, DeedView, EnterPlaceInput, EnterPlaceResult, HeldLand, OpenNpcConversationResult, OverlandPlaceView, OverlandSnapshot, PersonLook,
   Difficulty, Phrasebook, PhrasebookLanguage, PhrasebookLine, PhrasebookVariety, PurchaseShopItemInput, PurchaseShopItemResult, Resident, SceneProp, TalkView, SteerPaceInput, UpgradeBuildingInput, UpgradeBuildingResult, VillageNpcView, VillageTemplates, VillageView, Ware,
   WorldCatalog, WorldPlace, WorldRegion, WorldRegions, WorldSnapshot,
 } from '../../src/generated/contracts'
@@ -119,6 +119,8 @@ export interface WorldStandIn {
   does: (npcId: string, kind: DeedKind, item: string, words: string, turnId?: string) => void
   /** Something is in the bag. */
   carry: (item: string) => void
+  /** Something that has a screen of its own has paid. */
+  earn: (villageId: string, coins: number, kind: string) => void
   /** What a conversation is about, by the id of the scene, and where it is held; null for one that is
    * no visit. */
   about: (conversationId: string) => { scene: string; inside: boolean } | null
@@ -130,9 +132,11 @@ interface Held { conversationId: string; scene: Scene; inside: boolean; replies:
 /** What stands open in the villages a learner already has, unless they are to be `asleep`. In one that
  * is founded only the welcome center does. */
 const OPEN = ['welcome', 'plaza', 'shop', 'home']
-export interface StandInOptions { regionId?: string; coins?: number; tiers?: Record<string, number>; cleared?: Record<string, number>; wishes?: Record<string, string>; /** Regions, or any place of the map. One with its language, `city-belmopan:english`, has a translator to the others. */ villages?: string[]; asleep?: boolean; /** Where they stand in everything already: how much they follow, and how much they can say. */ stands?: readonly [number, number] }
+export interface StandInOptions { regionId?: string; coins?: number; tiers?: Record<string, number>; cleared?: Record<string, number>; wishes?: Record<string, string>; /** Regions, or any place of the map. One with its language, `city-belmopan:english`, has a translator to the others. */ villages?: string[]; asleep?: boolean; /** Where they stand in everything already: how much they follow, and how much they can say. */ stands?: readonly [number, number]; /** What stands where the garden is in these villages, as empty lots only come with small places. */ instead?: 'gym' | 'lot' }
 
 export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
+  const placed = (archetypeId: string) => archetypeId === 'garden' && options.instead ? options.instead : archetypeId
+  const standsOpen = (archetypeId: string) => ['welcome', 'lot', 'gym'].includes(archetypeId)
   const buildOverland = (villages: VillageView[]): OverlandSnapshot => {
     const places: OverlandPlaceView[] = []
     const seen = new Set<string>()
@@ -380,7 +384,8 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     const village = villageOf(villageId)
     const region = worldCatalog.regions.regions.find(entry => entry.id === village.regionId) ?? worldCatalog.regions.regions[0]
     const template = content.templates.find(entry => entry.id === village.templateId)!
-    const npcs = template.starter_npcs.map(entry => {
+    const homes = template.starter_npcs.filter(({ slot_id: home }) => !standsOpen(placeOf(village, home).archetypeId) || placeOf(village, home).archetypeId === 'welcome')
+    const npcs = homes.map(entry => {
       const person = residentOf(region, village.languageId, village.varietyId, entry.id)
       const { role } = content.villagers.find(villager => villager.id === entry.id)!
       return {
@@ -415,8 +420,8 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
       createdAt: NOW, lastVisitedAt: NOW, revision: 1, awake: !asleep, loosened: 0, npcs: [],
       wishes: Object.entries(options.wishes ?? {}).map(([id, option]) => ({ id, option })),
       buildings: template.layout_slots.map(slot => ({
-        slotId: slot.slot_id, archetypeId: slot.archetype_id, tier: options.tiers?.[slot.archetype_id] ?? Number(slot.archetype_id === 'welcome' || (!asleep && OPEN.includes(slot.archetype_id))),
-        cleared: options.cleared?.[slot.archetype_id] ?? 0, thorns: content.location_archetypes.find(entry => entry.id === slot.archetype_id)!.thorns, customName: null, updatedAt: NOW,
+        slotId: slot.slot_id, archetypeId: placed(slot.archetype_id), tier: options.tiers?.[slot.archetype_id] ?? Number(standsOpen(placed(slot.archetype_id)) || (!asleep && OPEN.includes(slot.archetype_id))),
+        cleared: options.cleared?.[slot.archetype_id] ?? 0, thorns: content.location_archetypes.find(entry => entry.id === placed(slot.archetype_id))!.thorns, customName: null, updatedAt: NOW,
       })),
     }
     const villages = [...state.villages, village]
@@ -515,6 +520,16 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     record(village.id, -cost, 'building_upgrade', 'upgrade', input.actionId)
     change(village.id, current => ({ ...current, buildings: current.buildings.map(entry => entry.slotId === input.slotId ? { ...entry, tier: next.tier } : entry) }))
     return { snapshot: state, slotId: input.slotId, newTier: next.tier, coinsSpent: cost }
+  }
+
+  function buildLot(input: BuildOnLotInput): BuildOnLotResult {
+    const village = villageOf(input.villageId)
+    if (placeOf(village, input.slotId).archetypeId !== 'lot') refuse('Something already stands on that lot.')
+    const cost = input.archetypeId === 'gym' ? policy.gym.price : 70
+    if (state.coinBalance < cost) refuse(`Not enough coins: need ${cost}, currently have ${state.coinBalance}.`)
+    record(village.id, -cost, 'building_upgrade', 'upgrade', input.actionId)
+    change(village.id, current => ({ ...current, buildings: current.buildings.map(entry => entry.slotId === input.slotId ? { ...entry, archetypeId: input.archetypeId, tier: 1 } : entry) }))
+    return { snapshot: state, slotId: input.slotId, archetypeId: input.archetypeId, coinsSpent: cost }
   }
 
   function talk(villageId: string, npcId: string, wanted: boolean, difficulty: Difficulty | null, restart = false): OpenNpcConversationResult {
@@ -636,6 +651,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
       change(village.id, current => current)
     },
     carry(item) { carry(state.villages[0].id, item, 'gift') },
+    earn(villageId, coins, kind) { record(villageId, coins, 'favor_completed', 'bonus_drop', fresh(kind), { kind }) },
     about(conversationId) {
       const visit = [...visits.values()].flat().find(entry => entry.conversationId === conversationId)
       return visit ? { scene: visit.scene.id, inside: visit.inside } : null
@@ -655,6 +671,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
         case 'set_active_village': state = { ...state, activeVillageId: villageId }; return state
         case 'purchase_shop_item': return buy(input)
         case 'upgrade_building': return build(input)
+        case 'build_on_lot': return buildLot(input)
         case 'open_npc_conversation': return talk(villageId, npcId, inside, difficulty, restart)
         case 'get_held_land': return heldLand()
         case 'get_pace': return pace.report(args as { languageId: string; varietyId: string })

@@ -152,6 +152,7 @@ impl Registry {
             parse(&files, "world/village-templates.yaml")?;
         let phrasebook: phrasebook::Phrasebook = parse(&files, "world/phrasebook.yaml")?;
         let first_words: first_words::FirstWords = parse(&files, first_words::PATH)?;
+        let cafe: cafe::CafeBook = parse(&files, cafe::PATH)?;
         let stories: stories::Stories = parse(&files, "world/stories.yaml")?;
         let wild_catalog: wild::WildCatalog = parse(&files, "world/wild.yaml")?;
         let local_stories: local_stories::LocalStories = parse(&files, "world/local-stories.yaml")?;
@@ -237,6 +238,7 @@ impl Registry {
             village_templates,
             phrasebook,
             first_words,
+            cafe,
             stories,
             wild_catalog,
             local_stories,
@@ -323,6 +325,9 @@ impl Registry {
         registry.behavioral_shaping.validate()?;
         registry.language_support.validate()?;
         registry.first_words.validate()?;
+        registry
+            .cafe
+            .validate(&registry.languages, &registry.world_regions.open_languages)?;
         registry.stories.validate(
             &registry.village_templates,
             &registry.phrasebook,
@@ -387,6 +392,7 @@ mod tests {
                 village_templates,
                 phrasebook,
                 first_words,
+                cafe,
                 stories,
                 wild_catalog,
                 local_stories,

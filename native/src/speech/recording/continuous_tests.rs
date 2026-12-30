@@ -359,3 +359,22 @@ async fn silence_timeout_releases_capture_and_finishes_already_queued_takes() {
         1
     );
 }
+
+#[tokio::test]
+async fn whoever_wants_one_take_gets_the_first_and_the_microphone_goes_off() {
+    let (url, server, _gate, start) = server(1);
+    let (_dir, app, session, item) = fixture(takes(3), &url);
+    session.stop.store(0, Ordering::SeqCst);
+    *session.mode.lock().unwrap() = ListeningMode::Once;
+    start();
+    listen(app.clone(), session.clone(), "continuous-fixture".into()).await;
+    server.join().unwrap();
+    let status = session.status.lock().unwrap();
+    assert!(!status.listening && status.failure.is_none());
+    assert_eq!((status.completed, status.takes.len()), (1, 1));
+    assert_eq!(status.takes[0].text.as_deref(), Some("Hola"));
+    assert!(app.capture.lock().unwrap().is_none());
+    let store = app.lock().unwrap();
+    let page = store.drill_attempts(&item, None, 10).unwrap();
+    assert_eq!(page.attempts.len(), 1);
+}

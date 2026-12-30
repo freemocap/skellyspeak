@@ -13,7 +13,8 @@ game reads these files directly, so a new place is data: no code and no artwork.
 | `areas.yaml` | What people grow, cook, make and play in about 150 parts of the world. Everybody in a town knows two of them, and nobody the same two as their neighbor |
 | `wild.yaml` | Who is out in the wild, and what they need |
 | `guests.yaml` | Who sits at the tables of a café, how many of them there are, and what they talk about |
-| `phrasebook.yaml` | A language's first words, what villagers say first to a beginner, and what the shop's goods and the things in people's rooms are called |
+| `cafe.yaml` | What guests order at the counter for whoever serves them, one, two and three of each, and how people say it |
+| `phrasebook.yaml` | A language's first words, what villagers say first to a beginner, and what the shop's goods and the things in people's rooms are called. The gym takes words and phrases to box with from here, and its numbers from one to six |
 | `cities.yaml` | Every city of more than a million people, every capital of a nation, the largest city of every part of the world, and the research stations of Antarctica: the name, what people there call it, what it is known for and who the learner meets. The largest come first |
 | `places.yaml` | Hand-authored real-world villages and sights with local stories and landing flags |
 | `places-by-chance.yaml` | Where the villages and sights between the cities are. They were spread over the land by chance once; since then their IDs stay, because saves name them |
@@ -26,7 +27,7 @@ What earns drops and coins, and the discounts, are in
 
 Learners can settle where a language in `open_languages` is spoken; the other places are on the
 map as "Coming soon". Opening one takes its entry in `phrasebook.yaml`: every phrase, every first
-line, every shop item, everything in the rooms and at least one note. Give what most varieties share
+line, every shop item, everything in the rooms and at least one note. It takes an entry in `cafe.yaml` as well. Give what most varieties share
 under `lines`, `openers`, `goods` and `things`, and only the differences under `varieties`. Have a speaker read it first. Every resident
 of its regions also needs a `voice` that suits them, different from their neighbors'.
 

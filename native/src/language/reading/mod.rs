@@ -95,6 +95,10 @@ pub struct ReadingInput {
     pub explanation: String,
     pub explanation_variety: Option<String>,
     pub aid: ReadingAid,
+    /// Whose voice says it, where somebody in a village does. Without one it is the app's own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub voice: Option<String>,
 }
 #[derive(Serialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -139,6 +143,15 @@ impl Request {
             return Err(AppError::new(
                 ErrorCode::Validation,
                 format!("Select between 1 and {TEXT_LIMIT} characters for reading help."),
+            ));
+        }
+        if let Some(voice) = &input.voice
+            && (input.aid != ReadingAid::Speech
+                || !crate::configuration::SPEECH_VOICES.contains(&voice.as_str()))
+        {
+            return Err(AppError::new(
+                ErrorCode::Validation,
+                "Only something read aloud has a voice, and it is one of the app's voices.",
             ));
         }
         if input.aid == ReadingAid::Completions && !sentence_blanks::contains(&input.text, true) {
@@ -274,7 +287,10 @@ impl Request {
         crate::ai::audio::speech_input(
             &self.target,
             self.input.text.clone(),
-            crate::configuration::SPEECH_VOICE.into(),
+            self.input
+                .voice
+                .clone()
+                .unwrap_or_else(|| crate::configuration::SPEECH_VOICE.into()),
             &self.context,
         )
     }

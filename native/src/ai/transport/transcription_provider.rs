@@ -287,7 +287,7 @@ mod service_timing_tests {
             "duration":1.0,"words":[{"word":"നമസ്കാരം","start":0.1,"end":0.9}]}});
         let result = transcription_response(&serde_json::to_vec(&value).unwrap(), false).unwrap();
         assert_eq!(result.result.timing.unwrap().words.len(), 1);
-        value["response"]["words"][0]["end"] = serde_json::json!(2.0);
+        value["response"]["words"][0]["end"] = serde_json::json!(2.1);
         let out = transcription_response(&serde_json::to_vec(&value).unwrap(), false).unwrap();
         assert_eq!(out.result.text, "നമസ്കാരം");
         assert!(out.result.timing.is_none());

@@ -18,7 +18,7 @@ import { dressingStage, plotBuilding } from './stage'
 const { regions } = worldCatalog.regions
 const { shop_items: items } = worldCatalog.templates
 const FACINGS: Facing[] = ['down', 'up', 'side']
-const HOUSES: BuildingKind[] = ['shop', 'home', 'cafe', 'workshop', 'welcome']
+const HOUSES: BuildingKind[] = ['shop', 'home', 'cafe', 'workshop', 'welcome', 'gym']
 
 const same = (a: Sprite, b: Sprite) => a.width === b.width && a.data.every((tone, index) => tone === b.data[index])
 const inked = (art: Sprite) => art.data.reduce((sum, tone) => sum + Number(tone !== CLEAR), 0)
@@ -32,7 +32,8 @@ function extent(art: Sprite) {
 describe.each(regions.map(region => [region.id, region] as const))('the art of %s', (_, region) => {
   it('stands every house on the ground, whole, and larger with every improvement', () => {
     for (const [order, archetypeId] of HOUSES.entries()) for (const snowy of [false, true]) {
-      const sizes = [1, 2, 3].map(tier => {
+      const { tiers } = worldCatalog.templates.location_archetypes.find(({ id }) => id === archetypeId)!
+      const sizes = tiers.map(({ tier }) => {
         const { art, anchor, glow } = plotBuilding({ archetypeId }, tier, region.look, order, 7, snowy)!
         const { left, right, top, bottom } = extent(art)
         const what = `${archetypeId}, tier ${tier}`
@@ -41,8 +42,7 @@ describe.each(regions.map(region => [region.id, region] as const))('the art of %
         expect(inked(glow), `${what} has no light in it`).toBeGreaterThan(0)
         return inked(art)
       })
-      expect(sizes[1]).toBeGreaterThan(sizes[0])
-      expect(sizes[2]).toBeGreaterThan(sizes[1])
+      expect(sizes).toEqual([...new Set(sizes)].sort((one, other) => one - other))
     }
   })
 

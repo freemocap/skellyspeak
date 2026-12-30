@@ -3,6 +3,13 @@ use super::continuous_policy::{ListeningSettings, POLICY};
 use crate::speech::analysis::fluency::frame_energy_db;
 use std::collections::VecDeque;
 
+/// So many frames are enough to know a room by, and so many at most are remembered.
+const ROOM_FRAMES: [usize; 2] = [5, 100];
+/// What is so much quieter than the loudest of a take is a pause in it.
+const PAUSE_BELOW_DB: f64 = 25.0;
+/// While a device starts it may send nothing at all, which says nothing about the room.
+const STARTING_FRAMES: usize = 25;
+
 pub(super) struct Clip {
     pub samples: Vec<f32>,
     pub start_seconds: f64,
@@ -31,6 +38,11 @@ pub(super) struct Segmenter {
     remainder: Vec<f32>,
     preroll: VecDeque<Vec<f32>>,
     noise: VecDeque<f64>,
+    /// How loud everything has been that was not in a take, whoever it came from.
+    room: VecDeque<f64>,
+    follows_room: bool,
+    loudest: f64,
+    frames: usize,
     clip: Vec<f32>,
     voiced: usize,
     quiet: usize,
@@ -62,6 +74,10 @@ impl Segmenter {
             remainder: vec![],
             preroll: VecDeque::new(),
             noise: VecDeque::new(),
+            room: VecDeque::new(),
+            follows_room: false,
+            loudest: f64::NEG_INFINITY,
+            frames: 0,
             clip: vec![],
             voiced: 0,
             quiet: 0,
@@ -83,6 +99,33 @@ impl Segmenter {
         self.min_voiced_frames = settings.min_take_ms.div_ceil(20) as usize;
         self.levels.threshold_db = settings.threshold_db;
         Ok(())
+    }
+    /// Whether the threshold goes by the room, instead of staying where it was set.
+    pub fn follow_room(&mut self, on: bool) {
+        self.follows_room = on;
+    }
+    /// The quieter part of what was heard while nobody was speaking, and as much over it as a voice is.
+    fn over_the_room(&self) -> Option<f64> {
+        if self.room.len() < ROOM_FRAMES[0] {
+            return None;
+        }
+        let mut heard: Vec<_> = self.room.iter().copied().collect();
+        heard.sort_by(f64::total_cmp);
+        let quiet = heard[(heard.len() - 1) / 5];
+        let [least, most] = POLICY.room_thresholds_db;
+        Some((quiet + POLICY.over_the_room_db).clamp(least, most))
+    }
+    /// What a frame has to be louder than now.
+    fn threshold(&self) -> f64 {
+        if !self.follows_room {
+            return self.threshold_db;
+        }
+        let room = self.over_the_room().unwrap_or(self.threshold_db);
+        if self.clip.is_empty() {
+            room
+        } else {
+            room.max((self.loudest - PAUSE_BELOW_DB).min(POLICY.room_thresholds_db[1]))
+        }
     }
     pub fn levels(&self) -> Levels {
         self.levels
@@ -113,13 +156,22 @@ impl Segmenter {
             self.cursor += self.width;
             let energy = frame_energy_db(frame.iter().map(|s| f64::from(*s)));
             peak = peak.max(energy);
-            let active = energy > self.threshold_db;
+            let threshold = self.threshold();
+            self.levels.threshold_db = threshold;
+            self.frames += 1;
+            let active = energy > threshold;
             self.silent_frames = if active { 0 } else { self.silent_frames + 1 };
             if self.silent_frames >= self.silence_timeout_frames {
                 self.silence_expired = true;
                 break;
             }
             if self.clip.is_empty() {
+                if energy > -119.0 || self.frames > STARTING_FRAMES {
+                    self.room.push_back(energy);
+                }
+                if self.room.len() > ROOM_FRAMES[1] {
+                    self.room.pop_front();
+                }
                 self.preroll.push_back(frame.to_vec());
                 if self.preroll.len() > 10 {
                     self.preroll.pop_front();
@@ -145,8 +197,10 @@ impl Segmenter {
                     self.voiced = self.onset;
                     self.quiet = 0;
                     self.onset = 0;
+                    self.loudest = energy;
                 }
             } else {
+                self.loudest = self.loudest.max(energy);
                 self.clip.extend_from_slice(frame);
                 if active {
                     self.voiced += 1;
@@ -154,7 +208,13 @@ impl Segmenter {
                 } else {
                     self.quiet += 1;
                 }
-                if self.clip.len() > self.rate as usize * POLICY.max_take_seconds as usize {
+                let longest = self.rate as usize * POLICY.max_take_seconds as usize;
+                // Whoever is recorded once keeps what they have said by then. Nothing goes on after it that could be lost.
+                if self.follows_room && self.clip.len() >= longest {
+                    completed.extend(self.finish());
+                    continue;
+                }
+                if self.clip.len() > longest {
                     return Err("A take exceeded 30 seconds. Listening stopped; the unfinished take was discarded.".into());
                 }
                 if self.quiet >= self.pause_frames
@@ -361,6 +421,59 @@ mod tests {
         })
         .unwrap();
         assert_eq!(s.levels().threshold_db, -80.0);
+    }
+    /// A room, somebody speaking in it, and the room again, as one who follows it hears them and as one who does not.
+    fn takes(room: f32, voice: f32, follows: bool) -> usize {
+        let mut s = Segmenter::new(
+            8000,
+            ListeningSettings {
+                threshold_db: -45.0,
+                min_take_ms: 300,
+                ..settings(1000)
+            },
+        )
+        .unwrap();
+        s.follow_room(follows);
+        assert!(block(&mut s, 0.6, room).is_empty());
+        assert!(!(follows && s.speaking()), "Nobody has said anything yet.");
+        let during = block(&mut s, 1.0, voice).len();
+        during + block(&mut s, 1.4, room).len()
+    }
+    #[test]
+    fn a_weak_microphone_and_a_loud_room_are_both_understood_by_whoever_follows_the_room() {
+        // About -80 and -54 dBFS: a weak microphone in a quiet room.
+        assert_eq!(
+            (takes(0.0001, 0.002, false), takes(0.0001, 0.002, true)),
+            (0, 1)
+        );
+        // About -42 and -16 dBFS: a café. Without following it the take never ends.
+        assert_eq!(
+            (takes(0.008, 0.15, false), takes(0.008, 0.15, true)),
+            (0, 1)
+        );
+        // What has always worked goes on working.
+        assert_eq!((takes(0.001, 0.1, false), takes(0.001, 0.1, true)), (1, 1));
+        // A microphone that sends nothing at all while nobody speaks.
+        assert_eq!(takes(0.0, 0.002, true), 1);
+    }
+    #[test]
+    fn a_device_that_is_still_starting_says_nothing_about_the_room() {
+        let mut s = Segmenter::new(8000, settings(1000)).unwrap();
+        s.follow_room(true);
+        block(&mut s, 0.3, 0.0);
+        block(&mut s, 2.0, 0.003);
+        assert!(!s.speaking(), "The room is no voice.");
+        block(&mut s, 1.0, 0.1);
+        assert_eq!(block(&mut s, 1.2, 0.003).len(), 1);
+    }
+    #[test]
+    fn whoever_is_recorded_once_keeps_what_was_said_by_the_longest_take() {
+        let mut s = Segmenter::new(8000, settings(1000)).unwrap();
+        s.follow_room(true);
+        block(&mut s, 0.5, 0.0001);
+        let said: Vec<Clip> = (0..31).flat_map(|_| block(&mut s, 1.0, 0.1)).collect();
+        assert_eq!(said.len(), 1);
+        assert_eq!(said[0].samples.len(), 8000 * 30);
     }
     #[test]
     fn tuning_rejects_out_of_policy_values_and_moves_the_threshold() {

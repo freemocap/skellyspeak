@@ -5,6 +5,8 @@ import { bundledLanguages } from '../../../tests/fixtures/languages'
 import { answerNative, type NativeStandIn } from '../../../tests/fixtures/native'
 import { pass, until } from '../../../tests/fixtures/pace'
 import { hubAt } from '../../../tests/fixtures/skellynet-sample'
+import { createCafeStandIn } from '../../../tests/fixtures/cafe'
+import { createGymStandIn } from '../../../tests/fixtures/gym'
 import { createWorldStandIn, worldCatalog, type StandInOptions, type WorldStandIn } from '../../../tests/fixtures/world'
 import { I18nProvider } from '../../components/localization/i18n'
 import { GH, GW } from '../../domain/world/globe-grid'
@@ -478,5 +480,42 @@ describe('SkellyNet', () => {
     await until(map)
     await pass(1)
     expect(screen.queryByText('Puebla is on SkellyNet')).not.toBeInTheDocument()
+  })
+})
+
+describe('the gym', () => {
+  it('is a room of its own, and leads back out to the village', async () => {
+    const gym: { answer: (command: string, args: unknown) => unknown } = { answer: () => undefined }
+    await open({ villages: ['oaxaca-valley'], instead: 'gym' })
+    Object.assign(gym, createGymStandIn(stand))
+    native = answerNative((command, args) => command === 'get_snapshot' ? { languages: bundledLanguages } : gym.answer(command, args) ?? stand.answer(command, args))
+    await until(() => press('Enter Gym', village('Oaxaca Valley')))
+    const room = await until(() => screen.getByRole('dialog', { name: 'Gym' }))
+    await until(() => expect(within(room).getByRole('button', { name: 'Lift 4 lines' })).toBeEnabled())
+    expect(native.asked('get_gym')).toEqual([{ villageId: 'village-1' }])
+    // Nothing of the village behind it can be reached with the keyboard meanwhile.
+    expect(village('Oaxaca Valley')).toHaveAttribute('inert')
+    press('Leave the gym')
+    expect(screen.queryByRole('dialog', { name: 'Gym' })).not.toBeInTheDocument()
+    expect(village('Oaxaca Valley')).not.toHaveAttribute('inert')
+    expect(village('Oaxaca Valley')).toBeInTheDocument()
+  })
+})
+
+describe('the café', () => {
+  it('has guests to serve, from inside of it', async () => {
+    await open({ villages: ['oaxaca-valley'], tiers: { cafe: 1 } })
+    const cafe = createCafeStandIn(stand)
+    native = answerNative((command, args) => command === 'get_snapshot' ? { languages: bundledLanguages } : cafe.answer(command, args) ?? stand.answer(command, args))
+    await until(() => press(/^Enter Small café/, village('Oaxaca Valley')))
+    await until(() => press('Serve guests', village('Oaxaca Valley')))
+    const counter = await until(() => screen.getByRole('dialog', { name: 'Café' }))
+    await until(() => expect(within(counter).getByRole('button', { name: 'Begin' })).toBeEnabled())
+    expect(native.asked('get_cafe')).toEqual([{ villageId: 'village-1' }])
+    expect(village('Oaxaca Valley')).toHaveAttribute('inert')
+    // They are still inside when they are done.
+    press('Leave the counter')
+    expect(screen.queryByRole('dialog', { name: 'Café' })).not.toBeInTheDocument()
+    expect(within(village('Oaxaca Valley')).getByRole('button', { name: 'Serve guests' })).toBeInTheDocument()
   })
 })

@@ -33,6 +33,7 @@ fn request(store: &mut Store, text: &str) -> std::sync::Arc<Request> {
                 explanation: "english".into(),
                 explanation_variety: None,
                 aid: ReadingAid::Speech,
+                voice: None,
             },
         )
         .unwrap();

@@ -74,8 +74,9 @@ const LOOK = `(() => {
   for (const walk = document.createTreeWalker(on, NodeFilter.SHOW_TEXT); walk.nextNode();) {
     const { data, parentElement: e } = walk.currentNode
     if (!data.trim() || !seen(e) || e.closest('[aria-hidden=true], .sr-only, option')) continue
-    // The number of a version and the time of day are one thing to read, whatever stands between their figures.
-    words += (data.match(/[\\p{L}\\p{N}]+(?:[.:]\\p{N}+)*(?:-\\p{L}+)?/gu) ?? []).length
+    // The number of a version and the time of day are one thing to read, whatever stands between their figures. A word with
+    // marks on its letters is one word.
+    words += (data.match(/[\\p{L}\\p{M}\\p{N}]+(?:[.:]\\p{N}+)*(?:-[\\p{L}\\p{M}]+)?/gu) ?? []).length
     for (const { 0: word, index } of data.matchAll(/[\\p{L}\\p{M}\\p{N}]{2,}/gu)) {
       // Where there are no spaces between words, a line may end anywhere.
       if (/[\\p{Ideographic}\\p{Script=Hiragana}\\p{Script=Katakana}]/u.test(word)) continue
@@ -92,7 +93,7 @@ const LOOK = `(() => {
   })
   // The lines somebody picks from are all of one size, and so are their boxes.
   const uneven = [...new Set([...on.querySelectorAll('.pick-line')].map(e => { const text = [...e.querySelectorAll('[data-speech-source]')].map(part => getComputedStyle(part).fontSize); return [...new Set(text), Math.round(e.getBoundingClientRect().height)].join(' ') }))]
-  const talk = document.querySelector('.conversation-holder.visiting'), stream = talk?.querySelector('.stream'), recorder = talk?.querySelector('.voice-grid'), face = recorder?.querySelector('.voice-face').getBoundingClientRect()
+  const talk = document.querySelector('.conversation-holder.visiting'), stream = talk?.querySelector('.stream'), recorder = (talk ?? document.querySelector('.gym'))?.querySelector('.voice-grid'), face = recorder?.querySelector('.voice-face').getBoundingClientRect()
   return { rows, covered, broken, outOfBox, cut: lying, uneven: uneven.length > 1 ? uneven : [], words, picture: face ? { height: face.height, share: face.width / recorder.getBoundingClientRect().width } : null, messages: stream ? stream.getBoundingClientRect().height / talk.getBoundingClientRect().height : null, over: document.documentElement.scrollWidth - innerWidth }
 })()`
 
@@ -199,6 +200,87 @@ async function walk(tab: Tab, address: string, locale: string, take: (screen: st
   await tab.sleep(500)
   await take('rules')
   await press('.scene-panel-close')
+  /** Into the gym, to one of the things there. */
+  const gym = async (station: number, more = '') => {
+    await open(`${VILLAGE}&instead=gym&take=0.7&equipment=bag,speed_bag${more}`)
+    await tab.until('document.querySelector(".town-hud")', 'the village')
+    await tab.sleep(1200)
+    await press('.scene-panel-close')
+    await tab.run(`document.querySelector('.town-pin.place button[data-role=gym]').click()`)
+    await tab.until('document.querySelector(".gym-hall .primary:not(:disabled)")', 'the gym')
+    await press(`.gym-station:nth-child(${station})`)
+    await tab.until('document.querySelector(".gym-hall .primary:not(:disabled)")', 'what one does there')
+    await tab.sleep(700)
+  }
+  await gym(1)
+  await take('gym')
+  await press('.gym-hall .primary')
+  await tab.until('document.querySelector(".gym-match .timed-word")', 'a line to lift')
+  await tab.sleep(300)
+  await press('.voice-pad')
+  await tab.until('document.querySelector(".gym .live-recording")', 'the picture of what is said')
+  await take('gym while recording')
+  await tab.until('document.querySelectorAll(".gym-match .timed-words").length === 2 && document.querySelector(".gym-next:not(:disabled)")', 'what came of it')
+  await tab.sleep(1200)
+  await take('gym after a take')
+  /** Goes on as soon as there is something to go on from. */
+  const onward = async (end: string, what: string) => {
+    await tab.run(`window.goOn = setInterval(() => document.querySelector('.gym-next:not(:disabled)')?.click(), 120)`)
+    // A round takes as long as somebody speaks in it.
+    await tab.until(end, what, 120)
+    await tab.run('clearInterval(window.goOn)')
+    await tab.sleep(600)
+  }
+  await onward('document.querySelector(".gym-result")', 'the end of a round')
+  await take('gym at the end')
+  await gym(2)
+  await take('punching bag')
+  await press('.gym-hall .primary')
+  await tab.until('document.querySelector(".ring-cards")', 'the lines on the punches')
+  await onward('document.querySelector(".ring-call")', 'the first numbers')
+  await tab.until('document.querySelector(".gym-score") && document.querySelector(".gym-next:not(:disabled)")', 'what landed')
+  await tab.sleep(1200)
+  await take('bag after a combination')
+  await gym(3)
+  await take('speed bag')
+  await press('.gym-hall .primary')
+  await tab.until('document.querySelector(".speed-now strong")', 'a word')
+  await tab.sleep(400)
+  await take('speed bag while recording')
+  // Long orders, with everything there to read.
+  await open(`${VILLAGE}&step=6`)
+  await tab.until('document.querySelector(".town-hud")', 'the village')
+  await tab.sleep(1200)
+  await press('.scene-panel-close')
+  await tab.run(`document.querySelector('.town-pin.place button[data-role=cafe]').click()`)
+  await tab.until('document.querySelector(".room-bar .primary")', 'the room of the café')
+  await press('.room-bar .primary')
+  await tab.until('document.querySelector(".cafe-door .primary:not(:disabled)")', 'the counter')
+  await tab.sleep(600)
+  await take('café')
+  await press('.cafe-door .primary')
+  await tab.until('document.querySelector(".cafe-bubble")', 'a guest')
+  await press('.cafe-keys > button')
+  await tab.sleep(900)
+  await take('café with a guest')
+  await tab.until('document.querySelector(".cafe-keys > button:nth-of-type(2):not(:disabled)")', 'an order to say back')
+  await press('.cafe-keys > button:nth-of-type(2)')
+  await tab.until('document.querySelector(".cafe .live-recording")', 'the picture of what is said')
+  await tab.sleep(300)
+  await take('café while recording')
+  await tab.run(`window.goOn = setInterval(() => {
+    if (document.querySelector('.cafe-says')) return
+    const more = document.querySelector('.cafe-many') || !document.querySelector('.cafe-bubble[data-mood=waiting]') ? [] : window.wanted() ?? []
+    for (const { good, count } of more) for (let nth = 0; nth < count; nth++) document.querySelector('.cafe-good[data-good="' + good + '"]')?.click()
+    document.querySelector('.cafe-keys .primary:not(:disabled)')?.click()
+  }, 200)`)
+  await tab.until('document.querySelector(".cafe-result")', 'the end of a shift')
+  await tab.run('clearInterval(window.goOn)')
+  await tab.sleep(600)
+  await take('café at the end')
+  await open(VILLAGE)
+  await tab.until('document.querySelector(".town-hud")', 'the village')
+  await tab.sleep(600)
   for (const [screen, place] of Object.entries({ chat: 'chat', practice: 'practice', progress: 'skills' })) {
     await press(`.destination[data-place=${place}]`)
     await tab.sleep(1200)

@@ -87,7 +87,7 @@ export interface Outlook { picture: HTMLCanvasElement; scenery: Scenery; sight: 
 
 /** One village on screen. The engine moves it; this names what is there, opens what
  * the learner walks up to, and turns changes in the village into something to see. */
-export function TownScene({ catalog, snapshot, village, active, now, talk: held, outlook, onReady, onFailed, onLeave, onCloseTalk, onRules, onTalk, onWater, onIndoors }: {
+export function TownScene({ catalog, snapshot, village, active, now, talk: held, outlook, onReady, onFailed, onLeave, onCloseTalk, onRules, onTalk, onWater, onIndoors, onGame }: {
   catalog: WorldCatalog
   snapshot: WorldSnapshot
   village: VillageView
@@ -111,6 +111,8 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
   onWater: (near: number) => void
   /** They have walked into a building, or out of it. */
   onIndoors?: (indoors: boolean) => void
+  /** They have walked into the gym, or behind the counter of the café, which are screens of their own. */
+  onGame?: (game: 'gym' | 'cafe') => void
 }) {
   const tr = useI18n()
   const still = useReducedMotion()
@@ -170,7 +172,8 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
   const key = useMemo(() => planKey(plan), [plan])
   const sun = sunHeight(village.globeLat, village.globeLon, now)
   const { onboardingStep } = snapshot.behavioralState
-  const goal = useMemo(() => nextGoal(village, catalog, coins), [village, catalog, coins])
+  const gym = useMemo(() => snapshot.villages.some(({ languageId, buildings }) => languageId === village.languageId && buildings.some(({ archetypeId }) => archetypeOf(catalog, archetypeId).role === 'gym')), [snapshot.villages, village.languageId, catalog])
+  const goal = useMemo(() => nextGoal(village, catalog, coins, gym), [village, catalog, coins, gym])
   const next = useMemo(() => nextStep(village, catalog, onboardingStep, goal), [village, catalog, goal, onboardingStep])
 
   /** A building that can be walked into, now that nothing has it. */
@@ -179,6 +182,8 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
     const role = place && archetypeOf(catalog, place.archetypeId).role
     return place && role && place.tier > 0 && hasRoom(role) ? { place, role, host: villagersOf(village).find(npc => npc.slotId === slotId && npc.free) } : null
   }
+  /** The gym has a door like any other house, and behind it no room to walk about in. */
+  const isGym = (slotId: string) => { const place = village.buildings.find(entry => entry.slotId === slotId); return place !== undefined && place.tier > 0 && archetypeOf(catalog, place.archetypeId).role === 'gym' }
   /** What a room looks like now, for whoever is in it. */
   const planOf = ({ role, place, host }: NonNullable<ReturnType<typeof roomAt>>) => {
     const ordered = snapshot.recentDeeds.filter(({ kind, npcId, sequence }) => kind === 'order' && npcId === host?.id && sequence > cameIn.current)
@@ -226,6 +231,7 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
       if (target.kind === 'villager') { setOpen(target); return }
       if (inside === null) {
         if (target.id === ROAD) { onLeave(); return }
+        if (onGame && isGym(target.id)) { payer.current = target; playEffect({ kind: 'door' }); onGame('gym'); return }
         if (roomAt(target.id) && !wanted) void go(target.id); else setOpen(target)
         return
       }
@@ -557,7 +563,7 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
     return building ? tr(tierOf(archetypeOf(catalog, building.archetypeId), building.tier).name) : ''
   }
   const labelOf = (target: Target) => target.kind === 'villager' ? tr('Talk to {name}', { name: nameOf(target) })
-    : target.id === DOORWAY ? tr('Go out') : target.id === ROAD ? (village.kind === 'village' ? tr('Leave {village}', { village: village.name }) : tr('World map')) : roomAt(target.id) ? tr('Enter {name}', { name: nameOf(target) }) : tr('Look at: {place}', { place: nameOf(target) })
+    : target.id === DOORWAY ? tr('Go out') : target.id === ROAD ? (village.kind === 'village' ? tr('Leave {village}', { village: village.name }) : tr('World map')) : roomAt(target.id) || isGym(target.id) ? tr('Enter {name}', { name: nameOf(target) }) : tr('Look at: {place}', { place: nameOf(target) })
   const overheard = useOverheard(guests.length, phrases, active && drawn && inside !== null && talking === null && !open)
   /** What somebody at a table is just saying to somebody else there. */
   const heardFrom = (npcId: string) => overheard && guests[overheard.guest]?.id === npcId ? overheard : null
@@ -589,7 +595,7 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
   /** Something is being opened or built. Nothing else asks for attention meanwhile. */
   const busyHere = building !== null
 
-  return <section ref={scene} className="world-scene town" aria-label={village.name} data-talking={talking === null ? undefined : ''}>
+  return <section ref={scene} className="world-scene town" aria-label={village.name} data-talking={talking === null ? undefined : ''} inert={!active}>
     <Grounds canvas={canvas} engine={engine} onPress={(x, y) => {
       if (talking !== null) { onCloseTalk?.(); return }
       if (open) { setOpen(null); engine?.attend(null) }
@@ -618,7 +624,7 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
         const target: Target = { kind: 'building', id: building.slotId }
         const ready = goal?.slotId === building.slotId && goal.short === 0
         return <div key={building.slotId} className="town-pin place" {...pinned(target)}>
-          <button type="button" {...pressed(target)}><span className="name-tag">{nameOf(target)}</span>
+          <button type="button" data-role={archetypeOf(catalog, building.archetypeId).role} {...pressed(target)}><span className="name-tag">{nameOf(target)}</span>
             {ready && !open && !busyHere && <span className="town-cue" aria-hidden="true"><Glyph name="hammer" scale={3} /></span>}</button>
         </div>
       })}
@@ -651,7 +657,7 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
     {village.pace.offer && !open && !building && !notice && talking === null
       ? <PaceOfferChip pace={village.pace} offer={village.pace.offer} />
       : next && !open && !building && !notice && talking === null && !(inside !== null && next.kind === 'talk' && next.npcId === room?.host?.id) && <GoalChip step={next} village={village} onGo={target => void visit(target, next.kind !== 'talk')} />}
-    {room && talking === null && !open && <RoomBar role={room.role} place={nameOf({ kind: 'building', id: inside! })} onOut={() => void go(null)} onMore={() => setOpen({ kind: 'building', id: inside! })} />}
+    {room && talking === null && !open && <RoomBar role={room.role} place={nameOf({ kind: 'building', id: inside! })} onOut={() => void go(null)} onMore={() => setOpen({ kind: 'building', id: inside! })} onServe={onGame && room.role === 'cafe' ? () => onGame('cafe') : undefined} />}
     <p className="town-notice" role="status">{notice && <span key={notice.id} className="world-chip">{notice.text}</span>}</p>
     {drawn && inside === null && <OwnLanguage village={village} language={translatedName(tr.locale, language.name)} open={catalog.regions.open_languages} />}
     {away && !open && talking === null && <button type="button" className="world-button town-back" onClick={() => engine?.lookBack()}><Glyph name="home" />{tr('Back to where you are')}</button>}

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { useI18n } from '../../components/localization/i18n'
-import { TargetText } from '../../components/reading/TargetText'
+import { useI18n } from '../localization/i18n'
+import { TargetText } from '../reading/TargetText'
 import type { WordComparison } from '../../generated/contracts'
 
 /** The card's words over the attempt's, pair by pair: the reference row filled,

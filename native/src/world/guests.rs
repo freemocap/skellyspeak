@@ -21,8 +21,9 @@ pub(super) const GUEST: &str = "guest";
 /// Nobody gets up in the middle of a talk: they keep their chair for so many hours after they were last talked with, even
 /// when the next guests have come.
 const STAYS_HOURS: f64 = 2.0;
-/// Guests change at night, by the learner's clock.
-const DAY: &str = "SELECT CAST(julianday(date('now','localtime','-4 hours'))-2440587.5 AS INTEGER)";
+/// Guests change at night, by the learner's clock. Everything else that goes by days in a village begins its own then too.
+pub(super) const DAY: &str =
+    "SELECT CAST(julianday(date('now','localtime','-4 hours'))-2440587.5 AS INTEGER)";
 /// Whoever has come from further away than this has flown.
 const BY_BUS_KM: f64 = 1_000.0;
 

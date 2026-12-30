@@ -136,7 +136,8 @@ fn distance(target: &[&str], said: &[&str]) -> usize {
     previous[said.len()]
 }
 
-fn similarity(target: &str, said: &str) -> f64 {
+/// How much of two words is the same, by what a reader would count as signs, from 0 to 1.
+pub(crate) fn similarity(target: &str, said: &str) -> f64 {
     let (want, got) = (graphemes(target), graphemes(said));
     let longest = want.len().max(got.len());
     if longest == 0 {

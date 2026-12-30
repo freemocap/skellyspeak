@@ -3,7 +3,8 @@
 use super::{
     BuildOnLotInput, BuildOnLotResult, OpenNpcConversationResult, PurchaseShopItemInput,
     PurchaseShopItemResult, UpgradeBuildingInput, UpgradeBuildingResult, WorldCatalog,
-    WorldSnapshot, atlas, board, economy,
+    WorldSnapshot, atlas, board, cafe, economy,
+    gym::{self, boxing},
     held::{self, HeldLand},
     overland, pace, snapshot, store, villagers,
 };
@@ -11,6 +12,7 @@ use crate::application::Application;
 use crate::configuration::Registry;
 use crate::learning::learner::pacing::record::Spot;
 use crate::model::{AppError, Difficulty, ErrorCode, Result};
+use crate::speech::alignment::SpeechAudio;
 use rusqlite::Connection;
 use std::sync::Arc;
 
@@ -164,6 +166,199 @@ pub(crate) async fn build_on_lot(
         economy::build_on_lot(db, session, config, input)
     })
     .await
+}
+
+#[tauri::command]
+pub(crate) async fn get_gym(state: State<'_>, village_id: String) -> Result<gym::GymView> {
+    change(&state, None, move |db, _, config| {
+        gym::read(db, config, &village_id)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn start_gym_round(
+    state: State<'_>,
+    session_id: String,
+    input: gym::StartGymRoundInput,
+) -> Result<gym::GymRoundView> {
+    change(&state, Some(session_id), move |db, _, config| {
+        gym::start(db, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn lift_gym_line(
+    state: State<'_>,
+    session_id: String,
+    input: gym::LiftGymLineInput,
+) -> Result<gym::GymLiftView> {
+    change(&state, Some(session_id), move |db, _, config| {
+        gym::lift(db, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn leave_out_gym_line(
+    state: State<'_>,
+    session_id: String,
+    input: gym::GymLineInput,
+) -> Result<gym::GymRoundView> {
+    change(&state, Some(session_id), move |db, _, config| {
+        gym::leave_out(db, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn finish_gym_round(
+    state: State<'_>,
+    session_id: String,
+    round_id: String,
+) -> Result<gym::GymResultView> {
+    change(&state, Some(session_id), move |db, session, config| {
+        gym::finish(db, session, config, &round_id)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn get_cafe(state: State<'_>, village_id: String) -> Result<cafe::CafeView> {
+    change(&state, None, move |db, _, config| {
+        cafe::read(db, config, &village_id)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn start_cafe_shift(
+    state: State<'_>,
+    session_id: String,
+    input: cafe::StartCafeShiftInput,
+) -> Result<cafe::CafeShiftView> {
+    change(&state, Some(session_id), move |db, _, config| {
+        cafe::start(db, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn serve_cafe_guest(
+    state: State<'_>,
+    session_id: String,
+    input: cafe::ServeCafeGuestInput,
+) -> Result<cafe::CafeServedView> {
+    change(&state, Some(session_id), move |db, _, config| {
+        cafe::serve(db, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn say_cafe_order(
+    state: State<'_>,
+    session_id: String,
+    input: cafe::SayCafeOrderInput,
+) -> Result<cafe::CafeSaidView> {
+    change(&state, Some(session_id), move |db, _, config| {
+        cafe::say_back(db, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn finish_cafe_shift(
+    state: State<'_>,
+    session_id: String,
+    shift_id: String,
+) -> Result<cafe::CafeResultView> {
+    change(&state, Some(session_id), move |db, session, config| {
+        cafe::finish(db, session, config, &shift_id)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn add_gym_equipment(
+    state: State<'_>,
+    session_id: String,
+    input: gym::AddGymEquipmentInput,
+) -> Result<gym::GymAddedView> {
+    change(&state, Some(session_id), move |db, session, config| {
+        gym::add(db, session, config, &input)
+    })
+    .await
+}
+
+/// What there is to box with.
+#[tauri::command]
+pub(crate) async fn get_gym_picks(
+    state: State<'_>,
+    input: boxing::GymPicksInput,
+) -> Result<boxing::GymPicksView> {
+    change(&state, None, move |db, _, config| {
+        boxing::picks(db, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn start_gym_bout(
+    state: State<'_>,
+    session_id: String,
+    input: boxing::StartGymBoutInput,
+) -> Result<boxing::GymBoutView> {
+    change(&state, Some(session_id), move |db, _, config| {
+        boxing::start(db, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn throw_gym_combo(
+    state: State<'_>,
+    session_id: String,
+    input: boxing::ThrowGymComboInput,
+) -> Result<boxing::GymComboView> {
+    change(&state, Some(session_id), move |db, _, config| {
+        boxing::throw(db, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn land_gym_combo(
+    state: State<'_>,
+    session_id: String,
+    input: boxing::LandGymComboInput,
+) -> Result<boxing::GymLandedView> {
+    change(&state, Some(session_id), move |db, _, config| {
+        boxing::land(db, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn finish_gym_bout(
+    state: State<'_>,
+    session_id: String,
+    bout_id: String,
+) -> Result<boxing::GymBoutResultView> {
+    change(&state, Some(session_id), move |db, session, config| {
+        boxing::finish(db, session, config, &bout_id)
+    })
+    .await
+}
+
+/// A line as it was said in the talk it comes from. Nothing where that voice is no longer there.
+#[tauri::command]
+pub(crate) async fn get_gym_line_voice(
+    state: State<'_>,
+    item_id: String,
+) -> Result<Option<SpeechAudio>> {
+    change(&state, None, move |db, _, _| gym::voice(db, &item_id)).await
 }
 
 #[tauri::command]

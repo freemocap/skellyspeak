@@ -15,6 +15,7 @@ fn input(aid: reading::ReadingAid) -> reading::ReadingInput {
         explanation: "english".into(),
         explanation_variety: None,
         aid,
+        voice: None,
     }
 }
 fn configure(state: &Application, base: &str) {

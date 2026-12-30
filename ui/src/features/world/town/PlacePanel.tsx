@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { nextUpgrade } from '../../../domain/world/economy'
+import { gymPrice, nextUpgrade } from '../../../domain/world/economy'
 import { useI18n } from '../../../components/localization/i18n'
 import type { LocalPhrases } from '../../../domain/world/phrasebook'
 import type { VillageBuildingView, VillageView, WorldCatalog } from '../../../generated/contracts'
@@ -16,6 +16,7 @@ import { Shelves } from './Shelves'
 import type { Target } from './engine'
 import type { Covered } from '../covered'
 
+/** What can be built on an empty lot, besides the gym. */
 const LOT_OPTIONS = [
   { archetypeId: 'home', cost: 60 },
   { archetypeId: 'cafe', cost: 70 },
@@ -57,8 +58,9 @@ export function PlacePanel({ building, inside, village, catalog, language, phras
   const [speaking, setSpeaking] = useState(true)
   const spoken = useCallback(() => setSpeaking(false), [])
   const elsewhere = archetype.role === 'plaza' ? village.buildings.filter(entry => entry.slotId !== building.slotId) : []
+  const lots = [{ archetypeId: 'gym', cost: gymPrice(catalog.behavioralShaping), note: tr('Say lines again, for coins') }, ...LOT_OPTIONS.map(option => ({ ...option, note: null }))]
   const availableLots = archetype.role === 'lot'
-    ? LOT_OPTIONS.filter(opt => !village.buildings.some(entry => entry.archetypeId === opt.archetypeId))
+    ? lots.filter(opt => !village.buildings.some(entry => entry.archetypeId === opt.archetypeId))
     : []
   return <ScenePanel label={title} onClose={onClose} onCover={onCover} heading={<h2 className="world-heading">{title}</h2>} picture={host &&
     <Room catalog={catalog} village={village} npc={host} now={now} speaking={speaking}>
@@ -90,7 +92,7 @@ export function PlacePanel({ building, inside, village, catalog, language, phras
                     disabled={busy || !canAfford || !onBuildLot}
                     onClick={() => onBuildLot?.(opt.archetypeId)}
                   >
-                    <span>{targetName}</span>
+                    <span>{targetName}{opt.note && <small>{opt.note}</small>}</span>
                     <Coins amount={opt.cost} />
                   </button>
                 </li>

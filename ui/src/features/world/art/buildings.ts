@@ -6,7 +6,7 @@ import { awning, barrel, bay, bunting, climber, counter, crate, door, lantern, p
 import { chimney, dormer, gableEnd, roof } from './roofs'
 import { cornice, footing, wall } from './walls'
 
-export type BuildingKind = 'shop' | 'home' | 'cafe' | 'workshop' | 'welcome'
+export type BuildingKind = 'shop' | 'home' | 'cafe' | 'workshop' | 'welcome' | 'gym'
 
 /** Everything a region decides about one building. Geometry comes from what the
  * building is and how far it has been improved. */
@@ -50,12 +50,13 @@ const SHAPES: Record<BuildingKind, readonly Shape[]> = {
   cafe: [{ half: 27, storey: 31, upper: 0, roof: 24 }, { half: 41, storey: 34, upper: 0, roof: 34 }, { half: 50, storey: 33, upper: 26, roof: 34 }],
   workshop: [{ half: 32, storey: 30, upper: 0, roof: 26 }, { half: 45, storey: 33, upper: 0, roof: 36 }, { half: 52, storey: 33, upper: 24, roof: 40 }],
   welcome: [{ half: 31, storey: 31, upper: 0, roof: 27 }, { half: 43, storey: 34, upper: 0, roof: 36 }, { half: 51, storey: 33, upper: 26, roof: 40 }],
+  gym: [{ half: 38, storey: 40, upper: 0, roof: 30 }],
 }
 
 export function building(kind: BuildingKind, tier: number, look: BuildingLook, seed: number): Building {
   const art = sprite(WIDTH, HEIGHT)
   const glow = sprite(WIDTH, HEIGHT)
-  const shape = SHAPES[kind][Math.max(1, Math.min(3, tier)) - 1]
+  const shape = SHAPES[kind][Math.max(1, Math.min(SHAPES[kind].length, tier)) - 1]
   const paint: Ramp = RAMPS[look.paint]
   const tiles: Ramp = RAMPS[look.roofPaint]
   const wood: Ramp = RAMPS[look.frame]
@@ -181,6 +182,11 @@ export function building(kind: BuildingKind, tier: number, look: BuildingLook, s
       }
     }
     sign(art, CX + entrance - 5, floor - 13, 'welcome', wood)
+  } else if (kind === 'gym') {
+    enter(CX, 14, 22)
+    for (const side of [-1, 1]) pane(CX + side * 23 - 7, BASE - 21, 14, 12)
+    dumbbellBoard(art, CX, BASE - 39, wood)
+    punchingBag(art, CX + half + 14, BASE)
   } else {
     vent(CX + Math.round(half * 0.5))
     if (tier <= 1) bay(art, glow, CX - 21, BASE - 22, 36, 22, wood)
@@ -207,6 +213,28 @@ function keepVisibleGlow(art: Sprite, glow: Sprite): void {
   const cloth = new Set<number>([...RAMPS.cream.slice(0, 5), ...RAMPS.black.slice(0, 2)])
   for (let index = 0; index < glow.data.length; index += 1)
     if (glow.data[index] !== CLEAR && cloth.has(art.data[index])) glow.data[index] = CLEAR
+}
+
+/** What it is stands over the door without a word: a board with a dumbbell. */
+function dumbbellBoard(target: Sprite, x: number, y: number, wood: Ramp): void {
+  rect(target, x - 31, y, 62, 15, wood[1]); rect(target, x - 30, y + 1, 60, 13, wood[3]); rect(target, x - 30, y + 1, 60, 1, wood[5]); rect(target, x - 28, y + 3, 56, 9, wood[2])
+  rect(target, x - 10, y + 7, 20, 1, RAMPS.silver[5]); rect(target, x - 10, y + 8, 20, 1, RAMPS.silver[2])
+  for (const side of [-1, 1]) for (const [far, tall] of [[11, 5], [12, 7], [13, 7], [14, 3]]) {
+    const column = x + side * far - (side > 0 ? 1 : 0)
+    rect(target, column, y + 8 - Math.ceil(tall / 2), 1, tall, RAMPS.red[far === 13 ? 2 : 4])
+  }
+}
+
+/** A bag on a stand beside the house, which can be told from afar. */
+function punchingBag(target: Sprite, x: number, ground: number): void {
+  const steel = RAMPS.grey
+  rect(target, x + 11, ground - 58, 4, 57, steel[2]); rect(target, x + 11, ground - 58, 1, 57, steel[4])
+  rect(target, x - 7, ground - 58, 22, 3, steel[3]); rect(target, x - 7, ground - 58, 22, 1, steel[5]); rect(target, x + 5, ground - 3, 13, 3, steel[1])
+  rect(target, x - 4, ground - 55, 1, 9, RAMPS.silver[2])
+  for (let row = 0; row < 34; row += 1) for (let column = -6; column < 7; column += 1) {
+    if ((row < 2 || row > 31) && Math.abs(column) > 4) continue
+    put(target, x - 4 + column, ground - 46 + row, (row === 5 || row === 27 ? RAMPS.cream : RAMPS.red)[column < -2 ? 4 : column < 3 ? 3 : 2])
+  }
 }
 
 function balcony(target: Sprite, x: number, y: number, width: number, wood: Ramp): void {

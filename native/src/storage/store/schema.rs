@@ -3,7 +3,7 @@ use std::{collections::BTreeSet, sync::OnceLock};
 
 /// Workspace format, including persisted JSON; every bump requires a migration.
 /// Bump when required stored fields or their meaning change, not only for SQL DDL.
-pub(crate) const SCHEMA_VERSION: i32 = 91;
+pub(crate) const SCHEMA_VERSION: i32 = 94;
 pub(super) const GENERATION_SCHEMA: &str = include_str!("../schemas/generation_schema.sql");
 
 /// A file up to this size is looked through before anything else happens, which takes a few milliseconds.
@@ -114,6 +114,9 @@ pub(super) fn create_extensions(connection: &Connection) -> Result<()> {
         include_str!("../schemas/board.sql"),
         include_str!("../schemas/skellynet.sql"),
         include_str!("../schemas/board_living.sql"),
+        include_str!("../schemas/gym.sql"),
+        include_str!("../schemas/cafe.sql"),
+        include_str!("../schemas/gym_boxing.sql"),
     ] {
         connection.execute_batch(sql)?;
     }

@@ -39,7 +39,7 @@ export interface StageItem {
   flowering: Sprite | null
 }
 
-const PLACES: Record<string, BuildingKind> = { shop: 'shop', home: 'home', cafe: 'cafe', workshop: 'workshop', welcome: 'welcome' }
+const PLACES: Record<string, BuildingKind> = { shop: 'shop', home: 'home', cafe: 'cafe', workshop: 'workshop', welcome: 'welcome', gym: 'gym' }
 
 export function buildingLook(look: RegionLook, archetypeId: string, order: number): BuildingLook {
   // One dome is a landmark; four in a row is a pattern.

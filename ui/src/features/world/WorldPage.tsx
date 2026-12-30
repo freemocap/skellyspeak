@@ -41,6 +41,8 @@ import { Passage, type Heading, type PassageHandle } from './Passage'
 import { Glyph } from './PixelArt'
 import { SavesPanel } from './SavesPanel'
 import { SoundButton } from './SoundButton'
+import { CafeScreen } from './cafe/CafeScreen'
+import { GymScreen } from './gym/GymScreen'
 import { useWorldSound } from './sound/useWorldSound'
 import { drawVillage, sceneryPlan } from './town/studio'
 import { TownScene, type HeldTalk, type Outlook } from './town/TownScene'
@@ -520,13 +522,17 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
   const [water, setWater] = useState(0)
   /** The turn at which the learner went into a building, as long as they are in there. */
   const [indoors, setIndoors] = useState<number | null>(null)
+  /** The game that the learner has gone into, and the turn at which they did, as long as they are in there. */
+  const [played, setPlayed] = useState<{ game: 'gym' | 'cafe'; turn: number } | null>(null)
+  const playing = village !== undefined && played !== null && played.turn === scene?.turn ? played.game : null
   useWorldSound({
     active,
     catalog,
     village: village ?? null,
     now,
     water,
-    talking: held !== null,
+    // Voices are what one goes there for, so there is no music in the gym and behind the counter.
+    talking: held !== null || playing !== null,
     indoors: indoors !== null && indoors === scene?.turn,
   })
 
@@ -617,7 +623,7 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
         catalog={catalog}
         snapshot={snapshot}
         village={village}
-        active={active}
+        active={active && playing === null}
         now={now}
         talk={held}
         outlook={outlook}
@@ -629,8 +635,11 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
         onTalk={(npcId, coming) => talk(village.id, npcId, coming)}
         onWater={setWater}
         onIndoors={inside => setIndoors(inside ? scene!.turn : null)}
+        onGame={game => setPlayed({ game, turn: scene!.turn })}
       />
     )}
+    {catalog && snapshot && village && playing === 'gym' && <GymScreen village={village} catalog={catalog} snapshot={snapshot} active={active} onClose={() => setPlayed(null)} />}
+    {catalog && snapshot && village && playing === 'cafe' && <CafeScreen village={village} catalog={catalog} snapshot={snapshot} active={active} now={now} onClose={() => setPlayed(null)} />}
     <Curtain ref={curtain} />
     <Passage ref={passage} first={arriving ? { name: 'SkellySpeak', language: null } : home && headingFor(home)} />
     {rules && catalog && snapshot && (

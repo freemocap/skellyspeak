@@ -47,7 +47,7 @@ async function open(options: StandInOptions = {}, before: () => void = () => {})
   before()
   await loadLanguages()
   await useWorldStore.getState().load()
-  const seen = { onReady: vi.fn(), onFailed: vi.fn(), onLeave: vi.fn(), onRules: vi.fn(), onWater: vi.fn(), onTalk: vi.fn<(npcId: string, coming: Coming) => Promise<boolean>>(async () => true) }
+  const seen = { onReady: vi.fn(), onFailed: vi.fn(), onLeave: vi.fn(), onRules: vi.fn(), onWater: vi.fn(), onTalk: vi.fn<(npcId: string, coming: Coming) => Promise<boolean>>(async () => true), onGame: vi.fn() }
   function Host() {
     const { catalog, snapshot } = useWorldStore()
     const [talk, setTalk] = useState<HeldTalk | null>(null)
@@ -537,6 +537,46 @@ describe('building', () => {
     })
     press(/^You can build: /)
     await until(() => screen.getByRole('dialog'))
+  })
+})
+
+describe('the gym', () => {
+  const [empty, gym] = [tiersOf('lot')[0].name, tiersOf('gym')[0].name]
+
+  it('is built on an empty lot, for what the rules say it costs', async () => {
+    await open({ coins: policy.gym.price + 10, instead: 'lot' })
+    const lot = await goTo(button(`Look at: ${empty}`, inTown()), empty)
+    press(/^Gym/, lot)
+    await until(() => button(`Enter ${gym}`, inTown()))
+    expect(native.asked('build_on_lot')).toMatchObject([{ input: { villageId: 'village-1', archetypeId: 'gym' } }])
+    expect(counter()).toHaveAccessibleName('Bag and coins: 10 coins')
+  })
+
+  it('is pointed out as soon as there are coins for it, and never a second one', async () => {
+    await open({ coins: policy.gym.price, instead: 'lot', wishes: DECIDED }, () => {
+      visit('guide')
+      stand.answer('purchase_shop_item', { input: { villageId: 'village-1', itemId: LOAF.id, purchaseMode: 'gesture_assisted', actionId: 'a' } })
+    })
+    press('You can build: Gym')
+    press(/^Gym/, await until(() => screen.getByRole('dialog', { name: empty })))
+    await until(() => button(`Enter ${gym}`, inTown()))
+    expect(screen.queryByRole('button', { name: /: Gym$/ })).not.toBeInTheDocument()
+  })
+
+  it('says what it is for and what it costs to whoever cannot have it yet', async () => {
+    await open({ coins: policy.gym.price - 1, instead: 'lot' })
+    const plan = button(/^Gym/, await goTo(button(`Look at: ${empty}`, inTown()), empty))
+    expect(plan).toBeDisabled()
+    expect(plan).toHaveTextContent(`GymSay lines again, for coins${policy.gym.price}`)
+  })
+
+  it('is walked into like any other house', async () => {
+    const { onGame } = await open({ instead: 'gym' })
+    press(`Enter ${gym}`, inTown())
+    expect(onGame).not.toHaveBeenCalled()
+    await until(() => expect(onGame).toHaveBeenCalledExactlyOnceWith('gym'))
+    // Nothing opens over the village for it.
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })
 

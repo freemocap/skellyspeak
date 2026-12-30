@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../rust-schemas/village-templates.yaml
 schema_version: 1
-revision: village-templates-2026-12-25.9
+revision: village-templates-2026-12-29.1
 # `thorns` is how many patches of brambles have a place before it is open. Every reply that was
 # understood there makes one of them let go; see "thorns" in policies/behavioral-shaping.yaml. That
 # is one visit, a little longer from place to place, because a visit with somebody who is stuck goes
@@ -130,6 +130,17 @@ location_archetypes:
     tiers:
       - tier: 1
         name: Empty lot
+        upgrade_cost: 0
+  # Built on an empty lot, for the price in "gym" in policies/behavioral-shaping.yaml. Nobody runs it: the voices in it are those
+  # of the people one has met.
+  - id: gym
+    role: gym
+    label: Gym
+    conversation_focus: Saying lines again that people have said on the way here.
+    thorns: 0
+    tiers:
+      - tier: 1
+        name: Gym
         upgrade_cost: 0
 
 shop_items:

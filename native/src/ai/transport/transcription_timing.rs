@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 pub(super) fn decode(response: &Value, duration: f64) -> std::result::Result<Value, Value> {
     let failure = |path: String| {
         json!({"stage":"transcription_timing", "status":"unavailable",
-        "reason":"invalid_provider_timing", "path":path, "expected":"ordered finite word intervals within recording duration"})
+        "reason":"invalid_provider_timing", "path":path, "expected":"ordered finite word intervals no more than a second past the recording"})
     };
     if response["words"].is_null() {
         return Ok(Value::Null);
@@ -36,10 +36,10 @@ pub(super) fn decode(response: &Value, duration: f64) -> std::result::Result<Val
         });
     }
     let text = response["text"].as_str().unwrap_or_default();
+    // The last word often ends a little after the recording does: in a quarter of the takes of one learner, by up to half a
+    // second. That is no reason to do without all the others. The time stays as it was told, and whoever draws it ends it
+    // with the recording.
     validate_timing(text, duration, &words).map_err(|_| failure("words".into()))?;
-    if words.iter().any(|word| word.end > duration) {
-        return Err(failure("words".into()));
-    }
     Ok(serde_json::to_value(TranscriptTiming {
         text: text.into(),
         duration,
@@ -75,9 +75,19 @@ mod tests {
         );
     }
     #[test]
+    fn a_last_word_that_ends_after_the_recording_keeps_all_the_times() {
+        let raw = json!({"text":"uno dos","words":[{"word":"uno","start":0.4,"end":1.18},{"word":"dos","start":1.18,"end":2.24}]});
+        let words = decode(&raw, 1.7626875).unwrap()["words"].clone();
+        assert_eq!(words.as_array().unwrap().len(), 2);
+        assert_eq!(
+            (&words[1]["start"], &words[1]["end"]),
+            (&json!(1.18), &json!(2.24))
+        );
+    }
+    #[test]
     fn invalid_intervals_remain_unavailable_without_changing_transcript() {
         for (start, end) in [
-            (json!(1.18), json!(1.82)),
+            (json!(1.18), json!(2.82)),
             (json!(-0.01), json!(0.8)),
             (json!(0.8), json!(0.7)),
             (json!(true), json!(0.8)),

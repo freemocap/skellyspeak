@@ -24,8 +24,8 @@ export interface Tab {
   go: (url: string) => Promise<void>
   /** The value of a piece of code that runs in the page. */
   run: <T>(code: string) => Promise<T>
-  /** Waits until a piece of code is true in the page. */
-  until: (code: string, what: string) => Promise<void>
+  /** Waits until a piece of code is true in the page, for so many seconds at most. */
+  until: (code: string, what: string, seconds?: number) => Promise<void>
   sleep: (ms: number) => Promise<unknown>
   picture: () => Promise<Buffer>
 }
@@ -69,8 +69,8 @@ async function connect(address: string): Promise<Tab> {
       await send('Emulation.setEmulatedMedia', { features: touch ? [{ name: 'pointer', value: 'coarse' }, { name: 'hover', value: 'none' }] : [] })
     },
     go: async url => { await send('Page.navigate', { url }); await sleep(200) },
-    until: async (code, what) => {
-      for (const end = Date.now() + 20_000; Date.now() < end; await sleep(60)) if (await run(`Boolean(${code})`).catch(() => false)) return
+    until: async (code, what, seconds = 20) => {
+      for (const end = Date.now() + seconds * 1000; Date.now() < end; await sleep(60)) if (await run(`Boolean(${code})`).catch(() => false)) return
       throw new Error(`Waited in vain for ${what}`)
     },
     picture: async () => Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'),

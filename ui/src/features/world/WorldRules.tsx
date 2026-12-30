@@ -36,7 +36,7 @@ export function WorldRules({ catalog, paceDays = 7, onSetRingPace, onClose }: {
   onClose: () => void
 }) {
   const tr = useI18n()
-  const { economy_rewards: pay, shop_pricing: shop, growth, near_miss: nearMiss, variable_rewards: tips, thorns, visits, difficulty, policy_id } = catalog.behavioralShaping
+  const { economy_rewards: pay, shop_pricing: shop, growth, near_miss: nearMiss, variable_rewards: tips, thorns, visits, difficulty, gym, cafe, policy_id } = catalog.behavioralShaping
   const own = useSettingsStore(state => state.settings?.pacing)
   const percent = (share: number, sign: 'always' | 'auto' = 'auto') => tr.number(share / 100, { style: 'percent', signDisplay: sign })
   const patches = (count: number) => tr('{count} patches', { count })
@@ -60,6 +60,7 @@ export function WorldRules({ catalog, paceDays = 7, onSetRingPace, onClose }: {
         [tr('Look up a word'), <Coins amount={pay.coins_per_lookup} />],
         [tr('Look into the AI'), <Coins amount={pay.coins_per_inspection} />],
         [tr('Speak in Practice'), <Coins amount={pay.coins_per_practice} />],
+        [tr('Paid takes of one line a day'), tr.number(pay.paid_takes_per_line_a_day)],
         [tr('Decide something for them'), <Coins amount={pay.coins_per_wish} />],
         [tr('Say goodbye'), <Coins amount={pay.coins_per_goodbye} />],
         [tr('Give a present'), <Coins amount={pay.coins_per_gift} />],
@@ -68,6 +69,29 @@ export function WorldRules({ catalog, paceDays = 7, onSetRingPace, onClose }: {
         [tr('Gain a heart'), <Coins amount={pay.coins_per_new_heart} />],
         ...(tips.enabled ? tips.drop_table.map((tip): Rule => [tr('{tip}: {share} of messages', { tip: tr(tip.label), share: percent(tip.probability * 100) }), <Coins amount={tip.coin_amount} />]) : []),
       ]} />
+      <RuleTable title={tr('Gym')} rows={[
+        [tr('Build it on an empty lot'), <Coins amount={gym.price} />],
+        [tr('Punching bag'), <Coins amount={gym.equipment.bag} />],
+        [tr('Speed bag'), <Coins amount={gym.equipment.speed_bag} />],
+        [tr('Lift a line'), <Coins amount={gym.coins_per_lift} />],
+        [tr('Lift a new or rested line'), <Coins amount={gym.coins_per_rested_lift} />],
+        ...([['Bronze', gym.medals.bronze], ['Silver', gym.medals.silver], ['Gold', gym.medals.gold]] as const).map(([medal, { from_percent, coins }]): Rule => [tr('{medal}, from {share}', { medal: tr(medal), share: percent(from_percent) }), <Coins amount={coins} />]),
+        [tr('Score for each lamp'), gym.lamps_from_percent.map(share => percent(share)).join(' · ')],
+        [tr('Days of rest, each time it goes well'), gym.rest_days.map(days => tr.number(days)).join(' · ')],
+        [tr('A combination, from {share}', { share: percent(gym.bag.from_percent) }), <Coins amount={gym.bag.coins_per_combo} />],
+        [tr('A combination, from {share}', { share: percent(gym.bag.clean_from_percent) }), <Coins amount={gym.bag.coins_per_clean_combo} />],
+        [tr('Right words for a coin'), tr.number(gym.speed_bag.right_per_coin)],
+        [tr('A new record at a bag'), <Coins amount={gym.bag.coins_for_a_record} />],
+      ]}>{tr('A line pays three times a day. Help is free.')}</RuleTable>
+      <RuleTable title={tr('Café')} rows={[
+        [tr('A guest served right at once'), <Coins amount={cafe.coins_at_once} />],
+        [tr('A guest served later'), <Coins amount={cafe.coins_later} />],
+        [tr('Saying an order back'), <Coins amount={cafe.coins_for_a_tip} />],
+        [tr('Every guest right at once'), <Coins amount={cafe.coins_for_all_at_once} />],
+        [tr('Right by ear, for longer orders'), `${tr.number(cafe.up_from)} / ${tr.number(cafe.guests_per_shift)}`],
+        [tr('A guest in the rush'), <Coins amount={cafe.rush.coins_per_guest} />],
+        [tr('A new record in the rush'), <Coins amount={cafe.rush.coins_for_a_record} />],
+      ]}>{tr('Reading along costs nothing.')}</RuleTable>
       <RuleTable title={tr('Spending coins')} rows={[
         [tr('Discount for asking'), percent(-shop.target_language_discount_percent)],
         ...catalog.templates.menu.map((served): Rule => [tr(catalog.phrasebook.phrases.find(({ id }) => id === served.phrase)!.meaning), <Coins amount={served.price} />]),
