@@ -1,4 +1,5 @@
 import type { AnswerWay } from '../../generated/contracts'
+import { messageKey } from '../localization'
 
 /** How a message can be made, from the most of one's own doing to the least. */
 export const WAYS: readonly AnswerWay[] = ['said', 'typed', 'built', 'picked']
@@ -39,6 +40,14 @@ export function offering(way: AnswerWay, offered: boolean, kept: KeptWays): Kept
   const hidden = WAYS.filter(other => other === way ? !offered : kept.hidden.includes(other))
   return hidden.length < WAYS.length ? { ...kept, hidden } : kept
 }
+
+/** What becomes of a line that is held out to somebody, by how they answer: its sign, and what a press on that does. */
+export const LINE_USES = {
+  said: { icon: 'mic', about: messageKey('Say this out loud') },
+  typed: { icon: 'keyboard', about: messageKey('Add to your message') },
+  built: { icon: 'send', about: messageKey('Say this') },
+  picked: { icon: 'send', about: messageKey('Say this') },
+} as const satisfies Record<AnswerWay, { icon: string; about: string }>
 
 /** What is known about a line that somebody else wrote. */
 export interface LineAbout { romanized: string | null; meaning: string }

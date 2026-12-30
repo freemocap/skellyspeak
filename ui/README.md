@@ -143,11 +143,16 @@ everywhere else. See the
 `AnswerSwitch.tsx` changes it; the page puts that where there is room. Which ways there are here is decided in
 `domain/conversation/answer-ways.ts`; what somebody has chosen is kept on the device by
 `state/settings/answer-ways.ts`. Lines to pick and words to build with come with the partner's message. They are
-asked for once, while somebody answers in one of these ways (`useAnswerLines.ts`). `BuildLine.tsx` is the line being built,
+asked for once, while somebody answers in one of these ways or has the ideas open (`useAnswerLines.ts`). `BuildLine.tsx` is the line being built,
 with the forms of its chosen word (`WordForms.tsx`) and all the words under it (`WordTray.tsx`); what becomes of them is
 decided in `domain/conversation/building.ts`, which knows no language. A line to pick is a `TargetMessage` in its smallest
 form, with the tools of any message (`components/reading/MessageToSay.tsx`), and so is the line to read aloud above the
 recorder. The ideas are many short lines side by side, each in one row (`components/reading/LineToSay.tsx`).
+
+For whoever talks or writes, the ideas begin with whole answers to what was just said: the lines to pick from, without those
+that answer something else (`AnswerIdeas.tsx`). They are there in any chat and at any level. In a village the lines of the place
+follow under them (`features/world/talk/TalkLines.tsx`), and nothing is written after a goodbye. Whoever says one of them after,
+taken or not, has used words that were given to them: `domain/conversation/repeated.ts` knows the line again, however it was heard.
 
 `features/conversation/composer/TurnReplyHelp.tsx` binds the automatic brief and
 explicit grammar/suggestion requests to their accepted partner message. The
@@ -312,7 +317,7 @@ is there room in a row that is there already; can it wait behind one press?
 | Writing, building or picking an answer | The answer in the recorder's place and with its measures, and one row of `controls` under it (`AnswerPanel.tsx`), so that nothing jumps from one way to the other. The messages have the rest, and never less than the last thing that was said. |
 | Many things of several kinds | Every kind has rows of its own behind its name, with a line between them (`WordTray.tsx`). Where there is less than 540px, the names are tabs. A name never stands among the things. |
 | A list that scrolls in such a panel | `.whole-rows` with `useWholeRows`: a row is there as a whole or not at all, it scrolls from row to row, and a sign under it says when there are more. |
-| Suggestions, and any help that not everybody wants | Closed, behind a key with a name in the row of controls (`IdeasKey.tsx`). Opened, they lie above the answer, over the room of the messages. |
+| Suggestions, and any help that not everybody wants | Closed, behind a key with a name in the row of controls (`IdeasKey.tsx`). Opened, they lie above the answer, over the room of the messages: whole answers first, then the way out for whoever has not followed. What has no room can be scrolled to, and a sign says that there is more. |
 | Something that failed | `ErrorDetails` with what could not be done as its `label` ("Couldn't load the words"), and with what was recorded as its `cause`, so that it can say why. Retry stands beside it. |
 | A phone | The same rows. The names go under the signs or away; no row is split in two. On a desktop they stay beside the signs: hiding them there wins little room and makes them hard to find. |
 

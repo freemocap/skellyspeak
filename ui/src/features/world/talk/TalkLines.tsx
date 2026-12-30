@@ -3,16 +3,15 @@ import { IdeasKey } from '../../../components/controls/IdeasKey'
 import { ToolbarIcon } from '../../../components/controls/ToolbarIcon'
 import { useI18n } from '../../../components/localization/i18n'
 import { LineToSay } from '../../../components/reading/LineToSay'
-import type { TakeLine } from '../../../domain/conversation/answer-ways'
-import { messageKey } from '../../../domain/localization'
+import { LINE_USES, type TakeLine } from '../../../domain/conversation/answer-ways'
 import { aloud, hasGap, type Phrase } from '../../../domain/world/phrasebook'
 import { overhead, type TalkMoment } from '../../../domain/world/talk'
-import type { AnswerWay, PhrasebookLine } from '../../../generated/contracts'
+import type { PhrasebookLine } from '../../../generated/contracts'
 import { ShownHelp, useLineHelpStore } from '../../../state/settings/line-help'
 import { choicePicture } from '../art/choices'
 import type { Sprite } from '../art/pixels'
 import { Coins } from '../Counters'
-import { FirstWords, type LineUse } from '../FirstWords'
+import { FirstWords } from '../FirstWords'
 import { Glyph, PixelArt } from '../PixelArt'
 import { ScenePanel } from '../ScenePanel'
 import { pictureOf } from './goods'
@@ -23,14 +22,6 @@ import { useHeldTalk } from './useTalk'
 const LOST = 'dont-understand'
 /** And those for somebody who has just got free, who can say then what that is like. */
 const RELIEF = 'congratulations'
-
-/** What becomes of a line, by how the learner answers. */
-const USES: Record<AnswerWay, LineUse> = {
-  said: { icon: 'mic', about: messageKey('Say this out loud') },
-  typed: { icon: 'keyboard', about: messageKey('Add to your message') },
-  built: { icon: 'send', about: messageKey('Say this') },
-  picked: { icon: 'send', about: messageKey('Say this') },
-}
 
 /** What could be said at this moment, as far as there is something. */
 function sayable(talk: ReturnType<typeof useHeldTalk>, moment: TalkMoment) {
@@ -57,20 +48,27 @@ function sayable(talk: ReturnType<typeof useHeldTalk>, moment: TalkMoment) {
 
 /** Unfolds what could be said, above the answer. It is there as long as there is something, and once it is unfolded the
  * switches for what stands with each line are beside it. */
-export function TalkIdeas({ moment, help = null }: { moment: TalkMoment; help?: ReactNode }) {
+export function TalkIdeas({ moment, written = false, help = null }: {
+  moment: TalkMoment
+  /** Whole answers can be written for what was just said, whatever the level. */
+  written?: boolean
+  help?: ReactNode
+}) {
   const { ideas, show } = useLineHelpStore()
-  const could = sayable(useHeldTalk(), moment)
-  if (!could) return null
+  const talk = useHeldTalk(), could = sayable(talk, moment)
+  if (!could && !(written && talk && !talk.left)) return null
   return <><IdeasKey open={ideas} onToggle={() => show({ ideas: !ideas })} />
-    {(ideas || could.errand) && help}</>
+    {(ideas || could?.errand) && help}</>
 }
 
-/** What the learner could say next, for whoever has unfolded it: something that answers what was just said to them, that
- * asks for something or hands it over, and once the story has been told, that takes leave. Folded up, only what there is to
- * do is left: the words for what they came for. Every line can be heard and its words looked up, and the button at its
- * end takes it for the next message. */
-export function TalkLines({ moment, onWrite }: {
+/** What the learner could say next, for whoever has unfolded it: whole answers to what was just said to them, short ones,
+ * something that asks for a thing or hands it over, and once the story has been told, that takes leave. Folded up, only what
+ * there is to do is left: the words for what they came for. Every line can be heard and its words looked up, and the button
+ * at its end takes it for the next message. */
+export function TalkLines({ moment, written = null, onWrite }: {
   moment: TalkMoment
+  /** The whole answers, which are written for the moment. After a goodbye nobody needs them. */
+  written?: ReactNode
   /** A line the learner has taken. */
   onWrite: TakeLine
 }) {
@@ -79,11 +77,12 @@ export function TalkLines({ moment, onWrite }: {
   const unfolded = useLineHelpStore(state => state.ideas)
   const [open, setOpen] = useState<'words' | 'bag' | null>(null)
   const talk = useHeldTalk(), could = sayable(talk, moment)
-  if (!talk || !could || (!unfolded && !could.errand)) return null
+  if (!talk || talk.left) return null
+  if (!could || (!unfolded && !could.errand)) return written
   const { village, going, language, phrases, parting, prices } = talk, { bag, book } = could
 
   const write = ({ text, romanized }: PhrasebookLine, meaning: string) => { onWrite(text, !hasGap(text), { romanized, meaning }); setOpen(null) }
-  const use = USES[moment.way]
+  const use = LINE_USES[moment.way]
   /** One line, to be said, written or sent instead of made. */
   const saying = (key: string, line: PhrasebookLine, sense: string, { art = null, kind = '', price = null, brings = null }: { art?: Sprite | null; kind?: string; price?: number | null; brings?: number | null } = {}) =>
     <li key={key} className={`talk-line${kind}`} data-pictured={art ? '' : undefined}>
@@ -95,17 +94,20 @@ export function TalkLines({ moment, onWrite }: {
   const phrase = (known: Phrase, more?: Parameters<typeof saying>[3]) => saying(known.id, known, tr(known.meaning), more)
 
   const { errand } = could
+  const lost = unfolded && could.lost && phrase(could.lost, { kind: ' lost' })
   const lines = [
     errand?.sentence && saying('errand', errand.sentence, tr(errand.kind === 'give' ? 'Offer it: {item}' : 'Ask for it: {item}', { item: tr(errand.item.label) }), { art: pictureOf(errand.item) }),
     unfolded && could.relief && phrase(could.relief),
+    // Right under the whole answers there is a way out for whoever has not followed. The short ones can be scrolled to.
+    written && lost,
     ...(unfolded ? could.shelf : []).map(({ item, sentence, price }) => saying(item.id, sentence, tr(item.label), { art: pictureOf(item), price })),
     ...(unfolded ? could.answers : []).map(known => phrase(known, { art: choicePicture(known.id), price: going.asksForWares ? prices.get(known.id) ?? null : null })),
-    unfolded && could.lost && phrase(could.lost, { kind: ' lost' }),
+    !written && lost,
     ...(unfolded ? could.leaving : []).map(known => phrase(known, { kind: ' leaving', brings: parting })),
   ].filter(Boolean)
   const drawer = (kind: 'words' | 'bag', name: string, glyph: 'book' | 'bag') =>
     <li><button type="button" className="world-button icon talk-words" aria-label={name} title={name} aria-expanded={open === kind} onClick={() => setOpen(open === kind ? null : kind)}><Glyph name={glyph} /></button></li>
-  return <div className="talk-could">
+  return <>{written}<div className="talk-could">
     <ul className="talk-lines" aria-label={tr('You could say')}>
       {lines}
       {unfolded && bag.length > 0 && drawer('bag', tr('Offer something from your bag'), 'bag')}
@@ -121,5 +123,5 @@ export function TalkLines({ moment, onWrite }: {
         <ul className="talk-lines">{bag.map(({ item, sentence }) => saying(item.id, sentence, tr(item.label), { art: pictureOf(item) }))}</ul>
       </ScenePanel>
     </TalkSheet>}
-  </div>
+  </div></>
 }

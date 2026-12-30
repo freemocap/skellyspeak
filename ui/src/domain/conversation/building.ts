@@ -75,7 +75,7 @@ export function spoken(words: WordsToBuild, line: readonly Placed[], asks: boole
 }
 
 /** A text as it is compared: without marks, capitals and punctuation. */
-const plain = (text: string): string => text.normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '').toLocaleLowerCase()
+export const plain = (text: string): string => text.normalize('NFD').replace(/[^\p{L}\p{N}]/gu, '').toLocaleLowerCase()
 
 /** The ideas that these words are enough for, in the forms that are there by now. What only the learner knows is
  * left open in some of them, and is theirs to write. */

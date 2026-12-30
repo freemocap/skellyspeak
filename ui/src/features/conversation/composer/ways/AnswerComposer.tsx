@@ -8,6 +8,7 @@ import type { LineIdea, StarterGreeting } from '../../../../generated/contracts'
 import { useLineHelpStore, type Shown } from '../../../../state/settings/line-help'
 import { HelpStatus } from '../HelpRequest'
 import { ComposerInput } from '../ComposerInput'
+import { AnswerIdeas } from './AnswerIdeas'
 import { AnswerPanel, SendPad } from './AnswerPanel'
 import { BuildLine } from './BuildLine'
 import { Goals, IdeasShelf } from './IdeasShelf'
@@ -21,7 +22,7 @@ type Voice = Omit<ComponentProps<typeof ComposerInput>, 'lead' | 'controls' | 'o
 /** The next message, made in whichever way is in use: said, written, put together or picked. Each of them has the
  * same row of controls under it. */
 export function AnswerComposer({ answering, message, greeting, script, shown, busy, active, voice, lead, controls }: {
-  answering: Pick<Answering, 'way' | 'offered' | 'sendUnsaid' | 'clear' | 'pick' | 'puzzle' | 'build'>
+  answering: Pick<Answering, 'way' | 'offered' | 'take' | 'sendUnsaid' | 'clear' | 'pick' | 'puzzle' | 'build'>
   /** The partner's message that is answered, once there is one, and the lines that came with it. */
   message: { id: string; lines: AnswerLinesView | undefined } | null
   /** What can be said to begin with, while nobody has said anything. */
@@ -34,8 +35,9 @@ export function AnswerComposer({ answering, message, greeting, script, shown, bu
   /** It is on the screen, so that lines are worth asking for. */
   active: boolean
   voice: Voice
-  /** What could be said right now. It stands above whatever the answer is made with, for as long as there is something. */
-  lead?: ReactNode
+  /** What else could be said right now, with the whole answers in it that are written for the message, as long as somebody
+   * wants those. It stands above whatever the answer is made with. */
+  lead?: (written: ReactNode) => ReactNode
   /** The row under it, around whatever a way to answer has of its own: the words to build with bring ideas. */
   controls: (own?: ReactNode) => ReactNode
 }) {
@@ -44,7 +46,7 @@ export function AnswerComposer({ answering, message, greeting, script, shown, bu
   const { way } = answering
   const field = useRef<HTMLTextAreaElement>(null)
   const was = useRef(way)
-  const wanted = useAnswerLines(way, busy ? null : message?.id ?? null, message?.lines, active)
+  const wanted = useAnswerLines(way === 'picked' ? 'pick' : way === 'built' ? 'build' : null, busy ? null : message?.id ?? null, message?.lines, active)
   const lines = message?.lines, there = wanted.state === 'there' && message !== null
   const { ideas: unfolded, show } = useLineHelpStore()
   const words = way === 'built' && there ? lines?.built.lines ?? null : null
@@ -57,7 +59,11 @@ export function AnswerComposer({ answering, message, greeting, script, shown, bu
   // Whoever goes over to writing wants to write. Whoever comes back to it has not asked for the keyboard.
   useEffect(() => { if (way === 'typed' && was.current !== way) field.current?.focus({ preventScroll: true }); was.current = way }, [way])
 
-  const shelf = (lead || goals.length > 0) && <IdeasShelf>{unfolded && goals.length > 0 && <Goals ideas={goals} goal={goal} onGoal={goal => setAim(goal && { about: message!.id, goal })} />}{lead}</IdeasShelf>
+  // Whoever picks has them in front of them already, and whoever builds has ideas for the words that lie there.
+  const written = unfolded && message && !busy && (way === 'said' || way === 'typed')
+    ? <AnswerIdeas key={message.id} way={way} message={message} script={script} shown={shown} active={active} onTake={answering.take} /> : null
+  const ideas = lead ? lead(written) : written
+  const shelf = (ideas || goals.length > 0) && <IdeasShelf>{unfolded && goals.length > 0 && <Goals ideas={goals} goal={goal} onGoal={goal => setAim(goal && { about: message!.id, goal })} />}{ideas}</IdeasShelf>
   if (way === 'said') return <ComposerInput {...voice} lead={shelf} controls={controls} offered={answering.offered} shown={shown} script={script} onSendUnsaid={answering.sendUnsaid} onDropOffered={answering.clear} />
   const label = tr('Message')
   if (way === 'typed') {

@@ -87,7 +87,7 @@ const LOOK = `(() => {
   }
   // Rows of words and of lines are there as a whole or not at all, and none of them lies over another.
   const lying = [...on.querySelectorAll('.whole-rows')].filter(seen).flatMap(list => {
-    const edge = list.getBoundingClientRect(), parts = [...list.querySelectorAll('[data-tile], .pick-line, .talk-lines > li, .build-goals > button')].filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map(e => ({ e, r: e.getBoundingClientRect() }))
+    const edge = list.getBoundingClientRect(), parts = [...list.querySelectorAll('[data-tile], .pick-line, .answer-ideas > li, .talk-lines > li, .build-goals > button')].filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map(e => ({ e, r: e.getBoundingClientRect() }))
     return parts.filter(({ r }, nth) => r.top < edge.top - 1 || r.bottom > edge.bottom + 1 || parts.some(({ r: other }, at) => at < nth && Math.min(r.right, other.right) - Math.max(r.left, other.left) > 1 && Math.min(r.bottom, other.bottom) - Math.max(r.top, other.top) > 1)).map(({ e }) => e.innerText.trim().replace(/\\s+/g, ' ').slice(0, 30))
   })
   // The lines somebody picks from are all of one size, and so are their boxes.
@@ -183,7 +183,7 @@ async function walk(tab: Tab, address: string, locale: string, take: (screen: st
   await tab.until('document.querySelector(".ideas-key")', 'the key for ideas')
   await tab.sleep(900)
   await press('.ideas-key')
-  await tab.until('document.querySelector(".composer-ideas .talk-line")', 'what could be said')
+  await tab.until('document.querySelector(".composer-ideas .answer-idea") && document.querySelector(".composer-ideas .talk-line")', 'what could be said')
   await tab.sleep(300)
   await take('talk with ideas')
   await open(VILLAGE)
@@ -210,6 +210,17 @@ async function walk(tab: Tab, address: string, locale: string, take: (screen: st
     }
     await take(screen)
   }
+  // The same ideas where there is no village around them. No other row of keys has as much in it.
+  await open(VILLAGE)
+  await tab.until('document.querySelector(".town-hud")', 'the village')
+  await press('.destination[data-place=chat]')
+  await tab.until('document.querySelector(".start-conversation-button:not(:disabled)")', 'the beginning of a chat')
+  await press('.start-conversation-button')
+  await tab.until('document.querySelector(".ideas-key")', 'the key for ideas in a chat')
+  await press('.ideas-key')
+  await tab.until('document.querySelector(".composer-ideas .answer-idea")', 'answers to repeat in a chat')
+  await tab.sleep(500)
+  await take('chat with ideas')
   await open(`${VILLAGE}&cards`)
   await tab.until('document.querySelector(".town-hud")', 'the village')
   await press('.destination[data-place=practice]')

@@ -30,11 +30,15 @@ const phrases = phrasesFor(phrasebook, 'spanish', 'spanish-mexico')!
 const nameOf = (villager: string) => worldCatalog.regions.regions.find(region => region.id === 'oaxaca-valley')!.residents.find(person => person.villager === villager)!.name
 const price = askingPrice(policy, LOAF.base_cost)
 
+/** Where the chat puts them, for as long as somebody has unfolded the ideas. */
+const Written = () => useLineHelpStore(state => state.ideas) && <p>Whole answers</p>
+
 let stand: WorldStandIn
 beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) })
 
-/** Everything that a conversation held in the village puts into its window, around what is said in it. */
-async function talk(npcId: string, { inside = false, errand = null, difficulty = null, whole = false, ideas = true, bag = [], before = () => {}, ...options }: StandInOptions & Coming & { whole?: boolean; ideas?: boolean; bag?: readonly string[]; before?: () => void } = {}) {
+/** Everything that a conversation held in the village puts into its window, around what is said in it. With `written` the
+ * AI writes whole answers to it, which come from the chat. */
+async function talk(npcId: string, { inside = false, errand = null, difficulty = null, whole = false, ideas = true, written = false, bag = [], before = () => {}, ...options }: StandInOptions & Coming & { whole?: boolean; ideas?: boolean; written?: boolean; bag?: readonly string[]; before?: () => void } = {}) {
   useLineHelpStore.getState().show({ ideas })
   stand = createWorldStandIn({ villages: ['oaxaca-valley'], ...options })
   for (const item of bag) stand.carry(item)
@@ -48,8 +52,8 @@ async function talk(npcId: string, { inside = false, errand = null, difficulty =
     <TalkHead replies={replies} moment={moment} tools={null} whole={whole} expanded={false} onExpand={onExpand} onLeave={onLeave} />
     <TalkScene whole={whole} />
     <TalkNews />
-    <TalkIdeas moment={moment} help={<button type="button">Meanings</button>} />
-    <TalkLines moment={moment} onWrite={onWrite} />
+    <TalkIdeas moment={moment} written={written} help={<button type="button">Meanings</button>} />
+    <TalkLines moment={moment} written={written && <Written />} onWrite={onWrite} />
     <Leaving doing={moment.doing} onLeave={onLeave} />
   </TalkStage></I18nProvider>
   const view = render(both(0, QUIET))
@@ -237,6 +241,18 @@ describe('what the learner could say', () => {
     expect(offered()).toEqual([...labels(answers()), ...LOST, BOOK])
   })
 
+  it('begins with whole answers where the AI writes them, and with the way out of what nobody can follow right after', async () => {
+    const { hears, does } = await talk(GUIDE, { written: true })
+    hears('¡Ay, un esqueleto! ¿Hablas español?')
+    const answers = screen.getByText('Whole answers')
+    expect(answers.compareDocumentPosition(lines()!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    // The short ones are still there, for whoever wants no more than a word.
+    expect(offered()).toEqual([...LOST, ...labels(['yes', 'a-little', 'no']), BOOK])
+    await does('goodbye', '', 'Adiós')
+    hears('¡Adiós!')
+    expect([screen.queryByText('Whole answers'), screen.queryByRole('button', { name: 'Ideas' })]).toEqual([null, null])
+  })
+
   it('has a picture where there is something to choose', async () => {
     const { hears } = await talk(KEEPER)
     hears('Necesito un toldo nuevo. ¿Rojo, azul o verde?')
@@ -265,6 +281,17 @@ describe('what the learner could say', () => {
     const { hears } = await talk(GUIDE, { difficulty: 'intermediate' })
     hears('La plaza está llena de gente hoy.')
     expect(lines()).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ideas' })).toBeNull()
+  })
+
+  it('can be written for them at those levels as well, for whoever asks', async () => {
+    const { hears } = await talk(GUIDE, { difficulty: 'intermediate', written: true, ideas: false })
+    hears('La plaza está llena de gente hoy.')
+    expect(screen.queryByText('Whole answers')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Ideas' }))
+    expect(screen.getByText('Whole answers')).toBeInTheDocument()
+    expect(lines()).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Meanings' })).toBeInTheDocument()
   })
 })
 

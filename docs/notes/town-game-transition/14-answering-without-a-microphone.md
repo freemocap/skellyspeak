@@ -2,7 +2,8 @@
 
 - **Status:** Steps A to C are in `main` since 2026-12-25 (`87e51d7f`), after 5.1.0. **Building and the way to change between the four were made anew** later that
   day, on the branch `more-to-build-with`, which is in `main` as well. **How the words look and are handled was made anew once more** on 26 December, after that was
-  played; not in a release yet. [Step D](#what-is-left) is not built.
+  played. All of that is in releases since 5.3.0. On 29 December [answers to repeat](#answers-to-repeat) came to the ideas of whoever talks or writes; not in a release
+  yet. [Step D](#what-is-left) is not built.
 - **How it was decided:** [try-it.html](answering-without-a-microphone/try-it.html), a sketch of one visit to the café, was "pretty good as a starting point". A row
   of tabs of its own above the answer was turned down, because it takes up room. The key that stood in its place was played for an evening and was "dumb and ugly and not
   obvious". Building was "only giving me exactly the words necessary to construct a single response", with nothing to turn. So now there are
@@ -95,7 +96,35 @@ All four ways lie side by side, the one in use is lit, and one press goes to any
 **The same in all four:** errands, the shelf of a shop, what is in the bag, goodbyes, first words and "I don't understand". The answers that are written for a beat
 are not shown to somebody who picks or builds, because they have lines made for that very moment.
 
+## Answers to repeat
+
+Asked for on 29 December 2026: a way "to basically just mimic what's happening" in a language one does not speak. Play an answer, then "copy it into the
+microphone". **Ideas** said "yes, no, a little bit, and I don't understand", at any moment of any talk. The lines that answer in **Pick it** should be among the ideas of
+whoever talks.
+
+- **Ideas begins with whole answers** to what was just said: the lines of **Pick it** without those that answer something else, mostly two. Each has its speaker, its words open
+  like any others, and what it means and how it is read stand under it. A press on the speaker and one on the recorder is all it takes: the lines stay in sight while one speaks.
+- **They are the same lines.** Whoever goes over to **Pick it** finds them there, and nobody is asked twice.
+- **In every chat and at every level.** Until then the key was only there in villages, and above Beginner only for an errand, the bag or a goodbye.
+- **They are written while Ideas is open,** after each message, for the same price as in **Pick it**. With Ideas closed nothing is asked for.
+- **What was there before is still there,** under them: first "I don't understand", then what the place has, then the short answers. On a phone the last of these have to be scrolled to.
+- **Repeating is help.** Whoever says one of these lines, whether or not they put it in front of them first, has used words that were given to them. That counts for nothing in the
+  [difficulty](19-difficulty-follows-you.md). Otherwise two repeated sentences would have made the next talks harder in a language somebody does not know at all. The line is
+  known again when 70 % of its letters are there, whatever the writing.
+
+**Checked on 29 December:** 4,409 tests of the interface, and each new behavior broken once to see that a test notices. The real app on Windows with a copy of a played save, a
+stand-in for the AI and a recording for its microphone: ideas opened in a Norwegian talk, one of them heard and said after without being taken, kept as given and counted for
+nothing, and after that a message in own words, which counted.
+
+**Not tried:** a real AI since the change, although the lines are the ones that **Pick it** has had written for four days; a phone.
+
+**Open:** `npm run space:check` finds a talk with open ideas too full. It counts 76 words on a phone where 60 are allowed, and 117 on a desktop where 105 are. There are 48 and 83:
+it takes the vowel marks in Arabic for the end of a word. On a desktop the messages have 58 % of the talk, and 60 are theirs, because the answers have a row of their own. The limits
+are as they were.
+
 ## What a line shows about somebody
+
+A line that was repeated or taken from the ideas counts as with help on both sides of the difficulty.
 
 | | Said | Typed | Built | Picked |
 | --- | --- | --- | --- | --- |
@@ -108,7 +137,7 @@ nothing there and are paid as before.
 
 ## Lines written by AI
 
-The model that plays the villagers writes them as soon as the villager's words are there, and only while one of the two ways is in use. They are kept with the message, so
+The model that plays the villagers writes them as soon as the villager's words are there, and only while one of the two ways is in use or Ideas is open. They are kept with the message, so
 going back and forth asks nobody twice.
 
 | | To pick from | To build with |
@@ -150,7 +179,7 @@ had a fault. Four whole boxes of words, as they came, are in [words to build wit
 
 | Piece | Where |
 | --- | --- |
-| The switch, picking, building | `ui/src/features/conversation/composer/ways/`, and their rules in `ui/src/domain/conversation/` (`answer-ways`, `building`, `answer-lines`) |
+| The switch, picking, building, answers to repeat (`AnswerIdeas`) | `ui/src/features/conversation/composer/ways/`, and their rules in `ui/src/domain/conversation/` (`answer-ways`, `building`, `answer-lines`, `repeated`) |
 | What was chosen, and how the words lie there | `ui/src/state/settings/{answer-ways,build-view}.ts` |
 | The same in the guide and in the tour | `ui/tools/docs-demo/ChatExample.tsx` with fixed lines, `ui/src/app/tour/demo/ChatDemo.tsx` |
 | The instructions, the limits of the check | `content/prompts/conversation/lines.yaml` |

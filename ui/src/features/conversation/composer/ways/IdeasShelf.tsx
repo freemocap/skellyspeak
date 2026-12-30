@@ -9,7 +9,7 @@ import { useWholeRows } from './useWholeRows'
 export function IdeasShelf({ children }: { children: ReactNode }) {
   const tr = useI18n()
   const shelf = useRef<HTMLDivElement>(null)
-  useWholeRows(shelf, '.talk-lines > li, .build-goals > button')
+  useWholeRows(shelf, '.answer-ideas > li, .talk-lines > li, .build-goals > button')
   return <Resizable id="chat-ideas" label={tr('Resize the ideas')} min={52} className="composer-shelf"><div className="composer-ideas whole-rows" ref={shelf}>{children}</div></Resizable>
 }
 

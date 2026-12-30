@@ -68,6 +68,19 @@ describe('offline documentation examples', () => {
     await user.click(screen.getByRole('button', { name: 'Send this line' }))
     expect(screen.getByText('Fixed example reply')).toBeInTheDocument()
   })
+  it('has answers to repeat among the ideas, and puts one in front of whoever wants to say it', async () => {
+    const user = userEvent.setup()
+    render(<DemoApp initialView="chat" />)
+    // A draft waits to be sent first.
+    expect(screen.queryByRole('button', { name: 'Ideas' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Discard' }))
+    await user.click(screen.getByRole('button', { name: 'Ideas' }))
+    expect(screen.queryByRole('button', { name: /^Say: El mercado abre/ })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /^Say: Fui al mercado/ }))
+    expect(screen.getByRole('group', { name: 'Read it aloud' })).toHaveTextContent('Fui al mercado con mi hermana.')
+    await user.click(screen.getByRole('button', { name: 'Send it without saying it' }))
+    expect(screen.getByText('Fixed example reply')).toBeInTheDocument()
+  })
   it('creates a fixed attempt, opens its history, and separates cards', async () => {
     const user = userEvent.setup()
     render(<DemoApp initialView="practice" />)

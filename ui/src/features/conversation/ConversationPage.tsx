@@ -31,6 +31,8 @@ import { PersonaPicker } from './partners/PersonaPicker'
 import { useConversationDetails } from './session/useConversationDetails'
 import { AnswerComposer } from './composer/ways/AnswerComposer'
 import { AnswerSwitch } from './composer/ways/AnswerSwitch'
+import { IdeasKey } from '../../components/controls/IdeasKey'
+import { answersIn } from '../../domain/conversation/answer-lines'
 import { HelpSwitches } from './composer/HelpSwitches'
 import { useAnswering } from './composer/ways/useAnswering'
 import type { TakeLine } from '../../domain/conversation/answer-ways'
@@ -138,7 +140,8 @@ export default function ConversationPage({
   /// `visit` is the window a conversation with a villager is held in, over their village:
   /// only the conversation and the recorder, with `head` above them, which finds a place for
   /// the chat's own tools. `scene` begins what is said, `news` ends it, `aside` lies between it
-  /// and the answer, and `lines` is what the learner could say next, above the answer.
+  /// and the answer, and `lines` is what the learner could say next, above the answer, around the
+  /// whole answers that are written for what was just said.
   /// `overture` is what they are about to say, where that is written already: it can be read
   /// before there is any AI to talk with.
   layout?: 'page' | 'visit' | 'visit-roomy'
@@ -146,10 +149,11 @@ export default function ConversationPage({
   scene?: ReactNode
   news?: ReactNode
   aside?: ReactNode
-  lines?: ReactNode
+  lines?: (written: ReactNode) => ReactNode
   /// The key that unfolds them, for the row of controls under the answer, and beside it the switches
-  /// for what stands with each of them, as long as they are there.
-  ideas?: (help: ReactNode) => ReactNode
+  /// for what stands with each of them, as long as they are there. `written`: whole answers can be
+  /// among them, whatever else there is.
+  ideas?: (help: ReactNode, written: boolean) => ReactNode
   overture?: string | null
   /// What was said last and who is doing what, for the village to show.
   onMoment?: (moment: TalkMoment) => void
@@ -680,8 +684,10 @@ export default function ConversationPage({
       } else logWarn('[mic] transcription was empty (silence?)')
     },
   })
+  const { ideas: unfolded, show: showLineHelp } = useLineHelpStore()
   const answering = useAnswering({
     language: targetLanguage, device: settings ? settings.microphone_device_id : undefined, recording: mic.recording, editing: editingTurnId !== null,
+    ideas: unfolded ? answersIn(activeTurns.at(-1)?.assistant?.lines).map(({ text }) => text) : [],
     evidence: inputEvidence, onInput: setInput, field: () => composer.current?.querySelector<HTMLTextAreaElement>('.field') ?? null, about: `${currentChatId} ${latestAssistantId}`, onTakeReady: onWriteReady,
     submit: (text, evidence) => { if (!occupied) void submitText(text, evidence, undefined, null, null, false) },
   })
@@ -790,17 +796,20 @@ export default function ConversationPage({
   // Whoever is at the beginning gets every help with what they can say, until they turn it off.
   const beginning = ['absolute_zero', 'beginner'].includes(details.conversation?.settings.difficulty ?? '')
   const shownHelp = useShownHelp({ meanings: beginning, sounds: showRomanization && (beginning || settings?.always_romanize === true) })
-  const helpSwitches = <HelpSwitches shown={shownHelp} onShow={useLineHelpStore.getState().show} letters={showRomanization} />
+  const helpSwitches = <HelpSwitches shown={shownHelp} onShow={showLineHelp} letters={showRomanization} />
   const microphoneBusy = !settings || mic.starting || mic.recording || mic.transcribing
   const { way } = answering
   // The switches for what stands with a line are there as long as there are lines: one to read aloud, those the answer is
   // made of, or those that were unfolded. While what was heard waits to be sent, there are none.
   const waits = way === 'said' && !mic.recording && input.length > 0
-  const help = waits ? null : way === 'said' && answering.offered !== null ? helpSwitches : way === 'picked' ? <>{ideas?.(null)}{helpSwitches}</> : ideas?.(helpSwitches)
+  // Whole answers can be written as soon as there is something to answer, for whoever has to find the words themselves.
+  const written = (way === 'said' || way === 'typed') && !occupied && Boolean(latestTurn?.assistant?.messageId)
+  const ideasKey = (beside: ReactNode) => ideas ? ideas(beside, written) : written && <><IdeasKey open={unfolded} onToggle={() => showLineHelp({ ideas: !unfolded })} />{unfolded && beside}</>
+  const help = waits ? null : way === 'said' && answering.offered !== null ? helpSwitches : way === 'picked' ? <>{ideasKey(null)}{helpSwitches}</> : ideasKey(helpSwitches)
   // One thin row for everything else. On a phone the help makes room for what the AI is at, which nobody needs it for.
   const working = isMobile && doing === 'thinking' && !voicing
   // Words to build with bring ideas of their own, which are behind the same key.
-  const controls = (own?: ReactNode) => <>{answerSwitch}{!working && (way === 'built' ? <>{own ?? ideas?.(null)}{helpSwitches}</> : <>{help}{own}</>)}{composerActivity}
+  const controls = (own?: ReactNode) => <>{answerSwitch}{!working && (way === 'built' ? <>{own ?? ideasKey(null)}{helpSwitches}</> : <>{help}{own}</>)}{composerActivity}
     {isMobile && <span className="composer-more">{replyHelp()}{coachButton}</span>}</>
   const chatComposer = (
         <div className="composer" data-editing={editingTurnId !== null ? "" : undefined} ref={composer}>

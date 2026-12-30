@@ -38,6 +38,8 @@ import { useSettingsStore } from '../../state/settings/settings'
 import { useSessionStore } from '../../state/session/session'
 import { useNavigationStore } from '../../state/navigation/navigation'
 import { useAiTrayStore } from '../../state/navigation/ai-tray'
+import { useLineHelpStore } from '../../state/settings/line-help'
+import { ANSWER_LINES } from '../../../tests/fixtures/answer-lines'
 
 /** Opens every message's ⋯ menu, where Words, Analysis and Pronunciation live. */
 const openMenus = () => screen.queryAllByRole('button', { name: 'More actions' }).forEach(button => { if (button.getAttribute('aria-expanded') !== 'true') fireEvent.click(button) })
@@ -572,7 +574,7 @@ it('clears it right away when the recording is a message that sends itself', asy
 })
 
 it('has the key for ideas and what stands with each of them until something heard waits to be sent', async () => {
-  render(<ConversationPage nativePicker={null} mobileSurface="chat" active lines={<p>What could be said</p>} ideas={help => <><button type="button">Ideas</button>{help}</>} />)
+  render(<ConversationPage nativePicker={null} mobileSurface="chat" active lines={() => <p>What could be said</p>} ideas={help => <><button type="button">Ideas</button>{help}</>} />)
   await waitFor(() => expect(watches).toHaveLength(1))
   await act(async () => watches[0].resolve(exchangeSnapshot()))
   const there = () => [screen.queryByText('What could be said'), screen.queryByRole('button', { name: 'Ideas' }), screen.queryByRole('group', { name: 'Help' })].map(part => part !== null)
@@ -582,6 +584,32 @@ it('has the key for ideas and what stands with each of them until something hear
   expect(there()).toEqual([false, false, false])
   fireEvent.click(screen.getByRole('button', { name: 'Discard' }))
   expect(there()).toEqual([true, true, true])
+})
+
+it('has answers to repeat in any chat, once there is something to answer and somebody looks for them', async () => {
+  useLineHelpStore.setState({ ideas: false })
+  render(<ConversationPage nativePicker={null} mobileSurface="chat" active />)
+  await waitFor(() => expect(watches).toHaveLength(1))
+  await act(async () => watches[0].resolve(snapshot()))
+  const key = () => screen.queryByRole('button', { name: 'Ideas' })
+  expect(key()).toBeNull()
+  await waitFor(() => expect(watches).toHaveLength(2))
+  const answered = exchangeSnapshot(), theirs = answered.messages.at(-1)!
+  await act(async () => watches[1].resolve(answered))
+  expect(key()).toHaveAttribute('aria-expanded', 'false')
+  expect(commands()).toEqual([])
+  fireEvent.click(key()!)
+  await waitFor(() => expect(commands().map(({ action }) => action)).toEqual([{ kind: 'requestAnswerLines', messageId: theirs.id, lines: 'pick', again: false }]))
+  expect(screen.getByRole('group', { name: 'Help' })).toBeInTheDocument()
+  await waitFor(() => expect(watches).toHaveLength(3))
+  await act(async () => watches[2].resolve({ ...answered, revision: 32, contentRevision: '32', messages: [...answered.messages.slice(0, -1), { ...theirs, linesToPickState: 'succeeded', linesToPick: ANSWER_LINES.spanish.pick }] }))
+  const answers = within(screen.getByRole('list', { name: 'Suggested replies' })).getAllByRole('button', { name: /^Say: / })
+  expect(answers.map(answer => answer.getAttribute('aria-label'))).toEqual(['Say: Un café americano, por favor.', 'Say: Prefiero un chocolate bien caliente.'])
+  // Repeated into the microphone, it is known for a line that was given to them.
+  act(() => microphone.transcribe('Un cafe americano por favor'))
+  fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+  await waitFor(() => expect(commands()).toHaveLength(2))
+  expect(commands()[1].action).toMatchObject({ kind: 'sendMessage', text: 'Un cafe americano por favor', input: { modality: 'speech_transcript', way: 'said', suggestion: true } })
 })
 
 it('offers AI access settings alongside hosted sign-in on an unconfigured conversation', async () => {

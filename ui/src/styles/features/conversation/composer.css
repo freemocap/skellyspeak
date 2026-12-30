@@ -112,6 +112,8 @@
   .chat-coach > span { display: none; }
   /* The recorder's own settings are among those of the conversation, and a lamp that is off says nothing. */
   .voice-panel[data-simple] .voice-controls > .voice-mini-icon, .voice-panel[data-simple] .voice-lamp:is([data-tone='idle'], [data-tone='live']) { display: none; }
+  /* Beside the ideas and their switches there is no room for it. They leave as soon as the AI has something to tell (ConversationPage.tsx). */
+  .voice-controls:has(> .ideas-key):has(> .help-switches) > .composer-activity { display: none; }
   .voice-panel:is([data-simple], .answer-panel) { padding: var(--space-3) var(--space-3) var(--space-1); }
   .voice-panel[data-simple] .voice-grid, .answer-row { grid-template-columns: minmax(0, 1fr) 5rem; column-gap: var(--space-3); }
   .voice-panel[data-simple][data-pad='start'] .voice-grid { grid-template-columns: 5rem minmax(0, 1fr); }

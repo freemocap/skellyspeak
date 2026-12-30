@@ -155,6 +155,12 @@ export const ANSWER_LINES: Record<string, { pick: LinesToPick; build: WordsToBui
   },
 }
 
+/** What the same model wrote for somebody who has only just begun, who gets one to three words in a line. */
+export const FIRST_LINES: Record<string, LinesToPick> = {
+  arabic: pick([['إِي، هَادَا أَنَا.', 'Yes, this is me.', 'Ī, hādā anā.'], ['مَا بَعْرِف كِيف.', 'I do not know how.', 'Mā ba‘rif kīf.']],
+    [[['عَم بَمْشِي هُون.', 'I am walking here.', '‘Am bamshī hūn.'], 'What are you doing here?'], [['هَادِي ضَيْعَة صْغِيرَة.', 'This is a small village.', 'Hādī ḍay‘ah ṣghīrah.'], 'What is the village like?']]),
+}
+
 /** What lies there besides those, where somebody gets as many words as there can be. */
 const MORE: Record<string, Partial<Record<WordKind, readonly Entry[]>>> = {
   spanish: {
