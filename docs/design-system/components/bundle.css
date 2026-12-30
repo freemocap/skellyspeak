@@ -289,6 +289,11 @@
   --world-cloud: #e8f0f7;
   --world-focus: #ffe9a8;
   /* One drawn pixel of an interface frame, and of a small control. */
+  /* What lies over a word that is to be known by heart. */
+  --world-cover: #5d4389;
+  --world-cover-lit: #7a5cab;
+  --world-cover-worn: #4a3370;
+  --world-cover-edge: #2a1b45;
   --world-pixel: 3px;
   --world-pixel-fine: 2px;
   /* A conversation held in the village, from the card it opens on to its goodbye. */
@@ -519,6 +524,7 @@
   --lamp-level: 0;
   --name-x: 50%;
   --name-y: 50%;
+  --bubble-tail: 0px;
   --drill-dock-height: auto;
   --drill-reference-row: 1fr;
   --drill-attempt-row: minmax(8rem, 18dvh);
@@ -11097,6 +11103,338 @@ button.pace-step:focus-visible { outline: var(--focus-width) solid var(--focus-r
   .net-hub { grid-template-columns: minmax(0, 1fr) auto; }
   .net-hub > .net-ladder { grid-column: 1 / -1; grid-row: 2; justify-self: stretch; }
   .net-ladder > li { flex-grow: 1; padding-inline: var(--space-2); }
+}
+
+/* ── features/world/gym.css ── */
+/* The gym (features/world/gym): the room with whoever lifts, and under it the line and the recorder. It stands over the
+   village as a room of its own, from edge to edge. */
+.gym { position: absolute; z-index: var(--z-dropdown); inset: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); outline: none; background: var(--world-edge); animation: gym-door var(--dur-deliberate) steps(5); }
+@keyframes gym-door { from { filter: brightness(0); } }
+
+.gym-head { position: relative; z-index: var(--z-raised); gap: var(--space-6); padding: var(--space-4) var(--space-7); color: var(--world-ink); background: var(--world-paper); border-bottom: var(--world-pixel) solid var(--world-wood); }
+.gym-head > .world-heading { font-size: var(--type-body); font-variant-numeric: tabular-nums; }
+.gym-gap { flex: 1 1 0; min-width: 0; }
+/* One small lamp for every lift, in the color of how it went. */
+.gym-lifted { display: inline-flex; flex: 0 1 auto; gap: var(--space-2); min-width: 0; overflow: hidden; }
+.gym-lifted > i { flex: none; width: 8px; height: 8px; background: var(--world-paper-worn); box-shadow: inset 0 0 0 1px var(--world-wood-worn); }
+.gym-lifted > i[data-first] { margin-inline-start: var(--space-3); }
+.gym-lifted > i[data-band='well'] { background: var(--world-leaf); }
+.gym-lifted > i[data-band='fair'] { background: var(--world-gold-worn); }
+.gym-lifted > i[data-band='poor'] { background: var(--world-heart); }
+.gym-lifted > i[data-lamps='3'] { background: var(--world-gold-lit); }
+.gym-lifted > i[data-left-out] { opacity: 0.45; }
+.gym-lifted > i[data-now] { box-shadow: inset 0 0 0 2px var(--world-ink); }
+.gym-count { font-variant-numeric: tabular-nums; }
+/* How well something went, wherever it is shown. */
+.gym [data-band='well'] { border-color: var(--world-leaf); }
+.gym [data-band='fair'] { border-color: var(--world-gold-worn); }
+.gym [data-band='poor'] { border-color: var(--world-heart); }
+.gym-score[data-band='well'] > strong { color: var(--world-leaf); }
+.gym-score[data-band='fair'] > strong { color: var(--world-gold-worn); }
+.gym-score[data-band='poor'] > strong { color: var(--world-heart); }
+
+.gym-room { position: relative; min-height: 0; overflow: hidden; }
+.gym-stage { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gym-notice { position: absolute; bottom: var(--space-10); left: 50%; margin: 0; transform: translateX(-50%); }
+.gym-coin { position: fixed; z-index: var(--z-reward); pointer-events: none; }
+
+/* What stands before a round and after it. The way in lies at his feet, so that he can be seen. */
+.gym-board { position: absolute; inset: 0; display: grid; place-content: safe center; justify-items: center; padding: var(--space-11); overflow-y: auto; }
+.gym-board:has(> .gym-door) { place-content: safe end center; }
+/* Everything there is to do, and what it came to, stand beside him, and he stands in the middle of what is left. */
+.gym-room:has(> .gym-board > :is(.gym-result, .gym-hall)) { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; }
+.gym-room:has(> .gym-board > :is(.gym-result, .gym-hall)) > .gym-stage { position: relative; min-width: 0; }
+.gym-board:has(> :is(.gym-result, .gym-hall)) { position: relative; grid-column: 2; place-content: stretch; padding: 0; }
+.gym-board > .world-frame:is(.gym-result, .gym-hall) { max-width: none; align-content: safe center; box-shadow: calc(-1 * var(--world-pixel)) 0 var(--world-wood), calc(-2 * var(--world-pixel)) 0 var(--world-edge); animation: none; }
+.gym-board > .gym-result { width: min(560px, 46cqw); }
+.gym-board > .world-frame { box-sizing: border-box; max-width: min(560px, 100cqw - 2 * var(--space-11)); padding: var(--space-9) var(--space-11); animation: panel-rise var(--dur-slow) var(--ease-out); }
+.gym-door { display: grid; justify-items: center; gap: var(--space-7); text-align: center; }
+/* What it is for, and the key for how it goes. */
+.gym-door-head { display: flex; align-items: center; justify-content: center; gap: var(--space-5); }
+.world-button.icon.how-to-key { flex: none; width: var(--control-height-sm); min-height: var(--control-height-sm); }
+.how-to { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-5); justify-self: stretch; margin: 0; padding: 0; list-style: none; counter-reset: how-to; }
+.how-to > li { position: relative; display: grid; grid-template-rows: 44px auto; justify-items: center; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-3); background: var(--world-paper-lit); font-size: var(--type-ui); line-height: var(--leading-snug); text-align: center; text-wrap: balance; counter-increment: how-to; }
+.how-to > li::before { content: counter(how-to); position: absolute; inset-block-start: 0; inset-inline-start: 0; min-width: 18px; color: var(--world-gold-ink); background: var(--world-gold); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+/* What comes next, for whoever does it for the first time. */
+.how-to-next { gap: var(--space-4); white-space: nowrap; }
+.how-to-next > b { min-width: 18px; color: var(--world-gold-ink); background: var(--world-gold); text-align: center; }
+
+.gym-result { display: grid; gap: var(--space-7); }
+.gym-came-to { display: flex; align-items: center; gap: var(--space-8); }
+.gym-came-to > div { flex: 1; min-width: 0; }
+.gym-came-to > .world-coins { font-size: var(--type-title); }
+.gym-result > ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.gym-result li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 var(--space-5); padding: var(--space-3) 0; }
+.gym-result li + li { border-top: var(--border-width) solid var(--world-paper-worn); }
+.gym-result li > small { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); grid-column: 1 / 3; grid-row: 2; color: var(--world-ink-soft); font-size: var(--type-ui); font-variant-numeric: tabular-nums; }
+.gym-result li > .gym-throw-out { grid-column: 3; grid-row: 1 / 3; align-self: center; }
+.world-page .gym-result-line { font: var(--weight-medium) var(--type-title)/var(--leading-snug) var(--font-serif); }
+.gym-by-heart { padding: 0 var(--space-4); color: var(--world-gold-ink); background: var(--world-gold); font-size: var(--type-meta); font-weight: var(--weight-bold); }
+.gym-result > footer { display: flex; gap: var(--space-6); }
+
+/* The line, the pictures of both voices, and the recorder under them. */
+.gym-panel { z-index: var(--z-raised); box-shadow: 0 calc(-1 * var(--world-pixel)) var(--world-wood), 0 calc(-2 * var(--world-pixel)) var(--world-edge); }
+.gym-panel > .error-notice { margin: 0 var(--space-7); }
+.gym-panel > .gym-voice { flex: none; }
+.gym-card { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3) var(--space-8); min-height: 84px; padding: var(--space-5) var(--space-8) var(--space-3); overflow-y: auto; }
+.gym-card > .portrait, .gym-nobody { box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-edge); }
+.gym-nobody { display: grid; place-items: center; width: 72px; height: 72px; background: var(--world-paper-worn); }
+.gym-card-end { display: flex; align-items: center; gap: var(--space-5); }
+.gym-words { display: grid; gap: var(--space-1); min-width: 0; }
+.gym-who, .gym-reads { color: var(--world-ink-soft); font-size: var(--type-ui); }
+.world-page .gym-line { margin: 0; font: var(--weight-medium) calc(var(--type-display) * var(--reading-scale) * var(--script-scale))/1.4 var(--font-serif); word-spacing: var(--word-spacing); text-wrap: pretty; }
+.world-page .gym-line [lang] { font-family: inherit; }
+.gym-line:dir(rtl) { line-height: var(--leading-vocalized); }
+.gym-word[data-outcome] { transition: color var(--dur-fast) var(--ease-out); }
+.gym-word[data-outcome='came'] { color: var(--world-leaf); }
+.gym-word[data-outcome='nearly'] { color: color-mix(in srgb, var(--world-gold-worn) 82%, var(--world-ink)); text-decoration: underline dotted 2px; text-underline-offset: 5px; }
+.gym-word[data-outcome='missed'] { color: var(--world-heart); text-decoration: underline wavy 2px; text-underline-offset: 5px; }
+/* As wide as the word that is under it, so nothing moves when that comes to light. */
+button.gym-word { min-height: 0; padding: 0; border: 0; border-radius: 0; font: inherit; line-height: var(--leading-tight); cursor: pointer; }
+button.gym-word, .ring-card > [data-covered] { color: transparent; background: repeating-linear-gradient(135deg, var(--world-cover-worn) 0 4px, var(--world-cover) 4px 8px); box-shadow: 0 0 0 1px var(--world-cover-edge), inset 0 2px var(--world-cover-lit); }
+button.gym-word:hover { background: repeating-linear-gradient(135deg, var(--world-cover) 0 4px, var(--world-cover-lit) 4px 8px); }
+.gym-meaning { margin: 0; color: var(--world-ink-soft); font-size: var(--type-body); line-height: var(--leading-snug); }
+.gym-words > .error-notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6); margin: 0; font-size: var(--type-ui); }
+/* With nothing else there to read it is what one goes by. */
+.gym-words:not(:has(.gym-word:not([data-covered]))) > .gym-meaning { color: var(--world-ink); font-weight: var(--weight-semibold); }
+.gym-unheard { margin: 0; padding: var(--space-1) var(--space-5); justify-self: start; color: var(--world-ink); background: var(--world-paper-lit); font-size: var(--type-ui); }
+.world-button.icon.gym-throw-out { align-self: start; width: var(--control-height-sm); min-height: var(--control-height-sm); color: var(--world-ink-soft); }
+
+/* How much of it came across. */
+.gym-score { display: grid; justify-items: end; align-content: center; padding: 0 var(--space-3); border: 0; color: inherit; background: transparent; text-align: end; }
+button.gym-score { cursor: pointer; }
+button.gym-score:hover { background: var(--world-paper-lit); }
+.gym-score > strong { font-size: calc(var(--type-display) * 1.5); font-variant-numeric: tabular-nums; line-height: var(--leading-tight); }
+.gym-score > small { color: var(--world-ink-soft); font-size: var(--type-ui); white-space: nowrap; }
+.gym-tries { display: flex; flex-wrap: wrap; gap: var(--space-2); max-width: 132px; }
+.gym-small-score { min-width: 44px; min-height: 26px; padding: var(--space-1) var(--space-3); border: 0 solid var(--world-wood-worn); border-bottom-width: var(--border-width-thick); color: var(--world-ink); background: var(--world-paper-lit); font-size: var(--type-ui); font-variant-numeric: tabular-nums; text-align: center; }
+button.gym-small-score { cursor: pointer; }
+button.gym-small-score[aria-pressed='true'] { color: var(--world-paper-lit); background: var(--world-ink); }
+
+/* The voice to come near to, and one's own under it, with the same words under each other. */
+.gym-match { flex: 1 1 auto; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: repeat(2, minmax(56px, 1fr)); gap: var(--space-2) var(--space-3); min-height: clamp(156px, 23dvh, 280px); padding: 0 var(--space-6); }
+.gym-match[data-alone] { grid-template-rows: minmax(56px, 1fr); min-height: 78px; }
+.gym-match[data-measures] { grid-template-columns: auto minmax(0, 1fr) minmax(210px, 17%); }
+.gym-match > .drill-measures { grid-area: 1 / 3 / 3 / 4; align-self: center; }
+.world-button.gym-side { display: grid; place-items: center; align-content: center; gap: 0; width: 72px; min-height: 0; padding: var(--space-1) var(--space-2); }
+.gym-side > small { max-width: 100%; overflow: hidden; font-size: var(--type-meta); text-overflow: ellipsis; white-space: nowrap; }
+.gym-sides { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--space-1); }
+.world-button.icon.gym-line-up { width: 72px; min-height: 24px; height: 24px; }
+.gym-line-up[aria-pressed='true'] { background: var(--world-gold); color: var(--world-gold-ink); }
+.gym-track { position: relative; min-width: 0; min-height: 0; background: var(--spectrogram-low); box-shadow: 0 0 0 1px var(--world-wood-worn); }
+.gym-track > .inspection-plot { height: 100%; transition: width var(--dur-slow) var(--ease-out); }
+.gym-track .inspection-spectrogram { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gym-track-empty { display: grid; place-items: center; height: 100%; padding: 0 var(--space-5); background: var(--world-paper-worn); }
+.world-page .gym-track-empty > p { margin: 0; color: var(--world-ink-soft); font-size: var(--type-ui); text-align: center; }
+/* Time runs the way the words are read. */
+.gym-match[data-time='rtl'] .gym-track > .inspection-plot { transform: scaleX(-1); margin-inline-start: auto; }
+.gym-match[data-time='rtl'] .gym-track :is(bdi, .inspection-frequency-scale span) { display: inline-block; transform: scaleX(-1); }
+/* The words lie over what can be dragged, so that each of them can be pressed. */
+.gym-track .timed-words[data-placement='overlay'] { z-index: var(--z-sticky); }
+.gym-track .timed-words[data-placement='overlay'] .timed-word { pointer-events: none; }
+.gym-track .timed-words[data-placement='overlay'] .timed-word > :is(bdi, button) { min-height: 24px; margin-top: 0; padding-block: 0; font-size: calc(var(--type-body) * var(--reading-scale) * var(--script-scale)); line-height: var(--leading-snug); }
+/* Two rows of words where one would let them run into each other. */
+.gym-match[data-crowded] .timed-words[data-placement='overlay'] .timed-word:nth-child(even) > :is(bdi, button) { margin-top: var(--space-11); }
+.gym-track .timed-word > button:hover { background: color-mix(in srgb, var(--spectrogram-high) 26%, transparent); }
+.gym-report { display: grid; gap: var(--space-7); width: min(560px, 92vw); }
+.gym-report-head { justify-content: space-between; }
+
+.gym-voice.voice-panel { background: transparent; }
+.gym-voice .live-cut-notice { display: none; }
+.gym-keys { display: inline-flex; gap: var(--space-4); margin-inline-start: auto; }
+.gym-keys > .world-button { min-height: var(--control-height-sm); white-space: nowrap; }
+.gym-speed { padding-inline: var(--space-3); font: inherit; font-size: var(--type-ui); }
+/* It fills up while it is about to go on by itself. */
+.gym-next[data-soon] { background-image: linear-gradient(var(--world-gold-lit), var(--world-gold-lit)); background-repeat: no-repeat; animation: gym-soon linear both; }
+@keyframes gym-soon { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+
+/* Everything there is to do in the gym, side by side, and what can be chosen for it. */
+.gym-board:has(> .gym-hall) { justify-items: stretch; width: min(576px, 47cqw); overflow-x: hidden; }
+.gym-hall { gap: var(--space-6); }
+.gym-stations { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); justify-self: stretch; }
+.world-button.gym-station { display: grid; justify-items: center; align-content: end; gap: var(--space-1); min-height: 104px; padding: var(--space-4) var(--space-2); line-height: var(--leading-snug); text-wrap: balance; }
+.gym-station[aria-pressed='true'] { background: var(--world-gold); color: var(--world-gold-ink); }
+.gym-station:not([data-there]) > canvas { filter: grayscale(1); opacity: 0.6; }
+.gym-station > small { font-size: var(--type-ui); font-variant-numeric: tabular-nums; }
+/* The way in is always in sight, however much there is to choose. */
+.gym-hall > .world-button.primary { position: sticky; z-index: var(--z-raised); inset-block-end: 0; display: inline-flex; align-items: center; gap: var(--space-4); }
+.gym-choices { display: grid; gap: var(--space-3); justify-self: stretch; }
+.gym-choice { display: grid; grid-template-columns: minmax(96px, 1fr) auto; align-items: center; gap: var(--space-5); font-size: var(--type-ui); text-align: start; }
+.gym-choice .segmented button { min-width: 34px; }
+.gym-more { justify-self: start; }
+.gym-corner { display: grid; gap: var(--space-3); justify-self: stretch; }
+.gym-corner > ol { display: grid; grid-template: repeat(3, auto) / repeat(2, minmax(0, 1fr)); grid-auto-flow: column; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; }
+.gym-corner > ol > li { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.gym-corner > ol > li[data-changing] { background: var(--world-paper-lit); }
+.gym-pick { flex: 1; display: grid; grid-template-columns: 20px auto minmax(0, 1fr); align-items: center; gap: 0 var(--space-3); min-width: 0; min-height: 38px; padding: var(--space-1) var(--space-3); border: 0; color: inherit; background: transparent; text-align: start; cursor: pointer; }
+.gym-pick:hover { background: var(--world-paper-lit); }
+.world-button.icon.gym-change { flex: none; width: var(--control-height-xs); min-height: var(--control-height-xs); }
+.gym-pick > b, .ring-card > b { color: var(--world-gold-ink); background: var(--world-gold); text-align: center; font-variant-numeric: tabular-nums; }
+.gym-pick > span { font: var(--weight-medium) var(--type-body)/var(--leading-snug) var(--font-serif); overflow-wrap: anywhere; }
+.gym-pick > small { grid-column: 3; color: var(--world-ink-soft); font-size: var(--type-ui); }
+.gym-pick > canvas { grid-row: 1 / 3; grid-column: 2; }
+.gym-pick > b { grid-row: 1 / 3; }
+.gym-others { display: flex; flex-wrap: wrap; gap: var(--space-3); max-height: 132px; margin: 0; padding: var(--space-3); overflow-y: auto; list-style: none; background: var(--world-paper-lit); }
+.gym-others .world-button { min-height: var(--control-height-sm); font-family: var(--font-serif); }
+.world-page .gym-words-ahead { margin: 0; max-height: 84px; overflow-y: auto; font: var(--weight-medium) var(--type-body)/var(--leading-normal) var(--font-serif); }
+
+/* At the bag: what is on each number, and the numbers that are called out. */
+.ring-lines { flex: none; display: flex; align-items: center; gap: var(--space-5); padding: var(--space-4) var(--space-6) var(--space-3); }
+.ring-cards { flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-3); min-width: 0; margin: 0; padding: 0; list-style: none; }
+.ring-card { display: grid; grid-template: auto minmax(0, 1fr) / 20px minmax(0, 1fr); gap: var(--space-1) var(--space-3); align-items: start; width: 100%; height: 100%; min-height: 58px; padding: var(--space-3); border: var(--world-pixel) solid transparent; color: inherit; background: var(--world-paper-lit); box-shadow: 0 0 0 1px var(--world-wood-worn); text-align: start; cursor: pointer; }
+.ring-card:disabled { cursor: default; }
+.ring-card > [lang] { grid-column: 1 / 3; font: var(--weight-medium) var(--type-body)/var(--leading-snug) var(--font-serif); overflow-wrap: anywhere; }
+.ring-card[data-called]:not([data-band]) { border-color: var(--world-gold); }
+.ring-card[data-speaking] { background: var(--world-gold); }
+/* They stand where nobody boxes. */
+.ring-call { position: absolute; inset: var(--space-9) auto auto 3%; display: flex; gap: var(--space-5); margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.ring-call > li { display: grid; justify-items: center; min-width: 62px; padding: var(--space-3) var(--space-4) var(--space-1); color: var(--world-ink); background: var(--world-paper); box-shadow: 0 0 0 var(--world-pixel) var(--world-edge); opacity: 0.35; }
+.ring-call > li[data-called] { opacity: 1; animation: ring-called var(--dur-slow) var(--ease-out); }
+.ring-call > li[data-band] { border-bottom-style: solid; border-bottom-width: calc(var(--world-pixel) * 3); }
+.ring-call strong { font-size: calc(var(--type-display) * 1.5); font-variant-numeric: tabular-nums; line-height: var(--leading-none); }
+.ring-call small { min-height: 1.3em; font-size: var(--type-ui); font-variant-numeric: tabular-nums; }
+@keyframes ring-called { from { transform: scale(1.35); } to { transform: none; } }
+
+/* At the speed bag: the word to say now, and those that have been said in a row under it. */
+.speed-count { position: absolute; inset: 18% 0 auto; justify-self: center; width: max-content; margin-inline: auto; padding: var(--space-3) var(--space-10); color: var(--world-ink); background: var(--world-paper); box-shadow: 0 0 0 var(--world-pixel) var(--world-edge); font-size: calc(var(--type-display) * 2.4); font-variant-numeric: tabular-nums; line-height: var(--leading-none); animation: ring-called var(--dur-slow) var(--ease-out); }
+.speed-now { flex: none; display: flex; align-items: baseline; gap: var(--space-7); overflow: hidden; min-height: 58px; padding: var(--space-4) var(--space-8) 0; }
+.speed-now > strong { overflow: hidden; font: var(--weight-medium) calc(var(--type-display) * 1.6 * var(--reading-scale) * var(--script-scale))/var(--leading-snug) var(--font-serif); text-overflow: ellipsis; white-space: nowrap; animation: speed-comes var(--dur-fast) var(--ease-out); }
+.speed-now > small { flex: 1 1 auto; min-width: 0; overflow: hidden; color: var(--world-ink-soft); font-size: var(--type-body); text-overflow: ellipsis; white-space: nowrap; }
+@keyframes speed-comes { from { transform: translateX(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+.speed-words { flex: none; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin: 0; padding: var(--space-5) var(--space-7) var(--space-3); list-style: none; }
+.speed-words > li { padding: var(--space-1) var(--space-4); border-bottom: var(--border-width-thick) solid transparent; color: var(--world-ink); font-family: var(--font-serif); }
+/* They keep their place, so that nothing moves when they come. */
+.speed-words > li[data-ahead] { visibility: hidden; }
+.gym-bout-lines { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 var(--space-8); }
+.gym-bout-line { display: flex; align-items: center; gap: var(--space-4); min-width: 0; min-height: var(--control-height-sm); padding: 0; border: 0; color: inherit; background: transparent; font: var(--weight-medium) var(--type-body)/var(--leading-snug) var(--font-serif); text-align: start; cursor: pointer; }
+.gym-bout-line:is(:hover, [data-speaking]) { background: var(--world-paper-lit); }
+.gym-replay { grid-column: 1 / -1; padding-top: var(--space-4); }
+.gym-trouble { position: absolute; z-index: var(--z-popover); inset: auto var(--space-8) var(--space-8); }
+:where(:root[data-motion='reduced']) :is(.ring-call > li[data-called], .speed-now > strong, .speed-count) { animation: none; }
+
+/* What the gym is for, under its name in the list of what can be built. */
+.plan-row > span > small { display: block; color: var(--world-ink-soft); font-weight: var(--weight-regular); }
+
+@container world (max-width: 700px) {
+  .gym-head { gap: var(--space-4); padding: var(--space-3) var(--space-5); }
+  .gym-lifted { gap: var(--space-1); }
+  .gym-lifted > i { width: 6px; }
+  .gym-board { padding: var(--space-8); }
+  .gym-board > .world-frame { padding: var(--space-8); }
+  /* What it came to stands where the line and the recorder have been, and he goes on standing over it. In the café the way in
+     does too: he stands at the very bottom of the picture there. */
+  .gym-room:has(> .gym-board > :is(.gym-result, .gym-hall, .cafe-door)) { display: grid; grid-template: minmax(132px, 1fr) minmax(0, auto) / minmax(0, 1fr); }
+  .gym-room:has(> .gym-board > :is(.gym-result, .gym-hall, .cafe-door)) > .gym-stage { position: relative; min-height: 0; }
+  .gym-board:has(> :is(.gym-result, .gym-hall, .cafe-door)) { position: relative; grid-column: 1; place-content: normal stretch; justify-items: stretch; padding: 0; }
+  .gym-board > .world-frame:is(.gym-result, .gym-hall, .cafe-door) { width: auto; max-width: none; box-shadow: 0 calc(-1 * var(--world-pixel)) var(--world-wood), 0 calc(-2 * var(--world-pixel)) var(--world-edge); }
+  :is(.gym-result, .cafe-door) > footer > .world-button { flex: 1; }
+  /* The picture of what is said keeps its width, and the key gives way, as in every talk. */
+  .gym-voice.voice-panel[data-simple] .voice-grid { grid-template-columns: minmax(0, 1fr) 5rem; column-gap: var(--space-3); }
+  .gym-voice.voice-panel[data-simple][data-pad='start'] .voice-grid { grid-template-columns: 5rem minmax(0, 1fr); }
+  .gym-card { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-5); min-height: 0; padding: var(--space-4) var(--space-5) var(--space-2); }
+  .gym-card > .portrait, .gym-nobody { display: none; }
+  .gym-tries { display: none; }
+  .gym-match, .gym-match[data-measures] { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: repeat(2, minmax(48px, 1fr)); min-height: clamp(116px, 16dvh, 180px); padding: 0 var(--space-3); }
+  .gym-match[data-alone] { grid-template-rows: minmax(48px, 1fr); min-height: 60px; }
+  .gym-match > .drill-measures { display: none; }
+  .world-button.gym-side, .world-button.icon.gym-line-up { width: 48px; }
+  .gym-match[data-crowded] .timed-words[data-placement='overlay'] .timed-word:nth-child(even) > :is(bdi, button) { margin-top: var(--space-10); }
+  .gym-track .timed-words[data-placement='overlay'] .timed-word > :is(bdi, button) { min-height: 20px; font-size: calc(var(--type-ui) * var(--reading-scale) * var(--script-scale)); }
+  .gym-board:has(> .gym-hall) { width: auto; }
+  .gym-hall > .world-button.primary { justify-self: stretch; justify-content: center; }
+  .world-button.gym-station { min-height: 88px; font-size: var(--type-ui); }
+  .gym-choice { grid-template-columns: minmax(0, 1fr) auto; }
+  .gym-choice .segmented button { min-width: 0; padding-inline: var(--space-4); }
+  .gym-keys { gap: var(--space-2); }
+  /* How fast voices speak is among the settings of the recorder there. */
+  .gym-keys > .gym-speed { display: none; }
+  .ring-lines { padding: var(--space-3) var(--space-4) var(--space-2); }
+  .ring-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+  .ring-card { min-height: 48px; padding: var(--space-2) var(--space-3); }
+  .ring-card > [lang] { font-size: var(--type-ui); }
+  .ring-call { inset: var(--space-5) 0 auto; justify-content: center; gap: var(--space-3); }
+  .gym-corner > ol { grid-template: none / minmax(0, 1fr); grid-auto-flow: row; }
+  .ring-call > li { min-width: 46px; padding: var(--space-2) var(--space-3) 0; }
+  .speed-words { max-height: 92px; padding: var(--space-3) var(--space-5) var(--space-2); overflow-y: auto; }
+}
+
+/* ── features/world/cafe.css ── */
+/* Behind the counter of the café (features/world/cafe). The room, its head and its boards are those of the gym (gym.css). */
+/* Whoever stands at the counter can be pressed to hand them the tray. Nothing of that is drawn: the picture is under it. */
+.cafe-guest { position: absolute; width: 150px; height: 190px; padding: 0; transform: translate(-50%, 0); border: 0; background: transparent; cursor: pointer; }
+.cafe-guest:disabled { cursor: default; }
+.cafe-guest:focus-visible { outline: var(--world-pixel) solid var(--world-gold); }
+
+/* What they say, over their head, with a tail that points at them. */
+.cafe-bubble { position: absolute; z-index: var(--z-raised); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2) var(--space-5); box-sizing: border-box; width: max-content; max-width: min(420px, 88cqw); min-height: 44px; padding: var(--space-3) var(--space-6); transform: translate(-50%, calc(-100% - var(--space-6))); color: var(--world-ink); background: var(--world-paper-lit); box-shadow: 0 0 0 var(--world-pixel) var(--world-edge); animation: panel-rise var(--dur-base) var(--ease-out); }
+.cafe-bubble::after { content: ''; position: absolute; left: calc(50% + var(--bubble-tail)); top: 100%; width: 10px; height: 8px; transform: translateX(-50%); background: var(--world-paper-lit); clip-path: polygon(0 0, 100% 0, 50% 100%); filter: drop-shadow(0 var(--world-pixel) 0 var(--world-edge)); }
+.world-page .cafe-bubble > p { margin: 0; font: var(--weight-medium) calc(var(--type-title) * var(--reading-scale) * var(--script-scale))/var(--leading-snug) var(--font-serif); text-align: center; text-wrap: balance; }
+.world-page .cafe-bubble [lang] { font-family: var(--font-serif); }
+.cafe-bubble > p:dir(rtl) { line-height: var(--leading-vocalized); }
+.cafe-bubble > b { font-family: var(--font-serif); font-size: var(--type-title); }
+.cafe-bubble[data-mood='glad'] { background: var(--world-gold); }
+.cafe-bubble[data-mood='puzzled'] { animation: cafe-no var(--dur-slow) var(--ease-out); }
+@keyframes cafe-no { 25% { translate: calc(-1 * var(--space-5)); } 55% { translate: var(--space-5); } 80% { translate: calc(-1 * var(--space-3)); } }
+/* Side by side there is only room for one who speaks. */
+.cafe-bubble[data-busy] { max-width: min(320px, 74cqw); }
+.cafe-bubble[data-speaking] { z-index: var(--z-sticky); }
+.cafe-again { display: grid; place-items: center; min-width: 44px; min-height: 36px; padding: 0; border: 0; color: inherit; background: transparent; cursor: pointer; }
+.cafe-again:hover { background: var(--world-paper-worn); }
+.cafe-bars { display: flex; align-items: center; gap: var(--world-pixel); height: 22px; }
+.cafe-bars > i { width: 4px; height: 100%; background: var(--world-leaf); transform-origin: center; animation: cafe-says calc(var(--dur-deliberate) * 0.65) steps(4) infinite alternate; }
+.cafe-bars > i:nth-child(2n) { animation-duration: calc(var(--dur-deliberate) * 0.5); animation-delay: calc(var(--dur-deliberate) * -0.26); }
+.cafe-bars > i:nth-child(3n) { animation-duration: calc(var(--dur-deliberate) * 0.8); animation-delay: calc(var(--dur-deliberate) * -0.11); }
+@keyframes cafe-says { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+:where(:root[data-motion='reduced']) :is(.cafe-bubble, .cafe-bars > i) { animation: none; }
+.cafe-wants { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+
+/* The shelf, and what one does with the tray. */
+/* The recorder stands where the shelf is, which keeps its room, so that nothing over it moves. */
+.cafe-hands { display: grid; min-height: 0; }
+.cafe-hands > * { grid-area: 1 / 1; min-width: 0; }
+.cafe-shelf[data-away] { visibility: hidden; }
+.cafe-says { display: grid; align-content: end; }
+.cafe-shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 132px)); justify-content: center; gap: var(--space-4); min-height: 0; padding: var(--space-6) var(--space-7) var(--space-2); overflow-y: auto; }
+.world-button.cafe-good { position: relative; display: grid; justify-items: center; align-content: center; gap: var(--space-1); min-height: 64px; padding: var(--space-3) var(--space-3); font-size: var(--type-ui); line-height: var(--leading-snug); text-align: center; text-wrap: balance; }
+.cafe-good > span[lang], .cafe-named > span[lang] { font-family: var(--font-serif); }
+.cafe-many { position: absolute; top: 2px; inset-inline-end: 4px; min-width: 20px; padding: 0 var(--space-2); color: var(--world-gold-ink); background: var(--world-gold); font-size: var(--type-ui); font-variant-numeric: tabular-nums; }
+.cafe-keys { gap: var(--space-5); padding: var(--space-3) var(--space-7) var(--space-4); }
+.cafe-keys > .world-button { min-height: var(--control-height); white-space: nowrap; }
+.cafe-keys > .world-button[aria-pressed='true'] { background: var(--world-gold); color: var(--world-gold-ink); }
+.cafe-back { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-6); margin: 0; padding: var(--space-5) var(--space-7) 0; }
+.world-page .cafe-back > b { font: var(--weight-medium) calc(var(--type-title) * var(--reading-scale) * var(--script-scale))/var(--leading-snug) var(--font-serif); }
+.cafe-back > small { color: var(--world-ink-soft); font-size: var(--type-ui); }
+.cafe-panel > .error-notice { margin: 0 var(--space-7); }
+
+/* Guests do not come in fours. */
+.cafe .gym-lifted > i:nth-child(4n + 1):not(:first-child) { margin-inline-start: 0; }
+
+/* The time that is left in the rush, and who has been served in it. */
+.cafe-clock { display: inline-flex; flex: 0 1 240px; align-items: center; gap: var(--space-4); min-width: 0; font-variant-numeric: tabular-nums; }
+.cafe-time { flex: 1 1 0; min-width: 32px; height: 10px; overflow: hidden; background: var(--world-paper-worn); box-shadow: 0 0 0 1px var(--world-wood-worn); }
+.cafe-time > i { display: block; height: 100%; background: var(--world-gold); transition: inline-size var(--dur-deliberate) linear; }
+.cafe-count { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+/* The menu before a shift, and what is new on it after one. It stands where the guests will. */
+.gym-board:has(> .cafe-door) { place-content: safe center end; padding-inline-end: var(--space-12); }
+.cafe-menu { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-4); max-width: 420px; margin: 0; padding: 0; list-style: none; }
+.cafe-named { display: grid; justify-items: center; align-content: end; gap: var(--space-2); width: 104px; min-height: 74px; padding: var(--space-3); border: 0; color: inherit; background: transparent; font-size: var(--type-ui); line-height: var(--leading-snug); text-align: center; text-wrap: balance; cursor: pointer; }
+.cafe-named:hover { background: var(--world-paper-lit); }
+.cafe-door > footer, .cafe-result > footer { display: flex; flex-wrap: wrap; justify-content: center; justify-self: stretch; gap: var(--space-5); }
+.cafe-door > footer small { display: block; font-weight: var(--weight-regular); }
+.cafe-result > .cafe-menu { justify-content: start; }
+
+@container world (max-width: 700px) {
+  .cafe-guest { width: 112px; height: 150px; }
+  .cafe-shelf { grid-template-columns: repeat(auto-fit, minmax(66px, 1fr)); gap: var(--space-3); padding: var(--space-5) var(--space-5) var(--space-2); }
+  .cafe-keys { gap: var(--space-3); padding: var(--space-2) var(--space-5) var(--space-3); }
+  .cafe-bubble[data-busy] { max-width: 58cqw; }
+  .cafe-clock { flex-basis: 128px; }
+  .gym-board:has(> .cafe-door) { padding: 0; }
+}
+/* On the narrowest phones the key to say it back is only its picture, whose name is told to whoever cannot see it. */
+@container world (max-width: 380px) {
+  .cafe-keys > .cafe-back-key > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
 
