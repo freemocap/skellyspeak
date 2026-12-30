@@ -1,15 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import type { AnswerLinesView } from '../../../../domain/conversation/answer-lines'
-import type { AnswerLines, AnswerWay } from '../../../../generated/contracts'
+import type { AnswerLines } from '../../../../generated/contracts'
 import { executeAction, nativeError, readWorkspace } from '../../../../platform/ipc/workspace'
 import type { FormsState } from './WordForms'
 
-const KIND: Partial<Record<AnswerWay, AnswerLines>> = { built: 'build', picked: 'pick' }
-
-/** Whether there are lines to answer the last message with. They are asked for as soon as somebody who picks
- * or builds has something to answer, once for each message, and again only when they press for it. */
-export function useAnswerLines(way: AnswerWay, messageId: string | null, lines: AnswerLinesView | undefined, active: boolean) {
-  const kind = KIND[way], lane = way === 'picked' ? lines?.picked : way === 'built' ? lines?.built : undefined
+/** Whether there are lines to answer the last message with, or words. They are asked for as soon as somebody who wants
+ * them has something to answer, once for each message, and again only when they press for it. */
+export function useAnswerLines(kind: AnswerLines | null, messageId: string | null, lines: AnswerLinesView | undefined, active: boolean) {
+  const lane = kind === 'pick' ? lines?.picked : kind === 'build' ? lines?.built : undefined
   const [failure, setFailure] = useState<{ of: string; error: string } | null>(null)
   const asked = useRef(new Set<string>())
   const of = kind && messageId ? `${kind} ${messageId}` : null

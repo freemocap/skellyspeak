@@ -81,7 +81,11 @@ beforeEach(() => {
   vi.stubGlobal('CSS', { escape: (text: string) => text, highlights: marks })
   vi.stubGlobal('Highlight', class extends Set<Range> { constructor(...ranges: Range[]) { super(ranges) } })
 })
-afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); localStorage.clear() })
+afterEach(async () => {
+  cleanup(); vi.useRealTimers()
+  workspace.close(); await new Promise<void>(done => { setImmediate(done) })
+  vi.restoreAllMocks(); vi.unstubAllGlobals(); localStorage.clear()
+})
 
 async function start(options: WorkspaceOptions) {
   workspace = createWorkspaceStandIn({ pace: 400, ...options })
@@ -260,6 +264,9 @@ it('holds a whole visit, from the first hello to the goodbye', async () => {
   // Whoever does not know what to say asks for it. Until then nothing is in the way of the recorder.
   expect(within(chat()).queryByRole('button', { name: /^Say: / })).not.toBeInTheDocument()
   fireEvent.click(within(chat()).getByRole('button', { name: 'Ideas' }))
+  // Whole answers to what was just said are written for them, over everything that is always there.
+  const answers = await until(() => within(within(chat()).getByRole('list', { name: 'Suggested replies' })).getAllByRole('button', { name: /^Say: / }))
+  expect(answers.map(answer => answer.getAttribute('aria-label'))).toEqual(['Say: Un café americano, por favor.', 'Say: Prefiero un chocolate bien caliente.'])
   // Whoever answers aloud gets a line from the first words to read out, and finishes it themselves.
   fireEvent.click(within(chat()).getByRole('button', { name: 'First words' }))
   fireEvent.click(within(screen.getByRole('dialog', { name: 'First words' })).getByRole('button', { name: /^Say: Me llamo/ }))

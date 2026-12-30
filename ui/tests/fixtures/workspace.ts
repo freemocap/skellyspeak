@@ -7,7 +7,7 @@ import { UI_LOCALE_METADATA } from '../../src/domain/localization'
 import { asking, offering, phrasesFor } from '../../src/domain/world/phrasebook'
 import { talkIn } from '../../src/domain/world/talk'
 import { skillDemo } from '../../src/domain/learning/catalog/skillDemo'
-import { ANSWER_LINES, everyWord, knownWords } from './answer-lines'
+import { ANSWER_LINES, everyWord, FIRST_LINES, knownWords } from './answer-lines'
 import { STORAGE, TIMINGS } from './usage'
 import { wordsAt } from './words-to-build'
 import { bundledLanguages } from './languages'
@@ -45,6 +45,9 @@ export interface WorkspaceStandIn {
   work: (id: string, where?: 'elsewhere') => void
   /** What native would answer, or undefined for a command nobody here owns. */
   answer: (command: string, args: unknown) => unknown
+  /** Answers whoever still waits for news of a conversation. The page shares such a wait by its conversation and revision, so
+   * one that is left behind would be taken up by the next test that gets as far with the same villager, and never end. */
+  close: () => void
 }
 
 export interface WorkspaceOptions {
@@ -238,7 +241,7 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
         const written = withoutLines ? undefined : ANSWER_LINES[languageId]
         setTimeout(() => {
           if (!written) edit({ [state]: 'failed' })
-          else if (action.lines === 'pick') edit({ linesToPickState: 'succeeded', linesToPick: written.pick })
+          else if (action.lines === 'pick') edit({ linesToPickState: 'succeeded', linesToPick: (settings.difficulty === 'absolute_zero' && FIRST_LINES[languageId]) || written.pick })
           else {
             const { first, whole } = wordsAt(manyWords ? everyWord(languageId) : written.build, settings.difficulty)
             edit({ wordsToBuildState: 'succeeded', wordsToBuild: first, wordFormsState: 'running' })
@@ -302,6 +305,7 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
 
   return {
     world, chat,
+    close: () => { for (const settle of [...waiting.values()].flat()) settle(); waiting.clear() },
     work: (id, where) => publish(id, where ? {} : { turns: chat(id).turns.map(entry => ({ ...entry, nativeGraph: pipelineSnapshot({ revision: String(++count) }) })) }),
     get snapshot() { return snapshot },
     answer(command, args) {

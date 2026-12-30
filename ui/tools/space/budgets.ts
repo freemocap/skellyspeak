@@ -78,6 +78,7 @@ export const SCREENS: Record<string, { words: Each; messages?: Each; records?: t
   'talk by picking': { words: { phone: 130, desktop: 155 }, messages: { phone: 0.38, desktop: 0.62 } },
   difficulty: { words: { phone: 100, desktop: 138 } },
   chat: { words: { phone: 48, desktop: 60 } },
+  'chat with ideas': { words: { phone: 65, desktop: 90 } },
   'practice at first': { words: { phone: 70, desktop: 126 } },
   'practice with cards': { words: { phone: 37, desktop: 74 } },
   practice: { words: { phone: 18, desktop: 54 } },

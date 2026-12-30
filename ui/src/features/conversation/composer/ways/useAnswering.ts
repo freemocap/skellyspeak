@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { aloud, hasGap, toWrite } from '../../../../domain/world/phrasebook'
 import type { LineAbout, Saying, TakeLine } from '../../../../domain/conversation/answer-ways'
+import { repeated } from '../../../../domain/conversation/repeated'
 import { unreportedInput, type InputEvidence } from '../../../../domain/learning/evidence/skills'
 import type { AnswerWay } from '../../../../generated/contracts'
 import { useMicrophonePresence } from '../../../../platform/audio/useMicrophonePresence'
@@ -15,7 +16,7 @@ export interface Offered { text: string; whole: boolean; about?: LineAbout }
 
 /** How the learner answers here, and what becomes of a line that is offered to them: whoever talks reads it
  * aloud, whoever writes writes on with it, and whoever picks or builds has said it with the press. */
-export function useAnswering({ language, device, recording, editing, evidence, onInput, field, about, onTakeReady, submit }: {
+export function useAnswering({ language, device, recording, editing, evidence, onInput, field, about, ideas, onTakeReady, submit }: {
   language: LanguageInfo | null
   /** The saved microphone, null for the system's own and undefined while that is not known. */
   device: string | null | undefined
@@ -28,6 +29,8 @@ export function useAnswering({ language, device, recording, editing, evidence, o
   field: () => HTMLTextAreaElement | null
   /** Tells apart what is answered. Whatever was put in front of the learner belongs to what was said last. */
   about: string
+  /** The answers that stand among the ideas. Whoever says one of them after has not found those words themselves. */
+  ideas: readonly string[]
   /** Hands out what takes a line that is offered outside the answer. */
   onTakeReady?: (take: TakeLine | null) => void
   submit: (text: string, evidence: InputEvidence) => void
@@ -53,8 +56,8 @@ export function useAnswering({ language, device, recording, editing, evidence, o
       if (gap >= 0) open!.setSelectionRange(gap, gap + 1)
     })
   }
-  const latest = useRef({ way, offered, write, submit })
-  latest.current = { way, offered, write, submit }
+  const latest = useRef({ way, offered, ideas, write, submit })
+  latest.current = { way, offered, ideas, write, submit }
   const clear = useCallback(() => { ready.current = null; setOffered(null) }, [])
   useEffect(() => clear(), [clear, about])
   useEffect(() => {
@@ -94,9 +97,10 @@ export function useAnswering({ language, device, recording, editing, evidence, o
     build: (text: string) => submit(text, { ...unreportedInput(), scaffold: true, way: 'built' }),
     /** How the message that is about to be sent was made. */
     made: (text: string): InputEvidence => {
-      const known = evidence.current, { offered } = latest.current
-      if (known.modality !== 'speech_transcript') return { ...known, way: ready.current === text ? 'picked' : 'typed' }
-      return { ...known, way: 'said', suggestion: known.suggestion || offered?.whole === true, scaffold: known.scaffold || offered?.whole === false }
+      const known = evidence.current, { offered, ideas } = latest.current, idea = repeated(text, ideas)
+      const made = { ...known, suggestion: known.suggestion || (idea !== null && !hasGap(idea)), scaffold: known.scaffold || (idea !== null && hasGap(idea)) }
+      if (known.modality !== 'speech_transcript') return { ...made, way: ready.current === text ? 'picked' : 'typed' }
+      return { ...made, way: 'said', suggestion: made.suggestion || offered?.whole === true, scaffold: made.scaffold || offered?.whole === false }
     },
   }
 }

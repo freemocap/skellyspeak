@@ -74,6 +74,8 @@
 
 /* Under a list that goes on below, a sign says so (components/rows.css). It takes no room of its own. */
 :is(.answer-body, .build-tray, .build-pile, .composer-shelf):has(> .whole-rows[data-more]:not([data-away]))::after { content: ''; flex: none; align-self: center; justify-self: center; width: 14px; height: var(--space-4); margin-block: var(--space-1) calc(-1 * var(--space-1) - var(--space-4)); background: var(--ink-2); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+/* Between the ideas and the answer the middle belongs to the grip, which would hide it. */
+.composer-shelf:has(> .whole-rows[data-more]:not([data-away]))::after { align-self: flex-end; position: relative; z-index: var(--z-raised); margin-inline-end: var(--space-6); }
 
 /* ── A line to say, as a message ───────────────────────────────────────── */
 /* It is the chat's own message (messages.css), as wide and as high as its place. Nobody has said it yet, so it has no tail. */
@@ -120,6 +122,24 @@
   .pick-say { height: var(--touch-target); }
   .pick-say::before { inset-block: var(--space-6); }
 }
+
+/* ── Whole answers among the ideas ─────────────────────────────────────── */
+/* One thin row for each, or two side by side where both have room for a sentence: its voice, the line over what it means, and
+   the key that takes it. */
+.answer-ideas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--space-3); margin: 0; padding: var(--space-hairline); list-style: none; }
+.answer-ideas > li { min-width: 0; min-height: var(--row); scroll-snap-align: start; }
+.answer-idea { display: flex; align-items: center; gap: var(--space-3); padding-inline-start: var(--space-2); border: var(--border-width) solid var(--line); border-radius: var(--radius-md); background: var(--sheet); }
+.answer-idea > .line-to-say { flex: 1 1 0; }
+.answer-idea .line-words { display: grid; justify-items: start; gap: 0; padding-block: var(--space-1); }
+.answer-idea .answer-text { font-size: calc(var(--type-body) * 1.12 * var(--reading-scale) * var(--script-scale)); line-height: var(--leading-tight); }
+.answer-idea .answer-text:dir(rtl) { line-height: var(--leading-normal); }
+.answer-idea .line-words > small { max-width: 100%; line-height: var(--leading-tight); }
+.answer-ideas + .talk-could { margin-block-start: var(--space-2); }
+.idea-take { flex: none; align-self: stretch; display: grid; place-items: center; width: 2.125rem; min-width: 0; padding: 0; border: 0; border-inline-start: var(--border-width) solid var(--line); border-radius: 0; background: var(--interaction-tint); color: var(--interaction-ink); cursor: pointer; }
+.idea-take:hover { background: var(--interaction-fill); color: var(--ink-on-interaction); }
+/* While they are being written, their room is there already, so that nothing moves under a finger when they come. */
+.answer-idea-wait { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: var(--space-6); color: var(--ink-2); font: var(--type-ui)/var(--leading-snug) var(--font-sans); }
+@container composer (max-width: 640px) { .answer-ideas > .answer-idea-wait { min-height: calc(2 * var(--row) + 3 * var(--space-3)); } }
 
 /* ── Words to build with ───────────────────────────────────────────────── */
 /* The line and the button that sends it, and under them all the words. Whatever a word has to say about itself is in the
@@ -304,6 +324,11 @@
 .visiting .build-pause[aria-pressed='false'] { color: var(--world-ink-soft); }
 .visiting .tile-blank { color: var(--world-ink-soft); }
 .visiting .build-empty { color: var(--world-ink-soft); }
+.visiting .answer-ideas { gap: calc(var(--space-3) + var(--world-pixel-fine)); padding: var(--world-pixel-fine); }
+.visiting .answer-idea { border: 0; border-radius: 0; color: var(--world-ink); background: var(--world-paper-lit); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-wood-worn); }
+.visiting .answer-idea .line-words > small, .visiting .answer-idea-wait { color: var(--world-ink-soft); }
+.visiting .idea-take { border-inline-start: var(--world-pixel-fine) solid var(--world-wood-worn); color: var(--world-ink); background: var(--world-paper-worn); }
+.visiting .idea-take:hover { color: var(--world-gold-ink); background: var(--world-gold); }
 .visiting .build-goals > button { border-radius: 0; border: var(--world-pixel-fine) dashed var(--world-wood-worn); color: var(--world-ink); background: color-mix(in srgb, var(--world-paper-lit) 45%, transparent); }
 .visiting .build-goals > button:hover { background: var(--world-paper-lit); }
 .visiting .build-goals > button[aria-pressed='true'] { border-style: solid; color: var(--world-gold-ink); background: var(--world-gold); }

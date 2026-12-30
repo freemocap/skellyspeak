@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { ANSWER_LINES } from '../../../../../tests/fixtures/answer-lines'
 import { wordsAt } from '../../../../../tests/fixtures/words-to-build'
-import type { AnswerLinesView } from '../../../../domain/conversation/answer-lines'
+import { answersIn, type AnswerLinesView } from '../../../../domain/conversation/answer-lines'
 import { unreportedInput, type InputEvidence } from '../../../../domain/learning/evidence/skills'
 import type { LanguageSupport } from '../../../../generated/contracts'
 import type { LanguageInfo } from '../../../../platform/ipc/tauri'
@@ -30,11 +30,12 @@ const seen: { take?: (text: string, whole: boolean) => void; made?: (text: strin
 function Answer({ message = { id: 'one', lines: NOTHING }, hears, greeting = null, busy = false, editing = false }: { message?: { id: string; lines: AnswerLinesView } | null; hears?: LanguageSupport['hears']; greeting?: { text: string; romanized: null } | null; busy?: boolean; editing?: boolean }) {
   const [input, setInput] = useState('')
   const shown = useShownHelp({ meanings: false, sounds: false })
+  const unfolded = useLineHelpStore(state => state.ideas)
   const evidence = useRef<InputEvidence>(unreportedInput())
-  const answering = useAnswering({ language: language(hears), device: null, recording: false, editing, evidence, onInput: setInput, field: () => document.querySelector('textarea'), about: message?.id ?? '', submit })
+  const answering = useAnswering({ language: language(hears), device: null, recording: false, editing, evidence, onInput: setInput, field: () => document.querySelector('textarea'), about: message?.id ?? '', ideas: unfolded ? answersIn(message?.lines).map(({ text }) => text) : [], submit })
   Object.assign(seen, { take: answering.take, made: answering.made, evidence })
   const controls = (own?: ReactNode) => <><AnswerSwitch here={{ ...answering.here, way: answering.way }} saying={answering.saying} onChoose={answering.choose} /><HelpSwitches shown={shown} onShow={useLineHelpStore.getState().show} letters={false} />{own}</>
-  return <AnswerComposer answering={answering} message={message} greeting={greeting} script={{ lang: 'es', dir: 'ltr' }} shown={shown} busy={busy} active lead={<p>What could be said</p>} controls={controls}
+  return <AnswerComposer answering={answering} message={message} greeting={greeting} script={{ lang: 'es', dir: 'ltr' }} shown={shown} busy={busy} active lead={written => <>{written}<p>What could be said</p></>} controls={controls}
     voice={{ input, available: true, sending: busy, recording: false, transcribing: false, autoSend: false, targetLanguageName: 'Español', onInput: setInput, onSend: text => submit(text, answering.made(text)), onDiscardRecording: vi.fn(), onToggleRecording: vi.fn() }} />
 }
 const choose = (way: 'said' | 'typed' | 'built' | 'picked') => act(() => useAnswerWaysStore.getState().choose(way))
@@ -74,6 +75,81 @@ it('has the same row of controls under it whichever way is in use, and what coul
     // Only words to build with bring ideas of their own.
     expect(Boolean(screen.queryByRole('button', { name: 'Ideas' })), way).toBe(way === 'built')
   }
+})
+
+const unfold = (ideas = true) => act(() => useLineHelpStore.getState().show({ ideas }))
+const PICK = { kind: 'requestAnswerLines', messageId: 'one', lines: 'pick', again: false }
+const [COFFEE, CHOCOLATE] = ['Un café americano, por favor.', 'Prefiero un chocolate bien caliente.']
+
+it('has whole answers among the ideas of whoever talks or writes, and has them written once', async () => {
+  const view = render(<Answer />)
+  await act(async () => {})
+  expect(native.execute).not.toHaveBeenCalled()
+  unfold()
+  await waitFor(() => expect(native.execute).toHaveBeenCalledExactlyOnceWith({ sessionId: 'session' }, PICK))
+  const ideas = () => screen.getByRole('list', { name: 'Suggested replies' })
+  expect(ideas()).toHaveTextContent('Writing reply ideas…')
+  expect(ideas().closest('.composer-ideas')).toContainElement(screen.getByText('What could be said'))
+  view.rerender(<Answer message={{ id: 'one', lines: THERE }} />)
+  // Only those that answer. Whoever picks has the others as well, and finds all of them there already.
+  for (const way of ['said', 'typed'] as const) {
+    choose(way)
+    expect(within(ideas()).getAllByRole('button', { name: /^Say: / }).map(key => key.getAttribute('aria-label')), way).toEqual([`Say: ${COFFEE}`, `Say: ${CHOCOLATE}`])
+  }
+  choose('picked')
+  expect(screen.queryByRole('list', { name: 'Suggested replies' })).toBeNull()
+  expect(within(screen.getByRole('list', { name: 'Lines to pick from' })).getAllByRole('listitem')).toHaveLength(4)
+  choose('said')
+  unfold(false)
+  expect(screen.queryByRole('list', { name: 'Suggested replies' })).toBeNull()
+  // While their answer is on its way there is nothing to say yet.
+  unfold()
+  view.rerender(<Answer message={{ id: 'one', lines: THERE }} busy />)
+  expect(screen.queryByRole('list', { name: 'Suggested replies' })).toBeNull()
+  expect(native.execute).toHaveBeenCalledOnce()
+})
+
+it('puts such an answer in front of whoever talks, and into the message of whoever writes', async () => {
+  unfold()
+  const open = { text: 'Me llamo …', romanized: null, meaning: 'My name is …', answers: true, instead: null }
+  render(<Answer message={{ id: 'one', lines: { ...THERE, picked: { ...THERE.picked, lines: { lines: [...THERE.picked.lines!.lines, open] } } } }} />)
+  await act(async () => {})
+  fireEvent.click(screen.getByRole('button', { name: `Say: ${COFFEE}` }))
+  const line = screen.getByRole('group', { name: 'Read it aloud' })
+  expect(line).toHaveTextContent(COFFEE)
+  expect(screen.queryByRole('list', { name: 'Suggested replies' })).toBeNull()
+  fireEvent.click(within(line).getByRole('button', { name: 'Say something else' }))
+  // What only they know is theirs to say.
+  fireEvent.click(screen.getByRole('button', { name: 'Say: Me llamo …' }))
+  expect(screen.getByRole('group', { name: 'Read it aloud' })).toHaveTextContent('Me llamo')
+  expect(screen.queryByRole('button', { name: 'Send it without saying it' })).toBeNull()
+  choose('typed')
+  fireEvent.click(screen.getByRole('button', { name: `Say: ${CHOCOLATE}` }))
+  expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue(CHOCOLATE)
+})
+
+it('knows an idea again when it is said without being taken, however it was heard', async () => {
+  render(<Answer message={{ id: 'one', lines: THERE }} />)
+  await act(async () => {})
+  const heard = (text: string) => { seen.evidence!.current = { ...unreportedInput(), modality: 'speech_transcript' }; return seen.made!(text) }
+  // Folded up they show nothing, and so nobody can have read them there.
+  expect(heard('Un café americano por favor')).toMatchObject({ way: 'said', suggestion: false, scaffold: false })
+  unfold()
+  expect(heard('un cafe americano por favo')).toMatchObject({ way: 'said', suggestion: true, scaffold: false })
+  expect(heard('Quiero ver el mar.')).toMatchObject({ way: 'said', suggestion: false, scaffold: false })
+  seen.evidence!.current = unreportedInput()
+  expect(seen.made!('Prefiero un chocolate bien caliente')).toMatchObject({ way: 'typed', suggestion: true })
+})
+
+it('says so when no answers came about, beside what else could be said', async () => {
+  unfold()
+  render(<Answer message={{ id: 'one', lines: { ...NOTHING, picked: { lines: null, state: 'failed', error: '{"message":"Requested assistance did not complete."}' } } }} />)
+  await act(async () => {})
+  expect(native.execute).not.toHaveBeenCalled()
+  expect(screen.getByText("Couldn't load the replies")).toBeInTheDocument()
+  expect(screen.getByText('What could be said')).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+  await waitFor(() => expect(native.execute).toHaveBeenCalledExactlyOnceWith({ sessionId: 'session' }, { ...PICK, again: true }))
 })
 
 it('can be dragged higher in every way, each of which keeps a height of its own, and so can the ideas above it', async () => {

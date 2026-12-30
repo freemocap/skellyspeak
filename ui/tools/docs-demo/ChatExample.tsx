@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { HeightsKept } from '../../src/components/layout/Resizable'
+import { IdeasKey } from '../../src/components/controls/IdeasKey'
 import { AnswerComposer } from '../../src/features/conversation/composer/ways/AnswerComposer'
 import { AnswerSwitch } from '../../src/features/conversation/composer/ways/AnswerSwitch'
+import type { Offered } from '../../src/features/conversation/composer/ways/useAnswering'
 import { HelpSwitches } from '../../src/features/conversation/composer/HelpSwitches'
+import { useLineHelpStore } from '../../src/state/settings/line-help'
 import { CoachPanelTabs } from '../../src/features/conversation/coaching/CoachPanelTabs'
 import { ConversationFeedbackCard } from '../../src/features/conversation/coaching/ConversationFeedbackCard'
 import { ToolbarIcon } from '../../src/components/controls/ToolbarIcon'
@@ -32,9 +35,13 @@ export function ChatExample() {
   const [ways, setWays] = useState<KeptWays>({ used: [], hidden: [] })
   const here = waysHere(ways, 'heard')
   const [shown, setShown] = useState({ meanings: false, sounds: false })
-  function choose(way: AnswerWay) { setWays(chosen(way, ways)); if (!sent) setNotice(HOW[way]) }
+  const ideas = useLineHelpStore(state => state.ideas)
+  const [offered, setOffered] = useState<Offered | null>(null)
+  /** Somebody finds the words themselves, and nothing waits to be sent. */
+  const wondering = !sent && (here.way === 'typed' || here.way === 'said' && (recording || !input) && !offered)
+  function choose(way: AnswerWay) { setWays(chosen(way, ways)); setOffered(null); if (!sent) setNotice(HOW[way]) }
   function send() {
-    setSent(true); setInput('')
+    setSent(true); setInput(''); setOffered(null)
     setNotice('The example used a fixed reply. In the app, Send starts an AI turn; partner replies and coaching can arrive separately. Press Reset example to begin again.')
   }
   function finish() {
@@ -52,10 +59,13 @@ export function ChatExample() {
         </div>
         {sent && <div className="docs-demo-message"><strong>Fixed example reply</strong><p lang="es">¡Qué bien! ¿Qué compraste?</p><p>The text you typed is not assessed in this example.</p></div>}
         <div className="docs-demo-composer"><HeightsKept value={false}><AnswerComposer
-          controls={own => <><AnswerSwitch here={here} saying="heard" onChoose={choose} />{(here.way === 'built' || here.way === 'picked') && <HelpSwitches shown={shown} onShow={change => setShown(now => ({ ...now, ...change }))} letters={false} />}{own}</>}
-          answering={{ way: here.way, offered: null, clear: () => {}, sendUnsaid: () => {}, pick: send, build: send,
+          controls={own => <><AnswerSwitch here={here} saying="heard" onChoose={choose} />{/* Nothing of an example is kept on the device. */}
+            {wondering && <IdeasKey open={ideas} onToggle={() => useLineHelpStore.setState({ ideas: !ideas })} />}
+            {(here.way === 'built' || here.way === 'picked' || wondering && ideas || offered) && <HelpSwitches shown={shown} onShow={change => setShown(now => ({ ...now, ...change }))} letters={false} />}{own}</>}
+          answering={{ way: here.way, offered, clear: () => setOffered(null), sendUnsaid: send, pick: send, build: send,
+            take: (text, whole, about) => { if (here.way === 'said') setOffered({ text, whole, about }); else setInput(text) },
             puzzle: () => setNotice('That line answers something else, so it is not sent. It shows which question it would answer.') }}
-          message={{ id: 'example', lines: EXAMPLE_LINES }} greeting={null} script={{ lang: 'es', dir: 'ltr' }} shown={shown} busy={false} active
+          message={{ id: 'example', lines: EXAMPLE_LINES }} lead={written => wondering && written} greeting={null} script={{ lang: 'es', dir: 'ltr' }} shown={shown} busy={false} active
           voice={{ input, onInput: setInput, available: !sent, sending: false, recording, transcribing: false,
             autoSend, onAutoSend: setAutoSend, mode, onMode: setMode, targetLanguageTag: 'es', targetLanguageName: 'Español',
             onSend: send, onToggleRecording: () => recording ? finish() : setRecording(true), onHoldStart: () => setRecording(true), onHoldEnd: finish,

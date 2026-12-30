@@ -170,7 +170,7 @@ export function SurfaceHost() {
               scene={<TalkScene whole={!movable} />}
               news={<TalkNews />}
               aside={<Leaving doing={moment.doing} onLeave={endVisit} />}
-              lines={visiting ? <TalkLines moment={moment} onWrite={write} /> : undefined} ideas={visiting ? help => <TalkIdeas moment={moment} help={help} /> : undefined}
+              lines={visiting ? written => <TalkLines moment={moment} written={written} onWrite={write} /> : undefined} ideas={visiting ? (help, written) => <TalkIdeas moment={moment} written={written} help={help} /> : undefined}
               onMoment={setMoment}
               onRestart={visiting ? restartVisit : undefined}
               nativePicker={<NativePicker />}
