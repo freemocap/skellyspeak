@@ -1,3 +1,4 @@
+import '../platform/compat/safari15'
 import { loadLocale, t } from '../domain/localization'
 import { reportDiagnosticBridgeFailure, reportFault, reportUnhandledError } from '../platform/diagnostics/faults'
 import { installDiagnosticCapture, logDiagnostic, logInfo } from '../platform/diagnostics/log'

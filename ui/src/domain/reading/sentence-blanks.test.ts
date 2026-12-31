@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { isSentenceBlank, sentenceBlanks } from './sentence-blanks'
 import { readingWords } from './word-boundaries'
 
-it.each(['Quiero __.', 'أريد __.', 'मुझे __ चाहिए।', '我想要 __。', 'e\u0301 __', 'é __', '__ + __'])('preserves template source and separates blank slots in %s', text => {
+it.each(['Quiero __.', 'أريد __.', 'मुझे __ चाहिए।', '我想要 __。', 'e\u0301 __', 'é __', '__ + __', '𐐀 __', '😀__'])('preserves template source and separates blank slots in %s', text => {
   const slots = sentenceBlanks(text)
   expect(slots.length).toBeGreaterThan(0)
   const parts = readingWords(text)
@@ -14,7 +14,7 @@ it.each(['Quiero __.', 'أريد __.', 'मुझे __ चाहिए।', '�
   }
 })
 
-it.each(['snake_case', '__name__', '我__你', 'é__', 'e\u0301__', '12__', '‿__'])('does not reinterpret identifiers or attached underscores: %s', text => {
+it.each(['snake_case', '__name__', '我__你', 'é__', 'e\u0301__', '12__', '‿__', '𐐀__', '__𐐀', '𠀀__𠀀'])('does not reinterpret identifiers or attached underscores: %s', text => {
   expect(sentenceBlanks(text)).toEqual([])
   expect(readingWords(text).some(part => part.blank)).toBe(false)
 })

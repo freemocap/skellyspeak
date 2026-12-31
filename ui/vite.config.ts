@@ -2,9 +2,11 @@ import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { Features } from 'lightningcss'
 
-/** The oldest engines the app installs on: iOS 15, and the first Chrome with
- *  `color-mix()`. The CSS minifier spells rules out so that these read them. */
-export const cssTarget = ['chrome111', 'safari15']
+/** The oldest engines the app installs on: iOS 15 / macOS 12 Monterey WKWebView
+ *  (Safari 15), and the first Chrome with `color-mix()`. Both JS and CSS target
+ *  this baseline so older WebKit never fails to parse the bundle. */
+export const target = ['chrome111', 'safari15']
+export const cssTarget = target
 /** What it must leave as written even so. It would turn `:dir(rtl)` and logical
  *  sides into lists of languages, and right-to-left text that carries no
  *  language would lose its layout. */
@@ -46,7 +48,7 @@ export default defineConfig({
     },
   },
   build: {
-    target: 'es2022',
+    target,
     cssTarget,
   },
   test: {
