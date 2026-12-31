@@ -31,9 +31,10 @@ export function GymScreen({ village, catalog, snapshot, active, onClose }: {
   const screen = useRef<HTMLElement>(null)
   const settings = useSettingsStore(state => state.settings), policy = catalog.behavioralShaping.gym
   const choices = useChoices(policy)
+  const { station } = choices
   const language = languageFor(village.languageId, village.varietyId)
   if (!language) throw new Error(`${village.name} speaks a language this app no longer has.`)
-  const letters = language.romanization !== null, shown = useShownHelp({ meanings: true, sounds: letters }), onShow = useLineHelpStore(state => state.show)
+  const letters = language.romanization !== null, shown = useShownHelp({ meanings: station !== 'bag', sounds: letters }), onShow = useLineHelpStore(state => state.show)
   const explanation = settings?.native_language ?? 'english', explanationVariety = settings?.native_variety ?? null
   const scope = useMemo(() => ({ language: village.languageId, variety: village.varietyId, explanation, explanationVariety }), [village.languageId, village.varietyId, explanation, explanationVariety])
   const sounds = useSounds({ village, explanation, explanationVariety })
@@ -44,7 +45,6 @@ export function GymScreen({ village, catalog, snapshot, active, onClose }: {
   const look = useCallback(() => { setTrouble(null); getGym(village.id).then(setView, (error: unknown) => { noteFault('Gym', error); setTrouble({ error, retry: look }) }) }, [village.id])
   useEffect(look, [look])
   const [adding, setAdding] = useState(false)
-  const { station } = choices
   const [challenge, onChallenge] = useChallenge(station, village.languageId)
   const add = useCallback(() => {
     setAdding(true); setTrouble(null)

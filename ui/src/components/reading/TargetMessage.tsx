@@ -243,14 +243,15 @@ export function TargetMessage({
     if (bulkReading?.phonetics != null) void bulkActions.current.showPhonetics(bulkReading.phonetics)
   }, [bulkReading?.phonetics, sourceKey])
 
+  const wordSound = (wordsOpen && known.some(part => part.romanization || part.pronunciation)) || (soundOverride === true && phoneticsComplete)
   const body = <>
     <span data-phrase-source {...graphTargets?.text}>{sourcePresentation ?? (known.length > 0
       ? <SavedGlossText graphTarget={graphTargets?.gloss} key={segmentsKey} text={text} segments={known} showAids={wordsOpen} revealAids={wordsOverride === true} showSound={soundOverride ?? undefined} />
       : <TargetText text={text} />)}</span>
     {annotation}
+    {soundOpen && sound && !wordSound && <div className="wroman" dir="auto">{sound}</div>}
     {translationShown && <div className="trans" dir="auto" {...graphTargets?.translation}>{shownTranslation}</div>}
     {translationState !== undefined && <TranslationStatus state={translationState} shown={translationOpen && shownTranslation === null} />}
-    {soundOpen && sound && !(wordsOpen && known.some(part => part.romanization || part.pronunciation)) && <div className="wroman" dir="auto">{sound}</div>}
     {status}
     {playback?.error && <ErrorDetails onRetry={() => playback.onToggle()} label={tr("Speech")} errorKey={playback.error.text} explanation={playback.error.text}><ResponseDetails value={playback.error.details} /></ErrorDetails>}
   </>

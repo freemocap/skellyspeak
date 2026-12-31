@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
+import { HelpSwitches } from '../../../components/reading/HelpSwitches'
 import type { CafeResultView } from '../../../generated/contracts'
 import { Coins } from '../Counters'
 import { LineList } from '../lines/LineList'
@@ -37,10 +38,13 @@ export function CafeResult({ result: { cafe, rush, served, atOnce, tips, coins, 
       </div>
       <Coins amount={coins} signed />
     </div>
-    {list.lines.length > 0 && <LineList label={tr('What they ordered')} {...list} about={lines.about} shown={lines.help.shown} language={lines.language} voice={lines.voice}
-      lead={({ misses }) => <span className="cafe-came" data-misses={misses > 0 ? '' : undefined} role="img" aria-label={misses > 0 ? tr('Not that') : tr('Right at once')}><Glyph name={misses > 0 ? 'cross' : 'heart'} /></span>}>{({ wants }) => <Wants wants={wants} />}</LineList>}
+    {list.lines.length > 0 && <>
+      <div className="gym-ahead one-row"><strong>{tr('What they ordered')}</strong><HelpSwitches {...lines.help} /></div>
+      <LineList label={tr('What they ordered')} {...list} about={lines.about} shown={lines.help.shown} language={lines.language} voice={lines.voice}
+        lead={({ misses }) => <span className="cafe-came" data-misses={misses > 0 ? '' : undefined} role="img" aria-label={misses > 0 ? tr('Not that') : tr('Right at once')}><Glyph name={misses > 0 ? 'cross' : 'heart'} /></span>}>{({ wants }) => <Wants wants={wants} />}</LineList>
+    </>}
     {!open && !missed.onMore && missed.lines.length < all.length && <button type="button" className="world-link gym-more" onClick={() => setOpen(true)}>{tr('What they ordered')}</button>}
-    {newly.length > 0 && <Menu label={tr('New on the menu')} title={tr('New on the menu')} goods={newly} lines={lines} />}
+    {newly.length > 0 && <Menu label={tr('New on the menu')} title={tr('New on the menu')} goods={newly} lines={lines} switches={list.lines.length === 0} />}
     {trouble}
     <footer>
       <button type="button" className="world-button primary" onClick={() => onAgain(rush)} autoFocus>{rush ? tr('Another rush') : tr('Another shift')}</button>

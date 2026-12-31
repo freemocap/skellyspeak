@@ -7,10 +7,10 @@
 :is(.cafe, .square) .help-switches > button[aria-pressed='true'] { color: var(--world-gold-ink); background: var(--world-gold); }
 /* What it means stands under a line, wherever that stands in the middle of something. */
 .cafe :is(.cafe-bubble .line-words, .cafe-called) { display: grid; justify-items: center; gap: 0; text-align: center; }
-.cafe .line-list .line-words { display: grid; justify-items: start; gap: 0; }
+.cafe-bubble .line-aids { justify-items: center; }
 /* All of them begin on the same side, whichever way they are read. */
 .cafe .line-list .line-words > * { text-align: match-parent; }
-.cafe .line-words > small { color: var(--world-ink-soft); font-size: var(--type-ui); }
+.cafe .line-words small { color: var(--world-ink-soft); font-size: var(--type-ui); }
 /* Whoever stands at the counter can be pressed to hand them the tray. Nothing of that is drawn: the picture is under it. */
 .cafe-guest { position: absolute; width: 150px; height: 190px; padding: 0; transform: translate(-50%, 0); border: 0; background: transparent; cursor: pointer; }
 .cafe-guest:disabled { cursor: default; }

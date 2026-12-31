@@ -18,12 +18,16 @@ export function LineToSay({ text, aloud = text, voice, about, shown, lang, dir }
   lang?: string
   dir?: 'ltr' | 'rtl'
 }) {
-  const under = about ? [shown.sounds && about.romanized, shown.meanings && about.meaning].filter(Boolean).join(' · ') : ''
+  const romanized = shown.sounds && about?.romanized ? about.romanized : null
+  const meaning = shown.meanings && about?.meaning ? about.meaning : null
   return <span className="line-to-say">
     {voice === undefined ? <ReadLine text={aloud} /> : voice && <HearLine text={aloud} voice={voice} />}
     <span className="line-words">
       <span className="answer-text" lang={lang} dir={dir}><TargetText text={text} /></span>
-      {under && <small dir="auto">{under}</small>}
+      {(romanized || meaning) && <span className="line-aids">
+        {romanized && <small className="line-roman" dir="auto">{romanized}</small>}
+        {meaning && <small className="line-meaning" dir="auto">{meaning}</small>}
+      </span>}
     </span>
   </span>
 }

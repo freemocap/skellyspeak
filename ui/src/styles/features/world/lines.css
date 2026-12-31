@@ -14,14 +14,14 @@ button.line-word:hover:not(:disabled) { background: repeating-linear-gradient(13
 
 /* Letters with marks over and under them need their room, however little there is. A row by itself has nothing that they could run into. */
 :is(.ring-card, .speed-now, .gym-belt-text, .line-list, .garden-shouted, .bug-sign-name) .answer-text:dir(rtl) { line-height: var(--leading-vocalized); }
-:is(.ring-card, .line-list) .line-words > small:dir(rtl) { line-height: var(--leading-relaxed); }
+:is(.ring-card, .line-list) .line-words small:dir(rtl) { line-height: var(--leading-relaxed); }
 
 .line-list { display: grid; gap: var(--space-1); justify-self: stretch; margin: 0; padding: 0; list-style: none; }
 .line-list > li { display: flex; align-items: center; gap: var(--space-3); min-width: 0; min-height: var(--control-height-sm); }
 .line-list + .world-link { justify-self: start; }
 .line-list > li + li { border-top: var(--border-width) solid var(--world-paper-worn); }
 .line-list .line-to-say { flex: 1; }
-.line-list .line-words { flex: 1; flex-wrap: wrap; gap: 0 var(--space-4); }
+.line-list .line-words { flex: 1; display: grid; justify-items: start; gap: 0; }
 .line-list .answer-text { font-size: calc(var(--type-body) * 1.1 * var(--reading-scale) * var(--script-scale)); text-align: start; }
 .line-list[data-close] { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); max-height: 148px; overflow-y: auto; }
 .line-list[data-close] > li { min-height: var(--control-height-xs); padding-inline-end: var(--space-3); border: 0; background: var(--world-paper-lit); }

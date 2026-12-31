@@ -58,7 +58,8 @@ describe('the first words', () => {
 
   it('say what they mean and how they sound, and are only to be read here', () => {
     show()
-    expect(line()).toHaveTextContent(`${name.text}${name.romanized} · ${name.meaning}`)
+    expect(line().querySelector('.line-roman')).toHaveTextContent(name.romanized!)
+    expect(line().querySelector('.line-meaning')).toHaveTextContent(name.meaning)
     // To hear it, and its one word to look up.
     expect(within(line()).getAllByRole('button').map(button => button.textContent)).toEqual(['', name.text.replace(/\s*…/, '')])
     expect(within(line()).queryByRole('button', { name: `Say: ${name.text}` })).toBeNull()

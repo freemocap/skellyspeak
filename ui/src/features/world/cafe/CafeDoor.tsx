@@ -44,9 +44,9 @@ export function RushKey({ seconds, best, onRush }: { seconds: number; best: numb
 
 /** Things from the menu, with what they are called: each of these can be heard, and its words open. The pictures say that it is a menu,
  * so there is only a title where there is more to say about it. */
-export function Menu({ label, title, goods, lines: { language, varietyId, about, help, voice } }: { label: string; title?: string; goods: readonly CafeGoodView[]; lines: Lines }) {
+export function Menu({ label, title, goods, lines: { language, varietyId, about, help, voice }, switches = true }: { label: string; title?: string; goods: readonly CafeGoodView[]; lines: Lines; switches?: boolean }) {
   return <>
-    <div className="gym-ahead one-row">{title && <strong>{title}</strong>}<HelpSwitches {...help} /></div>
+    {(title || switches) && <div className="gym-ahead one-row">{title && <strong>{title}</strong>}{switches && <HelpSwitches {...help} />}</div>}
     <LineList label={label} lines={goods.map(good => goodLine(good, varietyId))} about={about} shown={help.shown} language={language} voice={voice} lead={({ id }) => <span className="cafe-picture"><Good id={id} scale={2} /></span>} />
   </>
 }

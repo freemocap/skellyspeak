@@ -36,11 +36,11 @@
 .square-said .line-words { display: grid; justify-items: start; gap: 0; }
 .square-said .answer-text { font: var(--weight-medium) calc(var(--type-display) * var(--reading-scale) * var(--script-scale))/var(--leading-snug) var(--font-serif); word-spacing: var(--word-spacing); text-wrap: pretty; }
 .square-said .answer-text:dir(rtl) { line-height: var(--leading-vocalized); }
-.square-said .line-words > small { color: var(--world-ink-soft); font-size: var(--type-body); line-height: var(--leading-snug); }
-.square-said .line-words > small:dir(rtl) { line-height: var(--leading-relaxed); }
+.square-said .line-words small { color: var(--world-ink-soft); font-size: var(--type-body); line-height: var(--leading-snug); }
+.square-said .line-words small:dir(rtl) { line-height: var(--leading-relaxed); }
 .square-said > .square-room { visibility: hidden; }
-.square-said > .square-room > small { font-size: calc(var(--type-body) * 1.5); line-height: calc(var(--leading-snug) / 1.5); }
-.square-said > .square-room > small:dir(rtl) { line-height: calc(var(--leading-relaxed) / 1.5); }
+.square-said > .square-room small { font-size: calc(var(--type-body) * 1.5); line-height: calc(var(--leading-snug) / 1.5); }
+.square-said > .square-room small:dir(rtl) { line-height: calc(var(--leading-relaxed) / 1.5); }
 .square-help[aria-hidden='true'] { visibility: hidden; }
 .square-keys > .world-button { min-height: var(--control-height); white-space: nowrap; }
 .square-keys > .world-button[aria-pressed='true'], .square-again[data-speaking] { background: var(--world-gold); color: var(--world-gold-ink); }
@@ -51,8 +51,7 @@
 .square-best > span { display: inline-flex; align-items: center; gap: var(--space-2); }
 .square-door > .primary { justify-self: stretch; }
 .square-result .line-list > li { padding-block: var(--space-2); }
-.square-result .line-words { display: grid; justify-items: start; gap: 0; }
-.square-result .line-words > small { color: var(--world-ink-soft); font-size: var(--type-ui); }
+.square-result .line-words small { color: var(--world-ink-soft); font-size: var(--type-ui); }
 .square-meant { flex: none; display: grid; background: var(--world-paper-lit); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-leaf); }
 .square-meant[data-misses] { box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-heart); }
 
@@ -60,8 +59,8 @@
   .square-panel > .square-said { margin-inline: var(--space-6); }
   .square-panel > .square-keys { gap: var(--space-3); padding: var(--space-2) var(--space-5) var(--space-3); }
   .square-said .answer-text { font-size: calc(var(--type-title) * var(--reading-scale) * var(--script-scale)); }
-  .square-said .line-words > small { font-size: var(--type-ui); }
-  .square-said > .square-room > small { font-size: calc(var(--type-ui) * 1.5); }
+  .square-said .line-words small { font-size: var(--type-ui); }
+  .square-said > .square-room small { font-size: calc(var(--type-ui) * 1.5); }
 }
 @container world (max-width: 480px) {
   /* The sign says enough, and stands beside whoever speaks as well. */
@@ -73,7 +72,7 @@
   .square-panel > :is(.resizable-grip, .error-notice) { grid-column: 1 / -1; }
   .square-panel > .square-said { align-self: stretch; }
   .square-said .answer-text { font-size: calc(var(--type-title) * var(--reading-scale) * var(--script-scale)); }
-  .square-said .line-words > small { font-size: var(--type-ui); }
-  .square-said > .square-room > small { font-size: calc(var(--type-ui) * 1.5); }
+  .square-said .line-words small { font-size: var(--type-ui); }
+  .square-said > .square-room small { font-size: calc(var(--type-ui) * 1.5); }
   .square-again > span, .square .help-switches > button > span { display: none; }
 }

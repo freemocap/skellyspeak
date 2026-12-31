@@ -14,6 +14,7 @@ import { I18nProvider } from '../../../components/localization/i18n'
 import { ReadingLookupContext, ReadingScopeContext } from '../../../components/reading/ReadingContext'
 import type { AudioInspection } from '../../../generated/contracts'
 import { loadLanguages } from '../../../platform/ipc/tauri'
+import { useLineHelpStore } from '../../../state/settings/line-help'
 import { useWorldStore } from '../../../state/world/world'
 import { GymScreen } from './GymScreen'
 
@@ -45,14 +46,14 @@ let world: WorldStandIn, gym: GymStandIn, native: NativeStandIn
 /** What was asked about the meaning of lines, and whether there is an answer. */
 const asks = { texts: [] as string[], fail: false }
 beforeEach(() => { vi.useFakeTimers(); vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null); said.length = 0; asks.texts.length = 0; asks.fail = false; Object.assign(playing, { now: 0, most: 0 }) })
-afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); localStorage.clear() })
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); localStorage.clear(); useLineHelpStore.setState({ meanings: null, sounds: null, ideas: false }) })
 
 /** Puts the gym in front, or another page of the app over it. */
 let turnTo: (front: boolean) => void = () => {}
 const goes = () => act(async () => { turnTo(false) }), comes = () => act(async () => { turnTo(true) })
 /** With `speaks` the microphone hears whatever is to be said, as somebody would say it, and else always the same. */
-async function enter(options: Parameters<typeof createGymStandIn>[1] = {}, begins = 'Begin', speaks = false) {
-  world = createWorldStandIn({ villages: ['oaxaca-valley'], instead: 'gym', coins: 100 })
+async function enter(options: Parameters<typeof createGymStandIn>[1] = {}, begins = 'Begin', speaks = false, region = 'oaxaca-valley') {
+  world = createWorldStandIn({ villages: [region], instead: 'gym', coins: 100 })
   gym = createGymStandIn(world, options)
   const parts = [gym, createPracticeStandIn(), createMicrophoneStandIn(TAKE, 'as it was said', (owner, recording, mode) => speaks && owner.kind === 'drillItem' ? gym.spoken(owner.id, recording, mode) : null), world]
   native = answerNative(async (command, args) => {
@@ -63,7 +64,13 @@ async function enter(options: Parameters<typeof createGymStandIn>[1] = {}, begin
   await loadLanguages()
   await useWorldStore.getState().load()
   const onClose = vi.fn()
-  const meanings = async ({ text }: { text: string }) => { asks.texts.push(text); if (asks.fail) throw new Error('Nobody knows.'); return { translation: `means ${text}`, gloss: null, explanations: null } }
+  const meanings = async ({ text, aid }: { text: string; aid: string }) => {
+    asks.texts.push(text)
+    if (asks.fail) throw new Error('Nobody knows.')
+    return aid === 'word_gloss'
+      ? { translation: null, gloss: { segments: [{ start: 0, end: text.length, kind: 'gloss', gloss: `means ${text}`, romanization: `read ${text}` }] }, explanations: null }
+      : { translation: `means ${text}`, gloss: null, explanations: null }
+  }
   function Host() {
     const { catalog, snapshot } = useWorldStore(), [front, setFront] = useState(true)
     turnTo = setFront
@@ -462,7 +469,7 @@ describe('behind another page', () => {
 })
 
 describe('at the bag', () => {
-  const box = async (options: Parameters<typeof createGymStandIn>[1] = {}, speaks = false) => { localStorage.setItem('skellyspeak_gym_station', 'bag'); await enter({ equipment: ['bag'], ...options }, 'Begin', speaks) }
+  const box = async (options: Parameters<typeof createGymStandIn>[1] = {}, speaks = false, region = 'oaxaca-valley') => { localStorage.setItem('skellyspeak_gym_station', 'bag'); await enter({ equipment: ['bag'], ...options }, 'Begin', speaks, region) }
   const cards = () => [...document.querySelectorAll('.ring-card')].map(entry => entry.querySelector('.answer-text')!.textContent)
 
   it('has other lines on the punches every three combinations, unless somebody wants the same six', async () => {
@@ -500,6 +507,7 @@ describe('at the bag', () => {
     localStorage.setItem('skellyspeak_gym_kind', 'sentences')
     asks.fail = true
     await box()
+    press('Meanings')
     await pass(6)
     expect(asks.texts.length).toBeGreaterThan(0)
     expect(new Set(asks.texts).size).toBe(asks.texts.length)
@@ -549,16 +557,22 @@ describe('at the bag', () => {
     expect(gym.landed).toHaveLength(10)
   })
 
-  it('says what a line means while it is called, and no more once it was said well', async () => {
-    await box({ says: text => text }, true)
+  it('shows romanization on all six cards whenever Letters is on, with meanings on a separate line', async () => {
+    await box({ says: text => text }, true, 'levant-hills')
     press('Begin')
-    const helps = () => [...document.querySelectorAll('.ring-card')].flatMap((entry, place) => entry.hasAttribute('data-helps') ? [place + 1] : [])
-    const called = () => within(screen.getByRole('list', { name: 'Combination' })).getAllByRole('listitem').map(number => Number(number.textContent))
-    await until(() => expect(new Set(helps())).toEqual(new Set(called())))
-    const [first] = called()
+    const romans = () => [...document.querySelectorAll('.ring-card')].map(entry => entry.querySelector('.line-roman')?.textContent ?? null)
+    const meanings = () => [...document.querySelectorAll('.ring-card')].map(entry => entry.querySelector('.line-meaning')?.textContent ?? null)
+    await until(() => { expect(cards()).toHaveLength(6); expect(romans().every(note => note !== null && note.length > 0)).toBe(true) })
     await until(() => expect(gym.landed).toHaveLength(1))
-    await until(() => expect(document.querySelectorAll('.ring-card')[first - 1]).toHaveAttribute('data-band', 'well'))
-    expect(helps()).not.toContain(first)
+    expect(romans().every(note => note !== null && note.length > 0)).toBe(true)
+    press('Meanings')
+    await until(() => expect(meanings().every(note => note !== null && note.length > 0)).toBe(true))
+    expect(romans().every(note => note !== null && !note.includes('·'))).toBe(true)
+    press('Letters')
+    expect(romans().every(note => note === null)).toBe(true)
+    expect(meanings().every(note => note !== null && note.length > 0)).toBe(true)
+    press('Letters')
+    await until(() => expect(romans().every(note => note !== null && note.length > 0)).toBe(true))
   })
 
   it('shows the lines that went worst at the end, and all of them for a press', async () => {

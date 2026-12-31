@@ -447,7 +447,7 @@ p.atlas-by { grid-column: 1 / -1; }
 .atlas-sayings .line-to-say { display: flex; }
 .atlas-sayings .line-words { flex: 1; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-6); }
 .atlas-sayings .answer-text { font-size: calc(var(--type-title) * var(--script-scale)); font-weight: var(--weight-semibold); }
-.atlas-sayings .line-words > small { color: var(--world-ink-soft); }
+.atlas-sayings .line-words small { color: var(--world-ink-soft); }
 .atlas-sayings small { font-size: var(--type-ui); }
 .atlas-source { margin-block: var(--space-7) 0; }
 /* A filled mark for what is supported, and an empty one for what is not. */

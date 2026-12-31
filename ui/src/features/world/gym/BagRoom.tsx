@@ -119,9 +119,7 @@ export function BagRoom({ room }: { room: Room }) {
         <div className="ring-lines">
           <ol className="ring-cards" data-turn={scene.turn}>{scene.hand.map((item, place) => {
             const line = open.items[item], { punches } = scene, hit = latestHit(item), hidden = choices.face === 'numbers' && !opened.has(item)
-            // Nobody has time to read what all six of them mean, and whoever has said one well needs no more help with it.
-            const helps = rests || punches.includes(place) && !(hit && bandOf(hit.score) === 'well')
-            return <li key={`${place} ${line.itemId}`} className="ring-card" title={tr(PUNCHES[place])} data-helps={helps ? '' : undefined} data-called={punches.slice(0, scene.called).includes(place) ? '' : undefined} data-said={punches.slice(0, scene.said).includes(place) ? '' : undefined} data-band={hit && !learner ? bandOf(hit.score) : undefined}>
+            return <li key={`${place} ${line.itemId}`} className="ring-card" title={tr(PUNCHES[place])} data-called={punches.slice(0, scene.called).includes(place) ? '' : undefined} data-said={punches.slice(0, scene.said).includes(place) ? '' : undefined} data-band={hit && !learner ? bandOf(hit.score) : undefined}>
               <span className="ring-number"><b className="punch-number">{tr.number(place + 1)}</b><PixelArt art={gloveOf((place + 1) as Punch)} /></span>
               <LineRow line={line} about={hidden ? undefined : about.of(named(line))} shown={help.shown} language={language} voice={null} covered={hidden ? ALL : undefined} onUncover={() => setOpened(known => new Set([...known, item]))} uncovers={tr('Show it')} />
             </li>

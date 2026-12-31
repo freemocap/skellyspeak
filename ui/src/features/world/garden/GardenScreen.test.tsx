@@ -15,6 +15,7 @@ import { ReadingActionsContext, ReadingLookupContext, ReadingScopeContext } from
 import type { AudioInspection } from '../../../generated/contracts'
 import { loadLanguages } from '../../../platform/ipc/tauri'
 import { microphoneHeld } from '../../../platform/audio/speech'
+import { useLineHelpStore } from '../../../state/settings/line-help'
 import { useWorldStore } from '../../../state/world/world'
 import { GardenScreen } from './GardenScreen'
 
@@ -42,12 +43,12 @@ const TAKE = { ...(recordings as unknown as AudioInspection[])[0] }
 TAKE.spectrogram = { ...TAKE.spectrogram, bins: TAKE.spectrogram.bins.slice(0, 40) }
 let world: WorldStandIn, garden: GardenStandIn, native: NativeStandIn
 beforeEach(() => { mute = { times: 0, error: null }; vi.useFakeTimers(); vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null); said.length = 0; Object.assign(playing, { now: 0, most: 0 }) })
-afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); localStorage.clear() })
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); localStorage.clear(); useLineHelpStore.setState({ meanings: null, sounds: null, ideas: false }) })
 
 /** So many times nobody can read anything aloud, and why. */
 let mute = { times: 0, error: { code: 'provider', message: 'The voice is gone.' } as unknown }
-async function enter(options: Parameters<typeof createGardenStandIn>[1] = {}) {
-  world = createWorldStandIn({ villages: ['oaxaca-valley'], tiers: { garden: 1 }, coins: 100 })
+async function enter(options: Parameters<typeof createGardenStandIn>[1] = {}, region = 'oaxaca-valley') {
+  world = createWorldStandIn({ villages: [region], tiers: { garden: 1 }, coins: 100 })
   garden = createGardenStandIn(world, options)
   const parts = [garden, createPracticeStandIn(), createMicrophoneStandIn(TAKE, 'as it was said', (owner, recording, mode) => owner.kind === 'drillItem' ? garden.spoken(owner.id, recording, mode) : null), world]
   const reads = new Map<string, string>()
@@ -62,9 +63,12 @@ async function enter(options: Parameters<typeof createGardenStandIn>[1] = {}) {
   await loadLanguages()
   await useWorldStore.getState().load()
   const onClose = vi.fn(), actions = { inspect: vi.fn(), speak: vi.fn(), stop: vi.fn(), speaking: null }
+  const lookup = async ({ text, aid }: { text: string; aid: string }) => aid === 'word_gloss'
+    ? { translation: null, gloss: { segments: [{ start: 0, end: text.length, kind: 'gloss', gloss: 'meaning', romanization: `read ${text}` }] }, explanations: null }
+    : { translation: 'meaning', gloss: null, explanations: null }
   function Host() {
     const { catalog, snapshot } = useWorldStore()
-    return <I18nProvider locale="english"><ReadingScopeContext value={{ language: 'spanish', variety: 'spanish-mexico', explanation: 'english', explanationVariety: null }}><ReadingActionsContext value={actions}><ReadingLookupContext value={(async () => ({ translation: 'meaning', gloss: null, explanations: null })) as never}>
+    return <I18nProvider locale="english"><ReadingScopeContext value={{ language: 'spanish', variety: 'spanish-mexico', explanation: 'english', explanationVariety: null }}><ReadingActionsContext value={actions}><ReadingLookupContext value={lookup as never}>
       <GardenScreen village={snapshot!.villages[0]} catalog={catalog!} snapshot={snapshot!} active onClose={onClose} />
     </ReadingLookupContext></ReadingActionsContext></ReadingScopeContext></I18nProvider>
   }
@@ -251,6 +255,19 @@ describe('at night with the megaphone', () => {
     // Whoever asks for a name can read it on the sign, and it is told that they had help.
     await until(() => expect(signs().length).toBeGreaterThan(0))
     await until(() => expect(document.querySelector('.garden-shouted .reading-word')).toBeInTheDocument(), 20)
+  })
+
+  it('shows romanization on named beetle signs and shouted words when Letters is on', async () => {
+    await enter({ grown: -3 }, 'levant-hills')
+    press(/^Megaphone/)
+    await night()
+    await until(() => expect(document.querySelector('.bug-sign-name .line-roman')).toBeInTheDocument(), 30)
+    await until(() => expect(document.querySelector('.garden-shouted .line-roman')).toBeInTheDocument(), 30)
+    press('Letters')
+    expect(document.querySelector('.bug-sign-name .line-roman')).toBeNull()
+    expect(document.querySelector('.garden-shouted .line-roman')).toBeNull()
+    press('Letters')
+    await until(() => expect(document.querySelector('.garden-shouted .line-roman')).toBeInTheDocument())
   })
 
   it('has the microphone on before anything comes, and off while it stands still', async () => {

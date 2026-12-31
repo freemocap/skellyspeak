@@ -37,7 +37,7 @@ const TAKE = { ...(recordings as unknown as AudioInspection[])[0] }
 TAKE.spectrogram = { ...TAKE.spectrogram, bins: TAKE.spectrogram.bins.slice(0, 40) }
 let world: WorldStandIn, cafe: CafeStandIn, native: NativeStandIn, words: WordCards
 beforeEach(() => { vi.useFakeTimers(); vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null); said.length = 0; Object.assign(speaking, { now: 0, most: 0 }); useLineHelpStore.setState({ meanings: null, sounds: null }) })
-afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); localStorage.clear() })
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); localStorage.clear(); useLineHelpStore.setState({ meanings: null, sounds: null, ideas: false }) })
 
 /** Puts the café in front, or another page of the app over it. */
 let turnTo: (front: boolean) => void = () => {}
@@ -409,4 +409,21 @@ it('pays for whoever was served when somebody leaves in the middle', async () =>
   const heard = said.length
   await pass(5)
   expect(said).toHaveLength(heard)
+})
+
+it('shows romanization and meanings on separate lines for ordered lines at the end of a shift', async () => {
+  await enter({}, 'levant-hills')
+  await begin()
+  await told(1)
+  // Serve the wrong thing once so the order appears in What they ordered, then end the shift.
+  fireEvent.click(within(shelf()).getByRole('button', { name: LABELS.tea }))
+  await act(async () => { press('Serve') })
+  await told(2)
+  native.refuse('serve_cafe_guest', 'That shift is over.', { code: 'conflict' })
+  await serve()
+  const result = await until(() => screen.getByRole('region', { name: 'Shift' }))
+  await until(() => expect(result.querySelector('.line-roman')).toBeInTheDocument())
+  press('Meanings')
+  await until(() => expect(result.querySelector('.line-meaning')).toBeInTheDocument())
+  expect(result.querySelector('.line-roman')?.textContent).not.toContain('·')
 })

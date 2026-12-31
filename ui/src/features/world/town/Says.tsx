@@ -17,11 +17,13 @@ export function Says({ line, meaning = null, language, varietyId, voice, onSpoke
   voice: number
   onSpoken: () => void
 }) {
-  const sense = [line.romanized, meaning].filter(Boolean).join(' · ')
   return <>
     <SpokenLine text={line.text} language={language.languageTag} direction={language.direction} voice={voice} onSpoken={onSpoken}>
       <PhraseLine line={line} language={language} varietyId={varietyId} shown={WORDS} />
     </SpokenLine>
-    {sense && <small>{sense}</small>}
+    {(line.romanized || meaning) && <span className="line-aids">
+      {line.romanized && <small className="line-roman" dir="auto">{line.romanized}</small>}
+      {meaning && <small className="line-meaning" dir="auto">{meaning}</small>}
+    </span>}
   </>
 }

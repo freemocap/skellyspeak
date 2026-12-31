@@ -36,13 +36,11 @@ export function SquarePanel({ call, reads, calls, about, language, varietyId, he
   onAgain: () => void
 }) {
   const tr = useI18n(), { shown, letters } = help
-  /** What can stand under a line is about as long as the line itself, once for what it means and once for how it is read. */
-  const under = letters ? 2 : 1
   return <Resizable id="square" label={tr('Resize panel')} min={104} className="gym-panel square-panel world-frame">
     {fault != null && <ErrorNotice as="p" error={fault}>{errorMessage(fault)}</ErrorNotice>}
     <div className="square-said" role={reads ? 'status' : undefined}>
       {/* The longest line has its room from the beginning on, with all that stands under it, so that nothing moves when one can be read. */}
-      {calls.map(({ nth, text }) => <span key={nth} className="square-room line-words" aria-hidden="true"><span className="answer-text" lang={language.languageTag} dir={language.direction}>{text}</span><small>{Array.from({ length: under }, () => text).join(' ')}</small></span>)}
+      {calls.map(({ nth, text }) => <span key={nth} className="square-room line-words" aria-hidden="true"><span className="answer-text" lang={language.languageTag} dir={language.direction}>{text}</span><span className="line-aids">{letters && <small className="line-roman">{text}</small>}<small className="line-meaning">{text}</small></span></span>)}
       {call && <Said key={call.nth} text={call.text} reads={reads} about={about} language={language} varietyId={varietyId} shown={shown} onPeek={onPeek} />}
     </div>
     <div className="square-keys one-row">

@@ -9,11 +9,9 @@ import { PixelArt } from '../PixelArt'
 import type { GardenStage } from './stage'
 import type { Carried } from './useNight'
 
-const NOTHING = { meanings: false, sounds: false }
-
 /** What one beetle carries: the picture of something, and what it means. Its name stands under that for a while, for whoever meets it
  * for the first time or wants to know it. The picture moves it along; nothing else may move it. */
-export function BugSign({ carried: { bug, word, kind }, plant, meaning, about, art, named, given, stage, language, onPress }: {
+export function BugSign({ carried: { bug, word, kind }, plant, meaning, about, art, named, sounds, given, stage, language, onPress }: {
   carried: Carried
   plant: GardenPlantView
   meaning: string
@@ -21,6 +19,8 @@ export function BugSign({ carried: { bug, word, kind }, plant, meaning, about, a
   art: Sprite | null
   /** Its name can be read now. */
   named: boolean
+  /** Show romanization under the name when it is shown. */
+  sounds: boolean
   /** It is the one that is wanted, and gives itself away. */
   given: boolean
   stage: RefObject<GardenStage | null>
@@ -33,6 +33,6 @@ export function BugSign({ carried: { bug, word, kind }, plant, meaning, about, a
     <button type="button" className="bug-sign-key" onPointerDown={event => { event.preventDefault(); onPress() }} onClick={event => { if (event.detail === 0) onPress() }} aria-label={meaning}>
       {art && <PixelArt art={art} scale={2} />}<span dir="auto">{meaning}</span>
     </button>
-    {named && <span className="bug-sign-name"><span className="sr-only">{tr('This is its name')}</span><LineRow line={plant} about={about} shown={NOTHING} language={language} voice={null} /></span>}
+    {named && <span className="bug-sign-name"><span className="sr-only">{tr('This is its name')}</span><LineRow line={plant} about={about} shown={{ meanings: false, sounds }} language={language} voice={null} /></span>}
   </div>
 }

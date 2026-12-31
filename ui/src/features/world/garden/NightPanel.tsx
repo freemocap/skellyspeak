@@ -14,8 +14,6 @@ import type { AboutOf } from '../lines/useAbout'
 import { Glyph } from '../PixelArt'
 import type { useNight } from './useNight'
 
-const NOTHING = { meanings: false, sounds: false }
-
 /** Under the picture with the slingshot: the word that is called, to be heard once more, and its name for whoever wants to read it. */
 export function CallPanel({ round, night, about, language, help, speaking, languageId }: { round: GardenRoundView; night: ReturnType<typeof useNight>; about: AboutOf; language: LanguageInfo; help: Room['help']; /** The word is heard now. */ speaking: boolean; languageId: string }) {
   const tr = useI18n(), { view: { called }, named } = night
@@ -34,7 +32,7 @@ export function ShoutPanel({ round, night, about, language, help }: { round: Gar
   const tr = useI18n(), { shouted, flow } = night
   return <Resizable id="garden-shout" label={tr('Resize panel')} min={170} className="gym-panel garden-shout world-frame">
     <ol className="garden-shouted" aria-label={tr('What you said')}>{shouted.map(({ recordingId, text, word, over }) => <li key={recordingId} data-band={!over ? undefined : word === null ? 'poor' : 'well'}>
-      {!over ? <span className="garden-hearing" aria-hidden="true">…</span> : word === null ? <HeardInstead text={text} language={language} varietyId={round.plants[0].varietyId} /> : <LineRow line={round.plants[word]} about={about({ ...round.plants[word], meaning: round.plants[word].gloss })} shown={NOTHING} language={language} voice={null} />}
+      {!over ? <span className="garden-hearing" aria-hidden="true">…</span> : word === null ? <HeardInstead text={text} language={language} varietyId={round.plants[0].varietyId} /> : <LineRow line={round.plants[word]} about={about({ ...round.plants[word], meaning: round.plants[word].gloss })} shown={help.shown} language={language} voice={null} />}
     </li>)}</ol>
     {!flow.mic.recording && flow.mic.failure != null && <ErrorNotice as="p" error={flow.mic.failure}>{errorMessage(flow.mic.failure)}</ErrorNotice>}
     <GymRecorder takes={{ mic: flow.mic, press: () => night.pause(true) }} mode="tap" onMode={() => {}} turn={false} holds={!night.paused} onGoOn={() => night.pause(!night.paused)} keys={<HelpSwitches {...help} />} />

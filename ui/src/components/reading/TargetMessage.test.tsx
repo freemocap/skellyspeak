@@ -453,3 +453,11 @@ it('tags the rendered text and translation independently for graph surface hints
   expect(view.container.querySelector('[data-graph-results="answer"]')).toHaveTextContent('Hola')
   expect(view.container.querySelector('[data-graph-results="translated"]')).toHaveTextContent('Hello')
 })
+
+it('does not duplicate whole-line romanization when bulk phonetics already renders complete per-word romanization', () => {
+  const view = render(<ReadingPreferencesContext value={{ autoTranslate: false, alwaysRomanize: false, alwaysPronunciation: false, supportsRomanization: true }}>
+    <TargetMessage {...passage({ text: 'ممكن تحكي', segments: itemSegments, romanization: 'mumkin tiḥki', translation: 'Can you speak?', bulkReading: { translations: true, phonetics: true } })} />
+  </ReadingPreferencesContext>)
+  expect([...view.container.querySelectorAll('.wroman')].map(el => el.textContent)).toEqual(['mumkin', 'tiḥki'])
+  expect(view.container.querySelector('.trans')).toHaveTextContent('Can you speak?')
+})

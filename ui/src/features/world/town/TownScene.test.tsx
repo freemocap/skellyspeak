@@ -196,7 +196,8 @@ describe('the welcome center', () => {
     press('First words', card)
     const words = within(await until(() => screen.getByRole('dialog', { name: CENTER }))).getByRole('region', { name: 'First words' })
     const [first] = phrasesFor(worldCatalog.phrasebook, 'arabic', 'arabic-levantine')!.groups[0].phrases
-    expect(words).toHaveTextContent(`${first.text}${first.romanized} · ${first.meaning}`)
+    expect(words.querySelector('.line-roman')).toHaveTextContent(first.romanized!)
+    expect(words.querySelector('.line-meaning')).toHaveTextContent(first.meaning)
     expect(within(words).getByText(first.text).closest('.answer-text')).toHaveAttribute('dir', 'rtl')
   })
 })

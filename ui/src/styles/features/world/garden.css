@@ -20,6 +20,9 @@
 .bug-sign[data-given] > .bug-sign-key { animation: bug-given var(--dur-blink) steps(2) infinite; }
 @keyframes bug-given { from { background: var(--world-gold); } to { background: var(--world-paper-lit); } }
 .bug-sign-name { padding: 0 var(--space-3); color: var(--world-paper-lit); background: var(--world-ink); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-edge); text-align: center; }
+.bug-sign-name .line-words { display: grid; justify-items: center; gap: 0; }
+.bug-sign-name .line-aids { justify-items: center; }
+.bug-sign-name .line-words small { color: var(--world-paper-worn); line-height: var(--leading-tight); }
 .bug-sign-name .answer-text { font-size: calc(var(--type-body) * 1.1 * var(--reading-scale) * var(--script-scale)); }
 
 /* How far the night has gone. */
@@ -41,6 +44,8 @@
 .garden-again[data-speaking] { background: var(--world-gold); color: var(--world-gold-ink); }
 .garden-called { flex: 1 1 0; display: flex; align-items: center; min-width: 0; min-height: 40px; overflow-x: clip; }
 .garden-called > .line-word[data-covered] { width: min(150px, 100%); height: 22px; background: repeating-linear-gradient(135deg, var(--world-cover-worn) 0 4px, var(--world-cover) 4px 8px); box-shadow: 0 0 0 1px var(--world-cover-edge); }
+.garden-called .line-words { align-items: center; }
+.garden-called .line-words small { line-height: var(--leading-tight); }
 .garden-called .answer-text { font-size: calc(var(--type-display) * var(--reading-scale) * var(--script-scale)); }
 .garden-shouted { flex: none; display: flex; gap: var(--space-4); min-height: 34px; margin: 0; padding: var(--space-3) var(--space-6) 0; overflow-x: clip; list-style: none; }
 .garden-shouted > li { flex: none; display: flex; align-items: center; min-width: 44px; padding: 0 var(--space-4); border-block-end: calc(var(--world-pixel) * 2) solid var(--world-paper-worn); background: var(--world-paper-lit); font-size: var(--type-ui); animation: speed-comes var(--dur-fast) var(--ease-out); }

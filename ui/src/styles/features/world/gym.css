@@ -187,9 +187,7 @@ button.gym-small-score[aria-pressed='true'] { color: var(--world-paper-lit); bac
 .ring-card .line-to-say { display: flex; align-items: flex-start; }
 .ring-card .line-words { flex: 1; display: grid; justify-items: start; gap: 0; }
 .ring-card .answer-text { font-size: calc(var(--type-body) * var(--reading-scale) * var(--script-scale)); overflow-wrap: anywhere; }
-.ring-card .line-words > small { max-width: 100%; transition: opacity var(--dur-fast) var(--ease-out); }
-/* What a line means stays on it for whoever rests on it, and on those that need it now. */
-.ring-card:not([data-helps], :hover) .line-words > small { opacity: 0; }
+.ring-card .line-words small { max-width: 100%; }
 .ring-card[data-called]:not([data-band]) { border-color: var(--world-gold); }
 .ring-card[data-called] .punch-number { box-shadow: 0 0 0 var(--world-pixel) var(--world-gold-worn); }
 .ring-card[data-said] { background: var(--world-paper-worn); }
@@ -205,8 +203,8 @@ button.gym-small-score[aria-pressed='true'] { color: var(--world-paper-lit); bac
 .speed-now { flex: none; display: flex; align-items: baseline; overflow-x: clip; min-height: 62px; padding: var(--space-4) var(--space-8) 0; }
 .speed-now > .line-to-say { animation: speed-comes var(--dur-fast) var(--ease-out); }
 .speed-now .answer-text { font: var(--weight-medium) calc(var(--type-display) * 1.6 * var(--reading-scale) * var(--script-scale))/var(--leading-snug) var(--font-serif); }
-.speed-now .line-words { gap: var(--space-7); }
-.speed-now .line-words > small { font-size: var(--type-body); }
+.speed-now .line-words { align-items: center; gap: var(--space-7); }
+.speed-now .line-words small { font-size: var(--type-body); }
 .speed-limit { flex: none; display: block; height: calc(var(--world-pixel) * 2); margin-inline: var(--space-8); background: var(--world-gold-worn); transform-origin: 0 50%; animation: speed-runs linear forwards; }
 .speed-limit:dir(rtl) { transform-origin: 100% 50%; }
 .speed-limit[data-held] { animation-play-state: paused; }
@@ -289,7 +287,7 @@ button.gym-belt-pictures:is(:hover, [aria-pressed='true']) { box-shadow: 0 0 0 v
   .ring-card { grid-template: auto / auto minmax(0, 1fr); gap: var(--space-3); min-height: 46px; padding: var(--space-1) var(--space-3); }
   .ring-number > canvas, .ring-lines > .gym-score { display: none; }
   .ring-card .answer-text { font-size: calc(var(--type-body) * 0.95 * var(--reading-scale) * var(--script-scale)); line-height: var(--leading-tight); }
-  .ring-card .line-words > small { line-height: var(--leading-tight); }
+  .ring-card .line-words small { line-height: var(--leading-tight); }
   /* The numbers tell what there is to do. */
   .gym-room:has(.ring-call) > .gym-task { display: none; }
   .ring-stamp { inset: 6% 4% auto auto; padding: var(--space-2) var(--space-5); }

@@ -55,7 +55,10 @@
 /* A line to say, with its voice before it, and beside it how it is read and what it means. */
 .line-to-say { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .line-words { display: inline-flex; align-items: baseline; gap: var(--space-4); min-width: 0; }
-.line-words > small { overflow: hidden; color: var(--ink-2); font: var(--weight-medium) var(--type-meta)/var(--leading-snug) var(--font-sans); text-overflow: ellipsis; }
+.line-aids { display: grid; justify-items: start; gap: 0; min-width: 0; max-width: 100%; }
+.line-words small { overflow: hidden; max-width: 100%; color: var(--ink-2); font: var(--weight-medium) var(--type-meta)/var(--leading-snug) var(--font-sans); text-overflow: ellipsis; }
+.line-words .line-roman { font-family: var(--font-reading-aid); font-weight: var(--weight-regular); }
+.line-words .line-meaning { font-style: italic; }
 .hear-line { flex: none; display: grid; place-items: center; width: 1.75rem; min-width: 0; height: 1.75rem; min-height: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-2); cursor: pointer; }
 .hear-line:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .hear-line[aria-pressed='true'] { color: var(--interaction-ink); background: var(--interaction-tint); }
@@ -63,7 +66,7 @@
 @media (pointer: coarse) {
   .hear-line { width: 2rem; height: var(--touch-target); }
   .line-words { display: inline-grid; justify-items: start; gap: 0; }
-  .line-words > small { max-width: 100%; line-height: var(--leading-tight); }
+  .line-words small { line-height: var(--leading-tight); }
 }
 /* Room is kept for what is on its way, as much as the last answer had (ways/useKeptHeight.ts), so that nothing moves when it comes. */
 .answer-body > [data-coming] { min-height: var(--kept-height); }
@@ -133,7 +136,7 @@
 .answer-idea .line-words { display: grid; justify-items: start; gap: 0; padding-block: var(--space-1); }
 .answer-idea .answer-text { font-size: calc(var(--type-body) * 1.12 * var(--reading-scale) * var(--script-scale)); line-height: var(--leading-tight); }
 .answer-idea .answer-text:dir(rtl) { line-height: var(--leading-normal); }
-.answer-idea .line-words > small { max-width: 100%; line-height: var(--leading-tight); }
+.answer-idea .line-words small { line-height: var(--leading-tight); }
 .answer-ideas + .talk-could { margin-block-start: var(--space-2); }
 .idea-take { flex: none; align-self: stretch; display: grid; place-items: center; width: 2.125rem; min-width: 0; padding: 0; border: 0; border-inline-start: var(--border-width) solid var(--line); border-radius: 0; background: var(--interaction-tint); color: var(--interaction-ink); cursor: pointer; }
 .idea-take:hover { background: var(--interaction-fill); color: var(--ink-on-interaction); }
@@ -326,7 +329,7 @@
 .visiting .build-empty { color: var(--world-ink-soft); }
 .visiting .answer-ideas { gap: calc(var(--space-3) + var(--world-pixel-fine)); padding: var(--world-pixel-fine); }
 .visiting .answer-idea { border: 0; border-radius: 0; color: var(--world-ink); background: var(--world-paper-lit); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-wood-worn); }
-.visiting .answer-idea .line-words > small, .visiting .answer-idea-wait { color: var(--world-ink-soft); }
+.visiting .answer-idea .line-words small, .visiting .answer-idea-wait { color: var(--world-ink-soft); }
 .visiting .idea-take { border-inline-start: var(--world-pixel-fine) solid var(--world-wood-worn); color: var(--world-ink); background: var(--world-paper-worn); }
 .visiting .idea-take:hover { color: var(--world-gold-ink); background: var(--world-gold); }
 .visiting .build-goals > button { border-radius: 0; border: var(--world-pixel-fine) dashed var(--world-wood-worn); color: var(--world-ink); background: color-mix(in srgb, var(--world-paper-lit) 45%, transparent); }

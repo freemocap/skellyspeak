@@ -100,7 +100,7 @@
 .talk-line > .world-coins { flex: none; }
 .talk-line .answer-text { font-size: calc(var(--type-body) * 1.12 * var(--reading-scale) * var(--script-scale)); line-height: var(--leading-tight); }
 .talk-line.lost .answer-text { color: var(--world-ink-soft); }
-.talk-line .line-words > small { color: var(--world-ink-soft); }
+.talk-line .line-words small { color: var(--world-ink-soft); }
 .talk-say { align-self: stretch; display: grid; place-items: center; width: 1.875rem; min-width: 0; padding: 0; border: 0; border-inline-start: var(--world-pixel-fine) solid var(--world-wood-worn); border-radius: 0; color: var(--world-ink); background: var(--world-paper-worn); cursor: pointer; }
 .talk-say:hover { color: var(--world-gold-ink); background: var(--world-gold); }
 @media (pointer: coarse) { .talk-say { width: 2.125rem; } }

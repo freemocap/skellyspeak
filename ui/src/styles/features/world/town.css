@@ -60,7 +60,8 @@
 .speech :is(.reading-word, .hear-line) { pointer-events: auto; }
 :is(.speech, .spoken-line) .answer-text { display: inline-block; font-size: inherit; line-height: inherit; }
 .speech .line-words { display: grid; justify-items: center; gap: 0; }
-.speech .line-words > small { color: var(--world-ink-soft); font-size: var(--type-ui); text-align: center; }
+.speech .line-aids { justify-items: center; }
+.speech .line-words small { color: var(--world-ink-soft); font-size: var(--type-ui); text-align: center; }
 /* It begins with a capital, in scripts that have them. */
 :is(.speech .answer-text, .spoken-line, .spoken-line .answer-text)::first-letter { text-transform: uppercase; }
 /* The name on a key is as large as the key has it. */

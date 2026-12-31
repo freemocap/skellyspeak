@@ -139,7 +139,10 @@ export function CafeScreen({ village, catalog, snapshot, active, now, onClose }:
   const written = words || cafe.mute !== null
   /** An order is said from memory, unless it is there to read. */
   const order: Known | null = said && (words || saying.heard) ? { text: said.back, varietyId } : null
-  const inSight: Known[] = phase === 'over' ? (result?.newly ?? []).map(good => goodLine(good, varietyId)) : !during ? (cafe.view?.menu ?? []).map(good => goodLine(good, varietyId)) : [
+  const inSight: Known[] = phase === 'over' ? [
+    ...cafe.ordered.map(({ guest }): Known => ({ text: guest.text, varietyId })),
+    ...(result?.newly ?? []).map(good => goodLine(good, varietyId)),
+  ] : !during ? (cafe.view?.menu ?? []).map(good => goodLine(good, varietyId)) : [
     ...(words ? shift.menu.map(good => goodLine(good, varietyId)) : []),
     ...waiting.filter(one => canRead(one, written, busy, scene.speaking === one.guest.nth)).map(({ guest }): Known => ({ text: guest.text, varietyId })),
     ...(order ? [order] : []),
