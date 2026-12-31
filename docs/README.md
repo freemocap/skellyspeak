@@ -1,9 +1,10 @@
 # Documentation
 
 The [documentation website](docs-site/) contains learner guides for getting
-started, navigation, Chat, Practice, coaching, Progress, Skills, settings and
-troubleshooting. Its downloads page resolves installers from published releases.
-Guides describe current source behavior; installed releases may differ.
+started, navigation, World and SkellyNet, town mini-games, Chat, Practice,
+coaching, Progress, Skills, settings and troubleshooting. Its downloads page
+resolves installers from published releases. Guides describe current source
+behavior; installed releases may differ.
 
 The [UI](../ui/), [native](../native/) and [server](../server/) READMEs own developer
 instructions. The [design system](design-system/) documents generated UI tokens,

@@ -39,9 +39,7 @@ You are a skeleton, so the brambles cannot hold you. Walk wherever you like, in 
 
 The guide of the village comes to meet you. Press **Talk**. What they say first can be read right away. The talk goes on for as long as you like. Say goodbye when you want to leave, or close the window. To answer, the app needs an AI to talk with: sign in to the hosted service there, which includes a free daily allowance, or configure a self-hosted SkellySpeak server. What it costs is written in the same place.
 
-Once the café is open, people from other places sit at its tables. Walk up to one and press **Talk** to have a chat about where they are from.
-
-Once the town square is open, people gather there. Press the square and then **Who are they looking for?**: somebody says whom they are looking for, and you press that person in the crowd. You only hear it, and **Words** shows it.
+Once a town's square is open, people gather there and the town joins **SkellyNet**. Open the square for **Who are they looking for?** (listen to a description and press that person in the crowd) or the **SkellyNet Message Board** to read, post, upvote, and bridge threads across towns. Build a **Gym** (**Barbell**, **Punching bag**, **Speed bag**), **Café** (listen-and-serve shifts, **Rush**, and visiting travelers at tables), or **Garden** (**Slingshot**, **Megaphone**, **Watering can**) on empty lots to practice lines and words for coins. See [World, towns and SkellyNet](./world) and [Town mini-games](./games) for the full guides.
 
 Every reply that somebody understands makes some of the brambles let go. Once a place is free, a ring of light around it shows what else is near. A ring in which nobody has talked for a while loses its outermost place. How fast that happens, or whether it does at all, is set under **How the village works**, the book on the map, which lists every other rule and number too.
 
@@ -64,6 +62,8 @@ Open **Progress**. Its **Skills**, **XP** and **Effort** tabs answer different q
 ## Find your way around
 
 - [Navigation and icons](./navigation): where each screen and control leads.
+- [World, towns and SkellyNet](./world): the globe, Babel brambles, shops, town range, living rings, Atlas, and SkellyNet.
+- [Town mini-games](./games): Gym, Café, Garden, and Square rules and controls.
 - [Coach and feedback](./coach): ask questions and work through corrections.
 - [Skills](./skills): use a skill guide and inspect the messages behind it.
 - [Settings](./settings): languages, reading, voice, appearance and data.

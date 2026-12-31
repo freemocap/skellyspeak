@@ -32,7 +32,7 @@ export function DemoApp({ initialView }: { initialView?: View }) {
     <section className="docs-demo-content" key={`${view}:${revision}`} aria-label={`${view} example`}>
       {view === 'navigation' && <>
         <h1>Find your way around</h1>
-        <p>The SkellySpeak wordmark returns to Chat. Practice and Progress are destinations in the top bar. Try the simplified bar below to learn where each control leads.</p>
+        <p>The SkellySpeak wordmark and World open the map and its towns. Chat, Practice, and Progress stand beside World in the top bar. Try the simplified bar below to learn where each control leads.</p>
         <NavigationExample onView={setView} />
         <div className="docs-demo-destinations">{destinations.filter(item => item.id !== 'skills').map(item => <button type="button" key={item.id} onClick={() => setView(item.id)}><ToolbarIcon name={item.icon} size={26} /><strong>{item.label}</strong><span>{item.detail}</span></button>)}</div>
         <h2>Learn the icons</h2><IconExplorer />
@@ -69,8 +69,10 @@ function NavigationExample({ onView }: { onView: (view: View) => void }) {
   const [more, setMore] = useState(false)
   return <section className="docs-demo-shell-example" aria-label="Simplified app navigation">
     <div className="docs-demo-icon-list">
-      <button type="button" className="btn" onClick={() => onView('chat')} aria-label="SkellySpeak home — Chat"><strong>SkellySpeak</strong></button>
+      <button type="button" className="btn" onClick={() => setDetail('World is home: travel the globe, clear Babel brambles in towns, play town mini-games, and open SkellyNet.')} aria-label="SkellySpeak home — World"><strong>SkellySpeak</strong></button>
       <button type="button" className="btn" onClick={() => setDetail('The language picker changes the active learning language. Your explanation language is configured separately. This example keeps Spanish selected.')}><ToolbarIcon name="globe" />Español ▾</button>
+      <button type="button" className="btn" onClick={() => setDetail('World opens the globe map, villages, town mini-games (Gym, Café, Garden, Square), Atlas, and SkellyNet.')}><ToolbarIcon name="globe" />World</button>
+      <button type="button" className="btn" onClick={() => onView('chat')}><ToolbarIcon name="chat" />Chat</button>
       <button type="button" className="btn" onClick={() => onView('practice')}><ToolbarIcon name="practice" />Practice</button>
       <button type="button" className="btn" onClick={() => onView('progress')}><ToolbarIcon name="skills" />Progress</button>
       <button type="button" className="btn" onClick={() => onView('skills')}>Lv 0</button>

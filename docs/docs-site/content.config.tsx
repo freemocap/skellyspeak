@@ -2,9 +2,11 @@ export type Guide = { id: string; title: string; description: string };
 
 const config = {
   title: 'SkellySpeak guides',
-  description: 'Learn to use Chat, Practice, coaching, and Progress in SkellySpeak.',
+  description: 'Learn to use the World map, town mini-games, SkellyNet, Chat, Practice, coaching, and Progress in SkellySpeak.',
   guides: [
-    { id: 'navigation', title: 'Find your way around', description: 'Locate Chat, Practice, Progress, and the controls you use across the app.' },
+    { id: 'navigation', title: 'Find your way around', description: 'Locate World, Chat, Practice, Progress, and the controls you use across the app.' },
+    { id: 'world', title: 'Explore the world', description: 'Travel the globe, clear Babel brambles, build up towns, and connect them on SkellyNet.' },
+    { id: 'games', title: 'Play town mini-games', description: 'Train in the Gym, Café, Garden, and Square for coins and town range.' },
     { id: 'chat', title: 'Have a conversation', description: 'Start a chat, write or record a reply, and open reading help.' },
     { id: 'practice', title: 'Practice a phrase', description: 'Choose a phrase, record an attempt, and inspect the result.' },
     { id: 'coach', title: 'Use the coach', description: 'Read feedback and ask questions about your conversation.' },

@@ -28,10 +28,12 @@ afterEach(() => {
 })
 
 describe('offline documentation examples', () => {
-  it('follows the wordmark to Chat and switches teaching examples', async () => {
+  it('explains World from the wordmark and switches teaching examples', async () => {
     const user = userEvent.setup()
     render(<DemoApp initialView="navigation" />)
-    await user.click(screen.getByRole('button', { name: 'SkellySpeak home — Chat' }))
+    await user.click(screen.getByRole('button', { name: 'SkellySpeak home — World' }))
+    expect(screen.getByText(/World is home:/)).toBeInTheDocument()
+    await user.click(within(screen.getByRole('region', { name: 'Simplified app navigation' })).getByRole('button', { name: 'Chat' }))
     expect(screen.getByRole('heading', { name: 'Send a message' })).toBeInTheDocument()
     await user.click(within(screen.getByRole('navigation')).getByRole('button', { name: 'Practice' }))
     expect(screen.getByRole('heading', { name: 'Repeat a practice card' })).toBeInTheDocument()

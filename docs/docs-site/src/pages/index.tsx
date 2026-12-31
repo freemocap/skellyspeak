@@ -11,7 +11,7 @@ export default function Home() {
         <header className="guide-home-intro">
           <p className="guide-home-eyebrow">User documentation</p>
           <h1>{config.title}</h1>
-          <p className="guide-home-lead">Use conversation, reading help, and spoken practice to work on a language. Start here to learn the controls and understand your results.</p>
+          <p className="guide-home-lead">Explore a world of towns, talk with villagers, play town mini-games, and use Chat, Practice, and Progress to work on a language. Start here to learn the controls and understand your results.</p>
           <div className="guide-home-actions">
             <Link className="button button--primary button--lg" to="/docs/overview">Start your first session</Link>
             <Link className="button button--secondary button--lg" to="/download">Download SkellySpeak</Link>
