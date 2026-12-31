@@ -499,6 +499,7 @@
   --panel-height: auto;
   --kept-height: 0px;
   --panel-width: auto;
+  --board-map-width: 22rem;
   --reply-help-height: min(320px, 38dvh);
   --ai-tray-height: min(260px, 34dvh);
   --lamp-level: 0;

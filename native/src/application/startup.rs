@@ -359,6 +359,8 @@ pub fn run() {
             crate::world::commands::hire_board_translator,
             crate::world::commands::upgrade_board_moderator,
             crate::world::commands::reply_to_board_thread,
+            crate::world::commands::delete_board_thread,
+            crate::world::commands::delete_board_reply,
             crate::world::commands::toggle_board_vote,
             crate::world::commands::mark_board_seen,
             crate::world::commands::get_skellynet_snapshot,

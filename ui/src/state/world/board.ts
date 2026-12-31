@@ -276,7 +276,30 @@ export interface ToggleBoardVoteResult {
 }
 
 export type BoardSortMode = 'hot' | 'latest' | 'top' | 'bridge'
-export type BoardScopeMode = 'all' | 'unread' | 'connected' | 'here'
+export type BoardScopeMode = 'all' | 'unread' | 'connected' | 'here' | 'hidden'
+
+const HIDDEN_STORAGE_KEY = 'skellyspeak_board_hidden_threads'
+
+function loadHiddenThreadIds(): ReadonlySet<string> {
+  try {
+    const raw = localStorage.getItem(HIDDEN_STORAGE_KEY)
+    if (!raw) return new Set()
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return new Set()
+    return new Set(parsed.filter((item): item is string => typeof item === 'string' && item.length > 0))
+  } catch {
+    return new Set()
+  }
+}
+
+function saveHiddenThreadIds(ids: ReadonlySet<string>): void {
+  try {
+    if (ids.size === 0) localStorage.removeItem(HIDDEN_STORAGE_KEY)
+    else localStorage.setItem(HIDDEN_STORAGE_KEY, JSON.stringify([...ids]))
+  } catch {
+    // Storage full or disabled; keep in-memory state.
+  }
+}
 
 type SnapshotCarrier = BoardSnapshot | { snapshot: BoardSnapshot }
 
@@ -402,6 +425,7 @@ interface BoardState {
   sortMode: BoardSortMode
   scopeMode: BoardScopeMode
   collapsedIds: ReadonlySet<string>
+  hiddenThreadIds: ReadonlySet<string>
   loading: boolean
   waving: boolean
   busy: boolean
@@ -414,9 +438,14 @@ interface BoardState {
   setSortMode: (mode: BoardSortMode) => void
   setScopeMode: (mode: BoardScopeMode) => void
   toggleCollapse: (threadId: string) => void
+  hideThread: (threadId: string) => void
+  unhideThread: (threadId: string) => void
+  unhideAllThreads: () => void
   triggerWave: (paid: boolean) => Promise<boolean>
   createPost: (input: CreateBoardPostInput) => Promise<boolean>
   replyToThread: (input: ReplyToBoardThreadInput) => Promise<boolean>
+  deleteThread: (threadId: string) => Promise<boolean>
+  deleteReply: (replyId: string) => Promise<boolean>
   toggleVote: (input: ToggleBoardVoteInput) => Promise<ToggleBoardVoteResult | null>
   claimGift: (threadId: string) => Promise<ClaimBoardGiftResult | null>
   markSeen: () => Promise<void>
@@ -490,6 +519,7 @@ export const useBoardStore = create<BoardState>((set, get) => {
     sortMode: 'hot',
     scopeMode: 'connected',
     collapsedIds: new Set<string>(),
+    hiddenThreadIds: loadHiddenThreadIds(),
     loading: false,
     waving: false,
     busy: false,
@@ -542,6 +572,24 @@ export const useBoardStore = create<BoardState>((set, get) => {
       else next.add(threadId)
       return { collapsedIds: next }
     }),
+    hideThread: (threadId) => set(state => {
+      const next = new Set(state.hiddenThreadIds)
+      next.add(threadId)
+      saveHiddenThreadIds(next)
+      return { hiddenThreadIds: next }
+    }),
+    unhideThread: (threadId) => set(state => {
+      if (!state.hiddenThreadIds.has(threadId)) return state
+      const next = new Set(state.hiddenThreadIds)
+      next.delete(threadId)
+      saveHiddenThreadIds(next)
+      return { hiddenThreadIds: next }
+    }),
+    unhideAllThreads: () => set(() => {
+      const empty = new Set<string>()
+      saveHiddenThreadIds(empty)
+      return { hiddenThreadIds: empty }
+    }),
 
     triggerWave: async (paid) => {
       const { snapshot, waving } = get()
@@ -568,6 +616,24 @@ export const useBoardStore = create<BoardState>((set, get) => {
 
     replyToThread: (input) =>
       mutate(sessionId => invoke<SnapshotCarrier>('reply_to_board_thread', { sessionId, input })),
+
+    deleteThread: async (threadId) => {
+      const ok = await mutate(sessionId => invoke<SnapshotCarrier>('delete_board_thread', { sessionId, input: { threadId } }))
+      if (ok) {
+        set(state => {
+          const hidden = new Set(state.hiddenThreadIds)
+          const collapsed = new Set(state.collapsedIds)
+          hidden.delete(threadId)
+          collapsed.delete(threadId)
+          saveHiddenThreadIds(hidden)
+          return { hiddenThreadIds: hidden, collapsedIds: collapsed }
+        })
+      }
+      return ok
+    },
+
+    deleteReply: (replyId) =>
+      mutate(sessionId => invoke<SnapshotCarrier>('delete_board_reply', { sessionId, input: { replyId } })),
 
     toggleVote: async (input) => {
       const current = get().snapshot

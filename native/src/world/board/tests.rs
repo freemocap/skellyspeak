@@ -1216,3 +1216,86 @@ fn close_friend_translator_and_on_demand_mediation_work_for_non_overlap_language
     assert!(follow_up.is_some());
     assert!(after.coins < hired.coins + i64::from(cadence::LEARNER_POST_COINS));
 }
+
+#[test]
+fn delete_board_reply_reparents_children_and_delete_board_thread_cascades() {
+    let (_dir, workspace) = board_world();
+    let oaxaca = create_village(&workspace, "oaxaca-valley", true);
+    let _ = meet_and_finish_visit(&workspace, &oaxaca.id, "guide");
+    let _ = open_board(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+    )
+    .unwrap();
+
+    let (created, _) = create_board_post(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+        CreateBoardPostInput {
+            language_id: "spanish".into(),
+            variety_id: "spanish-mexico".into(),
+            body: "Hola vecinos de Oaxaca.".into(),
+        },
+    )
+    .unwrap();
+    let (r1, _) = reply_to_board_thread(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+        ReplyToBoardThreadInput {
+            thread_id: created.thread_id.clone(),
+            parent_reply_id: None,
+            body: "Primer comentario.".into(),
+        },
+    )
+    .unwrap();
+    let (r2, _) = reply_to_board_thread(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+        ReplyToBoardThreadInput {
+            thread_id: created.thread_id.clone(),
+            parent_reply_id: Some(r1.reply_id.clone()),
+            body: "Respuesta hija.".into(),
+        },
+    )
+    .unwrap();
+
+    // Deleting the parent reply removes only r1 and promotes r2 to top-level.
+    let after_reply_del = delete_board_reply(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+        &DeleteBoardReplyInput {
+            reply_id: r1.reply_id.clone(),
+        },
+    )
+    .unwrap();
+    let thread = after_reply_del
+        .threads
+        .iter()
+        .find(|t| t.id == created.thread_id)
+        .expect("thread still exists");
+    assert_eq!(thread.replies.len(), 1);
+    assert_eq!(thread.replies[0].id, r2.reply_id);
+    assert_eq!(thread.replies[0].parent_reply_id, None);
+
+    // Deleting the thread removes it and cascades its remaining reply cleanly.
+    let after_thread_del = delete_board_thread(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+        &DeleteBoardThreadInput {
+            thread_id: created.thread_id.clone(),
+        },
+    )
+    .unwrap();
+    assert!(
+        after_thread_del
+            .threads
+            .iter()
+            .all(|t| t.id != created.thread_id)
+    );
+}

@@ -730,6 +730,30 @@ pub(crate) async fn reply_to_board_thread(
 }
 
 #[tauri::command]
+pub(crate) async fn delete_board_thread(
+    state: State<'_>,
+    session_id: String,
+    input: board::DeleteBoardThreadInput,
+) -> Result<board::BoardSnapshot> {
+    change(&state, Some(session_id), move |db, session, config| {
+        board::delete_board_thread(db, session, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn delete_board_reply(
+    state: State<'_>,
+    session_id: String,
+    input: board::DeleteBoardReplyInput,
+) -> Result<board::BoardSnapshot> {
+    change(&state, Some(session_id), move |db, session, config| {
+        board::delete_board_reply(db, session, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
 pub(crate) async fn toggle_board_vote(
     state: State<'_>,
     session_id: String,

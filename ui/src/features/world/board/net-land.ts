@@ -50,11 +50,12 @@ export function clampLat(lat: number): number {
   return Math.max(-72, Math.min(78, lat))
 }
 
-export function makeBounds({ centerLon, centerLat, spanLon: rawSpanLon }: Framing): MapBounds {
+export function makeBounds({ centerLon, centerLat, spanLon: rawSpanLon }: Framing, aspect = ASPECT): MapBounds {
+  const safeAspect = Number.isFinite(aspect) && aspect > 0.2 ? aspect : ASPECT
   const spanLon = Math.max(MIN_SPAN_LON, Math.min(WORLD_SPAN_LON, rawSpanLon))
   // Keep equirectangular aspect visually true to the center latitude so circles aren't squished.
   const cosLat = Math.max(0.38, Math.cos(centerLat * RAD))
-  const spanLat = Math.min(148, (spanLon * cosLat) / ASPECT)
+  const spanLat = Math.min(148, (spanLon * cosLat) / safeAspect)
   const clampedLat = Math.max(-74 + spanLat / 2, Math.min(78 - spanLat / 2, clampLat(centerLat)))
   const clampedLon = spanLon >= 350 ? 0 : Math.max(-180 + spanLon / 2, Math.min(180 - spanLon / 2, centerLon))
   return {
@@ -115,14 +116,14 @@ export function framingForNodes(nodes: readonly SkellyNetNodeView[]): Framing {
   return { centerLon, centerLat, spanLon }
 }
 
-/** Where a place stands on a map that is so wide. */
-export function onMap(bounds: MapBounds, { lat, lon }: At, width: number): { x: number; y: number } {
-  return { x: ((lon - bounds.lon0) / bounds.spanLon) * width, y: ((bounds.lat1 - lat) / bounds.spanLat) * (width / ASPECT) }
+/** Where a place stands on a map of given CSS dimensions. */
+export function onMap(bounds: MapBounds, { lat, lon }: At, width: number, height = width / ASPECT): { x: number; y: number } {
+  return { x: ((lon - bounds.lon0) / bounds.spanLon) * width, y: ((bounds.lat1 - lat) / bounds.spanLat) * height }
 }
 
 /** How far so many kilometers are there around a place, across and down. */
-export function kmOnMap(bounds: MapBounds, lat: number, km: number, width: number): { across: number; down: number } {
-  return { across: (km / (DEG * Math.max(0.25, Math.cos(lat * RAD))) / bounds.spanLon) * width, down: (km / DEG / bounds.spanLat) * (width / ASPECT) }
+export function kmOnMap(bounds: MapBounds, lat: number, km: number, width: number, height = width / ASPECT): { across: number; down: number } {
+  return { across: (km / (DEG * Math.max(0.25, Math.cos(lat * RAD))) / bounds.spanLon) * width, down: (km / DEG / bounds.spanLat) * height }
 }
 
 /** The color of the ground at a spot, a little darker than on the globe so that the network stands out from it. */
@@ -149,12 +150,14 @@ export function paintLand(
 ): void {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
-  const picture = ctx.createImageData(GRID_W, GRID_H), pixels = new Uint32Array(picture.data.buffer)
-  const holds = new Holds(network.nodes, network), owners = new Int16Array(GRID_W * GRID_H), shares = new Float32Array(GRID_W * GRID_H)
-  for (let gy = 0; gy < GRID_H; gy += 1) {
-    const lat = bounds.lat1 - ((gy + 0.5) / GRID_H) * bounds.spanLat, up = Math.sin(lat * RAD), out = Math.cos(lat * RAD)
-    for (let gx = 0; gx < GRID_W; gx += 1) {
-      const at = gy * GRID_W + gx, lon = bounds.lon0 + ((gx + 0.5) / GRID_W) * bounds.spanLon
+  const gw = Math.max(1, canvas.width || GRID_W)
+  const gh = Math.max(1, canvas.height || GRID_H)
+  const picture = ctx.createImageData(gw, gh), pixels = new Uint32Array(picture.data.buffer)
+  const holds = new Holds(network.nodes, network), owners = new Int16Array(gw * gh), shares = new Float32Array(gw * gh)
+  for (let gy = 0; gy < gh; gy += 1) {
+    const lat = bounds.lat1 - ((gy + 0.5) / gh) * bounds.spanLat, up = Math.sin(lat * RAD), out = Math.cos(lat * RAD)
+    for (let gx = 0; gx < gw; gx += 1) {
+      const at = gy * gw + gx, lon = bounds.lon0 + ((gx + 0.5) / gw) * bounds.spanLon
       pixels[at] = groundAt(globe, lat, lon)
       owners[at] = holds.at(out * Math.cos(lon * RAD), up, out * Math.sin(lon * RAD))
       shares[at] = holds.share
@@ -164,10 +167,10 @@ export function paintLand(
   // Where two hubs meet there is a seam, a border where nobody translates, and a rim where nobody holds the ground.
   const { tints } = holds, selected = network.nodes.findIndex(({ villageId }) => villageId === selectedId)
   const reachable = reachableIds ? network.nodes.map(({ villageId }) => reachableIds.has(villageId)) : null
-  for (let gy = 0; gy < GRID_H; gy += 1) for (let gx = 0; gx < GRID_W; gx += 1) {
-    const at = gy * GRID_W + gx, owner = owners[at]
+  for (let gy = 0; gy < gh; gy += 1) for (let gx = 0; gx < gw; gx += 1) {
+    const at = gy * gw + gx, owner = owners[at]
     if (owner < 0) continue
-    const around = [gx > 0 ? owners[at - 1] : -1, gx + 1 < GRID_W ? owners[at + 1] : -1, gy > 0 ? owners[at - GRID_W] : -1, gy + 1 < GRID_H ? owners[at + GRID_W] : -1]
+    const around = [gx > 0 ? owners[at - 1] : -1, gx + 1 < gw ? owners[at + 1] : -1, gy > 0 ? owners[at - gw] : -1, gy + 1 < gh ? owners[at + gw] : -1]
     const other = around.find(one => one >= 0 && one !== owner), picked = owner === selected
     const isReachable = reachable ? reachable[owner] : true
     if (other !== undefined) {

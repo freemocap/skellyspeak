@@ -239,6 +239,18 @@ pub struct ReplyToBoardThreadInput {
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct DeleteBoardThreadInput {
+    pub thread_id: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct DeleteBoardReplyInput {
+    pub reply_id: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct SkellyNetNodeInput {
     pub village_id: String,
 }
@@ -1687,5 +1699,53 @@ pub fn mark_board_seen(
 ) -> Result<BoardSnapshot> {
     let learner = store::learner_id(db)?;
     let _ = living::mark_seen(db, &learner)?;
+    read_board_snapshot(db, session_id, config)
+}
+
+pub fn delete_board_thread(
+    db: &Connection,
+    session_id: &str,
+    config: &Registry,
+    input: &DeleteBoardThreadInput,
+) -> Result<BoardSnapshot> {
+    let learner = store::learner_id(db)?;
+    let thread_id = input.thread_id.trim();
+    if !thread_id.is_empty() {
+        db.execute(
+            "DELETE FROM board_threads WHERE id=?1 AND learner_id=?2",
+            params![thread_id, learner],
+        )?;
+    }
+    read_board_snapshot(db, session_id, config)
+}
+
+pub fn delete_board_reply(
+    db: &Connection,
+    session_id: &str,
+    config: &Registry,
+    input: &DeleteBoardReplyInput,
+) -> Result<BoardSnapshot> {
+    let learner = store::learner_id(db)?;
+    let reply_id = input.reply_id.trim();
+    if !reply_id.is_empty() {
+        let existing: Option<Option<String>> = db
+            .query_row(
+                "SELECT l.parent_reply_id
+                 FROM board_replies r
+                 JOIN board_threads t ON t.id=r.thread_id
+                 LEFT JOIN board_reply_links l ON l.reply_id=r.id
+                 WHERE r.id=?1 AND t.learner_id=?2",
+                params![reply_id, learner],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if let Some(grandparent) = existing {
+            db.execute(
+                "UPDATE board_reply_links SET parent_reply_id=?1 WHERE parent_reply_id=?2",
+                params![grandparent, reply_id],
+            )?;
+            db.execute("DELETE FROM board_replies WHERE id=?1", params![reply_id])?;
+        }
+    }
     read_board_snapshot(db, session_id, config)
 }

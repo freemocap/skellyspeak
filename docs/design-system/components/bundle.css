@@ -522,6 +522,7 @@
   --panel-height: auto;
   --kept-height: 0px;
   --panel-width: auto;
+  --board-map-width: 22rem;
   --reply-help-height: min(320px, 38dvh);
   --ai-tray-height: min(260px, 34dvh);
   --lamp-level: 0;
@@ -9591,6 +9592,22 @@ button.pace-step:focus-visible { outline: var(--focus-width) solid var(--focus-r
   width: min(1200px, calc(100vw - 2 * var(--space-10)));
 }
 
+.detail-dialog.board-dialog.has-custom-height {
+  height: var(--panel-height);
+  max-height: calc(100dvh - var(--space-6));
+}
+
+.board-shell {
+  min-height: 0;
+}
+
+.board-dialog-handle {
+  position: sticky;
+  bottom: calc(-1 * var(--space-9));
+  margin-inline: calc(-1 * var(--space-9));
+  background: transparent;
+}
+
 /* ── Sticky one-row header ──────────────────────────────────────────────── */
 .board-head {
   position: sticky;
@@ -10262,9 +10279,14 @@ button.pace-step:focus-visible { outline: var(--focus-width) solid var(--focus-r
 
 .board-split {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 22rem;
+  grid-template-columns: minmax(0, 1fr) auto var(--board-map-width);
   align-items: start;
-  gap: var(--space-6);
+  gap: 0 var(--space-4);
+}
+
+.board-split-handle {
+  align-self: stretch;
+  min-height: 16rem;
 }
 
 .board-feed-pane {
@@ -10584,6 +10606,15 @@ button.pace-step:focus-visible { outline: var(--focus-width) solid var(--focus-r
   cursor: default;
 }
 
+.board-action-muted {
+  color: var(--world-ink-soft);
+}
+
+.board-action-danger {
+  color: var(--danger-ink);
+  font-weight: var(--weight-bold);
+}
+
 /* Nested mediations and replies with thin Old Reddit left indent rail. */
 .board-children {
   display: grid;
@@ -10850,6 +10881,17 @@ button.pace-step:focus-visible { outline: var(--focus-width) solid var(--focus-r
   aspect-ratio: 640 / 300;
   overflow: hidden;
   background: var(--world-space);
+}
+
+.skellynet-map-stage[data-sized] {
+  aspect-ratio: auto;
+  height: var(--panel-height);
+}
+
+.board-map-resize {
+  margin-block: 0;
+  background: var(--world-paper);
+  border-top: var(--border-width) solid var(--world-wood-worn);
 }
 
 .skellynet-map-canvas {
@@ -11302,6 +11344,11 @@ button.pace-step:focus-visible { outline: var(--focus-width) solid var(--focus-r
   .board-split {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
+  }
+
+  .board-split-handle,
+  .board-dialog-handle {
+    display: none;
   }
 
   .board-map-pane {

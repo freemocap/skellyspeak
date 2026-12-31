@@ -3354,5 +3354,13 @@
   "Talk with locals or play town games in the square, café, gym, and garden to earn coins.": "Habla con los vecinos o juega en la plaza, el café, el gimnasio y el jardín para ganar monedas.",
   "Spend coins to build and upgrade places in town. Every improvement pushes your town’s range farther.": "Gasta monedas para construir y mejorar lugares del pueblo. Cada mejora amplía su alcance.",
   "Upgrade a city’s hub rank to stretch its links to neighbors, or lay sea cables across oceans.": "Sube el rango de una ciudad para enlazar pueblos cercanos, o tiende cables submarinos entre océanos.",
-  "Your board shows your connected line first. Hire café guests or close friends to translate between languages.": "Tu tablón muestra primero tu línea conectada. Contrata clientes del café o amigos cercanos para traducir idiomas."
+  "Your board shows your connected line first. Hire café guests or close friends to translate between languages.": "Tu tablón muestra primero tu línea conectada. Contrata clientes del café o amigos cercanos para traducir idiomas.",
+  "Resize map": "Cambiar tamaño del mapa",
+  "Resize map panel": "Cambiar tamaño del panel del mapa",
+  "Resize message board": "Cambiar tamaño del tablón",
+  "Hidden": "Ocultos",
+  "Hide": "Ocultar",
+  "Restore": "Restaurar",
+  "Restore all": "Restaurar todo",
+  "No hidden posts.": "No hay publicaciones ocultas."
 }

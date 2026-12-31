@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent, type WheelEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type WheelEvent } from 'react'
+import { ResizeHandle, useStoredSize } from '../../../components/layout/ResizeHandle'
 import { useI18n } from '../../../components/localization/i18n'
 import type { Globe } from '../../../domain/world/globe-grid'
 import { boardLanguageName, type BoardThreadView, type SkellyNetNodeView } from '../../../state/world/board'
@@ -6,7 +7,6 @@ import { Glyph } from '../PixelArt'
 import { townNames, type Net } from './net'
 import {
   ASPECT,
-  GRID_H,
   GRID_W,
   MIN_SPAN_LON,
   WHOLE_WORLD,
@@ -91,22 +91,33 @@ export function BoardOriginMap({
   const stageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const dragRef = useRef<{ x: number; y: number; lon: number; lat: number; moved: boolean } | null>(null)
-  const [width, setWidth] = useState(DEFAULT_WIDTH)
-  const height = width / ASPECT
+  const [mapHeight, setMapHeight] = useStoredSize('board_origin_map_height')
+  const [box, setBox] = useState<{ width: number; height: number }>({
+    width: DEFAULT_WIDTH,
+    height: Math.round(DEFAULT_WIDTH / ASPECT),
+  })
+  const width = box.width
+  const height = box.height
+  const aspect = width / Math.max(1, height)
+  const gridH = Math.max(90, Math.min(340, Math.round(GRID_W / Math.max(0.5, aspect))))
   const [inspectedId, setInspectedId] = useState<string | null>(null)
 
   useEffect(() => {
     const stage = stageRef.current
     if (!stage) return
     const measure = () => {
-      const { width: now } = stage.getBoundingClientRect()
-      if (now > 0) setWidth(Math.round(now))
+      const rect = stage.getBoundingClientRect()
+      if (rect.width > 0) {
+        const nextW = Math.round(rect.width)
+        const nextH = rect.height > 20 ? Math.round(rect.height) : Math.round(nextW / ASPECT)
+        setBox(prev => (prev.width === nextW && prev.height === nextH ? prev : { width: nextW, height: nextH }))
+      }
     }
     measure()
     const watch = new ResizeObserver(measure)
     watch.observe(stage)
     return () => watch.disconnect()
-  }, [])
+  }, [mapHeight])
 
   const reachableNodes = useMemo(
     () => network.nodes.filter(node => node.hops !== null || node.villageId === activeVillageId),
@@ -149,21 +160,21 @@ export function BoardOriginMap({
     [network.nodes, focusId, activeVillageId],
   )
 
-  const bounds = useMemo(() => makeBounds(camera), [camera])
+  const bounds = useMemo(() => makeBounds(camera, aspect), [camera, aspect])
   useEffect(() => {
     if (canvasRef.current) {
       paintLand(canvasRef.current, globe, bounds, network, focusId, reachableIds)
     }
-  }, [globe, bounds, network, focusId, reachableIds])
+  }, [globe, bounds, network, focusId, reachableIds, gridH])
 
   const projected = useMemo(
     () => network.nodes.map(node => ({
       node,
       name: townNames(tr, [node.name]),
       reachable: reachableIds.has(node.villageId),
-      ...onMap(bounds, node, width),
+      ...onMap(bounds, node, width, height),
     })),
-    [network.nodes, bounds, width, tr, reachableIds],
+    [network.nodes, bounds, width, height, tr, reachableIds],
   )
   const byId = useMemo(() => new Map(projected.map(item => [item.node.villageId, item])), [projected])
 
@@ -265,8 +276,13 @@ export function BoardOriginMap({
       </div>
 
       <div className="skellynet-map-frame board-origin-frame">
-        <div ref={stageRef} className="skellynet-map-stage board-origin-stage">
-          <canvas ref={canvasRef} className="skellynet-map-canvas" width={GRID_W} height={GRID_H} aria-hidden="true" />
+        <div
+          ref={stageRef}
+          className="skellynet-map-stage board-origin-stage"
+          data-sized={mapHeight === null ? undefined : ''}
+          style={mapHeight === null ? undefined : { '--panel-height': `${Math.round(mapHeight)}px` } as CSSProperties}
+        >
+          <canvas ref={canvasRef} className="skellynet-map-canvas" width={GRID_W} height={gridH} aria-hidden="true" />
           <svg
             className="skellynet-map-svg"
             viewBox={`0 0 ${width} ${height}`}
@@ -280,11 +296,11 @@ export function BoardOriginMap({
           >
             <g className="skellynet-grid" aria-hidden="true">
               {gridLines(bounds.lon0, bounds.lon1).map(lon => {
-                const { x } = onMap(bounds, { lat: 0, lon }, width)
+                const { x } = onMap(bounds, { lat: 0, lon }, width, height)
                 return <line key={`lon-${lon}`} x1={x} y1={0} x2={x} y2={height} />
               })}
               {gridLines(bounds.lat0, bounds.lat1).map(lat => {
-                const { y } = onMap(bounds, { lat, lon: 0 }, width)
+                const { y } = onMap(bounds, { lat, lon: 0 }, width, height)
                 return <line key={`lat-${lat}`} x1={0} y1={y} x2={width} y2={y} />
               })}
             </g>
@@ -427,6 +443,17 @@ export function BoardOriginMap({
             {hasSeaCables && <span><i className="skellynet-swatch is-cable" />{tr('Sea cable')}</span>}
           </div>
         )}
+        <ResizeHandle
+          className="board-map-resize"
+          label={tr('Resize map')}
+          axis="y"
+          grow={1}
+          size={mapHeight}
+          min={130}
+          max={540}
+          measure={() => stageRef.current?.getBoundingClientRect().height ?? Math.round(width / ASPECT)}
+          onResize={setMapHeight}
+        />
       </div>
 
       {/* Selected / hovered town origin card */}

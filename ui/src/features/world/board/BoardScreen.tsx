@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { ToolbarIcon } from '../../../components/controls/ToolbarIcon'
 import { DetailDialog } from '../../../components/dialogs/DetailDialog'
+import { ResizeHandle, useStoredSize } from '../../../components/layout/ResizeHandle'
 import { useWidthTier } from '../../../components/layout/useWidthTier'
 import { useI18n } from '../../../components/localization/i18n'
 import type { Globe } from '../../../domain/world/globe-grid'
@@ -40,6 +41,7 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
     sortMode,
     scopeMode,
     collapsedIds,
+    hiddenThreadIds,
     loading,
     waving,
     busy,
@@ -48,9 +50,14 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
     setSortMode,
     setScopeMode,
     toggleCollapse,
+    hideThread,
+    unhideThread,
+    unhideAllThreads,
     triggerWave,
     createPost,
     replyToThread,
+    deleteThread,
+    deleteReply,
     toggleVote,
     claimGift,
     markSeen,
@@ -78,6 +85,10 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
   const [moreOpen, setMoreOpen] = useState(false)
   const [postLangKey, setPostLangKey] = useState('')
   const [postBody, setPostBody] = useState('')
+  const [mapWidth, setMapWidth] = useStoredSize('board_map_width')
+  const [dialogHeight, setDialogHeight] = useStoredSize('board_dialog_height')
+  const mapPaneRef = useRef<HTMLDivElement>(null)
+  const bodyRef = useRef<HTMLDivElement>(null)
 
   const languages = useMemo(() => snapshot?.languages ?? [], [snapshot?.languages])
   const clusters = useMemo(() => snapshot?.network?.clusters ?? [], [snapshot?.network?.clusters])
@@ -133,7 +144,7 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
 
   const activeVillageId = snapshot?.network.activeVillageId ?? null
 
-  const baseThreads = useMemo(() => {
+  const allMatchingThreads = useMemo(() => {
     let list = snapshot?.threads ?? []
     if (languageFilter !== 'all') {
       list = list.filter(thread => thread.languageId === languageFilter)
@@ -147,6 +158,15 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
     }
     return list
   }, [snapshot?.threads, languageFilter, clusterFilter, clusters])
+
+  const baseThreads = useMemo(
+    () => allMatchingThreads.filter(thread => !hiddenThreadIds.has(thread.id)),
+    [allMatchingThreads, hiddenThreadIds],
+  )
+  const hiddenThreads = useMemo(
+    () => allMatchingThreads.filter(thread => hiddenThreadIds.has(thread.id)),
+    [allMatchingThreads, hiddenThreadIds],
+  )
 
   const matchesHere = (thread: { villageId: string | null }) => {
     if (activeVillageId && thread.villageId === activeVillageId) return true
@@ -166,7 +186,8 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
     unread: baseThreads.filter(t => t.isNew).length,
     connected: baseThreads.filter(matchesConnected).length,
     here: baseThreads.filter(matchesHere).length,
-  }), [baseThreads, activeVillageId, nodeByVillageId])
+    hidden: hiddenThreads.length,
+  }), [baseThreads, hiddenThreads, activeVillageId, nodeByVillageId])
 
   const bridgeCount = useMemo(() => {
     if (uniqueLanguages.length < 2) return 0
@@ -178,12 +199,12 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
     [snapshot?.network?.nodes, activeVillageId],
   )
   const unlinkedThreadsCount = useMemo(
-    () => (snapshot?.threads ?? []).filter(t => !matchesConnected(t)).length,
-    [snapshot?.threads, activeVillageId, nodeByVillageId],
+    () => (snapshot?.threads ?? []).filter(t => !hiddenThreadIds.has(t.id) && !matchesConnected(t)).length,
+    [snapshot?.threads, hiddenThreadIds, activeVillageId, nodeByVillageId],
   )
 
   const filteredThreads = useMemo(() => {
-    let list = baseThreads
+    let list = scopeMode === 'hidden' ? hiddenThreads : baseThreads
     if (topicFilter) {
       list = list.filter(thread =>
         (thread.contextKind && thread.contextKind === topicFilter.kind)
@@ -192,6 +213,8 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
     if (villageFilter) {
       list = list.filter(thread =>
         thread.villageId === villageFilter || thread.replies.some(r => r.villageId === villageFilter))
+    } else if (scopeMode === 'hidden') {
+      // Viewing hidden posts explicitly.
     } else if (clusterFilter !== 'all' || languageFilter !== 'all') {
       // Explicit cluster or language filter lets the learner inspect that subset directly.
       if (scopeMode === 'unread') list = list.filter(thread => thread.isNew)
@@ -207,7 +230,7 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
       list = list.filter(thread => threadNeedsBridge(thread, uniqueLanguages))
     }
     return rankBoardThreads(list, sortMode, nodeByVillageId)
-  }, [baseThreads, topicFilter, villageFilter, clusterFilter, languageFilter, scopeMode, sortMode, activeVillageId, nodeByVillageId, uniqueLanguages])
+  }, [baseThreads, hiddenThreads, topicFilter, villageFilter, clusterFilter, languageFilter, scopeMode, sortMode, activeVillageId, nodeByVillageId, uniqueLanguages])
 
   const hasOriginMap = Boolean(snapshot?.unlocked && view === 'feed' && (snapshot.network?.nodes?.length ?? 0) > 0)
   const showCutoffNotice = !villageFilter
@@ -248,7 +271,17 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
     }
   }
 
-  return <DetailDialog title={title} size="wide" className={hasOriginMap ? 'board-dialog world-frame has-origin-map' : 'board-dialog world-frame'} closeControl="content" onClose={hide}>
+  const dialogClass = [
+    'board-dialog world-frame',
+    hasOriginMap && 'has-origin-map',
+    dialogHeight !== null && 'has-custom-height',
+  ].filter(Boolean).join(' ')
+  const dialogStyle: CSSProperties | undefined = dialogHeight === null
+    ? undefined
+    : { '--panel-height': `${Math.round(dialogHeight)}px` } as CSSProperties
+
+  return <DetailDialog title={title} size="wide" className={dialogClass} style={dialogStyle} closeControl="content" onClose={hide}>
+    <div ref={bodyRef} className="board-shell">
     <header className="board-head one-row">
       <h2 className="world-heading">{view === 'feed' && widthTier !== 'full' ? tr('Message board') : title}</h2>
 
@@ -459,7 +492,13 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
           </div>
 
           <div className="board-seg" role="tablist" aria-label={tr('Scope')}>
-            {(['connected', 'here', ...(scopeCounts.unread > 0 || scopeMode === 'unread' ? ['unread'] as const : []), 'all'] as const).map(scope => (
+            {([
+              'connected',
+              'here',
+              ...(scopeCounts.unread > 0 || scopeMode === 'unread' ? ['unread'] as const : []),
+              'all',
+              ...(scopeCounts.hidden > 0 || scopeMode === 'hidden' ? ['hidden'] as const : []),
+            ] as const).map(scope => (
               <button
                 key={scope}
                 type="button"
@@ -473,9 +512,11 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
                     ? tr('All')
                     : scope === 'unread'
                       ? tr('Unread')
-                      : scope === 'connected'
-                        ? tr('Connected')
-                        : tr('Here')}
+                      : scope === 'hidden'
+                        ? tr('Hidden')
+                        : scope === 'connected'
+                          ? tr('Connected')
+                          : tr('Here')}
                 </span>
                 <span className="board-seg-count">{tr.number(scopeCounts[scope])}</span>
               </button>
@@ -521,17 +562,28 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
           )}
         </div>
 
-        {(villageFilterName || topicFilter) && (
+        {(villageFilterName || topicFilter || (scopeMode === 'hidden' && scopeCounts.hidden > 0)) && (
           <div className="board-active-filter">
             {villageFilterName && <span dir="auto">{villageFilterName}</span>}
             {topicFilter && <span className="board-tag" dir="auto">{topicFilter.label}</span>}
-            <button
-              type="button"
-              className="board-action"
-              onClick={() => { setVillageFilter(null); setTopicFilter(null) }}
-            >
-              {tr('Clear')}
-            </button>
+            {(villageFilterName || topicFilter) && (
+              <button
+                type="button"
+                className="board-action"
+                onClick={() => { setVillageFilter(null); setTopicFilter(null) }}
+              >
+                {tr('Clear')}
+              </button>
+            )}
+            {scopeMode === 'hidden' && scopeCounts.hidden > 0 && (
+              <button
+                type="button"
+                className="board-action"
+                onClick={() => { unhideAllThreads(); setScopeMode('connected') }}
+              >
+                {tr('Restore all')}
+              </button>
+            )}
           </div>
         )}
 
@@ -605,16 +657,22 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
           />
         )}
 
-        <div className={hasOriginMap ? 'board-split' : undefined} data-map-open={mapOpen ? '' : undefined}>
+        <div
+          className={hasOriginMap ? 'board-split' : undefined}
+          data-map-open={mapOpen ? '' : undefined}
+          style={hasOriginMap && mapWidth !== null ? { '--board-map-width': `${Math.round(mapWidth)}px` } as CSSProperties : undefined}
+        >
           <div className="board-feed-pane">
             {filteredThreads.length === 0 ? (
               !waving && (
                 <p className="world-note board-empty">
-                  {languageFilter !== 'all'
-                    ? tr('No posts in this language.')
-                    : scopeMode === 'connected' && unlinkedThreadsCount > 0
-                      ? tr('No posts on this line yet.')
-                      : tr('No posts yet.')}
+                  {scopeMode === 'hidden'
+                    ? tr('No hidden posts.')
+                    : languageFilter !== 'all'
+                      ? tr('No posts in this language.')
+                      : scopeMode === 'connected' && unlinkedThreadsCount > 0
+                        ? tr('No posts on this line yet.')
+                        : tr('No posts yet.')}
                 </p>
               )
             ) : (
@@ -630,6 +688,7 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
                     coins={snapshot.coins}
                     busy={busy}
                     collapsed={collapsedIds.has(thread.id)}
+                    hidden={hiddenThreadIds.has(thread.id)}
                     globe={globe}
                     network={snapshot.network}
                     authorById={authorById}
@@ -639,6 +698,10 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
                     onToggleVote={toggleVote}
                     onClaimGift={claimGift}
                     onToggleCollapse={() => toggleCollapse(thread.id)}
+                    onHide={hideThread}
+                    onUnhide={unhideThread}
+                    onDeleteThread={deleteThread}
+                    onDeleteReply={deleteReply}
                     onSelectPlace={onSelectPlace ? handleSelectPlace : undefined}
                     onFilterVillage={vid => { setVillageFilter(vid); setScopeMode('connected') }}
                     onFilterTopic={(kind, label) => setTopicFilter({ kind, label })}
@@ -709,22 +772,47 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
           </div>
 
           {hasOriginMap && (
-            <div className="board-map-pane">
-              <BoardOriginMap
-                network={snapshot.network}
-                globe={globe}
-                threads={snapshot.threads}
-                activeVillageId={activeVillageId}
-                hoveredVillageId={hoveredVillageId}
-                selectedVillageId={villageFilter}
-                onFilterVillage={vid => setVillageFilter(vid)}
-                onSelectPlace={onSelectPlace ? handleSelectPlace : undefined}
-                onOpenNetwork={openNetworkFor}
+            <>
+              <ResizeHandle
+                className="board-split-handle"
+                label={tr('Resize map panel')}
+                axis="x"
+                grow={-1}
+                size={mapWidth}
+                min={240}
+                max={680}
+                measure={() => mapPaneRef.current?.getBoundingClientRect().width ?? 352}
+                onResize={setMapWidth}
               />
-            </div>
+              <div ref={mapPaneRef} className="board-map-pane">
+                <BoardOriginMap
+                  network={snapshot.network}
+                  globe={globe}
+                  threads={snapshot.threads.filter(t => !hiddenThreadIds.has(t.id))}
+                  activeVillageId={activeVillageId}
+                  hoveredVillageId={hoveredVillageId}
+                  selectedVillageId={villageFilter}
+                  onFilterVillage={vid => setVillageFilter(vid)}
+                  onSelectPlace={onSelectPlace ? handleSelectPlace : undefined}
+                  onOpenNetwork={openNetworkFor}
+                />
+              </div>
+            </>
           )}
         </div>
       </>
     )}
+    </div>
+    <ResizeHandle
+      className="board-dialog-handle"
+      label={tr('Resize message board')}
+      axis="y"
+      grow={1}
+      size={dialogHeight}
+      min={380}
+      max={Math.max(480, Math.round(innerHeight * 0.96))}
+      measure={() => bodyRef.current?.closest('dialog')?.getBoundingClientRect().height ?? 680}
+      onResize={setDialogHeight}
+    />
   </DetailDialog>
 }

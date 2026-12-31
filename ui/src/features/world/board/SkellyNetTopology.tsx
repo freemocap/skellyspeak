@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent, type WheelEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type WheelEvent } from 'react'
+import { ResizeHandle, useStoredSize } from '../../../components/layout/ResizeHandle'
 import { useI18n } from '../../../components/localization/i18n'
 import type { Globe } from '../../../domain/world/globe-grid'
 import { kmTo, type At } from '../../../domain/world/land'
 import { useWorldStore } from '../../../state/world/world'
 import { townNames, type Net, type NetNode } from './net'
-import { ASPECT, GRID_H, GRID_W, MIN_SPAN_LON, WHOLE_WORLD, WORLD_SPAN_LON, clampLat, kmOnMap, makeBounds, onMap, paintLand, regionalViewFor, type Framing } from './net-land'
+import { ASPECT, GRID_W, MIN_SPAN_LON, WHOLE_WORLD, WORLD_SPAN_LON, clampLat, kmOnMap, makeBounds, onMap, paintLand, regionalViewFor, type Framing } from './net-land'
 
 /** What the lines on the map are called, in the order of the legend. */
 const KINDS_OF_LINK = { road: 'Road', feeder: 'Feeder', bridge: 'Bridges', border: 'Babel border', cable: 'Sea cable' } as const
@@ -24,16 +25,27 @@ export function SkellyNetTopology({ network, globe = null, selectedId, onSelect 
   const tr = useI18n()
   const stageRef = useRef<HTMLDivElement>(null), canvasRef = useRef<HTMLCanvasElement>(null)
   const dragRef = useRef<{ x: number; y: number; lon: number; lat: number; moved: boolean } | null>(null)
-  const [width, setWidth] = useState(USUAL_WIDTH), height = width / ASPECT
+  const [mapHeight, setMapHeight] = useStoredSize('skellynet_map_height')
+  const [box, setBox] = useState({ width: USUAL_WIDTH, height: Math.round(USUAL_WIDTH / ASPECT) })
+  const { width, height } = box
+  const aspect = width / Math.max(1, height)
+  const gridH = Math.max(90, Math.min(340, Math.round(GRID_W / Math.max(0.5, aspect))))
   useEffect(() => {
     const stage = stageRef.current
     if (!stage) return
-    const measure = () => { const { width: now } = stage.getBoundingClientRect(); if (now > 0) setWidth(Math.round(now)) }
+    const measure = () => {
+      const rect = stage.getBoundingClientRect()
+      if (rect.width > 0) {
+        const nextW = Math.round(rect.width)
+        const nextH = rect.height > 20 ? Math.round(rect.height) : Math.round(nextW / ASPECT)
+        setBox(prev => (prev.width === nextW && prev.height === nextH ? prev : { width: nextW, height: nextH }))
+      }
+    }
     measure()
     const watch = new ResizeObserver(measure)
     watch.observe(stage)
     return () => watch.disconnect()
-  }, [])
+  }, [mapHeight])
 
   const [mode, setMode] = useState<'region' | 'world'>('region')
   const [camera, setCamera] = useState<Framing>(() => regionalViewFor(network.nodes, selectedId))
@@ -47,14 +59,14 @@ export function SkellyNetTopology({ network, globe = null, selectedId, onSelect 
     if (mode === 'region') setCamera(regionalViewFor(network.nodes, selectedId))
   }, [selectedId, mode, network.nodes])
 
-  const bounds = useMemo(() => makeBounds(camera), [camera])
+  const bounds = useMemo(() => makeBounds(camera, aspect), [camera, aspect])
   useEffect(() => {
     if (canvasRef.current) paintLand(canvasRef.current, globe, bounds, network, selectedId)
-  }, [globe, bounds, network, selectedId])
+  }, [globe, bounds, network, selectedId, gridH])
 
   const projected = useMemo(
-    () => network.nodes.map((node: NetNode) => ({ node, name: townNames(tr, [node.name]), ...onMap(bounds, node, width) })),
-    [network.nodes, bounds, width, tr],
+    () => network.nodes.map((node: NetNode) => ({ node, name: townNames(tr, [node.name]), ...onMap(bounds, node, width, height) })),
+    [network.nodes, bounds, width, height, tr],
   )
   const byId = useMemo(() => new Map(projected.map(item => [item.node.villageId, item])), [projected])
 
@@ -83,7 +95,7 @@ export function SkellyNetTopology({ network, globe = null, selectedId, onSelect 
       const pair = [villageId, otherId].sort().join('|')
       if (!from || !to || seen.has(pair)) return []
       seen.add(pair)
-      const there = onMap(bounds, to, width), missing = Math.min(1, shortKm / Math.max(1, kmTo(from.node, to)))
+      const there = onMap(bounds, to, width, height), missing = Math.min(1, shortKm / Math.max(1, kmTo(from.node, to)))
       const [start, end]: [Point, Point] = other && other.node.maxLinkKm > from.node.maxLinkKm ? [there, from] : [from, there]
       return [{ villageId, otherId, shortKm, start, end, edge: along(start, end, 1 - missing) }]
     })
@@ -120,7 +132,7 @@ export function SkellyNetTopology({ network, globe = null, selectedId, onSelect 
   if (!selectedNode) return null
   const drawn = new Set<string>(network.edges.map(edge => edge.feeder ? 'feeder' : edge.kind))
   const focus = byId.get(selectedNode.villageId)!, next = selectedNode.next ?? null
-  const ring = (km: number) => kmOnMap(bounds, selectedNode.lat, km, width)
+  const ring = (km: number) => kmOnMap(bounds, selectedNode.lat, km, width, height)
   const now = ring(selectedNode.maxLinkKm), then = next && ring(next.maxLinkKm)
   /** The name of the next rank stands on its ring, as far from every town as it can. */
   const free = ({ x, y }: Point) => Math.min(...projected.map(town => Math.hypot(town.x - x, (town.y + 8 - y) * 2)))
@@ -130,13 +142,18 @@ export function SkellyNetTopology({ network, globe = null, selectedId, onSelect 
   const coming = projected.filter(({ node }) => node !== selectedNode && next?.links.includes(node.name)), comes = new Set(coming.map(({ node }) => node.villageId))
 
   return <div className="skellynet-map-frame">
-    <div ref={stageRef} className="skellynet-map-stage">
-      <canvas ref={canvasRef} className="skellynet-map-canvas" width={GRID_W} height={GRID_H} aria-hidden="true" />
+    <div
+      ref={stageRef}
+      className="skellynet-map-stage"
+      data-sized={mapHeight === null ? undefined : ''}
+      style={mapHeight === null ? undefined : { '--panel-height': `${Math.round(mapHeight)}px` } as CSSProperties}
+    >
+      <canvas ref={canvasRef} className="skellynet-map-canvas" width={GRID_W} height={gridH} aria-hidden="true" />
       <svg className="skellynet-map-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={tr('SkellyNet')}
         onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp} onWheel={handleWheel}>
         <g className="skellynet-grid" aria-hidden="true">
-          {lines(bounds.lon0, bounds.lon1).map(lon => { const { x } = onMap(bounds, { lat: 0, lon }, width); return <line key={`lon-${lon}`} x1={x} y1={0} x2={x} y2={height} /> })}
-          {lines(bounds.lat0, bounds.lat1).map(lat => { const { y } = onMap(bounds, { lat, lon: 0 }, width); return <line key={`lat-${lat}`} x1={0} y1={y} x2={width} y2={y} /> })}
+          {lines(bounds.lon0, bounds.lon1).map(lon => { const { x } = onMap(bounds, { lat: 0, lon }, width, height); return <line key={`lon-${lon}`} x1={x} y1={0} x2={x} y2={height} /> })}
+          {lines(bounds.lat0, bounds.lat1).map(lat => { const { y } = onMap(bounds, { lat, lon: 0 }, width, height); return <line key={`lat-${lat}`} x1={0} y1={y} x2={width} y2={y} /> })}
         </g>
 
         {/* How far the chosen hub's links reach, and how far they will with its next rank. */}
@@ -218,5 +235,16 @@ export function SkellyNetTopology({ network, globe = null, selectedId, onSelect 
     {drawn.size > 0 && <div className="skellynet-legend" aria-hidden="true">
       {(Object.keys(KINDS_OF_LINK) as (keyof typeof KINDS_OF_LINK)[]).filter(kind => drawn.has(kind)).map(kind => <span key={kind}><i className={`skellynet-swatch is-${kind}`} />{tr(KINDS_OF_LINK[kind])}</span>)}
     </div>}
+    <ResizeHandle
+      className="board-map-resize"
+      label={tr('Resize map')}
+      axis="y"
+      grow={1}
+      size={mapHeight}
+      min={160}
+      max={640}
+      measure={() => stageRef.current?.getBoundingClientRect().height ?? Math.round(width / ASPECT)}
+      onResize={setMapHeight}
+    />
   </div>
 }

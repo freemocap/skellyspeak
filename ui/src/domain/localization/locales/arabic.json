@@ -3354,5 +3354,13 @@
   "Talk with locals or play town games in the square, café, gym, and garden to earn coins.": "تحدث مع السكان أو العب في الساحة والمقهى والنادي والحديقة لكسب العملات.",
   "Spend coins to build and upgrade places in town. Every improvement pushes your town’s range farther.": "أنفق العملات لبناء وتطوير أماكن البلدة. كل تطوير يوسع مدى بلدتك.",
   "Upgrade a city’s hub rank to stretch its links to neighbors, or lay sea cables across oceans.": "ارفع رتبة المركز لمد الروابط إلى المدن المجاورة، أو مد كابلات بحرية عبر المحيطات.",
-  "Your board shows your connected line first. Hire café guests or close friends to translate between languages.": "تعرض اللوحة خطك المتصل أولاً. وظّف ضيوف المقهى أو الأصدقاء المقربين للترجمة بين اللغات."
+  "Your board shows your connected line first. Hire café guests or close friends to translate between languages.": "تعرض اللوحة خطك المتصل أولاً. وظّف ضيوف المقهى أو الأصدقاء المقربين للترجمة بين اللغات.",
+  "Resize map": "تغيير حجم الخريطة",
+  "Resize map panel": "تغيير حجم لوحة الخريطة",
+  "Resize message board": "تغيير حجم اللوحة",
+  "Hidden": "مخفية",
+  "Hide": "إخفاء",
+  "Restore": "استعادة",
+  "Restore all": "استعادة الكل",
+  "No hidden posts.": "لا توجد منشورات مخفية."
 }

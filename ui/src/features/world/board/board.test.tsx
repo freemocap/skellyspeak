@@ -97,8 +97,10 @@ const BOARD_KEYS = [
   'Heartbeat',
   'Heartbeat {level}',
   'Here',
+  'Hide',
   'Hide bridge',
   'Hide replies',
+  'Hidden',
   'Hire',
   'Hired',
   'Lay cable',
@@ -109,6 +111,7 @@ const BOARD_KEYS = [
   'No active bridges yet.',
   'No bilingual locals ready yet.',
   'No distant hubs ready for a cable yet.',
+  'No hidden posts.',
   'No posts in this language.',
   'No posts left today.',
   'No posts yet.',
@@ -123,6 +126,11 @@ const BOARD_KEYS = [
   'Replies',
   'Reply',
   'Reply to {name}',
+  'Resize map',
+  'Resize map panel',
+  'Resize message board',
+  'Restore',
+  'Restore all',
   'Road',
   'Sea cable',
   'Send relay',
@@ -630,6 +638,7 @@ async function openBoard(
 }
 
 beforeEach(() => {
+  localStorage.clear()
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
   vi.clearAllMocks()
   readLookup.mockReset()
@@ -639,6 +648,7 @@ beforeEach(() => {
     sortMode: 'hot',
     scopeMode: 'all',
     collapsedIds: new Set<string>(),
+    hiddenThreadIds: new Set<string>(),
     loading: false,
     waving: false,
     busy: false,
@@ -1349,4 +1359,66 @@ it('shows only the connected net by default, dims unlinked islands on the side-b
   // Clicking Connect from the unlinked hub opens the SkellyNet view focused on Byblos
   fireEvent.click(within(mapPane).getByRole('button', { name: 'Connect' }))
   await waitFor(() => expect(within(dialog).getByRole('region', { name: 'SkellyNet hubs' })).toHaveTextContent('Byblos'))
+})
+
+it('supports drag-resizing the split divider, maps, and dialog, plus hiding, restoring, and deleting posts and replies', async () => {
+  let current = sampleSnapshot()
+  const dialog = await openBoard(current, (command, args) => {
+    if (command === 'delete_board_reply') {
+      const replyId = (args as { input: { replyId: string } }).input.replyId
+      current = {
+        ...current,
+        threads: current.threads.map(t => ({ ...t, replies: t.replies.filter(r => r.id !== replyId) })),
+      }
+      return current
+    }
+    if (command === 'delete_board_thread') {
+      const threadId = (args as { input: { threadId: string } }).input.threadId
+      current = {
+        ...current,
+        threads: current.threads.filter(t => t.id !== threadId),
+      }
+      return current
+    }
+    return undefined
+  })
+
+  // Vertical split divider, Origin Map resize handle, and Message Board height handle all respond to keyboard/drag resizing.
+  const splitHandle = within(dialog).getByRole('separator', { name: 'Resize map panel' })
+  fireEvent.keyDown(splitHandle, { key: 'ArrowLeft' })
+  expect(localStorage.getItem('skellyspeak_pane_board_map_width')).not.toBeNull()
+
+  const mapHandle = within(dialog).getByRole('separator', { name: 'Resize map' })
+  fireEvent.keyDown(mapHandle, { key: 'ArrowDown' })
+  expect(localStorage.getItem('skellyspeak_pane_board_origin_map_height')).not.toBeNull()
+
+  const dialogHandle = within(dialog).getByRole('separator', { name: 'Resize message board' })
+  fireEvent.keyDown(dialogHandle, { key: 'ArrowDown' })
+  expect(localStorage.getItem('skellyspeak_pane_board_dialog_height')).not.toBeNull()
+
+  // Hiding a thread removes it from the feed and surfaces the Hidden scope tab where it can be restored.
+  const firstCard = within(dialog).getAllByRole('article', { name: 'Thread' })[0]
+  fireEvent.click(within(firstCard).getByRole('button', { name: 'Hide' }))
+  expect(within(dialog).getAllByRole('article', { name: 'Thread' })).toHaveLength(1)
+
+  const scopeTabs = within(dialog).getByRole('tablist', { name: 'Scope' })
+  fireEvent.click(within(scopeTabs).getByRole('tab', { name: /^Hidden/ }))
+  expect(within(dialog).getAllByRole('article', { name: 'Thread' })).toHaveLength(1)
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Restore' }))
+  expect(within(dialog).getByText('No hidden posts.')).toBeInTheDocument()
+
+  // Return to All scope, delete a reply, then delete a thread with inline confirmation.
+  fireEvent.click(within(scopeTabs).getByRole('tab', { name: /^All/ }))
+  const replyCountBefore = dialog.querySelectorAll('.board-tree-card').length
+  expect(replyCountBefore).toBeGreaterThan(0)
+  const replyCard = dialog.querySelector('.board-tree-card') as HTMLElement
+  fireEvent.click(within(replyCard).getByRole('button', { name: 'Delete' }))
+  fireEvent.click(within(replyCard).getByRole('button', { name: 'Confirm delete' }))
+  await waitFor(() => expect(dialog.querySelectorAll('.board-tree-card').length).toBe(replyCountBefore - 1))
+
+  const remainingFirst = within(dialog).getAllByRole('article', { name: 'Thread' })[0]
+  const threadActions = remainingFirst.querySelector(':scope > .board-thread-body > .board-actions') as HTMLElement
+  fireEvent.click(within(threadActions).getByRole('button', { name: 'Delete' }))
+  fireEvent.click(within(threadActions).getByRole('button', { name: 'Confirm delete' }))
+  await waitFor(() => expect(within(dialog).getAllByRole('article', { name: 'Thread' })).toHaveLength(1))
 })

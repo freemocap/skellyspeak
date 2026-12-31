@@ -173,6 +173,7 @@ export function BoardThread({
   coins = 0,
   busy,
   collapsed = false,
+  hidden = false,
   globe = null,
   network = null,
   authorById,
@@ -182,6 +183,10 @@ export function BoardThread({
   onToggleVote,
   onClaimGift,
   onToggleCollapse,
+  onHide,
+  onUnhide,
+  onDeleteThread,
+  onDeleteReply,
   onSelectPlace,
   onFilterVillage,
   onFilterTopic,
@@ -198,6 +203,7 @@ export function BoardThread({
   coins?: number
   busy: boolean
   collapsed?: boolean
+  hidden?: boolean
   globe?: Globe | null
   network?: SkellyNetSnapshot | null
   authorById?: ReadonlyMap<string, BoardAuthorProfileView>
@@ -207,6 +213,10 @@ export function BoardThread({
   onToggleVote?: (input: ToggleBoardVoteInput) => Promise<ToggleBoardVoteResult | null>
   onClaimGift?: (threadId: string) => Promise<ClaimBoardGiftResult | null>
   onToggleCollapse?: () => void
+  onHide?: (threadId: string) => void
+  onUnhide?: (threadId: string) => void
+  onDeleteThread?: (threadId: string) => Promise<boolean>
+  onDeleteReply?: (replyId: string) => Promise<boolean>
   onSelectPlace?: (placeId: string) => void
   onFilterVillage?: (villageId: string) => void
   onFilterTopic?: (kind: string, label: string) => void
@@ -225,6 +235,8 @@ export function BoardThread({
   const [draft, setDraft] = useState('')
   const [hint, setHint] = useState<string | null>(null)
   const [checking, setChecking] = useState(false)
+  const [confirmDeleteThread, setConfirmDeleteThread] = useState(false)
+  const [confirmDeleteReplyId, setConfirmDeleteReplyId] = useState<string | null>(null)
 
   const bridgedIds = new Set(thread.mediations.map(item => item.targetLanguageId))
   const bridgeTargets = languages.filter((option, index, list) =>
@@ -439,6 +451,39 @@ export function BoardThread({
               >
                 {tr('Reply')}
               </button>}
+              {onDeleteReply && (
+                confirmDeleteReplyId === reply.id ? (
+                  <>
+                    <button
+                      type="button"
+                      className="board-action board-action-danger"
+                      disabled={busy}
+                      onClick={() => {
+                        setConfirmDeleteReplyId(null)
+                        void onDeleteReply(reply.id)
+                      }}
+                    >
+                      {tr('Confirm delete')}
+                    </button>
+                    <button
+                      type="button"
+                      className="board-action"
+                      onClick={() => setConfirmDeleteReplyId(null)}
+                    >
+                      {tr('Cancel')}
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="board-action board-action-muted"
+                    disabled={busy}
+                    onClick={() => setConfirmDeleteReplyId(reply.id)}
+                  >
+                    {tr('Delete')}
+                  </button>
+                )
+              )}
             </div>
           </div>
         </div>
@@ -619,7 +664,7 @@ export function BoardThread({
           </div>
         )}
 
-        {(onReply || bridgeTargets.length > 0 || thread.replies.length > 0) && <div className="board-actions">
+        {(onReply || bridgeTargets.length > 0 || thread.replies.length > 0 || onHide || onUnhide || onDeleteThread) && <div className="board-actions">
           {onReply && <button
             type="button"
             className="board-action"
@@ -665,6 +710,56 @@ export function BoardThread({
               <Glyph name="coin" scale={1} />
               <span className="board-cost">{tr.number(availableTranslator.feePerTranslation)}</span>
             </button>
+          )}
+          {hidden && onUnhide ? (
+            <button
+              type="button"
+              className="board-action"
+              onClick={() => onUnhide(thread.id)}
+            >
+              {tr('Restore')}
+            </button>
+          ) : onHide ? (
+            <button
+              type="button"
+              className="board-action board-action-muted"
+              onClick={() => onHide(thread.id)}
+            >
+              {tr('Hide')}
+            </button>
+          ) : null}
+          {onDeleteThread && (
+            confirmDeleteThread ? (
+              <>
+                <button
+                  type="button"
+                  className="board-action board-action-danger"
+                  disabled={busy}
+                  onClick={() => {
+                    setConfirmDeleteThread(false)
+                    void onDeleteThread(thread.id)
+                  }}
+                >
+                  {tr('Confirm delete')}
+                </button>
+                <button
+                  type="button"
+                  className="board-action"
+                  onClick={() => setConfirmDeleteThread(false)}
+                >
+                  {tr('Cancel')}
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="board-action board-action-muted"
+                disabled={busy}
+                onClick={() => setConfirmDeleteThread(true)}
+              >
+                {tr('Delete')}
+              </button>
+            )
           )}
         </div>}
 
