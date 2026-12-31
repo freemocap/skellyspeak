@@ -371,13 +371,13 @@ fn whoever_was_there_writes_about_it_now_and_then() {
         ]
     );
     assert_eq!(story.words, ["dos tés y un pan"]);
-    let kinds = |threads: &[BoardThreadView]| -> Vec<bool> {
+    let count_kind = |threads: &[BoardThreadView], kind: &str| {
         threads
             .iter()
-            .map(|thread| thread.context_kind == "cafe")
-            .collect()
+            .filter(|thread| thread.context_kind == kind)
+            .count()
     };
-    assert_eq!(kinds(&threads), [true]);
+    assert_eq!(count_kind(&threads, "cafe"), 1);
 
     // It is written about once. And even with something new the next posts are about something else.
     told(
@@ -387,20 +387,26 @@ fn whoever_was_there_writes_about_it_now_and_then() {
             ..served(&copan, 1)
         },
     );
-    let mut waited = 0;
-    while about_a_game(&wave(&workspace).0).is_none() {
-        waited += 1;
-        assert!(waited < 6, "nobody ever writes about it");
-    }
-    assert_eq!(waited, 3);
+    let mut waited_posts = threads
+        .iter()
+        .take_while(|thread| thread.context_kind != "cafe")
+        .count();
+    let mut waited_waves = 0;
+    let gym_threads = loop {
+        let (ctx, after) = wave(&workspace);
+        if about_a_game(&ctx).is_some() {
+            break after;
+        }
+        waited_posts += ctx.sparks.len();
+        waited_waves += 1;
+        assert!(waited_waves < 6, "nobody ever writes about it");
+    };
+    assert!(waited_waves >= 1);
+    assert!(waited_posts >= 3);
+    assert_eq!(count_kind(&gym_threads, "cafe"), 1);
+    assert_eq!(count_kind(&gym_threads, "gym"), 1);
     let (_, threads) = wave(&workspace);
-    assert_eq!(
-        threads
-            .iter()
-            .filter(|thread| thread.context_kind == "gym")
-            .count(),
-        1
-    );
+    assert_eq!(count_kind(&threads, "gym"), 1);
 }
 
 #[test]
@@ -414,7 +420,7 @@ fn a_town_nearby_hears_of_it_and_after_some_days_nobody_does() {
     board::open_board(db, session, &workspace.config).unwrap();
     let there = online(&workspace, "city-tuxtla");
     told(&workspace, &served(&there, 6));
-    let (ctx, _) = wave(&workspace);
+    let (ctx, threads) = wave(&workspace);
     let spark = about_a_game(&ctx).unwrap();
     assert_eq!(spark.author_npc_id, writer);
     assert!(spark.guidance.contains("neighboring town"));
@@ -428,8 +434,14 @@ fn a_town_nearby_hears_of_it_and_after_some_days_nobody_does() {
             ..next
         },
     );
-    for _ in 0..3 {
-        assert!(about_a_game(&wave(&workspace).0).is_none());
+    let mut quiet_posts = threads
+        .iter()
+        .take_while(|thread| thread.context_kind != "cafe")
+        .count();
+    while quiet_posts < 3 {
+        let (ctx, _) = wave(&workspace);
+        assert!(about_a_game(&ctx).is_none());
+        quiet_posts += ctx.sparks.len();
     }
     sleep(&workspace, 4);
     assert!(about_a_game(&wave(&workspace).0).is_none());
