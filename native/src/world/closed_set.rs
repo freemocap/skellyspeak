@@ -104,7 +104,7 @@ impl Texts {
             came += if near >= NEARLY { sum * near } else { 0.0 };
             all += sum;
         }
-        (all > 0.0).then(|| came / all)
+        (all > 0.0).then_some(came / all)
     }
 }
 
@@ -120,7 +120,7 @@ fn plain<'w>(words: impl IntoIterator<Item = &'w (String, Heard)>) -> Option<f64
         };
         all += long;
     }
-    (all > 0.0).then(|| came / all)
+    (all > 0.0).then_some(came / all)
 }
 
 /// A text that it could have been.
