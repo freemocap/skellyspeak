@@ -238,13 +238,13 @@ fn catch_up_cap_limits_elapsed_days_to_single_wave() {
             one_day.reply_count,
             one_day.digest
         ),
-        (1, 2, 1, false)
+        (1, 3, 4, false)
     );
 
     let weeks_away = cadence::wave_plan(100, 145, 1);
     assert_eq!(
         (weeks_away.waves, weeks_away.post_count, weeks_away.digest),
-        (1, 3, true)
+        (1, 4, true)
     );
 }
 
@@ -281,7 +281,7 @@ fn paid_refresh_is_atomic_on_adoption_and_capped_at_three_per_day() {
         start_coins
     );
 
-    for i in 1..=3 {
+    for i in 1..=cadence::MAX_PAID_REFRESHES_PER_DAY {
         let prep = prepare_board_wave(
             &workspace.connection,
             &workspace.config,
@@ -302,7 +302,10 @@ fn paid_refresh_is_atomic_on_adoption_and_capped_at_three_per_day() {
             snap.coins,
             start_coins - i64::from(i * cadence::PAID_REFRESH_COST)
         );
-        assert_eq!(snap.paid_refreshes_remaining, 3 - i);
+        assert_eq!(
+            snap.paid_refreshes_remaining,
+            cadence::MAX_PAID_REFRESHES_PER_DAY - i
+        );
     }
     assert!(
         prepare_board_wave(
@@ -320,7 +323,7 @@ fn paid_refresh_is_atomic_on_adoption_and_capped_at_three_per_day() {
         )
         .unwrap()
         .coins,
-        start_coins - 45
+        start_coins - i64::from(cadence::MAX_PAID_REFRESHES_PER_DAY * cadence::PAID_REFRESH_COST)
     );
 }
 
@@ -1014,4 +1017,202 @@ fn skellynet_population_lookup_uses_both_cities_and_gazetteer() {
     let campeche_link = network::base_link_km(Some(220));
     let tuxtla_link = network::base_link_km(Some(481));
     assert!(campeche_link > 350.0 && tuxtla_link > campeche_link);
+}
+
+#[test]
+fn same_wave_banter_skelly_dossier_and_limited_board_gifts_work() {
+    let (_dir, workspace) = board_world();
+    let oaxaca = create_village(&workspace, "oaxaca-valley", true);
+    // Clear all buildings so multiple neighbors in the town can banter even with 1 met villager!
+    workspace
+        .connection
+        .execute(
+            "UPDATE village_buildings SET tier=1 WHERE village_id=?1",
+            [&oaxaca.id],
+        )
+        .unwrap();
+    let _ = meet_and_finish_visit(&workspace, &oaxaca.id, "guide");
+    let _ = open_board(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+    )
+    .unwrap();
+
+    let prep = prepare_board_wave(
+        &workspace.connection,
+        &workspace.config,
+        &TriggerBoardWaveInput { paid: false },
+    )
+    .unwrap()
+    .expect("wave should prepare");
+    // Multi-voice board even with 1 met villager, plus Skelly dossier & same-wave reply arcs!
+    assert!(prep.ctx.authors.len() >= 2);
+    assert!(!prep.ctx.skelly_dossier.is_empty());
+    assert!(
+        prep.ctx
+            .reply_arcs
+            .iter()
+            .any(|r| r.thread_id.starts_with("new:")),
+        "expected immediate same-wave reply arcs on new posts"
+    );
+    assert!(
+        prep.ctx
+            .reply_arcs
+            .iter()
+            .any(|r| r.parent_reply_id.as_deref() == Some("new_reply:0")),
+        "expected chained 3-way banter reply in same wave"
+    );
+
+    let wave = ai::fallback_wave(&workspace.config, &prep.ctx);
+    let snap = adopt_board_wave(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+        &prep,
+        &wave,
+    )
+    .unwrap();
+    // Newly generated posts immediately arrive with chained replies!
+    assert!(snap.threads.iter().any(|t| t.replies.len() >= 2));
+
+    // Super-limited gift lead: claimable once, adds 1 item to village_inventory, blocks 2nd gift same day.
+    let gift_thread = snap
+        .threads
+        .iter()
+        .find(|t| t.lead_kind == "gift")
+        .expect("eligible wave should generate a limited gift drop");
+    assert!(!gift_thread.lead_resolved);
+    assert!(gift_thread.lead_item_id.is_some());
+
+    let claimed = claim_board_gift(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+        &living::ClaimBoardGiftInput {
+            thread_id: gift_thread.id.clone(),
+        },
+    )
+    .unwrap();
+    assert!(living::BOARD_GIFT_ITEM_IDS.contains(&claimed.item_id.as_str()));
+    let inv_count: i64 = workspace
+        .connection
+        .query_row(
+            "SELECT COUNT(*) FROM village_inventory WHERE item_id=?1 AND purchase_mode='gift'",
+            [&claimed.item_id],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(inv_count, 1);
+    // Double-claiming is rejected and no second gift is offered the same day.
+    assert!(
+        claim_board_gift(
+            &workspace.connection,
+            &workspace.session_id,
+            &workspace.config,
+            &living::ClaimBoardGiftInput {
+                thread_id: gift_thread.id.clone(),
+            },
+        )
+        .is_err()
+    );
+    let learner = crate::world::store::learner_id(&workspace.connection).unwrap();
+    let today = cadence::current_day(&workspace.connection).unwrap();
+    assert!(!living::can_offer_board_gift(&workspace.connection, &learner, today).unwrap());
+}
+
+#[test]
+fn close_friend_translator_and_on_demand_mediation_work_for_non_overlap_languages() {
+    let (_dir, workspace) = board_world();
+    let oaxaca = create_village(&workspace, "oaxaca-valley", true);
+    let kyoto = create_village(&workspace, "kyoto-lanes", true);
+    let (es_npc, _) = meet_and_finish_visit(&workspace, &oaxaca.id, "guide");
+    let (_ja_npc, _) = meet_and_finish_visit(&workspace, &kyoto.id, "guide");
+    give_coins(&workspace, 300);
+
+    // Raise es_npc to 2+ hearts so they become hireable even though Oaxaca & Kyoto don't overlap!
+    let per_heart = workspace
+        .config
+        .behavioral_shaping()
+        .growth
+        .friendship_xp_per_heart
+        .max(1);
+    workspace
+        .connection
+        .execute(
+            "UPDATE village_npcs SET friendship_xp=?1 WHERE id=?2",
+            params![per_heart * 2, es_npc],
+        )
+        .unwrap();
+
+    let open = open_board(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+    )
+    .unwrap();
+    assert!(
+        open.hireable
+            .iter()
+            .any(|c| c.npc_id == es_npc && c.lang_a == "japanese" && c.lang_b == "spanish"),
+        "2-heart friend should be hireable for non-overlapping language pair"
+    );
+
+    let hired = hire_translator(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+        BoardNpcInput {
+            npc_id: es_npc.clone(),
+        },
+    )
+    .unwrap();
+    let (created, _) = create_board_post(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+        CreateBoardPostInput {
+            language_id: "spanish".into(),
+            variety_id: "spanish-mexico".into(),
+            body: "El café de hoy está increíble.".into(),
+        },
+    )
+    .unwrap();
+
+    let prep = prepare_translator_mediation(
+        &workspace.connection,
+        &workspace.config,
+        &TranslatorMediateBoardThreadInput {
+            thread_id: created.thread_id.clone(),
+            target_language_id: "japanese".into(),
+            target_variety_id: kyoto.variety_id.clone(),
+        },
+    )
+    .unwrap();
+    let med = ai::GeneratedAutoMediation {
+        thread_id: prep.task.thread_id.clone(),
+        target_language_id: prep.task.target_language_id.clone(),
+        target_variety_id: prep.task.target_variety_id.clone(),
+        translator_npc_id: prep.task.translator_npc_id.clone(),
+        translator_name: prep.task.translator_name.clone(),
+        body: "今日のコーヒーは最高です。".into(),
+    };
+    let (after, follow_up) = adopt_translator_mediation(
+        &workspace.connection,
+        &workspace.session_id,
+        &workspace.config,
+        &prep,
+        &med,
+    )
+    .unwrap();
+    let thread = after
+        .threads
+        .iter()
+        .find(|t| t.id == created.thread_id)
+        .unwrap();
+    assert_eq!(thread.mediations.len(), 1);
+    assert_eq!(thread.mediations[0].target_language_id, "japanese");
+    assert_eq!(after.translators[0].translations_done, 1);
+    assert!(follow_up.is_some());
+    assert!(after.coins < hired.coins + i64::from(cadence::LEARNER_POST_COINS));
 }

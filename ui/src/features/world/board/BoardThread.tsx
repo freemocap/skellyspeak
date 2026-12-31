@@ -8,10 +8,14 @@ import type { Globe } from '../../../domain/world/globe-grid'
 import {
   boardLanguageInfo,
   boardLanguageName,
+  findTranslatorForPair,
   type BoardAuthorProfileView,
+  type BoardBridgeEdge,
   type BoardLanguageOption,
   type BoardReplyView,
   type BoardThreadView,
+  type BoardTranslatorView,
+  type ClaimBoardGiftResult,
   type MediateBoardThreadInput,
   type MediateBoardThreadResult,
   type ReplyToBoardThreadInput,
@@ -19,6 +23,7 @@ import {
   type SkellyNetSnapshot,
   type ToggleBoardVoteInput,
   type ToggleBoardVoteResult,
+  type TranslatorMediateBoardThreadInput,
 } from '../../../state/world/board'
 import { Glyph } from '../PixelArt'
 import { gameSign, isGame, placeNames } from '../town-range'
@@ -163,15 +168,23 @@ function BoardText({ languageId, varietyId, text, side = 'bot', segmentsKey, hea
 export function BoardThread({
   thread,
   languages,
+  translators = [],
+  bridges = [],
+  coins = 0,
   busy,
+  collapsed = false,
   globe = null,
   network = null,
   authorById,
   onMediate,
+  onTranslatorMediate,
   onReply,
   onToggleVote,
+  onClaimGift,
+  onToggleCollapse,
   onSelectPlace,
   onFilterVillage,
+  onFilterTopic,
   placeByVillageId,
   nodeByVillageId,
   translateAll = null,
@@ -179,15 +192,23 @@ export function BoardThread({
   rank?: number
   thread: BoardThreadView
   languages: readonly BoardLanguageOption[]
+  translators?: readonly BoardTranslatorView[]
+  bridges?: readonly BoardBridgeEdge[]
+  coins?: number
   busy: boolean
+  collapsed?: boolean
   globe?: Globe | null
   network?: SkellyNetSnapshot | null
   authorById?: ReadonlyMap<string, BoardAuthorProfileView>
   onMediate: (input: MediateBoardThreadInput) => Promise<MediateBoardThreadResult | null>
+  onTranslatorMediate?: (input: TranslatorMediateBoardThreadInput) => Promise<boolean>
   onReply?: (input: ReplyToBoardThreadInput) => Promise<boolean>
   onToggleVote?: (input: ToggleBoardVoteInput) => Promise<ToggleBoardVoteResult | null>
+  onClaimGift?: (threadId: string) => Promise<ClaimBoardGiftResult | null>
+  onToggleCollapse?: () => void
   onSelectPlace?: (placeId: string) => void
   onFilterVillage?: (villageId: string) => void
+  onFilterTopic?: (kind: string, label: string) => void
   placeByVillageId?: ReadonlyMap<string, string>
   nodeByVillageId?: ReadonlyMap<string, SkellyNetNodeView>
   translateAll?: boolean | null
@@ -212,6 +233,10 @@ export function BoardThread({
   const bridgeTarget: BoardLanguageOption | null = bridgeTargets.length === 0
     ? null
     : (bridgeTargets.find(option => option.languageId === selectedLangId) ?? bridgeTargets[0])
+  const availableTranslator = useMemo(
+    () => bridgeTarget ? findTranslatorForPair(translators, bridges, thread.languageId, bridgeTarget.languageId) : null,
+    [bridgeTarget, translators, bridges, thread.languageId],
+  )
 
   const threadLangOption: BoardLanguageOption = useMemo(
     () => languages.find(item => item.languageId === thread.languageId) ?? {
@@ -430,16 +455,24 @@ export function BoardThread({
     : null
   const score = thread.score ?? 1
   const ageLabel = formatAge(tr, thread.lastActivityAt || thread.createdAt)
-  const hasLead = Boolean(thread.leadKind && thread.leadPlaceId)
-  const leadText = thread.leadKind === 'rescue'
-    ? tr('Help {name}', { name: thread.leadNpcName })
-    : tr('Visit {place}', { place: thread.leadNpcName })
+  const isGiftLead = thread.leadKind === 'gift'
+  const hasLead = isGiftLead
+    ? Boolean(thread.leadItemLabel || thread.leadItemId)
+    : Boolean(thread.leadKind && thread.leadPlaceId)
+  const leadText = isGiftLead
+    ? (thread.leadItemLabel || thread.leadItemId || '')
+    : thread.leadKind === 'rescue'
+      ? tr('Help {name}', { name: thread.leadNpcName })
+      : tr('Visit {place}', { place: thread.leadNpcName })
+  const topicKind = thread.contextKind || thread.topicTag || ''
+  const topicLabel = thread.contextLabel || thread.topicTag || ''
 
   return (
     <article
       className="board-thread"
       data-here={isHere ? '' : undefined}
       data-new={thread.isNew ? '' : undefined}
+      data-collapsed={collapsed ? '' : undefined}
       aria-label={tr('Thread')}
     >
       <div className="board-vote-rail">
@@ -455,26 +488,53 @@ export function BoardThread({
           <span className="board-vote-arrow" aria-hidden="true">▲</span>
           <span className="board-vote-score">{tr.number(score)}</span>
         </button>
-        <NeighborAvatar
-          profile={rootProfile}
-          isLearner={thread.authorKind === 'learner'}
-          size="md"
-          globe={globe}
-          network={network}
-          onSelectPlace={onSelectPlace}
-          onFilterVillage={onFilterVillage}
-        />
+        {!collapsed && (
+          <NeighborAvatar
+            profile={rootProfile}
+            isLearner={thread.authorKind === 'learner'}
+            size="md"
+            globe={globe}
+            network={network}
+            onSelectPlace={onSelectPlace}
+            onFilterVillage={onFilterVillage}
+          />
+        )}
       </div>
 
       <div className="board-thread-body">
         <div className="board-meta">
+          {onToggleCollapse && (
+            <button
+              type="button"
+              className="board-fold-btn"
+              aria-expanded={!collapsed}
+              aria-label={collapsed ? tr('Expand thread') : tr('Collapse thread')}
+              title={collapsed ? tr('Expand thread') : tr('Collapse thread')}
+              onClick={onToggleCollapse}
+            >
+              {collapsed ? '[+]' : '[−]'}
+            </button>
+          )}
           {thread.isNew && <span className="board-new-pill">{tr('New')}</span>}
-          {thread.contextLabel ? (
-            <span className="board-context-chip" data-kind={thread.contextKind || 'local'} title={isGame(thread.contextKind) ? placeNames(tr)[thread.contextKind] : undefined} dir="auto">
-              {isGame(thread.contextKind) && <Glyph name={gameSign(thread.contextKind)} scale={1} />}{thread.contextLabel}
-            </span>
-          ) : thread.topicTag ? (
-            <span className="board-tag" dir="auto">{thread.topicTag}</span>
+          {topicLabel ? (
+            onFilterTopic && topicKind ? (
+              <button
+                type="button"
+                className="board-context-chip board-context-btn"
+                data-kind={thread.contextKind || 'local'}
+                title={isGame(thread.contextKind) ? placeNames(tr)[thread.contextKind] : undefined}
+                dir="auto"
+                onClick={() => onFilterTopic(topicKind, topicLabel)}
+              >
+                {isGame(thread.contextKind) && <Glyph name={gameSign(thread.contextKind)} scale={1} />}{topicLabel}
+              </button>
+            ) : thread.contextLabel ? (
+              <span className="board-context-chip" data-kind={thread.contextKind || 'local'} title={isGame(thread.contextKind) ? placeNames(tr)[thread.contextKind] : undefined} dir="auto">
+                {isGame(thread.contextKind) && <Glyph name={gameSign(thread.contextKind)} scale={1} />}{thread.contextLabel}
+              </span>
+            ) : (
+              <span className="board-tag" dir="auto">{thread.topicTag}</span>
+            )
           ) : null}
           <strong className="board-author" data-learner={thread.authorKind === 'learner' ? '' : undefined} dir="auto">{authorLabel}</strong>
           {renderPlace(thread.villageId, thread.villageName)}
@@ -486,6 +546,9 @@ export function BoardThread({
             <span className="board-hop-badge" data-here={isHere ? '' : undefined}>
               {hopLabel}
             </span>
+          )}
+          {collapsed && thread.replies.length > 0 && (
+            <span className="board-tag">{tr('{count} replies', { count: thread.replies.length })}</span>
           )}
         </div>
 
@@ -501,6 +564,7 @@ export function BoardThread({
           />
         )}
 
+        {!collapsed && <>
         <BoardText
           languageId={thread.languageId}
           varietyId={thread.varietyId}
@@ -511,11 +575,22 @@ export function BoardThread({
         />
 
         {hasLead && (
-          <div className="board-lead-bar" data-resolved={thread.leadResolved ? '' : undefined}>
-            <Glyph name={thread.leadKind === 'rescue' ? 'thorn' : 'map'} scale={1.15} />
+          <div className="board-lead-bar" data-kind={thread.leadKind} data-resolved={thread.leadResolved ? '' : undefined}>
+            <Glyph name={isGiftLead ? 'bag' : thread.leadKind === 'rescue' ? 'thorn' : 'map'} scale={1.15} />
             <span className="board-lead-text" dir="auto">{leadText}</span>
             {thread.leadResolved ? (
-              <span className="board-lead-done">{tr('Done')}</span>
+              <span className="board-lead-done">{isGiftLead ? tr('Claimed') : tr('Done')}</span>
+            ) : isGiftLead ? (
+              onClaimGift && (
+                <button
+                  type="button"
+                  className="world-button primary board-lead-go"
+                  disabled={busy}
+                  onClick={() => void onClaimGift(thread.id)}
+                >
+                  {tr('Claim')}
+                </button>
+              )
             ) : (
               <>
                 {thread.leadRewardCoins > 0 && (
@@ -567,6 +642,21 @@ export function BoardThread({
                 ? tr('Bridge to {language}', { language: singleTargetLabel })
                 : tr('Bridge')}
           </button>}
+          {bridgeTarget && availableTranslator && onTranslatorMediate && (
+            <button
+              type="button"
+              className="board-action board-translator-action"
+              disabled={busy || coins < availableTranslator.feePerTranslation}
+              onClick={() => void onTranslatorMediate({
+                threadId: thread.id,
+                targetLanguageId: bridgeTarget.languageId,
+                targetVarietyId: bridgeTarget.varietyId,
+              })}
+            >
+              <span>{tr('Ask {name}', { name: availableTranslator.npcName })}</span>
+              <span className="board-cost">({tr.number(availableTranslator.feePerTranslation)})</span>
+            </button>
+          )}
         </div>}
 
         {replyTarget && onReply && (
@@ -637,6 +727,7 @@ export function BoardThread({
                 text={mediation.body}
                 side={mediation.mediatedBy === 'learner' ? 'me' : 'bot'}
                 segmentsKey={`mediation:${mediation.id}`}
+                translateAll={translateAll}
               />
             </div>
           })}
@@ -647,6 +738,7 @@ export function BoardThread({
             {renderBranch(tree, [], 1)}
           </div>
         )}
+        </>}
       </div>
     </article>
   )

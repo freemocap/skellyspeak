@@ -146,6 +146,10 @@ pub fn format_news_line(record: &NewsRecord) -> String {
             let kind = arg_str(&record.args, "cableKind").unwrap_or("sea");
             format!("Skelly laid a {kind} cable linking {from} and {to} on SkellyNet.")
         }
+        "board_gift_claimed" => match item {
+            Some(what) => format!("Skelly claimed {npc}'s {what} from the town board in {place}."),
+            None => format!("Skelly claimed a neighbor's gift from the town board in {place}."),
+        },
         _ => match text {
             Some(snippet) => clipped(snippet, 100),
             None => format!("{} ({place}).", record.summary_key.replace('_', " ")),

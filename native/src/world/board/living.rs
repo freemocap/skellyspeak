@@ -21,6 +21,29 @@ pub const REPLY_UPVOTE_COINS: u32 = 1;
 pub const RESCUE_LEAD_COINS: u32 = 20;
 pub const VISIT_LEAD_COINS: u32 = 15;
 
+/// Super-limited pool of modest Tier-1 local items a villager may occasionally leave on the board.
+/// Hard-capped at 1 active offer and 1 claimed item per calendar day.
+pub const BOARD_GIFT_ITEM_IDS: &[&str] = &[
+    "warm-loaf",
+    "herbal-tea-tin",
+    "painted-mug",
+    "paper-lantern",
+];
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ClaimBoardGiftInput {
+    pub thread_id: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct ClaimBoardGiftResult {
+    pub snapshot: BoardSnapshot,
+    pub item_id: String,
+    pub item_label: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct BoardAuthorProfileView {
@@ -163,6 +186,7 @@ pub fn touch_thread_activity(db: &Connection, thread_id: &str, bump_votes: u32) 
 pub fn hydrate_threads(
     db: &Connection,
     learner: &str,
+    config: &Registry,
     last_seen_at: &str,
     threads: &mut [BoardThreadView],
 ) -> Result<u32> {
@@ -289,6 +313,14 @@ pub fn hydrate_threads(
             thread.lead_village_id = lead_village_id;
             thread.lead_place_id = lead_place_id;
             thread.lead_npc_name = lead_npc_name;
+            if thread.lead_kind == "gift" && !thread.lead_npc_name.is_empty() {
+                let item = config.village_templates().shop_item(&thread.lead_npc_name);
+                thread.lead_item_id = Some(thread.lead_npc_name.clone());
+                thread.lead_item_label = Some(
+                    item.map(|i| i.label.clone())
+                        .unwrap_or_else(|| thread.lead_npc_name.clone()),
+                );
+            }
             thread.lead_reward_coins = lead_reward_coins;
             thread.lead_resolved = lead_resolved;
             thread.last_activity_at = if last_activity_at > latest {
@@ -797,6 +829,164 @@ pub fn find_stuck_neighbors(
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     Ok(rows)
+}
+
+/// Returns whether the Storyteller may include a super-limited villager item drop in this wave:
+/// strictly false if an unclaimed gift already exists on the board OR any gift was offered/claimed today.
+pub fn can_offer_board_gift(db: &Connection, learner: &str, today: i64) -> Result<bool> {
+    let has_open_gift: bool = db.query_row(
+        "SELECT EXISTS(
+            SELECT 1 FROM board_thread_meta m
+            JOIN board_threads t ON t.id=m.thread_id
+            WHERE t.learner_id=?1 AND t.archived=0 AND m.lead_kind='gift' AND m.lead_resolved=0
+        )",
+        [learner],
+        |r| r.get(0),
+    )?;
+    if has_open_gift {
+        return Ok(false);
+    }
+    let offered_today: bool = db.query_row(
+        "SELECT EXISTS(
+            SELECT 1 FROM board_thread_meta m
+            JOIN board_threads t ON t.id=m.thread_id
+            WHERE t.learner_id=?1 AND t.created_day=?2 AND m.lead_kind='gift'
+        )",
+        params![learner, today],
+        |r| r.get(0),
+    )?;
+    if offered_today {
+        return Ok(false);
+    }
+    let claimed_today: bool = db.query_row(
+        "SELECT EXISTS(
+            SELECT 1 FROM world_news_ledger
+            WHERE learner_id=?1 AND event_kind='board_gift_claimed'
+              AND CAST(json_extract(args_json,'$.day') AS INTEGER)=?2
+        )",
+        params![learner, today],
+        |r| r.get(0),
+    )?;
+    Ok(!claimed_today)
+}
+
+/// Deterministically picks one modest Tier-1 local item for a villager board drop.
+pub fn pick_gift_item(config: &Registry, day: i64, seed: usize) -> Option<(String, String)> {
+    let allowed: Vec<(String, String)> = BOARD_GIFT_ITEM_IDS
+        .iter()
+        .filter_map(|id| {
+            let item = config.village_templates().shop_item(id)?;
+            Some((item.id.clone(), item.label.clone()))
+        })
+        .collect();
+    if allowed.is_empty() {
+        return None;
+    }
+    let idx = (usize::try_from(day.max(0)).unwrap_or(0) + seed) % allowed.len();
+    Some(allowed[idx].clone())
+}
+
+/// Claims a villager's super-limited board gift into `village_inventory` (max 1 claimed per day).
+pub fn claim_gift(
+    db: &Connection,
+    learner: &str,
+    config: &Registry,
+    today: i64,
+    thread_id: &str,
+) -> Result<(String, String)> {
+    let row: Option<(String, Option<String>, String, String, String, i64)> = db
+        .query_row(
+            "SELECT m.lead_kind, m.lead_village_id, m.lead_npc_name, t.author_name, t.village_name, m.lead_resolved
+             FROM board_thread_meta m
+             JOIN board_threads t ON t.id=m.thread_id
+             WHERE t.id=?1 AND t.learner_id=?2 AND t.archived=0",
+            params![thread_id, learner],
+            |r| {
+                Ok((
+                    r.get(0)?,
+                    r.get(1)?,
+                    r.get(2)?,
+                    r.get(3)?,
+                    r.get(4)?,
+                    r.get(5)?,
+                ))
+            },
+        )
+        .optional()?;
+    let Some((lead_kind, village_id, item_id, author_name, village_name, resolved)) = row else {
+        return Err(AppError::new(
+            ErrorCode::NotFound,
+            "That board notice could not be found.",
+        ));
+    };
+    if lead_kind != "gift" {
+        return Err(AppError::new(
+            ErrorCode::Validation,
+            "That post does not include a gift to claim.",
+        ));
+    }
+    if resolved != 0 {
+        return Err(AppError::new(
+            ErrorCode::Conflict,
+            "That gift has already been claimed.",
+        ));
+    }
+    let claimed_today: bool = db.query_row(
+        "SELECT EXISTS(
+            SELECT 1 FROM world_news_ledger
+            WHERE learner_id=?1 AND event_kind='board_gift_claimed'
+              AND CAST(json_extract(args_json,'$.day') AS INTEGER)=?2
+        )",
+        params![learner, today],
+        |r| r.get(0),
+    )?;
+    if claimed_today {
+        return Err(AppError::new(
+            ErrorCode::Validation,
+            "You already claimed a neighbor gift from the board today.",
+        ));
+    }
+    if !BOARD_GIFT_ITEM_IDS.contains(&item_id.as_str()) {
+        return Err(AppError::new(
+            ErrorCode::Validation,
+            "That gift item is not available.",
+        ));
+    }
+    let Some(shop_item) = config.village_templates().shop_item(&item_id) else {
+        return Err(AppError::new(
+            ErrorCode::Validation,
+            "That gift item is not available.",
+        ));
+    };
+
+    db.execute(
+        "UPDATE board_thread_meta SET lead_resolved=1 WHERE thread_id=?1",
+        [thread_id],
+    )?;
+    db.execute(
+        "INSERT INTO village_inventory(id,learner_id,village_id,item_id,quantity,purchase_mode,ledger_entry_id)
+         VALUES(?1,?2,?3,?4,1,'gift',NULL)",
+        params![uuid::Uuid::new_v4().to_string(), learner, village_id, item_id],
+    )?;
+    let _ = ledger::record_news(
+        db,
+        learner,
+        ledger::NewsEntry {
+            event_kind: "board_gift_claimed",
+            village_id: village_id.as_deref(),
+            npc_id: None,
+            language_id: None,
+            summary_key: "board_gift_claimed",
+            args: serde_json::json!({
+                "day": today,
+                "village": village_name,
+                "npc": author_name,
+                "item": shop_item.label,
+            }),
+            salience: 3,
+        },
+    );
+    Ok((shop_item.id.clone(), shop_item.label.clone()))
 }
 
 /// Computes organic neighbor upvotes for a newly generated post based on cluster size & hub rank.

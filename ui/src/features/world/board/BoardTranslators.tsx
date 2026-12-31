@@ -11,12 +11,19 @@ export function BoardTranslators({ snapshot, busy, onHire, onUpgrade }: {
   const tr = useI18n()
   const pairLabel = (langA: string, langB: string) =>
     `${boardLanguageName(tr.locale, langA)} ↔ ${boardLanguageName(tr.locale, langB)}`
+  const hasMultipleLanguages = new Set(snapshot.languages.map(l => l.languageId)).size > 1
 
   return <div className="board-translators">
     <div className="board-summary">
       <span className="board-tag">{tr('Tier {tier}', { tier: snapshot.tier })}</span>
       <Coins amount={snapshot.coins} small />
     </div>
+
+    <p className="world-note">
+      {hasMultipleLanguages
+        ? tr('Translators bridge posts between languages so distant towns can reply.')
+        : tr('Meet a town in another language to bridge posts.')}
+    </p>
 
     <section className="board-section" aria-label={tr('Hired')}>
       <h3 className="part-title">{tr('Hired')}</h3>
@@ -33,6 +40,8 @@ export function BoardTranslators({ snapshot, busy, onHire, onUpgrade }: {
               <span className="board-tag">{item.tier >= 2 ? tr('Moderator') : tr('Translator')}</span>
               <span className="board-sep" aria-hidden="true">·</span>
               <span>{tr('{fee} coins/msg', { fee: item.feePerTranslation })}</span>
+              <span className="board-sep" aria-hidden="true">·</span>
+              <span>{tr('{count} bridged', { count: item.translationsDone })}</span>
               {item.pausedReason === 'low_coins' && <>
                 <span className="board-sep" aria-hidden="true">·</span>
                 <span className="board-tag">{tr('Paused')}</span>
@@ -55,7 +64,7 @@ export function BoardTranslators({ snapshot, busy, onHire, onUpgrade }: {
     <section className="board-section" aria-label={tr('Available to hire')}>
       <h3 className="part-title">{tr('Available to hire')}</h3>
       {snapshot.hireable.length === 0
-        ? <p className="world-note">{tr('No bilingual locals ready yet.')}</p>
+        ? <p className="world-note">{hasMultipleLanguages ? tr('Talk to a café guest or a two-heart friend.') : tr('No bilingual locals ready yet.')}</p>
         : <ul className="board-roster">
           {snapshot.hireable.map(candidate => <li key={candidate.npcId} className="board-roster-row">
             <div className="board-meta">

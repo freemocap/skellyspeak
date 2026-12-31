@@ -602,6 +602,27 @@ pub(crate) async fn mediate_board_thread(
 }
 
 #[tauri::command]
+pub(crate) async fn translator_mediate_thread(
+    state: State<'_>,
+    session_id: String,
+    input: board::TranslatorMediateBoardThreadInput,
+) -> Result<board::BoardSnapshot> {
+    board::translator_mediate_thread_async(state.inner().clone(), session_id, input).await
+}
+
+#[tauri::command]
+pub(crate) async fn claim_board_gift(
+    state: State<'_>,
+    session_id: String,
+    input: board::living::ClaimBoardGiftInput,
+) -> Result<board::living::ClaimBoardGiftResult> {
+    change(&state, Some(session_id), move |db, session, config| {
+        board::claim_board_gift(db, session, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
 pub(crate) async fn hire_board_translator(
     state: State<'_>,
     session_id: String,

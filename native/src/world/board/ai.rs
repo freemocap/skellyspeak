@@ -45,6 +45,8 @@ pub struct WavePromptContext {
     pub reply_authors: Vec<EligibleAuthor>,
     pub open_threads: Vec<OpenThreadPrompt>,
     pub news_lines: Vec<String>,
+    pub skelly_dossier: Vec<String>,
+    pub recent_board_topics: Vec<String>,
     pub post_count: usize,
     pub reply_count: usize,
     pub auto_mediations: Vec<AutoMediationTask>,
@@ -59,8 +61,10 @@ pub struct LearnerReplyContext {
     pub language_id: String,
     pub variety_id: String,
     pub learner_body: String,
+    pub thread_context: Option<String>,
     pub eligible_authors: Vec<EligibleAuthor>,
     pub news_lines: Vec<String>,
+    pub skelly_dossier: Vec<String>,
     pub max_replies: usize,
 }
 
@@ -353,13 +357,15 @@ pub fn build_wave_messages(ctx: &WavePromptContext) -> Vec<PromptMessage> {
     vec![
         msg(
             "system",
-            "Write lively, grounded SkellyNet town board posts and threaded replies for neighbors in a language-learning world. \
-Follow storytellerSparks for new posts and replyDirectives for replies (use the exact threadId and parentReplyId from replyDirectives, or empty string \"\" for a direct reply to the root post). \
-Every post MUST have a short, punchy, scannable `title` (4 to 8 words in the author's language, like a newspaper or forum headline) and a grounded `body` that never repeats the title verbatim. \
-Never write generic diary blurbs like 'A skeleton visited me today' unless the spark beat is explicitly 'reputation_echo' (and even then focus on one funny or concrete detail). \
-Favor playful cross-town rivalries, practical rescue pleas for stuck neighbors, concrete dishes/crafts/landmarks from placeFacts, and sharp follow-up questions that invite debate. \
+            "Write witty, lively, grounded SkellyNet town board posts and threaded neighbor banter for a language-learning world. \
+Follow storytellerSparks for new posts (in exact order: spark 0 is post 0, spark 1 is post 1, etc.) and replyDirectives for replies. \
+CRITICAL: replyDirectives may use `threadId` like \"new:0\" or \"new:1\" to reply immediately to a NEW post you are writing in this very wave, and `parentReplyId` like \"new_reply:0\" to chain directly onto an earlier reply in your replies array (or an existing threadId/replyId from openThreads, or \"\" for a direct reply to a root post). Use the exact threadId and parentReplyId from replyDirectives! \
+Every post MUST have a short, punchy, scannable `title` (4 to 8 words in the author's language, like a lively forum thread title) and a grounded `body` that never repeats the title verbatim. \
+ANTI-REPETITION: NEVER repeat a topic, joke, angle, or debate already listed in `recentBoardTopics`. Bring fresh angles every wave! \
+When talking about Skelly (especially in `skelly_watch` sparks or `compare_skelly` replies), mine SPECIFIC details from `skellyDossier` or `recentTalkWithSkelly` — what Skelly actually said, bought, gifted, or did. Be observant, curious, playfully skeptical, or mildly bewildered like neighbors comparing notes about a fascinating traveler — never bland generic praise. \
+Make neighbors genuinely converse with each other: disagree playfully, tease, fact-check, share weird theories about the world or brambles, and ask sharp questions that make Skelly want to jump in. \
 Brambles are tangled vines that hold some neighbors fast; an author calls them only by the word in `brambles`, where there is one. \
-Use a short lowercase topicTag such as kitchen, craft, market, rescue, rivalry, border, cable, square, music, or story. \
+Use a short lowercase topicTag such as skelly, debate, mystery, project, gift, rescue, rivalry, border, cable, kitchen, craft, or market. \
 Write strictly in each author's language and variety within their wordBudget. No emojis, hashtags, filler, or meta-commentary. \
 An author may only reply to a thread in their own language or with a mediation in their language. Return strict JSON.",
         ),
@@ -368,7 +374,9 @@ An author may only reply to a thread in their own language or with a mediation i
             json!({
                 "requestedPosts": ctx.post_count,
                 "requestedReplies": ctx.reply_count,
+                "skellyDossier": ctx.skelly_dossier,
                 "recentWorldNews": ctx.news_lines,
+                "recentBoardTopics": ctx.recent_board_topics,
                 "storytellerSparks": ctx.sparks,
                 "replyDirectives": ctx.reply_arcs,
                 "postAuthors": post_authors,
@@ -396,7 +404,7 @@ pub fn parse_wave_response(raw: &str, ctx: &WavePromptContext) -> Result<Generat
         .map(|t| t.thread_id.as_str())
         .collect();
 
-    let posts = parsed
+    let posts: Vec<GeneratedPost> = parsed
         .posts
         .into_iter()
         .filter(|p| valid_post.contains(p.author_npc_id.as_str()))
@@ -422,40 +430,57 @@ pub fn parse_wave_response(raw: &str, ctx: &WavePromptContext) -> Result<Generat
         })
         .collect();
 
-    let replies = parsed
-        .replies
-        .into_iter()
-        .filter(|r| {
-            valid_reply.contains(r.author_npc_id.as_str())
-                && valid_threads.contains(r.thread_id.as_str())
-        })
-        .filter_map(|r| {
-            let parent_reply_id = r
-                .parent_reply_id
-                .as_deref()
-                .map(str::trim)
-                .filter(|id| {
-                    !id.is_empty()
-                        && valid_reply_ids
-                            .get(r.thread_id.as_str())
-                            .is_some_and(|ids| ids.contains(*id))
-                })
-                .map(str::to_owned);
-            let stance = sanitize_tag(&r.stance);
-            Some(GeneratedReply {
-                thread_id: r.thread_id,
-                parent_reply_id,
-                stance: if stance == "news" && r.stance.trim().is_empty() {
-                    String::new()
-                } else {
-                    stance
-                },
-                author_npc_id: r.author_npc_id,
-                body: clean_body(&r.body, 360)?,
+    let mut replies: Vec<GeneratedReply> = Vec::new();
+    for r in parsed.replies {
+        if replies.len() >= ctx.reply_count {
+            break;
+        }
+        if !valid_reply.contains(r.author_npc_id.as_str()) {
+            continue;
+        }
+        let is_new_thread = r
+            .thread_id
+            .strip_prefix("new:")
+            .and_then(|n| n.parse::<usize>().ok())
+            .is_some_and(|idx| idx < posts.len());
+        if !is_new_thread && !valid_threads.contains(r.thread_id.as_str()) {
+            continue;
+        }
+        let Some(body) = clean_body(&r.body, 360) else {
+            continue;
+        };
+        let parent_reply_id = r
+            .parent_reply_id
+            .as_deref()
+            .map(str::trim)
+            .filter(|id| {
+                if id.is_empty() {
+                    return false;
+                }
+                if let Some(ref_idx) = id
+                    .strip_prefix("new_reply:")
+                    .and_then(|n| n.parse::<usize>().ok())
+                {
+                    return ref_idx < replies.len() && replies[ref_idx].thread_id == r.thread_id;
+                }
+                valid_reply_ids
+                    .get(r.thread_id.as_str())
+                    .is_some_and(|ids| ids.contains(*id))
             })
-        })
-        .take(ctx.reply_count)
-        .collect();
+            .map(str::to_owned);
+        let stance = sanitize_tag(&r.stance);
+        replies.push(GeneratedReply {
+            thread_id: r.thread_id,
+            parent_reply_id,
+            stance: if stance == "news" && r.stance.trim().is_empty() {
+                String::new()
+            } else {
+                stance
+            },
+            author_npc_id: r.author_npc_id,
+            body,
+        });
+    }
 
     Ok(GeneratedWave {
         posts,
@@ -466,7 +491,7 @@ pub fn parse_wave_response(raw: &str, ctx: &WavePromptContext) -> Result<Generat
 
 /// Deterministic offline fallback wave when no AI provider connection is configured.
 pub fn fallback_wave(config: &Registry, ctx: &WavePromptContext) -> GeneratedWave {
-    let posts = ctx
+    let posts: Vec<GeneratedPost> = ctx
         .authors
         .iter()
         .take(ctx.post_count)
@@ -485,9 +510,49 @@ pub fn fallback_wave(config: &Registry, ctx: &WavePromptContext) -> GeneratedWav
         .collect();
 
     let mut replies = Vec::new();
+    let author_lookup: std::collections::BTreeMap<&str, &EligibleAuthor> = ctx
+        .reply_authors
+        .iter()
+        .chain(ctx.authors.iter())
+        .map(|a| (a.npc_id.as_str(), a))
+        .collect();
+    for directive in &ctx.reply_arcs {
+        if replies.len() >= ctx.reply_count {
+            break;
+        }
+        let Some(a) = author_lookup.get(directive.author_npc_id.as_str()).copied() else {
+            continue;
+        };
+        let is_new_valid = directive
+            .thread_id
+            .strip_prefix("new:")
+            .and_then(|n| n.parse::<usize>().ok())
+            .is_some_and(|idx| idx < posts.len());
+        let is_open_valid = ctx
+            .open_threads
+            .iter()
+            .any(|t| t.thread_id == directive.thread_id);
+        if !is_new_valid && !is_open_valid {
+            continue;
+        }
+        let line = config
+            .starter_greeting(&a.language_id, Some(&a.variety_id))
+            .map(|g| g.text)
+            .unwrap_or_else(|_| a.name.clone());
+        replies.push(GeneratedReply {
+            thread_id: directive.thread_id.clone(),
+            parent_reply_id: directive.parent_reply_id.clone(),
+            stance: directive.stance.clone(),
+            author_npc_id: a.npc_id.clone(),
+            body: line,
+        });
+    }
     for thread in &ctx.open_threads {
         if replies.len() >= ctx.reply_count {
             break;
+        }
+        if replies.iter().any(|r| r.thread_id == thread.thread_id) {
+            continue;
         }
         let responder = ctx
             .reply_authors
@@ -502,14 +567,10 @@ pub fn fallback_wave(config: &Registry, ctx: &WavePromptContext) -> GeneratedWav
                 .starter_greeting(&a.language_id, Some(&a.variety_id))
                 .map(|g| g.text)
                 .unwrap_or_else(|_| a.name.clone());
-            let directive = ctx
-                .reply_arcs
-                .iter()
-                .find(|d| d.thread_id == thread.thread_id);
             replies.push(GeneratedReply {
                 thread_id: thread.thread_id.clone(),
-                parent_reply_id: directive.and_then(|d| d.parent_reply_id.clone()),
-                stance: directive.map(|d| d.stance.clone()).unwrap_or_default(),
+                parent_reply_id: None,
+                stance: String::new(),
                 author_npc_id: a.npc_id.clone(),
                 body: line,
             });
@@ -572,13 +633,18 @@ pub fn build_learner_reply_messages(ctx: &LearnerReplyContext) -> Vec<PromptMess
         })
         .collect();
     vec![
-        msg("system", "Write 1-2 short, natural notice board replies from met villagers reacting directly to Skelly's post. \
-Ground replies in the villager's occupation, placeFacts, or recentTalkWithSkelly when relevant. \
+        msg("system", "Write 1-2 lively, opinionated notice board replies from neighbors reacting directly to Skelly's post or comment. \
+If there are 2 replies, let the second neighbor playfully agree, tease, or push back on the first neighbor or Skelly so it feels like a real town conversation! \
+Ground replies in the threadContext, the villager's occupation, placeFacts, skellyDossier, or recentTalkWithSkelly when relevant. \
 Brambles are tangled vines that hold some neighbors fast; a villager calls them only by the word in `brambles`, where there is one. \
 Each villager writes strictly in their language and variety within their wordBudget. No emojis or filler. Return strict JSON."),
         msg("user", json!({
             "maxReplies": ctx.max_replies, "postLanguage": ctx.language_id, "postVariety": ctx.variety_id,
-            "learnerPost": ctx.learner_body, "recentWorldNews": ctx.news_lines, "eligibleAuthors": authors,
+            "threadContext": ctx.thread_context,
+            "learnerPost": ctx.learner_body,
+            "skellyDossier": ctx.skelly_dossier,
+            "recentWorldNews": ctx.news_lines,
+            "eligibleAuthors": authors,
         }).to_string()),
     ]
 }
@@ -776,8 +842,8 @@ pub(crate) async fn generate_wave(
         "board_generate_wave",
         &schema,
         build_wave_messages(ctx),
-        0.7,
-        1536,
+        0.75,
+        2400,
     )
     .await?;
     let mut wave = parse_wave_response(&raw, ctx)?;
@@ -820,6 +886,30 @@ pub(crate) async fn generate_learner_replies(
     )
     .await?;
     parse_learner_reply_response(&raw, ctx)
+}
+
+/// Runs a single on-demand translation for a hired translator (live fast model or offline fallback).
+pub(crate) async fn run_translator_mediation(
+    app: &Arc<Application>,
+    task: &AutoMediationTask,
+) -> Result<GeneratedAutoMediation> {
+    let live_fast = {
+        let store = app.lock()?;
+        capture_live_target(&store.connection, true)?
+    };
+    if let Some(fast) = live_fast
+        && let Ok(Some(med)) = translate_auto_mediation(&fast, task).await
+    {
+        return Ok(med);
+    }
+    Ok(GeneratedAutoMediation {
+        thread_id: task.thread_id.clone(),
+        target_language_id: task.target_language_id.clone(),
+        target_variety_id: task.target_variety_id.clone(),
+        translator_npc_id: task.translator_npc_id.clone(),
+        translator_name: task.translator_name.clone(),
+        body: format!("[{}] {}", task.translator_name, task.source_body),
+    })
 }
 
 /// Runs `board.check-mediation` using the fast model, or offline fallback if unconfigured.

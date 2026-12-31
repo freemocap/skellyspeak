@@ -10194,15 +10194,51 @@ button.pace-step:focus-visible { outline: var(--focus-width) solid var(--focus-r
   font: var(--weight-semibold) var(--type-meta) var(--font-sans);
 }
 
+.board-context-btn {
+  cursor: pointer;
+}
+
+.board-context-btn:hover {
+  border-color: var(--world-edge);
+  background: var(--world-paper);
+}
+
 .board-context-chip[data-kind='rescue'] {
   border-color: var(--world-heart);
   color: var(--world-heart);
 }
 
+.board-context-chip[data-kind='skelly'] {
+  border-color: var(--world-leaf);
+  color: var(--world-leaf);
+}
+
+.board-context-chip[data-kind='gift'],
 .board-context-chip[data-kind='rivalry'],
 .board-context-chip[data-kind='cable'] {
   border-color: var(--world-gold-worn);
   background: color-mix(in srgb, var(--world-gold) 24%, var(--world-paper-lit));
+}
+
+.board-thread[data-collapsed] {
+  padding-block: var(--space-2);
+}
+
+.board-translator-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--world-ink);
+}
+
+.board-feed-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-4);
+  border-top: var(--border-width) solid var(--world-paper-worn);
 }
 
 .board-age {

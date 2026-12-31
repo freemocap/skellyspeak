@@ -349,6 +349,8 @@ pub fn run() {
             crate::world::commands::trigger_board_wave,
             crate::world::commands::create_board_post,
             crate::world::commands::mediate_board_thread,
+            crate::world::commands::translator_mediate_thread,
+            crate::world::commands::claim_board_gift,
             crate::world::commands::hire_board_translator,
             crate::world::commands::upgrade_board_moderator,
             crate::world::commands::reply_to_board_thread,

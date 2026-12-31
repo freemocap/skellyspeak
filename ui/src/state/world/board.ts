@@ -86,6 +86,8 @@ export interface BoardThreadView {
   leadVillageId: string | null
   leadPlaceId: string | null
   leadNpcName: string
+  leadItemId?: string | null
+  leadItemLabel?: string | null
   leadRewardCoins: number
   leadResolved: boolean
   createdDay: number
@@ -242,6 +244,18 @@ export interface MediateBoardThreadInput {
   body: string
 }
 
+export interface TranslatorMediateBoardThreadInput {
+  threadId: string
+  targetLanguageId: string
+  targetVarietyId: string
+}
+
+export interface ClaimBoardGiftResult {
+  snapshot: BoardSnapshot
+  itemId: string
+  itemLabel: string
+}
+
 export interface MediateBoardThreadResult {
   quality: 'full' | 'partial' | 'missed'
   hint: string | null
@@ -262,7 +276,7 @@ export interface ToggleBoardVoteResult {
 }
 
 export type BoardSortMode = 'hot' | 'latest' | 'top' | 'bridge'
-export type BoardScopeMode = 'all' | 'connected' | 'here'
+export type BoardScopeMode = 'all' | 'unread' | 'connected' | 'here'
 
 type SnapshotCarrier = BoardSnapshot | { snapshot: BoardSnapshot }
 
@@ -309,7 +323,30 @@ export function threadNeedsBridge(thread: BoardThreadView, languages: readonly B
   return languages.some(l => l.languageId !== thread.languageId && !bridged.has(l.languageId))
 }
 
-/** Hacker News / Reddit-inspired gravity-decay ranking for the SkellyNet feed. */
+/** Finds a hired translator who can bridge `sourceLang` into `targetLang` directly or via a 2-hop relay. */
+export function findTranslatorForPair(
+  translators: readonly BoardTranslatorView[],
+  bridges: readonly BoardBridgeEdge[],
+  sourceLang: string,
+  targetLang: string,
+): BoardTranslatorView | null {
+  if (sourceLang === targetLang) return null
+  const samePair = (a1: string, b1: string, a2: string, b2: string) =>
+    (a1 === a2 && b1 === b2) || (a1 === b2 && b1 === a2)
+  const direct = translators
+    .filter(t => samePair(t.langA, t.langB, sourceLang, targetLang))
+    .sort((a, b) => b.tier - a.tier)
+  if (direct.length > 0) return direct[0]
+  const relayEdge = bridges.find(e => samePair(e.langA, e.langB, sourceLang, targetLang) && e.viaLanguage)
+  if (!relayEdge?.viaLanguage) return null
+  const relay = translators
+    .filter(t => samePair(t.langA, t.langB, relayEdge.viaLanguage!, targetLang))
+    .sort((a, b) => b.tier - a.tier)
+  return relay[0] ?? null
+}
+
+/** Gravity-decay ranking anchored to post creation time so fresh unread threads rise to the top
+ * and already-answered/read old threads gracefully sink instead of staying pinned forever. */
 export function rankBoardThreads(
   threads: readonly BoardThreadView[],
   sort: BoardSortMode,
@@ -325,14 +362,19 @@ export function rankBoardThreads(
   const createdMs = (t: BoardThreadView) => parseMs(t.createdAt)
   const activityMs = (t: BoardThreadView) => Math.max(parseMs(t.lastActivityAt), createdMs(t))
   const hotScore = (t: BoardThreadView) => {
-    // 0.5h gravity offset separates recent posts/replies from older waves within the same play session.
-    const ageHours = Math.max(0, (nowMs - activityMs(t)) / 3_600_000)
+    // Anchor gravity decay to createdAt (not lastActivityAt) so old threads cannot stay pinned forever.
+    const postAgeHours = Math.max(0, (nowMs - createdMs(t)) / 3_600_000)
     const node = t.villageId ? nodeByVillageId.get(t.villageId) : null
-    const localBoost = node?.hops === 0 ? 1.5 : node?.hops !== null && node?.hops !== undefined ? 0.6 : 0
-    const leadBoost = t.leadKind && !t.leadResolved ? 3.5 : 0
-    const unreadBoost = t.isNew ? 2.2 : 0
-    const weight = (t.score || 1) + t.replies.length * 1.6 + localBoost + leadBoost + unreadBoost
-    return weight / Math.pow(ageHours + 0.5, 1.6)
+    const localBoost = node?.hops === 0 ? 0.8 : node?.hops !== null && node?.hops !== undefined ? 0.3 : 0
+    const leadBoost = t.leadKind && !t.leadResolved ? 1.4 : 0
+    const unreadBoost = t.isNew ? 3.5 : 0
+    const freshReplyBoost = t.isNew && t.replies.length > 0 ? 2.0 : 0
+    const scoreWeight = Math.min(t.score || 1, 12)
+    const replyWeight = Math.min(t.replies.length, 4) * 0.9
+    const learnerEngaged = t.authorKind === 'learner' || t.replies.some(r => r.authorKind === 'learner')
+    const seenFactor = learnerEngaged && !t.isNew ? 0.42 : 1.0
+    const weight = (scoreWeight + replyWeight + localBoost + leadBoost + unreadBoost + freshReplyBoost) * seenFactor
+    return weight / Math.pow(postAgeHours + 1.5, 1.5)
   }
 
   copy.sort((a, b) => {
@@ -344,7 +386,7 @@ export function rankBoardThreads(
       return (b.score || 1) - (a.score || 1) || b.replies.length - a.replies.length || createdMs(b) - createdMs(a)
     }
     // 'hot' and 'bridge' both sort by live gravity score
-    return hotScore(b) - hotScore(a) || activityMs(b) - activityMs(a) || createdMs(b) - createdMs(a)
+    return hotScore(b) - hotScore(a) || createdMs(b) - createdMs(a) || activityMs(b) - activityMs(a)
   })
   return copy
 }
@@ -357,6 +399,9 @@ interface BoardState {
   open: boolean
   initialView: BoardViewTab
   focusHubId: string | null
+  sortMode: BoardSortMode
+  scopeMode: BoardScopeMode
+  collapsedIds: ReadonlySet<string>
   loading: boolean
   waving: boolean
   busy: boolean
@@ -366,12 +411,17 @@ interface BoardState {
   loadNetwork: () => Promise<void>
   show: (view?: BoardViewTab, hubId?: string | null) => void
   hide: () => void
+  setSortMode: (mode: BoardSortMode) => void
+  setScopeMode: (mode: BoardScopeMode) => void
+  toggleCollapse: (threadId: string) => void
   triggerWave: (paid: boolean) => Promise<boolean>
   createPost: (input: CreateBoardPostInput) => Promise<boolean>
   replyToThread: (input: ReplyToBoardThreadInput) => Promise<boolean>
   toggleVote: (input: ToggleBoardVoteInput) => Promise<ToggleBoardVoteResult | null>
+  claimGift: (threadId: string) => Promise<ClaimBoardGiftResult | null>
   markSeen: () => Promise<void>
   mediateThread: (input: MediateBoardThreadInput) => Promise<MediateBoardThreadResult | null>
+  translatorMediate: (input: TranslatorMediateBoardThreadInput) => Promise<boolean>
   hireTranslator: (npcId: string) => Promise<boolean>
   upgradeModerator: (npcId: string) => Promise<boolean>
   upgradeNode: (villageId: string) => Promise<boolean>
@@ -437,6 +487,9 @@ export const useBoardStore = create<BoardState>((set, get) => {
     open: false,
     initialView: 'feed',
     focusHubId: null,
+    sortMode: 'hot',
+    scopeMode: 'all',
+    collapsedIds: new Set<string>(),
     loading: false,
     waving: false,
     busy: false,
@@ -480,6 +533,15 @@ export const useBoardStore = create<BoardState>((set, get) => {
         void get().markSeen()
       }
     },
+
+    setSortMode: (mode) => set({ sortMode: mode }),
+    setScopeMode: (mode) => set({ scopeMode: mode }),
+    toggleCollapse: (threadId) => set(state => {
+      const next = new Set(state.collapsedIds)
+      if (next.has(threadId)) next.delete(threadId)
+      else next.add(threadId)
+      return { collapsedIds: next }
+    }),
 
     triggerWave: async (paid) => {
       const { snapshot, waving } = get()
@@ -544,6 +606,26 @@ export const useBoardStore = create<BoardState>((set, get) => {
       }
     },
 
+    claimGift: async (threadId) => {
+      const current = get().snapshot
+      if (!current || get().busy) return null
+      set({ busy: true, error: null })
+      const number = ++sent
+      try {
+        const result = await invoke<ClaimBoardGiftResult>('claim_board_gift', {
+          sessionId: current.sessionId,
+          input: { threadId },
+        })
+        if (result?.snapshot) keep(number, result.snapshot)
+        set({ busy: false })
+        void useWorldStore.getState().refresh()
+        return result
+      } catch (reason) {
+        set({ busy: false, error: nativeError(reason) })
+        return null
+      }
+    },
+
     markSeen: async () => {
       const current = get().snapshot
       if (!current || !current.unlocked) return
@@ -578,6 +660,9 @@ export const useBoardStore = create<BoardState>((set, get) => {
         return null
       }
     },
+
+    translatorMediate: (input) =>
+      mutate(sessionId => invoke<SnapshotCarrier>('translator_mediate_thread', { sessionId, input })),
 
     hireTranslator: (npcId) =>
       mutate(sessionId => invoke<SnapshotCarrier>('hire_board_translator', { sessionId, input: { npcId } })),

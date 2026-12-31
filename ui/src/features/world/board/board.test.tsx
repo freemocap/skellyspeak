@@ -18,6 +18,7 @@ vi.hoisted(() => { Object.assign(window, { __TAURI_INTERNALS__: {} }) })
 const BOARD_KEYS = [
   'Active',
   'Active bridges',
+  'Ask {name}',
   'Available to hire',
   'Babel border',
   'SkellyNet Message Board',
@@ -31,26 +32,37 @@ const BOARD_KEYS = [
   'Café guest',
   'Call the postman',
   'Check a café for bilingual travelers.',
+  'Claim',
+  'Claimed',
   'Clear a town square to bring a hub online.',
   'Clear the town square to open the board.',
+  'Collapse thread',
   'Delivering mail…',
+  'Expand thread',
   'Go',
   'Go to {place}',
   'Help {name}',
   'In brambles',
   'Mark read',
+  'Meet a town in another language to bridge posts.',
   'Message board',
   'New',
   'Posts here',
   'Scope',
   'Sort',
+  'Talk to a café guest or a two-heart friend.',
   'Top',
+  'Translators bridge posts between languages so distant towns can reply.',
   'Unlinked · {km} km',
+  'Unread',
   'Upvote',
   'Visit {place}',
   'Yesterday',
+  '{count} bridged',
+  '{count} left today',
   '{count} new',
   '{count} notes',
+  '{count} replies',
   '{count}d ago',
   '{count}h ago',
   '{count}m ago',
@@ -602,6 +614,9 @@ beforeEach(() => {
   useBoardStore.setState({
     snapshot: null,
     open: false,
+    sortMode: 'hot',
+    scopeMode: 'all',
+    collapsedIds: new Set<string>(),
     loading: false,
     waving: false,
     busy: false,
@@ -1163,4 +1178,126 @@ it('shows with small signs where there is something to play, and what a post is 
   const hubs = within(dialog).getByRole('region', { name: 'SkellyNet hubs' })
   expect(hubs).toHaveTextContent('Range ×1.3')
   expect(hubs).toHaveTextContent('Land 180 km, links 420 km')
+})
+
+it('sinks old already-answered learner posts below fresh unread threads in Hot and supports Unread, topic filter, collapse, gift claim, and on-demand translator bridging', async () => {
+  const base = sampleSnapshot()
+  const nowIso = new Date().toISOString()
+  const oldIso = new Date(Date.now() - 8 * 3_600_000).toISOString()
+  const freshIso = new Date(Date.now() - 5 * 60_000).toISOString()
+
+  const snap: BoardSnapshot = {
+    ...base,
+    unreadCount: 1,
+    threads: [
+      {
+        ...base.threads[0],
+        id: 'old-tampa-learner',
+        authorKind: 'learner',
+        authorNpcId: null,
+        authorName: 'Skelly',
+        title: 'Old Tampa post I already replied to',
+        body: 'Hola desde Tampa.',
+        contextKind: 'learner',
+        contextLabel: 'Tampa',
+        score: 7,
+        createdAt: oldIso,
+        lastActivityAt: nowIso,
+        isNew: false,
+        leadKind: '',
+      },
+      {
+        ...base.threads[0],
+        id: 'fresh-skelly-watch',
+        authorKind: 'npc',
+        authorNpcId: 'carmen',
+        authorName: 'Carmen',
+        title: 'Skelly asked for bread at midnight',
+        body: '¿Alguien más vio a Skelly en la plaza?',
+        contextKind: 'skelly',
+        contextLabel: 'Skelly watch',
+        score: 2,
+        createdAt: freshIso,
+        lastActivityAt: freshIso,
+        isNew: true,
+        leadKind: 'gift',
+        leadVillageId: 'oaxaca-valley',
+        leadPlaceId: 'oaxaca-valley',
+        leadNpcName: 'warm-loaf',
+        leadItemId: 'warm-loaf',
+        leadItemLabel: 'Loaf of bread',
+        leadRewardCoins: 0,
+        leadResolved: false,
+        replies: [],
+      },
+    ],
+  }
+
+  let current = structuredClone(snap)
+  const dialog = await openBoard(snap, (command, args) => {
+    if (command === 'claim_board_gift') {
+      const tid = (args as { input: { threadId: string } }).input.threadId
+      current = {
+        ...current,
+        threads: current.threads.map(t => t.id === tid ? { ...t, leadResolved: true } : t),
+      }
+      return { snapshot: current, itemId: 'warm-loaf', itemLabel: 'Loaf of bread' }
+    }
+    if (command === 'translator_mediate_thread') {
+      const { threadId, targetLanguageId, targetVarietyId } = (args as { input: { threadId: string; targetLanguageId: string; targetVarietyId: string } }).input
+      current = {
+        ...current,
+        coins: current.coins - 3,
+        threads: current.threads.map(t => t.id === threadId ? {
+          ...t,
+          mediations: [{
+            id: 'med-tr-1',
+            threadId,
+            targetLanguageId,
+            targetVarietyId,
+            mediatedBy: 'translator',
+            translatorNpcId: 'sofia',
+            mediatorName: 'Sofia',
+            body: 'هل رأى أحد سكيلي؟',
+            quality: 'full',
+            createdAt: nowIso,
+          }],
+        } : t),
+      }
+      return current
+    }
+    return undefined
+  })
+
+  const titles = () => within(dialog).getAllByRole('article', { name: 'Thread' }).map(el => el.querySelector('.board-headline-text')?.textContent)
+
+  // Hot: fresh unread Skelly watch post MUST beat the old already-read learner post!
+  expect(titles()[0]).toBe('Skelly asked for bread at midnight')
+
+  // Unread scope tab filters cleanly to only unread threads
+  const scopeTabs = within(dialog).getByRole('tablist', { name: 'Scope' })
+  fireEvent.click(within(scopeTabs).getByRole('tab', { name: /^Unread/ }))
+  expect(titles()).toEqual(['Skelly asked for bread at midnight'])
+  fireEvent.click(within(scopeTabs).getByRole('tab', { name: /^All/ }))
+  expect(titles()).toHaveLength(2)
+
+  // Clicking the topic chip filters to that topic and Clear restores the full feed
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Skelly watch' }))
+  expect(titles()).toEqual(['Skelly asked for bread at midnight'])
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Clear' }))
+  expect(titles()).toHaveLength(2)
+
+  // Claiming the limited gift lead calls claim_board_gift and updates to Claimed
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Claim' }))
+  await waitFor(() => expect(within(dialog).getByText('Claimed')).toBeInTheDocument())
+
+  // On-demand translator button Ask Sofia calls translator_mediate_thread and renders bridged text
+  const freshCard = within(dialog).getAllByRole('article', { name: 'Thread' })[0]
+  fireEvent.click(within(freshCard).getByRole('button', { name: /Ask Sofia/ }))
+  await waitFor(() => expect(within(freshCard).getByText('هل رأى أحد سكيلي؟')).toBeInTheDocument())
+
+  // Collapsing a thread hides its body while keeping the headline scannable
+  fireEvent.click(within(freshCard).getByRole('button', { name: 'Collapse thread' }))
+  expect(within(freshCard).queryByText('¿Alguien más vio a Skelly en la plaza?')).not.toBeInTheDocument()
+  expect(within(freshCard).getByText('Skelly asked for bread at midnight')).toBeInTheDocument()
 })

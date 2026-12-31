@@ -12,8 +12,8 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(crate) const DAY_SQL: &str =
     "SELECT CAST(julianday(date('now','localtime','-4 hours')) - 2440587.5 AS INTEGER)";
 
-pub const PAID_REFRESH_COST: u32 = 15;
-pub const MAX_PAID_REFRESHES_PER_DAY: u32 = 3;
+pub const PAID_REFRESH_COST: u32 = 10;
+pub const MAX_PAID_REFRESHES_PER_DAY: u32 = 5;
 pub const MAX_LEARNER_POSTS_REWARDED_PER_DAY: u32 = 3;
 pub const LEARNER_POST_COINS: u32 = 8;
 pub const LEARNER_REPLY_COINS: u32 = 6;
@@ -134,18 +134,18 @@ pub fn tier_caps(tier: u32) -> TierCaps {
             auto_mediations_per_pair: 0,
         },
         1 => TierCaps {
-            max_posts: 2,
-            max_replies: 1,
+            max_posts: 3,
+            max_replies: 4,
             auto_mediations_per_pair: 0,
         },
         2 => TierCaps {
-            max_posts: 3,
-            max_replies: 2,
+            max_posts: 4,
+            max_replies: 5,
             auto_mediations_per_pair: 1,
         },
         _ => TierCaps {
             max_posts: 4,
-            max_replies: 4,
+            max_replies: 6,
             auto_mediations_per_pair: 2,
         },
     }
@@ -159,7 +159,7 @@ pub fn tier_caps_with_heartbeat(tier: u32, heartbeat_level: u32) -> TierCaps {
     let boost = usize::try_from(heartbeat_level.saturating_sub(1).min(3)).unwrap_or(0);
     TierCaps {
         max_posts: (base.max_posts + boost / 2).min(6),
-        max_replies: (base.max_replies + boost).min(7),
+        max_replies: (base.max_replies + boost).min(8),
         auto_mediations_per_pair: base.auto_mediations_per_pair + usize::from(boost >= 2),
     }
 }
@@ -199,7 +199,7 @@ pub fn wave_plan_with_heartbeat(
     }
 }
 
-/// Paid refresh ("Call the Postman"): 1 new thread + 1–3 replies on open threads.
+/// Paid refresh ("Call the Postman"): 2 new threads + 3–5 lively replies on new & open threads.
 pub fn paid_wave_plan(tier: u32) -> WavePlan {
     paid_wave_plan_with_heartbeat(tier, 1)
 }
@@ -208,8 +208,8 @@ pub fn paid_wave_plan_with_heartbeat(tier: u32, heartbeat_level: u32) -> WavePla
     let boost = usize::from(heartbeat_level >= 2) + usize::from(heartbeat_level >= 4);
     WavePlan {
         waves: 1,
-        post_count: 1 + usize::from(heartbeat_level >= 3),
-        reply_count: (if tier >= 2 { 2 } else { 1 }) + boost,
+        post_count: 2 + usize::from(heartbeat_level >= 3),
+        reply_count: (if tier >= 2 { 4 } else { 3 }) + boost,
         digest: false,
     }
 }
@@ -471,7 +471,236 @@ pub fn eligible_met_npcs(
     Ok(authors)
 }
 
-/// Deterministic weighted selection prioritizing unreferenced news, hearts, recency, and language diversity.
+/// Lists met NPCs plus cleared-building neighbors living in villages where the learner has
+/// already met at least one resident, so even a newly visited town has a multi-voice board
+/// where neighbors can gossip and reply to each other without leaking unvisited languages.
+pub fn board_voice_npcs(
+    db: &Connection,
+    learner: &str,
+    config: &Registry,
+) -> Result<Vec<EligibleAuthor>> {
+    let mut authors = eligible_met_npcs(db, learner, config)?;
+    if authors.is_empty() {
+        return Ok(authors);
+    }
+    let known_ids: BTreeSet<String> = authors.iter().map(|a| a.npc_id.clone()).collect();
+    let met_villages: BTreeSet<String> = authors.iter().map(|a| a.village_id.clone()).collect();
+
+    let extra_rows = db
+        .prepare(
+            "SELECT n.id,n.template_npc_id,n.display_name,n.role,n.personality_seed,
+                    v.id,v.region_id,v.name,v.language_id,v.variety_id,n.friendship_level,n.last_visited_at
+             FROM village_npcs n
+             JOIN villages v ON v.id=n.village_id
+             LEFT JOIN village_buildings b ON b.village_id=n.village_id AND b.slot_id=n.slot_id
+             WHERE v.learner_id=?1 AND v.archived=0 AND n.role<>'guest'
+               AND COALESCE(b.tier, 1) >= 1
+             ORDER BY n.rowid ASC",
+        )?
+        .query_map([learner], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, String>(3)?,
+                r.get::<_, String>(4)?,
+                r.get::<_, String>(5)?,
+                r.get::<_, String>(6)?,
+                r.get::<_, String>(7)?,
+                r.get::<_, String>(8)?,
+                r.get::<_, String>(9)?,
+                r.get::<_, u32>(10)?,
+                r.get::<_, Option<String>>(11)?,
+            ))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+
+    for (
+        npc_id,
+        tpl,
+        name,
+        role,
+        seed,
+        vid,
+        region_id,
+        vname,
+        lang,
+        var,
+        hearts,
+        last_visited_at,
+    ) in extra_rows
+    {
+        if known_ids.contains(&npc_id) || !met_villages.contains(&vid) {
+            continue;
+        }
+        let spot = Spot {
+            learner,
+            language: &lang,
+            variety: &var,
+        };
+        let difficulty = pace::now(db, config, spot, None)
+            .map(|p| p.level)
+            .unwrap_or(Difficulty::Beginner);
+        let occupation = config
+            .village_templates()
+            .villagers
+            .iter()
+            .find(|v| v.id == tpl)
+            .map(|v| v.occupation.clone())
+            .unwrap_or_else(|| role.clone());
+        let place_facts = dossier_facts_for(config, &region_id, &vname);
+        let brambles = config.phrasebook().thing(&lang, &var, "brambles");
+        authors.push(EligibleAuthor {
+            brambles: brambles.map(|name| name.text.clone()),
+            npc_id,
+            template_npc_id: tpl,
+            name,
+            role,
+            occupation,
+            personality_seed: seed,
+            village_id: vid,
+            region_id,
+            village_name: vname,
+            language_id: lang,
+            variety_id: var,
+            friendship_level: hearts,
+            last_visited_at,
+            budget: word_budget(&difficulty),
+            difficulty,
+            place_facts,
+            recent_talk: Vec::new(),
+        });
+    }
+    Ok(authors)
+}
+
+/// Compact `< 1 ms` dossier of what Skelly has actually said, bought, gifted, ordered, and
+/// explored recently so neighbors can compare notes about Skelly with real specificity.
+pub fn skelly_dossier(db: &Connection, learner: &str, config: &Registry) -> Result<Vec<String>> {
+    let mut lines = Vec::new();
+
+    // Recent things Skelly actually said across met villagers (Moltbook-style "comparing notes about our human").
+    let said_rows = db
+        .prepare(
+            "SELECT v.name, n.display_name, m.text
+             FROM messages m
+             JOIN conversations c ON c.id=m.conversation_id
+             JOIN village_npcs n ON n.contact_id=c.contact_id
+             JOIN villages v ON v.id=n.village_id
+             WHERE v.learner_id=?1 AND v.archived=0 AND c.archived=0
+               AND m.role='user' AND length(trim(m.text)) >= 4
+             ORDER BY m.created_at DESC, m.sequence DESC
+             LIMIT 10",
+        )?
+        .query_map([learner], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+            ))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+
+    let mut seen_npcs = BTreeSet::new();
+    for (vname, npc_name, text) in said_rows {
+        if lines.len() >= 5 {
+            break;
+        }
+        if seen_npcs.insert(npc_name.clone()) || lines.len() < 3 {
+            lines.push(format!(
+                "In {vname}, Skelly told {npc_name}: \"{}\"",
+                clipped_line(&text, 100)
+            ));
+        }
+    }
+
+    // Recent concrete deeds: purchases, gifts, cafe orders.
+    let deed_rows = db
+        .prepare(
+            "SELECT d.kind, d.item_id, v.name, n.display_name
+             FROM village_deeds d
+             JOIN villages v ON v.id=d.village_id
+             JOIN village_npcs n ON n.id=d.npc_id
+             WHERE d.learner_id=?1 AND d.done_at IS NOT NULL
+               AND d.kind IN ('purchase','gift','order')
+             ORDER BY d.sequence DESC
+             LIMIT 4",
+        )?
+        .query_map([learner], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, String>(3)?,
+            ))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+
+    for (kind, item_id, vname, npc_name) in deed_rows {
+        let item_label = config
+            .village_templates()
+            .shop_item(&item_id)
+            .map(|i| i.label.as_str())
+            .unwrap_or(&item_id);
+        let line = match kind.as_str() {
+            "gift" => format!("Skelly gave a {item_label} to {npc_name} in {vname}."),
+            "purchase" => format!("Skelly bought a {item_label} from {npc_name} in {vname}."),
+            "order" => format!("Skelly ordered {item_label} from {npc_name} in {vname}."),
+            _ => continue,
+        };
+        lines.push(line);
+    }
+
+    if let Some(game_line) = games::latest(db, learner)? {
+        lines.push(game_line);
+    }
+
+    // Travel footprint summary.
+    let visited_towns: Vec<String> = db
+        .prepare(
+            "SELECT name FROM villages WHERE learner_id=?1 AND archived=0 AND last_visited_at IS NOT NULL
+             ORDER BY last_visited_at DESC LIMIT 6",
+        )?
+        .query_map([learner], |r| r.get(0))?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    if visited_towns.len() >= 2 {
+        lines.push(format!(
+            "Skelly has been traveling between: {}.",
+            visited_towns.join(", ")
+        ));
+    }
+
+    lines.truncate(10);
+    Ok(lines)
+}
+
+/// Recent active thread titles/snippets so the LLM never repeats an already-posted topic or joke.
+pub fn recent_board_topics(db: &Connection, learner: &str, limit: usize) -> Result<Vec<String>> {
+    let rows = db
+        .prepare(
+            "SELECT COALESCE(NULLIF(trim(m.title), ''), t.body), t.topic_tag, t.author_name
+             FROM board_threads t
+             LEFT JOIN board_thread_meta m ON m.thread_id=t.id
+             WHERE t.learner_id=?1 AND t.archived=0
+             ORDER BY t.created_at DESC, t.rowid DESC
+             LIMIT ?2",
+        )?
+        .query_map(params![learner, limit as i64], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+            ))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(rows
+        .into_iter()
+        .map(|(text, tag, author)| format!("[{tag}] {author}: {}", clipped_line(&text, 90)))
+        .collect())
+}
+
+/// Deterministic weighted selection prioritizing unreferenced news, met villagers, variety
+/// (cooling down authors who just posted), hearts, recency, and language diversity.
 pub fn select_wave_authors(
     db: &Connection,
     learner: &str,
@@ -480,10 +709,18 @@ pub fn select_wave_authors(
     nonce: u32,
     count: usize,
 ) -> Result<Vec<EligibleAuthor>> {
-    let candidates = eligible_met_npcs(db, learner, config)?;
+    let candidates = board_voice_npcs(db, learner, config)?;
     if count == 0 || candidates.is_empty() {
         return Ok(Vec::new());
     }
+    let recent_authors: BTreeSet<String> = db
+        .prepare(
+            "SELECT author_npc_id FROM board_threads
+             WHERE learner_id=?1 AND archived=0 AND author_npc_id IS NOT NULL
+             ORDER BY created_at DESC, rowid DESC LIMIT 4",
+        )?
+        .query_map([learner], |r| r.get(0))?
+        .collect::<rusqlite::Result<_>>()?;
     let news_npcs: BTreeSet<String> = db
         .prepare(
             "SELECT DISTINCT npc_id FROM world_news_ledger WHERE learner_id=?1 AND npc_id IS NOT NULL AND times_referenced=0
@@ -494,19 +731,30 @@ pub fn select_wave_authors(
         })?
         .collect::<rusqlite::Result<_>>()?;
 
-    let mut scored: Vec<(u64, EligibleAuthor)> = candidates
+    let mut scored: Vec<(i64, EligibleAuthor)> = candidates
         .into_iter()
         .map(|a| {
             let mut h =
                 overland::place_seed(&format!("board-wave:{learner}:{day}:{nonce}:{}", a.npc_id));
             h = (h ^ (h >> 16)).wrapping_mul(0x7feb_352d);
+            let met_bonus = if !a.recent_talk.is_empty() || a.last_visited_at.is_some() {
+                80
+            } else {
+                0
+            };
+            let cooldown_penalty = if recent_authors.contains(&a.npc_id) {
+                -90
+            } else {
+                0
+            };
             let score = if news_npcs.contains(&a.npc_id) {
                 200
             } else {
                 0
-            } + u64::from(a.friendship_level.min(20)) * 12
-                + if a.last_visited_at.is_some() { 35 } else { 0 }
-                + u64::from((h ^ (h >> 15)) % 120);
+            } + met_bonus
+                + cooldown_penalty
+                + i64::from(a.friendship_level.min(20)) * 12
+                + i64::from((h ^ (h >> 15)) % 120);
             (score, a)
         })
         .collect();
@@ -627,6 +875,8 @@ pub fn read_active_threads(db: &Connection, learner: &str) -> Result<Vec<BoardTh
                 lead_village_id: None,
                 lead_place_id: None,
                 lead_npc_name: String::new(),
+                lead_item_id: None,
+                lead_item_label: None,
                 lead_reward_coins: 0,
                 lead_resolved: false,
                 created_day: r.get(10)?,

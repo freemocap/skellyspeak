@@ -78,6 +78,8 @@ pub struct BoardThreadView {
     pub lead_village_id: Option<String>,
     pub lead_place_id: Option<String>,
     pub lead_npc_name: String,
+    pub lead_item_id: Option<String>,
+    pub lead_item_label: Option<String>,
     pub lead_reward_coins: u32,
     pub lead_resolved: bool,
     #[ts(type = "number")]
@@ -204,6 +206,21 @@ pub struct MediateBoardThreadInput {
     pub target_language_id: String,
     pub target_variety_id: String,
     pub body: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct TranslatorMediateBoardThreadInput {
+    pub thread_id: String,
+    pub target_language_id: String,
+    pub target_variety_id: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct PreparedTranslatorMediation {
+    pub learner: String,
+    pub fee_coins: u32,
+    pub task: ai::AutoMediationTask,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -374,7 +391,7 @@ pub fn read_board_snapshot(
     let clues = translators::compute_clues(config, &met_languages, &bridges);
     let mut threads = cadence::read_active_threads(db, &learner)?;
     let last_seen_at = living::read_last_seen_at(db, &learner)?;
-    let unread_count = living::hydrate_threads(db, &learner, &last_seen_at, &mut threads)?;
+    let unread_count = living::hydrate_threads(db, &learner, config, &last_seen_at, &mut threads)?;
     let author_profiles = living::build_author_profiles(db, &learner, config, &net, &threads)?;
     let last_day = state.as_ref().map_or(0, |s| s.last_generated_day);
     let wave_pending = !cadence::eligible_met_npcs(db, &learner, config)?.is_empty()
@@ -421,9 +438,10 @@ pub fn prepare_board_wave(
     let (plan, nonce) = if input.paid {
         let used = cadence::paid_refreshes_used_today(Some(&state), today);
         if used >= cadence::MAX_PAID_REFRESHES_PER_DAY {
-            return Err(refuse(
-                "The postman has already made 3 extra deliveries today.",
-            ));
+            return Err(refuse(format!(
+                "The postman has already made {} extra deliveries today.",
+                cadence::MAX_PAID_REFRESHES_PER_DAY
+            )));
         }
         let balance = earnings::balance(db, &learner)?;
         if balance < i64::from(cadence::PAID_REFRESH_COST) {
@@ -451,7 +469,7 @@ pub fn prepare_board_wave(
 
     let authors =
         cadence::select_wave_authors(db, &learner, config, today, nonce, plan.post_count)?;
-    let reply_authors = cadence::eligible_met_npcs(db, &learner, config)?;
+    let reply_authors = cadence::board_voice_npcs(db, &learner, config)?;
     if authors.is_empty() && reply_authors.is_empty() {
         return Err(refuse(
             "Meet at least one villager in conversation before calling the postman.",
@@ -459,7 +477,7 @@ pub fn prepare_board_wave(
     }
     let mut active_threads = cadence::read_active_threads(db, &learner)?;
     let last_seen_at = living::read_last_seen_at(db, &learner)?;
-    let _ = living::hydrate_threads(db, &learner, &last_seen_at, &mut active_threads)?;
+    let _ = living::hydrate_threads(db, &learner, config, &last_seen_at, &mut active_threads)?;
     let stuck_leads = living::find_stuck_neighbors(db, &learner, &net)?;
     let open_threads = active_threads
         .iter()
@@ -490,6 +508,8 @@ pub fn prepare_board_wave(
         ledger::top_news_for_board(db, &learner, 4)?
             .into_iter()
             .unzip();
+    let skelly_dossier = cadence::skelly_dossier(db, &learner, config)?;
+    let recent_board_topics = cadence::recent_board_topics(db, &learner, 12)?;
     let auto_mediations = translators::select_auto_mediations(
         db,
         &learner,
@@ -498,14 +518,21 @@ pub fn prepare_board_wave(
         &active_threads,
     )?;
     let games = games::to_write_about(db, &learner, plan.post_count)?;
+    let gift_offer = if living::can_offer_board_gift(db, &learner, today)? {
+        living::pick_gift_item(config, today, active_threads.len() + nonce as usize)
+    } else {
+        None
+    };
     let story = storyteller::plan_wave(
         &net,
         &authors,
         &reply_authors,
         &active_threads,
         &news_lines,
+        &skelly_dossier,
         &stuck_leads,
         &games,
+        gift_offer,
         plan.reply_count,
         today,
     );
@@ -525,6 +552,8 @@ pub fn prepare_board_wave(
             reply_authors,
             open_threads,
             news_lines,
+            skelly_dossier,
+            recent_board_topics,
             post_count: plan.post_count,
             reply_count: plan.reply_count,
             auto_mediations,
@@ -547,9 +576,10 @@ pub fn adopt_board_wave(
     if prepared.paid {
         let used = cadence::paid_refreshes_used_today(Some(&state), prepared.day);
         if used >= cadence::MAX_PAID_REFRESHES_PER_DAY {
-            return Err(refuse(
-                "The postman has already made 3 extra deliveries today.",
-            ));
+            return Err(refuse(format!(
+                "The postman has already made {} extra deliveries today.",
+                cadence::MAX_PAID_REFRESHES_PER_DAY
+            )));
         }
         let balance = earnings::balance(db, &prepared.learner)?;
         if balance < i64::from(cadence::PAID_REFRESH_COST) {
@@ -624,8 +654,10 @@ pub fn adopt_board_wave(
         .iter()
         .map(|s| (s.author_npc_id.as_str(), s))
         .collect();
+    let mut new_thread_ids: Vec<String> = Vec::with_capacity(generated.posts.len());
     for (post_idx, post) in generated.posts.iter().enumerate() {
         let Some(a) = author_map.get(post.author_npc_id.as_str()) else {
+            new_thread_ids.push(String::new());
             continue;
         };
         let thread_id = Uuid::new_v4().to_string();
@@ -660,8 +692,9 @@ pub fn adopt_board_wave(
             lead_reward_coins: spark.map_or(0, |s| s.lead_reward_coins),
         };
         living::seed_thread_meta(db, &thread_id, &meta)?;
+        new_thread_ids.push(thread_id);
     }
-    insert_npc_replies(db, &author_map, &generated.replies)?;
+    insert_npc_replies(db, &author_map, &generated.replies, &new_thread_ids)?;
     ledger::mark_referenced(db, &prepared.news_ids)?;
     cadence::prune_archived_threads(db, &prepared.learner)?;
     read_board_snapshot(db, session_id, config)
@@ -671,14 +704,40 @@ fn insert_npc_replies(
     db: &Connection,
     authors: &BTreeMap<&str, &cadence::EligibleAuthor>,
     replies: &[ai::GeneratedReply],
+    new_thread_ids: &[String],
 ) -> Result<()> {
+    let mut inserted_ids: Vec<Option<String>> = Vec::with_capacity(replies.len());
     for reply in replies {
+        let resolved_thread_id: &str = if let Some(idx) = reply
+            .thread_id
+            .strip_prefix("new:")
+            .and_then(|n| n.parse::<usize>().ok())
+        {
+            match new_thread_ids.get(idx).map(String::as_str) {
+                Some(id) if !id.is_empty() => id,
+                _ => {
+                    inserted_ids.push(None);
+                    continue;
+                }
+            }
+        } else {
+            reply.thread_id.as_str()
+        };
         let Some(a) = authors.get(reply.author_npc_id.as_str()) else {
+            inserted_ids.push(None);
             continue;
         };
-        if !translators::can_npc_reply_to_thread(db, &reply.thread_id, &a.language_id)? {
+        if !translators::can_npc_reply_to_thread(db, resolved_thread_id, &a.language_id)? {
+            inserted_ids.push(None);
             continue;
         }
+        let resolved_parent: Option<String> = match reply.parent_reply_id.as_deref() {
+            Some(pid) if pid.starts_with("new_reply:") => pid
+                .strip_prefix("new_reply:")
+                .and_then(|n| n.parse::<usize>().ok())
+                .and_then(|idx| inserted_ids.get(idx).and_then(|opt| opt.clone())),
+            other => other.map(str::to_owned),
+        };
         let reply_id = Uuid::new_v4().to_string();
         db.execute(
             "INSERT INTO board_replies(id,thread_id,author_kind,author_npc_id,author_name,
@@ -686,7 +745,7 @@ fn insert_npc_replies(
              VALUES(?1,?2,'npc',?3,?4,?5,?6,?7,?8,?9)",
             params![
                 reply_id,
-                reply.thread_id,
+                resolved_thread_id,
                 a.npc_id,
                 a.name,
                 a.village_id,
@@ -696,15 +755,16 @@ fn insert_npc_replies(
                 reply.body
             ],
         )?;
-        if reply.parent_reply_id.is_some() || !reply.stance.is_empty() {
+        if resolved_parent.is_some() || !reply.stance.is_empty() {
             db.execute(
                 "INSERT INTO board_reply_links(reply_id, parent_reply_id, stance)
                  VALUES(?1, ?2, ?3) ON CONFLICT(reply_id) DO NOTHING",
-                params![reply_id, reply.parent_reply_id, reply.stance],
+                params![reply_id, resolved_parent, reply.stance],
             )?;
         }
         living::seed_reply_vote(db, &reply_id, 1)?;
-        living::touch_thread_activity(db, &reply.thread_id, 1)?;
+        living::touch_thread_activity(db, resolved_thread_id, 1)?;
+        inserted_ids.push(Some(reply_id));
     }
     Ok(())
 }
@@ -823,7 +883,7 @@ pub fn create_board_post(
 
     let prepared_replies = if used_today < cadence::MAX_LEARNER_POSTS_REWARDED_PER_DAY {
         let mut eligible = Vec::new();
-        for a in cadence::eligible_met_npcs(db, &learner, config)? {
+        for a in cadence::board_voice_npcs(db, &learner, config)? {
             if translators::can_npc_reply_to_thread(db, &thread_id, &a.language_id)? {
                 eligible.push(a);
             }
@@ -831,6 +891,7 @@ pub fn create_board_post(
         (!eligible.is_empty())
             .then(|| -> Result<PreparedLearnerReplies> {
                 let news_lines = news_for_repliers(db, &learner)?;
+                let skelly_dossier = cadence::skelly_dossier(db, &learner, config)?;
                 Ok(PreparedLearnerReplies {
                     learner: learner.clone(),
                     ctx: ai::LearnerReplyContext {
@@ -839,8 +900,10 @@ pub fn create_board_post(
                         language_id: input.language_id,
                         variety_id: input.variety_id,
                         learner_body: body,
+                        thread_context: None,
                         eligible_authors: eligible,
                         news_lines,
+                        skelly_dossier,
                         max_replies: 2,
                     },
                 })
@@ -879,7 +942,7 @@ pub fn adopt_learner_post_replies(
         .take(prepared.ctx.max_replies)
         .cloned()
         .collect();
-    insert_npc_replies(db, &authors, &bounded)?;
+    insert_npc_replies(db, &authors, &bounded, &[])?;
     read_board_snapshot(db, session_id, config)
 }
 
@@ -1013,23 +1076,33 @@ pub fn adopt_mediation(
         },
     )?;
 
-    let eligible: Vec<_> = cadence::eligible_met_npcs(db, &prepared.learner, config)?
+    let eligible: Vec<_> = cadence::board_voice_npcs(db, &prepared.learner, config)?
         .into_iter()
         .filter(|a| a.language_id == prepared.ctx.target_language_id)
         .collect();
-    let follow_up = (!eligible.is_empty()).then(|| PreparedLearnerReplies {
-        learner: prepared.learner.clone(),
-        ctx: ai::LearnerReplyContext {
-            thread_id: prepared.ctx.thread_id.clone(),
-            parent_reply_id: None,
-            language_id: prepared.ctx.target_language_id.clone(),
-            variety_id: prepared.ctx.target_variety_id.clone(),
-            learner_body: prepared.ctx.learner_body.clone(),
-            eligible_authors: eligible,
-            news_lines: Vec::new(),
-            max_replies: 1,
-        },
-    });
+    let follow_up = (!eligible.is_empty())
+        .then(|| -> Result<PreparedLearnerReplies> {
+            let skelly_dossier = cadence::skelly_dossier(db, &prepared.learner, config)?;
+            Ok(PreparedLearnerReplies {
+                learner: prepared.learner.clone(),
+                ctx: ai::LearnerReplyContext {
+                    thread_id: prepared.ctx.thread_id.clone(),
+                    parent_reply_id: None,
+                    language_id: prepared.ctx.target_language_id.clone(),
+                    variety_id: prepared.ctx.target_variety_id.clone(),
+                    learner_body: prepared.ctx.learner_body.clone(),
+                    thread_context: Some(format!(
+                        "A translated post from another language: {}",
+                        prepared.ctx.source_body
+                    )),
+                    eligible_authors: eligible,
+                    news_lines: Vec::new(),
+                    skelly_dossier,
+                    max_replies: 1,
+                },
+            })
+        })
+        .transpose()?;
     let snapshot = read_board_snapshot(db, session_id, config)?;
     Ok((
         BoardMediationResult {
@@ -1102,11 +1175,11 @@ pub fn reply_to_board_thread(
     };
     let body = validate_learner_body(&input.body)?;
 
-    let (thread_lang, thread_var): (String, String) = db
+    let (thread_lang, thread_var, thread_author, thread_body): (String, String, String, String) = db
         .query_row(
-            "SELECT language_id, variety_id FROM board_threads WHERE id=?1 AND learner_id=?2 AND archived=0",
+            "SELECT language_id, variety_id, author_name, body FROM board_threads WHERE id=?1 AND learner_id=?2 AND archived=0",
             params![input.thread_id, learner],
-            |r| Ok((r.get(0)?, r.get(1)?)),
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
         )
         .optional()?
         .ok_or_else(|| {
@@ -1209,7 +1282,7 @@ pub fn reply_to_board_thread(
     )?;
 
     let mut eligible = Vec::new();
-    for a in cadence::eligible_met_npcs(db, &learner, config)? {
+    for a in cadence::board_voice_npcs(db, &learner, config)? {
         if translators::can_npc_reply_to_thread(db, &input.thread_id, &a.language_id)? {
             eligible.push(a);
         }
@@ -1217,6 +1290,7 @@ pub fn reply_to_board_thread(
     let prepared_replies = (!eligible.is_empty())
         .then(|| -> Result<PreparedLearnerReplies> {
             let news_lines = news_for_repliers(db, &learner)?;
+            let skelly_dossier = cadence::skelly_dossier(db, &learner, config)?;
             Ok(PreparedLearnerReplies {
                 learner: learner.clone(),
                 ctx: ai::LearnerReplyContext {
@@ -1225,9 +1299,11 @@ pub fn reply_to_board_thread(
                     language_id: thread_lang,
                     variety_id: thread_var,
                     learner_body: body,
+                    thread_context: Some(format!("{thread_author} posted: {thread_body}")),
                     eligible_authors: eligible,
                     news_lines,
-                    max_replies: 1,
+                    skelly_dossier,
+                    max_replies: 2,
                 },
             })
         })
@@ -1408,6 +1484,199 @@ pub fn toggle_board_vote(
         upvoted,
         score,
         coins_awarded,
+    })
+}
+
+/// Prepares an on-demand translation by a hired bilingual translator without debiting coins yet.
+pub fn prepare_translator_mediation(
+    db: &Connection,
+    config: &Registry,
+    input: &TranslatorMediateBoardThreadInput,
+) -> Result<PreparedTranslatorMediation> {
+    let learner = store::learner_id(db)?;
+    earnings::settle(db, &learner, config)?;
+    let today = cadence::current_day(db)?;
+    if cadence::ensure_unlocked_and_seeded(db, &learner, config, today)?.is_none() {
+        return Err(refuse(
+            "Clear the brambles on a town square to unlock the notice board.",
+        ));
+    }
+    validate_language_variety(config, &input.target_language_id, &input.target_variety_id)?;
+
+    let (source_language_id, source_body): (String, String) = db
+        .query_row(
+            "SELECT language_id,body FROM board_threads WHERE id=?1 AND learner_id=?2 AND archived=0",
+            params![input.thread_id, learner],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()?
+        .ok_or_else(|| {
+            AppError::new(ErrorCode::NotFound, "That board thread could not be found.")
+        })?;
+    if source_language_id == input.target_language_id {
+        return Err(refuse(
+            "Choose a different language than the original post to bridge it.",
+        ));
+    }
+    let exists: bool = db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM board_mediations WHERE thread_id=?1 AND target_language_id=?2)",
+        params![input.thread_id, input.target_language_id],
+        |r| r.get(0),
+    )?;
+    if exists {
+        return Err(AppError::new(
+            ErrorCode::Conflict,
+            "This post has already been bridged into that language.",
+        ));
+    }
+    let Some(translator) = translators::find_translator_for_pair(
+        db,
+        &learner,
+        &source_language_id,
+        &input.target_language_id,
+    )?
+    else {
+        return Err(refuse(
+            "Hire a translator for that language pair first, or bridge it yourself.",
+        ));
+    };
+    let balance = earnings::balance(db, &learner)?;
+    if balance < i64::from(translator.fee_per_translation) {
+        return Err(refuse(format!(
+            "Not enough coins: need {}, currently have {balance}.",
+            translator.fee_per_translation
+        )));
+    }
+    Ok(PreparedTranslatorMediation {
+        learner,
+        fee_coins: translator.fee_per_translation,
+        task: ai::AutoMediationTask {
+            thread_id: input.thread_id.clone(),
+            source_language_id,
+            source_body,
+            target_language_id: input.target_language_id.clone(),
+            target_variety_id: input.target_variety_id.clone(),
+            translator_npc_id: translator.npc_id,
+            translator_name: translator.npc_name,
+        },
+    })
+}
+
+/// Atomically debits the translator's fee, persists their mediation, and schedules an immediate
+/// cross-language villager reply in the target language.
+pub fn adopt_translator_mediation(
+    db: &Connection,
+    session_id: &str,
+    config: &Registry,
+    prepared: &PreparedTranslatorMediation,
+    med: &ai::GeneratedAutoMediation,
+) -> Result<(BoardSnapshot, Option<PreparedLearnerReplies>)> {
+    let already: bool = db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM board_mediations WHERE thread_id=?1 AND target_language_id=?2)",
+        params![med.thread_id, med.target_language_id],
+        |r| r.get(0),
+    )?;
+    if already {
+        return Err(AppError::new(
+            ErrorCode::Conflict,
+            "This post has already been bridged into that language.",
+        ));
+    }
+    if !translators::charge_auto_mediation_fee(
+        db,
+        &prepared.learner,
+        config,
+        &med.translator_npc_id,
+        &med.thread_id,
+        &med.target_language_id,
+    )? {
+        return Err(refuse(format!(
+            "Not enough coins for {}'s translation fee ({}).",
+            med.translator_name, prepared.fee_coins
+        )));
+    }
+    db.execute(
+        "INSERT INTO board_mediations(id,thread_id,target_language_id,target_variety_id,
+            mediated_by,translator_npc_id,mediator_name,body,quality)
+         VALUES(?1,?2,?3,?4,'translator',?5,?6,?7,'full') ON CONFLICT(thread_id,target_language_id) DO NOTHING",
+        params![
+            Uuid::new_v4().to_string(),
+            med.thread_id,
+            med.target_language_id,
+            med.target_variety_id,
+            med.translator_npc_id,
+            med.translator_name,
+            med.body
+        ],
+    )?;
+    living::touch_thread_activity(db, &med.thread_id, 1)?;
+
+    let eligible: Vec<_> = cadence::board_voice_npcs(db, &prepared.learner, config)?
+        .into_iter()
+        .filter(|a| a.language_id == med.target_language_id)
+        .collect();
+    let follow_up = (!eligible.is_empty())
+        .then(|| -> Result<PreparedLearnerReplies> {
+            let skelly_dossier = cadence::skelly_dossier(db, &prepared.learner, config)?;
+            Ok(PreparedLearnerReplies {
+                learner: prepared.learner.clone(),
+                ctx: ai::LearnerReplyContext {
+                    thread_id: med.thread_id.clone(),
+                    parent_reply_id: None,
+                    language_id: med.target_language_id.clone(),
+                    variety_id: med.target_variety_id.clone(),
+                    learner_body: med.body.clone(),
+                    thread_context: Some(format!(
+                        "{} translated this post from another town: {}",
+                        med.translator_name, prepared.task.source_body
+                    )),
+                    eligible_authors: eligible,
+                    news_lines: Vec::new(),
+                    skelly_dossier,
+                    max_replies: 1,
+                },
+            })
+        })
+        .transpose()?;
+
+    let snapshot = read_board_snapshot(db, session_id, config)?;
+    Ok((snapshot, follow_up))
+}
+
+pub(crate) async fn translator_mediate_thread_async(
+    app: Arc<Application>,
+    session_id: String,
+    input: TranslatorMediateBoardThreadInput,
+) -> Result<BoardSnapshot> {
+    let prepared = run_tx(&app, &session_id, |tx, _, cfg| {
+        prepare_translator_mediation(tx, cfg, &input)
+    })?;
+    let med = ai::run_translator_mediation(&app, &prepared.task).await?;
+    let (snapshot, follow_up) = run_tx(&app, &session_id, |tx, sid, cfg| {
+        adopt_translator_mediation(tx, sid, cfg, &prepared, &med)
+    })?;
+    app.announce("board-updated", &snapshot);
+    if let Some(prepared_reply) = follow_up {
+        spawn_follow_up_replies(app, session_id, prepared_reply);
+    }
+    Ok(snapshot)
+}
+
+pub fn claim_board_gift(
+    db: &Connection,
+    session_id: &str,
+    config: &Registry,
+    input: &living::ClaimBoardGiftInput,
+) -> Result<living::ClaimBoardGiftResult> {
+    let learner = store::learner_id(db)?;
+    earnings::settle(db, &learner, config)?;
+    let today = cadence::current_day(db)?;
+    let (item_id, item_label) = living::claim_gift(db, &learner, config, today, &input.thread_id)?;
+    let snapshot = read_board_snapshot(db, session_id, config)?;
+    Ok(living::ClaimBoardGiftResult {
+        snapshot,
+        item_id,
+        item_label,
     })
 }
 

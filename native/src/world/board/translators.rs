@@ -312,12 +312,15 @@ struct NpcCandidateRow {
     village_language: String,
     globe_lat: f64,
     globe_lon: f64,
+    friendship_xp: u32,
 }
 
 fn bilingual_pair_for_npc(
     config: &Registry,
     npc: &NpcCandidateRow,
     met_languages: &BTreeSet<String>,
+    bridged_pairs: &BTreeSet<(String, String)>,
+    hearts: u32,
 ) -> Option<(String, String, bool)> {
     if npc.role == guests::GUEST {
         let region_id = npc
@@ -340,16 +343,30 @@ fn bilingual_pair_for_npc(
         .filter_map(|t| tongue_code_to_language_id(config, &t.code))
         .filter(|lang| *lang != npc.village_language)
         .collect();
-    if heard.is_empty() {
-        return None;
+    if !heard.is_empty() {
+        let other = heard
+            .iter()
+            .copied()
+            .find(|l| met_languages.contains(*l))
+            .unwrap_or(heard[0]);
+        let (a, b) = canonical_pair(&npc.village_language, other);
+        return Some((a, b, false));
     }
-    let other = heard
-        .iter()
-        .copied()
-        .find(|l| met_languages.contains(*l))
-        .unwrap_or(heard[0]);
-    let (a, b) = canonical_pair(&npc.village_language, other);
-    Some((a, b, false))
+    // Close friends (2+ hearts) in a multi-language world can also be recruited to relay between
+    // their town's language and another unbridged met language, so non-adjacent language pairs
+    // (e.g. Spanish + Japanese) always have an achievable translator path.
+    if hearts >= 2 && met_languages.len() >= 2 {
+        let other = met_languages
+            .iter()
+            .find(|l| {
+                **l != npc.village_language
+                    && !bridged_pairs.contains(&canonical_pair(&npc.village_language, l))
+            })
+            .or_else(|| met_languages.iter().find(|l| **l != npc.village_language))?;
+        let (a, b) = canonical_pair(&npc.village_language, other);
+        return Some((a, b, false));
+    }
+    None
 }
 
 fn has_completed_visit(
@@ -389,7 +406,8 @@ fn has_completed_visit(
     Ok(false)
 }
 
-/// Lists bilingual villagers (overlap zone) and café guests with >=1 completed visit not yet hired.
+/// Lists bilingual villagers (overlap zone), café guests, and close friends (2+ hearts when 2+
+/// languages are met) with >=1 completed visit not yet hired.
 pub fn list_hireable_candidates(
     db: &Connection,
     learner: &str,
@@ -397,10 +415,20 @@ pub fn list_hireable_candidates(
     met_languages: &[String],
 ) -> Result<Vec<BoardCandidateView>> {
     let met_set: BTreeSet<String> = met_languages.iter().cloned().collect();
+    let hired = list_translators(db, learner)?;
+    let bridged_pairs: BTreeSet<(String, String)> = compute_bridges(&hired)
+        .into_iter()
+        .map(|b| canonical_pair(&b.lang_a, &b.lang_b))
+        .collect();
+    let per_heart = config
+        .behavioral_shaping()
+        .growth
+        .friendship_xp_per_heart
+        .max(1);
     let rows = db
         .prepare(
             "SELECT n.id,n.template_npc_id,n.role,n.display_name,n.contact_id,
-                    v.id,v.name,v.language_id,v.globe_lat,v.globe_lon
+                    v.id,v.name,v.language_id,v.globe_lat,v.globe_lon,n.friendship_xp
              FROM village_npcs n JOIN villages v ON v.id=n.village_id
              WHERE v.learner_id=?1 AND v.archived=0 AND n.contact_id IS NOT NULL
                AND NOT EXISTS(SELECT 1 FROM board_translators t WHERE t.learner_id=?1 AND t.npc_id=n.id)
@@ -411,14 +439,16 @@ pub fn list_hireable_candidates(
                 npc_id: r.get(0)?, template_npc_id: r.get(1)?, role: r.get(2)?,
                 display_name: r.get(3)?, contact_id: r.get(4)?, village_id: r.get(5)?,
                 village_name: r.get(6)?, village_language: r.get(7)?,
-                globe_lat: r.get(8)?, globe_lon: r.get(9)?,
+                globe_lat: r.get(8)?, globe_lon: r.get(9)?, friendship_xp: r.get(10)?,
             })
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
 
     let mut out = Vec::new();
     for row in rows {
-        let Some((lang_a, lang_b, is_guest)) = bilingual_pair_for_npc(config, &row, &met_set)
+        let hearts = row.friendship_xp / per_heart;
+        let Some((lang_a, lang_b, is_guest)) =
+            bilingual_pair_for_npc(config, &row, &met_set, &bridged_pairs, hearts)
         else {
             continue;
         };
@@ -436,6 +466,42 @@ pub fn list_hireable_candidates(
         }
     }
     Ok(out)
+}
+
+/// Finds a hired translator who can bridge `(lang_a, lang_b)` directly (1-hop) or via a 2-hop
+/// relay, preferring Moderators (cheaper fee) and direct pairs first.
+pub fn find_translator_for_pair(
+    db: &Connection,
+    learner: &str,
+    lang_a: &str,
+    lang_b: &str,
+) -> Result<Option<BoardTranslatorView>> {
+    let hired = list_translators(db, learner)?;
+    let pair = canonical_pair(lang_a, lang_b);
+    let mut direct: Vec<BoardTranslatorView> = hired
+        .iter()
+        .filter(|t| canonical_pair(&t.lang_a, &t.lang_b) == pair)
+        .cloned()
+        .collect();
+    direct.sort_by(|a, b| b.tier.cmp(&a.tier).then_with(|| a.id.cmp(&b.id)));
+    if let Some(best) = direct.into_iter().next() {
+        return Ok(Some(best));
+    }
+    let bridges = compute_bridges(&hired);
+    let via = bridges
+        .iter()
+        .find(|b| b.lang_a == pair.0 && b.lang_b == pair.1)
+        .and_then(|b| b.via_language.as_deref());
+    let Some(mid) = via else {
+        return Ok(None);
+    };
+    let target_pair = canonical_pair(mid, lang_b);
+    let mut relay: Vec<BoardTranslatorView> = hired
+        .into_iter()
+        .filter(|t| canonical_pair(&t.lang_a, &t.lang_b) == target_pair)
+        .collect();
+    relay.sort_by(|a, b| b.tier.cmp(&a.tier).then_with(|| a.id.cmp(&b.id)));
+    Ok(relay.into_iter().next())
 }
 
 /// Schedules overflow auto-mediations for hired Tier 2/3 translators while keeping the newest
