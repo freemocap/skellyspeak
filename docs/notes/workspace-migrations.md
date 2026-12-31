@@ -655,3 +655,16 @@ picked is further than one that is still there.
 
 Verification: `the_garden_v96_begins_empty_keeps_every_bout_and_rolls_back` in the migration tests, from format 95 only; `native/src/world/tests/growing/`, `lifting.rs` and `boxing.rs`, and
 `native/src/storage/join/garden_tests.rs`. A copy of a played save (346 MB) went through it each time that the games were played in the real app on 30 December 2026.
+
+## Format 97: the square
+
+Implementation: the consecutive 96-to-97 step adds two empty tables (`v97_square.sql`). Nobody has played on a square before.
+
+- `square_rounds`: one round, how hard it was to be and whether the learner had chosen that, how many of a hundred were found at once and by ear alone (`came_off`), and what it paid. The next round goes by `came_off`, which is empty
+  where fewer than four people were looked for without anything to read. A round goes with its session of Practice.
+- `square_calls`: whoever was looking for somebody in it, what they said, who was meant by the number that person had in the round, how many others were pressed first, whether it was there to read, whether the right one was found
+  before all of it was said, how long it took and what it paid. What people in the crowd looked like is not kept.
+
+Rounds that are ready and were not played are in memory only (`native/src/world/square/waiting.rs`).
+
+Verification: `the_square_v97_begins_empty_keeps_everything_and_rolls_back`, `native/src/world/tests/finding.rs` and `native/src/storage/join/square_tests.rs`.

@@ -14,6 +14,7 @@ import { aim, aimRoom, glide, grainOf, lensAt, lookUp, onLand, roomZooms, villag
 import { AGAIN, arrivingFolk, figureSheet, live, settledFolk, type Folk } from './folk'
 import { lampStrength } from './light'
 import { driftInPlace, stayAround, type Mote, type MoteKind } from './motes'
+import { gatherPassers, type Passers } from './passers'
 import { createPins } from './pins'
 import { lookIn } from './portrait'
 import type { Scenery } from './scenery'
@@ -59,6 +60,8 @@ export interface TownEngine {
   setCast: (cast: readonly Cast[], arriving: readonly string[]) => void
   /** Whoever the brambles still have, seen where they stand. */
   setStuck: (stuck: readonly Cast[]) => void
+  /** Whether people have come together on the square. */
+  setPassers: (on: boolean) => void
   /** Shake and dust a building until `finish` swaps in the new village, or `null`
    * calls the work off. */
   work: (slotId: string | null) => void
@@ -152,6 +155,10 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
 
   let scenery: Scenery | null = null
   let folk: Folk[] = []
+  /** Whether there are any strangers on the square, and those who are there now. */
+  let [mingles, passers]: [boolean, Passers | null] = [false, null]
+  /** What the people look like who live here. */
+  let town: readonly PersonLook[] = []
   let hero = newWalker({ x: 0, y: 0 }, HERO_PACE)
   let lens: Lens = { zoom: 1, width: 1, height: 1 }
   /** How many pixels the screen has in the view, and for each CSS pixel; how many of those make one of the canvas; and how
@@ -371,6 +378,7 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
       events.greeting(entry.id)
     }
     if (greeted && (greeted.left -= seconds) <= 0) { greeted = null; events.greeting(null) }
+    passers?.step(seconds, random, still, behindThings)
 
     if ((lookDue -= seconds) <= 0) { lookDue = 0.12; lookAround() }
 
@@ -500,6 +508,12 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
     if (found?.id !== nearby?.id || found?.kind !== nearby?.kind) { nearby = found; events.near(found) }
   }
 
+  /** As long as people come together there, they are on the square whenever that is on the screen. */
+  function mingle(looks: readonly PersonLook[]): void {
+    if (!mingles || !scenery || scenery.indoors || looks.length === 0) passers = null
+    else passers ??= gatherPassers(scenery.map, looks, random)
+  }
+
   /** The learner turns to where they were going, and whoever is there turns to them. */
   function face(target: Target): void {
     const place = placeOf(target)
@@ -588,6 +602,7 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
     const waiting = new Set(captives.map(({ slotId }) => slotId))
     const figures: Figure[] = folk.filter(({ id }) => !waiting.has(places.get(id)!)).map(entry => ({ id: entry.id, x: entry.walker.x, y: entry.walker.y, heading: entry.walker.heading, frame: strideFrame(entry.walker), sheet: sheets.get(entry.id) ?? heroSheet, lift: lift(entry.id) }))
     for (const { id, at, look } of captives) figures.push({ id, ...at, heading: captiveHeading(id, at), frame: 0, sheet: paleSheet(id, look), lift: lift(id) })
+    if (passers) figures.push(...passers.figures())
     figures.push({ id: HERO, x: hero.x, y: hero.y, heading: hero.heading, frame: strideFrame(hero), sheet: heroSheet, lift: lift(HERO) })
     figures.sort((a, b) => a.y - b.y)
     const picked = company ? null : pointed ?? nearby
@@ -603,7 +618,8 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
   let calm = false
   const isCalm = (was: Point): boolean => {
     if (hero.walked > 0 || camera.x !== was.x || camera.y !== was.y || pinching || flights.length > 0 || turn || jolt || mark || marvel) return false
-    return company !== null || !folk.some(({ walker: { walked, x, y } }) => walked > 0 && x > camera.x - 20 && y > camera.y - 10 && x < camera.x + lens.width + 20 && y < camera.y + lens.height + 40)
+    const seen = ({ x, y }: Point) => x > camera.x - 20 && y > camera.y - 10 && x < camera.x + lens.width + 20 && y < camera.y + lens.height + 40
+    return company !== null || !(folk.some(({ walker }) => walker.walked > 0 && seen(walker)) || passers?.walk(seen))
   }
 
   /** Until the next frame is asked for, while it is calm. The ones between need not wake anybody. */
@@ -683,6 +699,7 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
       // Whatever is still in the air was earned all the same.
       for (const flight of flights.splice(0)) flight.landed()
       veils.clear(); stirs.clear(); xray = 0
+      passers = null
       engine.setCast(cast, [])
       engine.resize()
       run()
@@ -694,6 +711,8 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
         places.set(id, slotId)
         if (!sheets.has(id)) sheets.set(id, toCanvas(figureSheet((facing, frame) => person(look, facing, frame))))
       }
+      town = cast.map(({ look }) => look)
+      mingle(town)
       if (scenery.indoors) {
         const { keeper } = scenery.indoors
         folk = cast.slice(0, 1).map(({ id }) => folk.find(entry => entry.id === id) ?? { ...settledFolk(id, keeper, random), rest: Infinity })
@@ -713,6 +732,7 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
       const posts = scenery?.stuck
       captives = stuck.flatMap(person => { const post = posts?.get(person.slotId); return post ? [{ ...person, at: standAt(post), until: Infinity }] : [] })
     },
+    setPassers(on) { mingles = on; mingle(town) },
     refit(next) {
       scenery = next
       veils.clear(); stirs.clear()

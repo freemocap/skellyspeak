@@ -54,6 +54,7 @@ mod v93_cafe;
 mod v94_gym;
 mod v95_sync;
 mod v96_garden;
+mod v97_square;
 
 const MIN_VERSION: i32 = 45;
 const BASELINE: &str = include_str!("v45.sql");
@@ -320,6 +321,11 @@ const STEPS: &[Step] = &[
         from: 95,
         apply: v96_garden::apply,
         validate: v96_garden::validate,
+    },
+    Step {
+        from: 96,
+        apply: v97_square::apply,
+        validate: v97_square::validate,
     },
 ];
 

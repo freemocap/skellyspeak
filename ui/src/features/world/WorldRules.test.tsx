@@ -26,7 +26,7 @@ it('says again what this world is about', () => {
 it('shows one subject at a time, and none until one is asked for', () => {
   open()
   const folds = [...document.querySelectorAll<HTMLDetailsElement>('.folds > details')]
-  expect(folds.map(one => one.querySelector('summary')!.textContent)).toEqual(['Babel brambles', 'Range', 'Earning coins', 'Gym', 'Garden', 'Café', 'Spending coins', 'Visits', 'Difficulty', 'Friendship', 'Sources'])
+  expect(folds.map(one => one.querySelector('summary')!.textContent)).toEqual(['Babel brambles', 'Range', 'Earning coins', 'Gym', 'Garden', 'Café', 'Square', 'Prices', 'Visits', 'Difficulty', 'Friendship', 'Sources'])
   expect(folds.some(one => one.open)).toBe(false)
   // The browser closes one when another of the same name opens.
   expect(new Set(folds.map(one => one.name)).size).toBe(1)
@@ -80,7 +80,12 @@ it('lists every amount the village pays and takes, straight from the policy in f
     'Every guest right at once': String(cafe.coins_for_all_at_once), 'Right by ear, for longer orders': `${cafe.up_from} / ${cafe.guests_per_shift}`,
     'A guest in the rush': String(cafe.rush.coins_per_guest), 'A new record in the rush': String(cafe.rush.coins_for_a_record),
   })
-  expect(table('Spending coins')).toEqual({
+  const { square } = policy
+  expect(table('Square')).toEqual({
+    'Found at once, more when harder': `${square.steps[0].at_once} to ${square.steps.at(-1)!.at_once}`, 'Found later': String(square.coins.later), 'Extra for sooner, without reading': String(square.coins.early), 'All of them at once': String(square.coins.all_at_once),
+    'A better round than ever before': String(square.coins.record), 'Wrong ones until that person waves': String(square.waves_after),
+  })
+  expect(table('Prices')).toEqual({
     'Discount for asking': `-${shop.target_language_discount_percent}%`,
     ...Object.fromEntries(templates.menu.map(({ phrase, price }) => [phrasebook.phrases.find(({ id }) => id === phrase)!.meaning, String(price)])),
     'An improvement is pointed out at this share of its price': `${100 - nearMiss.surface_when_within_percent}%`,

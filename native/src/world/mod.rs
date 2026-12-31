@@ -36,6 +36,7 @@ pub mod ring;
 mod said;
 mod scenes;
 pub mod snapshot;
+pub mod square;
 pub mod store;
 #[cfg(test)]
 mod tests;

@@ -2,7 +2,7 @@
 
 - **Status:** Research and design, 29 December 2026, on top of 5.6.0. The user played the sketch and [decided the order](#what-was-decided) the same day. [Gym](#the-gym-as-it-is-built) and
   [café](#the-café-as-it-is-built) were built then and are in 5.8.0. The user played both, and [asked for more](#what-the-user-said-on-30-december) on 30 December: changing combinations, sliders, a purse, and
-  [the garden](#the-garden-as-it-is-built). All of that is built on top of 5.9.0, and nobody but scripts and helpers has played it. The square and everything after it is still a proposal.
+  [the garden](#the-garden-as-it-is-built). All of that is built on top of 5.9.0. [The square](#the-square-as-it-is-built) came last, on top of 5.10.1. Nobody but scripts and helpers has played any of it. Everything after the square is still a proposal.
 - **To play:** [try-them.html](mini-games/try-them.html), a sketch of four of them with the game's own drawings. What it only pretends is in
   [its README](mini-games/sketch-source/README.md).
 - **Goes on from:** the gym in [05](05-babel-brambles.md#gym), and Pillar 6 of [31](31-systems-on-systems-design-blueprint.md), which had put the gym and the garden off until the
@@ -417,6 +417,68 @@ They have not played it again since.
 - **At the end** the lines that went worst are there, and the two combinations. All others come for a press.
 - **Skelly has hips, shorts and legs** in the gym as well. In a low picture its edge cuts him off at the knees, and in a high one he steps back until his boots are there (`gym/frame.ts`).
 - **What a recognizer is told** was wrong for several lines in one go, and for long ones everywhere: [48](48-what-a-recognizer-is-told.md).
+
+## The square as it is built
+
+Built on 30 December 2026 on top of 5.10.1. **Nobody but scripts and helpers has played it.** It is on the square of every town, as soon as the brambles there are gone: a click on the square, then "Who are they looking for?". Where the
+descriptions come from and how good they are stands in [49](49-the-square.md).
+
+![Somebody was found](mini-games/square-played.png)
+
+| Part | How it is |
+| --- | --- |
+| How it goes | A crowd stands on the square. A villager comes up and says whom they have lost sight of, and one presses that person. The two are glad and leave together, somebody new joins the crowd, and the next villager speaks without anything being pressed. After eight it is over |
+| What one gets | Only the voice. The words of the line lie covered under the picture, and each opens for a press. Once somebody is found all of it can be read, with what it means |
+| A wrong one | is crossed out until the right one is found, and the villager says it again. After two the line can be read, and after three the one who is meant waves |
+| Sooner pays more | The coins there are to be earned stand beside whoever speaks, and melt away: one falls off when they have finished, and all but one after a wrong press. In 40 of 100 lines it is clear before the last thing is said who is meant. In the others somebody else still fits as well, and at the harder steps some take a color back: "a green shirt, no, sorry, a red one", mostly while somebody in green is standing there |
+| Who speaks | Villagers one has met, also in other towns with the same language, each in their own voice. Not those who are still stuck in brambles |
+| Who stands there | Strangers who look like people of that town. No hair color and no haircut is on more than half of them, and no shirt and no thing on more than a third. They hold one of 18 things, from a cat to an umbrella. Who is a man is plain to see, because it is said of everybody who is looked for |
+| How hard it is | A slider, or adaptive. From four people and one thing in at most six words ("Meine Schwester trägt ein weißes Hemd") to twelve who are much alike and three things, among them what somebody does not have. It begins where talks are for the learner, and then follows how many were found at once by ear |
+| Help | "Hear it again", also with the space bar or a press on the bubble. After six seconds of quiet it is said again by itself, twice. Slower voices and all words as everywhere. What a line means is there for a press as well, for that line only, because it would tell all of it at once. Help costs nothing, and what was read does not count for how hard it gets. Only the coin for being early is for the ear |
+| What it comes to | How many of the eight were found at once, and every line with the face that was meant. Those that went wrong come first |
+| What it pays | 2 coins for each who was found at once, 3 in the harder half, 1 after somebody else, 1 on top before the villager has finished, 3 on top for all eight, and 5 for a better round than ever before. Harder rounds pay more because they take longer: otherwise the easiest ones would bring the most in a minute |
+| On the map | There is no sign for it. Signs tell towns apart, and every town has a square. Posts on SkellyNet talk of what happened there |
+
+**What is known of it.** Scripts have played it in the preview and in the real app, with real sentences and voices:
+
+| | |
+| --- | --- |
+| Rounds in the real app | Thirteen, in Spanish, Arabic, German, Italian and Japanese, from the easiest step to the hardest |
+| Two voices at once | never, in 120 voices |
+| A round is written | 2.0 to 4.8 seconds after the door has opened. Whoever presses "Begin" sooner sees people come by |
+| First voice after "Begin" | 1.7 to 2.8 seconds, in which the crowd comes in |
+| From the right person to the next voice | 2.0 to 2.3 seconds |
+| How long a round is | 34 seconds for somebody who knows each at once and has the easiest, 61 with three things to hear, 91 to 108 with three to six wrong ones |
+| Somebody goes to another page | It is quiet at once, and said again 0.2 seconds after they are back |
+| Somebody leaves in the middle | Those who were found have paid |
+| The AI answers nothing | Nobody hears of it before they press "Begin". Then it says so, and "Retry" works |
+| Pictures | 60 a second on a computer, 56 to 60 at the size of a phone with the computer slowed down six times. No real phone has shown it yet |
+
+There is no clock, and it is quick all the same: whoever knows at once has the next villager in front of them two seconds later.
+
+**How the rules are kept apart.** `calls.ts` knows the rules and no screen; `stage*.ts` draws and knows no rules; `useSquare.ts` puts both together with the voices. The core throws the crowd, has the lines written and checked, and keeps
+rounds and who was found (`native/src/world/square/`, save format 97).
+
+### What two newcomers said of it
+
+Two helpers that had seen nothing of it played five and six rounds in the preview, one with a mouse and one with a finger on a phone. They are no people, they read what was said, and the lines there are made up and all built alike.
+Both gave it 6 of 10 for fun before the changes below, and liked the faces, the reunions and "red, no, sorry, black" best.
+
+| What they stumbled over | Now |
+| --- | --- |
+| "Sooner pays more doesn't show" | The coins stand beside whoever speaks, and melt away |
+| With the words on, the English was there while somebody still spoke, and pressing early paid all the same | What it means comes after somebody was found, or for a press. Being early pays by ear only |
+| "Hard pays like easy" | A coin more for each person in the harder half |
+| After a round there was no way to change how hard it is but out into the town and in again | A key beside "Another round" |
+| "Brothers" who looked like grandmothers | Only a man with a beard has more than short hair |
+| Every line was built the same way | The real ones begin in four ways: I am looking for, have you seen, where is, and first what can be seen and then the question |
+| To close the card of a word one had to press somebody, and that was a wrong answer | Such a press only closes the card |
+| When the line underneath changed, three in a row became two | Everybody keeps their place during a round |
+| The panel dragged up left tiny people and keys that floated | It takes at most a bit more than half of the screen, and the keys stay at its foot |
+| Escape dropped a round | Not during a round |
+| "8 found" beside "7/8", "+28, new record" and then "Best 23" | "7 found at once", "New record 23", with a coin |
+
+Not changed: "?" on the card of a word leads out of the game into the chat, as in every game, and the X leaves without asking, because what was found by then has paid already.
 
 ## What research says
 

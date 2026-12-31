@@ -120,7 +120,8 @@ fn kind_of(table: &str) -> Option<Option<StorageKind>> {
         | "drill_items" | "drill_attempts" | "drill_candidates" | "drill_previews"
         | "drill_sessions" | "drill_visits" | "gym_lines" | "gym_rounds" | "gym_lifts"
         | "gym_peeks" | "gym_equipment" | "gym_bouts" | "gym_combos" | "cafe_shifts"
-        | "cafe_guests" | "garden_plants" | "garden_rounds" | "garden_finds" => Progress,
+        | "cafe_guests" | "garden_plants" | "garden_rounds" | "garden_finds" | "square_rounds"
+        | "square_calls" => Progress,
         "villages"
         | "village_buildings"
         | "village_npcs"

@@ -10,7 +10,8 @@
  * told=city-damascus (the place that somebody in the first village has told about),
  * instead=gym (what stands where the garden is; lot for an empty one), equipment=bag,speed_bag and rounds=3 (what stands in the gym, and how many rounds there were),
  * step=3 and shifts=1 (how long orders in the café are, and how many shifts there were), grown=2.4 and many=40 (how far things in the
- * garden have grown, and how many of them there are), nights=3 (how often somebody was there at night)
+ * garden have grown, and how many of them there are), nights=3 (how often somebody was there at night),
+ * hard=60, calls=3 and writes=4000 (how hard it is on the square, how many rounds there were, and for how many milliseconds one is written)
  */
 import { mockIPC, mockWindows } from '@tauri-apps/api/mocks'
 import { parse as parseYaml } from 'yaml'
@@ -29,6 +30,7 @@ import { createMicrophoneStandIn } from '../tests/fixtures/microphone'
 import { createPracticeStandIn } from '../tests/fixtures/practice'
 import { lightningPicture } from '../tests/fixtures/sky'
 import { saidIn } from '../tests/fixtures/sounds'
+import { createSquareStandIn } from '../tests/fixtures/square'
 import { createWorkspaceStandIn } from '../tests/fixtures/workspace'
 import { createWorldStandIn, worldCatalog } from '../tests/fixtures/world'
 import recordings from './spectrogram-fixture.json'
@@ -53,8 +55,9 @@ const world = createWorldStandIn({
 })
 const gym = createGymStandIn(world, { equipment: list('equipment') as ('bag' | 'speed_bag')[], rounds: Number(query.get('rounds') ?? 0) }), cafe = createCafeStandIn(world, { step: Number(query.get('step') ?? 1), shifts: Number(query.get('shifts') ?? 0) })
 const garden = createGardenStandIn(world, { grown: Number(query.get('grown') ?? 1.6), many: Number(query.get('many') ?? 12), rounds: Number(query.get('nights') ?? 0) })
-// For whoever plays by itself: what the guest wants, and what is being said (tools/space).
-Object.assign(window, { wanted: () => cafe.wanted(), saidIn })
+const square = createSquareStandIn(world, { follows: Number(query.get('hard') ?? 25), rounds: Number(query.get('calls') ?? 0), takes: Number(query.get('writes') ?? 0) })
+// For whoever plays by itself: what the guest wants, who is meant on the square, and what is being said (tools/space).
+Object.assign(window, { wanted: () => cafe.wanted(), meant: () => square.meant(), saidIn })
 const workspace = createWorkspaceStandIn({
   world, signedOut: query.has('signedout'), withoutLines: query.has('nolines'), manyWords: query.get('words') === 'many', level: (query.get('level') ?? 'beginner') as Difficulty, pace: Number(query.get('pace') ?? 900), language: query.get('language') ?? 'spanish',
   preferences: {
@@ -86,7 +89,7 @@ mockIPC(async (command, args) => {
   if (command === 'get_cloud_picture') return cloudsOf((args as { day: string }).day)
   if (command === 'get_lightning_picture') return lightningPicture()
   let answer: unknown
-  for (const part of [cafe, garden, gym, practice, microphone, workspace]) if ((answer = await part.answer(command, args)) !== undefined) break
+  for (const part of [cafe, garden, square, gym, practice, microphone, workspace]) if ((answer = await part.answer(command, args)) !== undefined) break
   if (answer === undefined) {
     unanswered.add(command)
     throw { code: 'internal', message: `This preview does not answer ${command}.`, retryable: false }

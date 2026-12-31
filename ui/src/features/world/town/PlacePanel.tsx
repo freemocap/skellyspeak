@@ -27,7 +27,7 @@ const LOT_OPTIONS = [
 
 /** One part of the village that is open: who is there, what it sells, and what it could become. The
  * square's notice board lists the plans for everywhere else as well, and whoever is still stuck. */
-export function PlacePanel({ building, inside, village, catalog, language, phrases, now, coins, busy, onTalk, onAsk, onPoint, onBuild, onBuildLot, onVisit, onRules, onBoard, onClose, onCover }: {
+export function PlacePanel({ building, inside, village, catalog, language, phrases, now, coins, busy, onTalk, onAsk, onPoint, onBuild, onBuildLot, onVisit, onRules, onFind, onBoard, onClose, onCover }: {
   building: VillageBuildingView
   /** The learner has walked in. */
   inside: boolean
@@ -46,6 +46,8 @@ export function PlacePanel({ building, inside, village, catalog, language, phras
   onBuildLot?: (archetypeId: string) => void
   onVisit: (target: Target) => void
   onRules: () => void
+  /** Among the people on the square, one of whom is looked for. */
+  onFind?: () => void
   onBoard?: () => void
   onClose: () => void
   onCover: (covered: Covered) => void
@@ -73,9 +75,10 @@ export function PlacePanel({ building, inside, village, catalog, language, phras
       <Says line={language.greeting} language={language} varietyId={village.varietyId} voice={pitchOf(catalog, village, host)} onSpoken={spoken} />
     </Room>}>
     {here.map(npc => <ResidentRow key={npc.id} npc={npc} inside={inside} village={village} catalog={catalog} language={language} busy={busy} onTalk={() => onTalk(npc.id)} />)}
-    {archetype.role === 'plaza' && building.tier > 0 && onBoard && (
-      <section className="scene-panel-part" aria-label={tr('SkellyNet Message Board')}>
-        <button type="button" className="world-button primary" onClick={onBoard}>{tr('SkellyNet Message Board')}</button>
+    {archetype.role === 'plaza' && building.tier > 0 && (onFind || onBoard) && (
+      <section className="scene-panel-part" aria-label={tr('On the square')}>
+        {onFind && <button type="button" className="world-button primary" onClick={onFind}>{tr('Who are they looking for?')}</button>}
+        {onBoard && <button type="button" className="world-button" onClick={onBoard}>{tr('SkellyNet Message Board')}</button>}
       </section>
     )}
     {keeper && <Shelves catalog={catalog} tier={building.tier} keeper={keeper} language={language} varietyId={village.varietyId} goods={phrases?.goods ?? {}} coins={coins} busy={busy} onAsk={onAsk} onPoint={onPoint} />}

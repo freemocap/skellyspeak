@@ -7,11 +7,12 @@ const ROW = 5
 
 /** An amount of coins. With a sign it is what comes or goes, and without one what something costs.
  * `small` goes with small writing. */
-export function Coins({ amount, signed = false, small = false }: { amount: number; signed?: boolean; small?: boolean }) {
-  const tr = useI18n()
+/** `most` is there where it can be more than that. */
+export function Coins({ amount, most = amount, signed = false, small = false }: { amount: number; most?: number; signed?: boolean; small?: boolean }) {
+  const tr = useI18n(), number = (coins: number) => tr.number(coins, signed ? { signDisplay: 'always' } : undefined)
   return <span className="world-coins">
     <Glyph name="coin" scale={small ? 1 : undefined} />
-    <span>{tr.number(amount, signed ? { signDisplay: 'always' } : undefined)}</span>
+    <span>{most > amount ? tr('{least} to {most}', { least: number(amount), most: number(most) }) : number(amount)}</span>
   </span>
 }
 

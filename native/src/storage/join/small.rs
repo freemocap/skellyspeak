@@ -272,6 +272,7 @@ pub(crate) fn weeks_in(db: &Connection) -> Result<Vec<String>> {
         "SELECT started_at FROM gym_bouts",
         "SELECT started_at FROM cafe_shifts",
         "SELECT started_at FROM garden_rounds",
+        "SELECT started_at FROM square_rounds",
     ];
     let mut weeks = BTreeSet::new();
     for sql in queries {
@@ -588,6 +589,16 @@ pub(crate) fn fingerprint(db: &Connection, part: &Part) -> Result<String> {
             (
                 "garden_finds",
                 "SELECT round_id||':'||nth||':'||COALESCE(score,0), found_at FROM garden_finds ORDER BY round_id,nth",
+                "",
+            ),
+            (
+                "square_rounds",
+                "SELECT id||':'||COALESCE(finished_at,'')||':'||COALESCE(coins,0), started_at FROM square_rounds ORDER BY id",
+                "",
+            ),
+            (
+                "square_calls",
+                "SELECT round_id||':'||nth||':'||misses||':'||COALESCE(found_at,''), COALESCE(found_at,'1970-01-05') FROM square_calls ORDER BY round_id,nth",
                 "",
             ),
         ];
@@ -1068,6 +1079,30 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
             }
         }
 
+        // Rounds on the squares, and whoever was looking for somebody in them.
+        let mut square_ids = BTreeSet::new();
+        copy_session_children(
+            src,
+            &tx,
+            "square_rounds",
+            &session_ids,
+            &mut square_ids,
+            &mut needed_villages,
+        )?;
+        copy_filtered_by_set(src, &tx, "square_calls", "round_id", &square_ids)?;
+        {
+            let mut stmt =
+                src.prepare("SELECT round_id, npc_id FROM square_calls WHERE npc_id IS NOT NULL")?;
+            for row in
+                stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?
+            {
+                let (round, npc) = row?;
+                if square_ids.contains(&round) {
+                    needed_npcs.insert(npc);
+                }
+            }
+        }
+
         // Rounds in the garden, what was found in them, and the plants that both speak of.
         let mut garden_ids = BTreeSet::new();
         copy_session_children(
@@ -1245,6 +1280,7 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
              UPDATE gym_bouts SET village_id=NULL WHERE village_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM villages WHERE id=gym_bouts.village_id);
              UPDATE cafe_shifts SET village_id=NULL WHERE village_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM villages WHERE id=cafe_shifts.village_id);
              UPDATE garden_rounds SET village_id=NULL WHERE village_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM villages WHERE id=garden_rounds.village_id);
+             UPDATE square_rounds SET village_id=NULL WHERE village_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM villages WHERE id=square_rounds.village_id);
              UPDATE gym_combos SET drill_item_id=NULL WHERE drill_item_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM drill_items WHERE id=gym_combos.drill_item_id);",
         )?;
     }

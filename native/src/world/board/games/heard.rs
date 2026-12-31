@@ -39,6 +39,7 @@ impl Game {
             Self::Cafe => "café",
             Self::Gym => "gym",
             Self::Garden => "garden",
+            Self::Square => "square",
         }
     }
 
@@ -59,6 +60,11 @@ impl Game {
                 "who waters it at the weekend",
                 "whether anybody can spare some seeds",
                 "which plants are growing there by now",
+            ],
+            Self::Square => [
+                "who else is on the square in the afternoons",
+                "where the others usually meet their friends",
+                "whether it is always so full there",
             ],
         }
     }
@@ -112,6 +118,24 @@ impl Done {
                 "{who} watered {} in the garden.",
                 count(*plants, "plant", "plants")
             ),
+            Self::Found { people, at_once } => {
+                let tried = match at_once {
+                    _ if *people < 2 => String::new(),
+                    all if all == people => {
+                        " It was the right person at the first try each time.".to_owned()
+                    }
+                    0 => " It took more than one try each time.".to_owned(),
+                    few => format!(
+                        " {} of them were found at the first try.",
+                        begin(&some(*few))
+                    ),
+                };
+                format!(
+                    "the square was full of people. {} helped neighbors who were looking for somebody there, and found {} for them.{tried}",
+                    begin(who),
+                    count(*people, "person", "people")
+                )
+            }
         }
     }
 }
@@ -164,6 +188,19 @@ impl News {
                 ""
             };
             return Some(format!("{guests}{theirs} asked for “{text}”{again}."));
+        }
+        if self.game == Game::Square {
+            let again = if word.hard {
+                ", and it took more than one try"
+            } else {
+                ""
+            };
+            let helped = if own.is_some() {
+                "You were one of those who were looking for somebody. "
+            } else {
+                ""
+            };
+            return Some(format!("{helped}{theirs} said: “{text}”{again}."));
         }
         let kind = if self.is_a_line(word) { "line" } else { "word" };
         Some(if own.is_some() {
@@ -322,7 +359,7 @@ fn lately(
 
 /// Whether a post is about one of the games, by what the board keeps of it.
 pub(in crate::world::board) fn is_about_one(context_kind: &str) -> bool {
-    let games = [Game::Cafe, Game::Gym, Game::Garden];
+    let games = [Game::Cafe, Game::Gym, Game::Garden, Game::Square];
     games.iter().any(|game| game.key() == context_kind)
 }
 

@@ -100,6 +100,7 @@
 @import './features/world/gym.css';
 @import './features/world/garden.css';
 @import './features/world/cafe.css';
+@import './features/world/square.css';
 
 @import './foundations/motion.css';
 

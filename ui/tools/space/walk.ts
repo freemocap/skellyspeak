@@ -280,6 +280,28 @@ async function café(walker: Walker): Promise<void> {
   await take('café at the end')
 }
 
+async function square(walker: Walker): Promise<void> {
+  const { tab, press, take } = walker, onward = '.scene-panel-part > .primary'
+  // The longest lines there are, and the most people.
+  await enter(walker, 'plaza', 'hard=95', onward)
+  await press(onward)
+  await tab.until('document.querySelector(".square-door .primary:not(:disabled)")', 'the way onto the square')
+  await tab.sleep(700)
+  await take('square')
+  await press('.square-door .primary')
+  await tab.until('document.querySelector(".square-again[data-speaking]")', 'somebody who is looking for somebody')
+  await tab.sleep(300)
+  await take('square with a call')
+  await press('.square-keys > button:nth-of-type(2)')
+  await tab.sleep(600)
+  await take('square with the words')
+  await tab.run(`window.goOn = setInterval(() => document.querySelector('.square-person:not([aria-disabled=true])[data-person="' + window.meant() + '"]')?.click(), 200)`)
+  await tab.until('document.querySelector(".square-result")', 'the end of a round', 60)
+  await tab.run('clearInterval(window.goOn)')
+  await tab.sleep(900)
+  await take('square at the end')
+}
+
 async function pages({ tab, open, press, take }: Walker): Promise<void> {
   await open(VILLAGE)
   await tab.until('document.querySelector(".town-hud")', 'the village')
@@ -319,7 +341,7 @@ async function pages({ tab, open, press, take }: Walker): Promise<void> {
 }
 
 /** Every part begins by itself, so each of them can be walked alone. */
-export const PARTS: Record<string, (walker: Walker) => Promise<void>> = { beginning, map, talks, village, bar, bag, speed, garden, café, pages }
+export const PARTS: Record<string, (walker: Walker) => Promise<void>> = { beginning, map, talks, village, bar, bag, speed, garden, café, square, pages }
 
 /** Walks through these parts of the app, or through all of it. */
 export async function walk(tab: Tab, address: string, locale: string, take: Walker['take'], only: readonly string[] = Object.keys(PARTS)): Promise<void> {

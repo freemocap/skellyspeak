@@ -87,6 +87,11 @@ export const SCREENS: Record<string, { words: Each; messages?: Each; records?: t
   'café with a guest': { words: { phone: 42, desktop: 50 } },
   'café while recording': { words: { phone: 22, desktop: 30 }, records: true },
   'café at the end': { words: { phone: 30, desktop: 38 } },
+  // And the square. The lines are the longest there are, and each of them stands there with what it means.
+  square: { words: { phone: 24, desktop: 31 } },
+  'square with a call': { words: { phone: 8, desktop: 18 } },
+  'square with the words': { words: { phone: 50, desktop: 62 } },
+  'square at the end': { words: { phone: 136, desktop: 174 } },
   'talk by voice': { words: { phone: 45, desktop: 90 }, messages: { phone: 0.72, desktop: 0.71 }, records: true },
   'talk with ideas': { words: { phone: 60, desktop: 105 }, messages: { phone: 0.5, desktop: 0.6 }, records: true },
   'talk while recording': { words: { phone: 45, desktop: 90 }, messages: { phone: 0.72, desktop: 0.71 }, records: true },

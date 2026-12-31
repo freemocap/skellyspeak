@@ -1,0 +1,149 @@
+# yaml-language-server: $schema=../rust-schemas/square.yaml
+# Who is it? On a town square somebody says whom they are looking for, and the learner finds that person in the crowd.
+#
+# The app chooses who is meant and what is said about them. The model that plays the villagers makes a line of it, in the
+# language of the town. Then a small decision model (Jev) reads the line without knowing who is meant, one question for each
+# kind of thing that can be seen, and the app works out whom in the crowd that fits. A line that does not clearly fit the one
+# who is meant is never heard. So there are no lists of words here and no rules for single languages.
+#
+# What was learned by trying it is in docs/notes/town-game-transition/49-the-square.md. Above all: things keep their ordinary
+# names, because riddles came out as nonsense. No examples of what could be said, because they come back in the lines. And no
+# number of words to reach, because lines are filled up until they do.
+schema_version: 1
+revision: square-2026-12-31.2
+# Whom somebody is looking for. Nobody's wife, husband or parents: a villager has the same ones tomorrow. What stands in
+# brackets, here and below, is only there for the writer and is never said.
+who:
+  woman:
+    - my sister
+    - my cousin (a woman)
+    - my friend (a woman)
+    - my neighbor (a woman)
+    - my colleague (a woman)
+    - my aunt
+  man:
+    - my brother
+    - my cousin (a man)
+    - my friend (a man)
+    - my neighbor (a man)
+    - my colleague (a man)
+    - my uncle
+# What can be seen of somebody. `said` is what the writer is told, and `means` what the reader takes it for. `color` is there
+# where a wrong one can be named first and taken back.
+#
+# Not in here, and never said: skin, age, size, beauty. The names belong to what the app draws (world/square/seen.rs).
+seen:
+  hair_color:
+    asks: What color is the hair of the person they are looking for? Whoever names a wrong color first and corrects themselves means the one they name last.
+    values:
+      black: { said: black hair, means: Black or dark., color: black }
+      brown: { said: brown hair, means: Brown., color: brown }
+      blond: { said: blond hair, means: 'Blond, fair, yellow or golden.', color: blond }
+      red: { said: red hair, means: 'Red, ginger or orange.', color: red }
+      gray: { said: gray hair, means: 'Gray, white or silver.', color: gray }
+  hair:
+    asks: How does the person they are looking for wear their hair, apart from its color?
+    values:
+      long: { said: long hair, means: Long. }
+      short: { said: short hair, means: Short. }
+      curly: { said: curly hair, means: Curly. }
+      bun: { said: hair in a bun, means: Tied up in a bun or a knot. }
+      braids: { said: two braids, means: In braids or plaits. }
+  head:
+    asks: What does the person they are looking for have on their head or in their hair?
+    values:
+      straw_hat: { said: a straw hat, means: 'A straw hat, or another hat that is not a cap.' }
+      cap: { said: a cap, means: 'A cap, worn on the head.' }
+      headscarf: { said: a headscarf, means: 'A headscarf, hijab or another cloth that covers the hair.' }
+      flower: { said: a flower in the hair, means: A flower in their hair. }
+      nothing: { said: no hat, means: 'A hat is mentioned, and it is said that they have none.' }
+  glasses:
+    asks: Does the person they are looking for wear glasses?
+    values:
+      'yes': { said: glasses, means: They wear glasses. }
+      'no': { said: no glasses, means: 'Glasses are mentioned, and it is said that they have none.' }
+  face:
+    asks: Does the person they are looking for have a beard or a mustache?
+    values:
+      beard: { said: a beard, means: A beard. }
+      mustache: { said: a mustache, means: A mustache. }
+      nothing: { said: no beard, means: 'A beard is mentioned, and it is said that they have none.' }
+  shirt:
+    asks: What color is what the person they are looking for wears on the upper body? Whoever names a wrong color first and corrects themselves means the one they name last.
+    values:
+      red: { said: a red shirt, means: Red., color: red }
+      blue: { said: a blue shirt, means: Blue., color: blue }
+      green: { said: a green shirt, means: Green., color: green }
+      yellow: { said: a yellow shirt, means: Yellow., color: yellow }
+      white: { said: a white shirt, means: White., color: white }
+      black: { said: a black shirt, means: Black., color: black }
+      purple: { said: a purple shirt, means: 'Purple, violet or lilac.', color: purple }
+      pink: { said: a pink shirt, means: Pink., color: pink }
+  tie:
+    asks: Does the person they are looking for wear or have a tie?
+    values:
+      'yes': { said: a tie, means: They wear a tie. }
+  earrings:
+    asks: Does the person they are looking for wear earrings?
+    values:
+      'yes': { said: earrings, means: They wear earrings. }
+  holding:
+    asks: What does the person they are looking for have with them, hold or carry?
+    values:
+      cat: { said: a cat (in their arms), means: A cat. }
+      dog: { said: a dog (in their arms), means: A dog. }
+      hen: { said: a hen (in their arms), means: 'A hen, a chicken or a rooster.' }
+      parrot: { said: a parrot on the shoulder, means: 'A parrot, or another bird that is no hen.' }
+      book: { said: a book (in their hands), means: A book. }
+      letter: { said: a letter (in their hands), means: A letter or an envelope. }
+      map: { said: a map (in their hands), means: A map. }
+      cup: { said: a cup (in their hands), means: 'A cup, or something to drink.' }
+      bread: { said: a loaf of bread (in their hands), means: Bread. }
+      cake: { said: a cake (in their hands), means: A cake. }
+      ice_cream: { said: an ice cream (in their hands), means: An ice cream. }
+      flowers: { said: flowers (in their hands), means: Flowers that are not in their hair. }
+      umbrella: { said: an umbrella (in their hands), means: An umbrella. }
+      guitar: { said: a guitar (in their hands), means: A guitar. }
+      balloon: { said: a balloon (in their hands), means: A balloon. }
+      ball: { said: a ball (in their hands), means: A ball. }
+      present: { said: a present (in their hands), means: 'A present, a parcel or a box.' }
+      clock: { said: a clock (in their hands), means: A clock. }
+writing:
+  instructions: |-
+    People stand around on a town square. Somebody has lost sight of one of them and tells a stranger what that person looks like, so that the stranger can find them in the crowd. The stranger is learning {language}. You write what is said there, word for word.
+
+    Different people do that, one after the other. Each entry has who is speaking (`by`), whom they are looking for (`who`), what can be seen of that person (`seen`) and how it is put (`how`). What stands in brackets is only there for you, so that you find the right words, and is not said itself.
+    - They say whom they are looking for, and everything in `seen`, in the order that sounds natural. Where there is room for more than one sentence no two entries are built alike: one begins by saying that they are looking for that person, another by asking whether the stranger has seen them, another by asking where they are, and another tells what can be seen of them first and asks at the end.
+    - Nothing else is said about that person: no other clothes or things, not what something is like beyond what stands there, not where the person is and not what they are doing. That something is missing is only said where it stands in `seen`.
+    - Everything goes by its most common name, the one that everybody there knows and that learners are taught first. Colors of hair go by the words that are used for hair, which are often not the ones for things. No comparisons, no riddles.
+    - It is what a sane grown-up says out loud there to somebody they do not know, correct and natural, and not a list that is read out. Every word is spelled the way it always is, also where people say it differently or swallow half of it.
+    - No names, nothing about skin, age, size, beauty or character, no greeting, no thanks.
+    - Write only in {language}, in its own writing system.
+  writing: 'This is how {language} is written here:'
+  ways:
+    first_words: One short sentence that begins with the person they are looking for and says what can be seen of them, and nothing about looking for them. Six words at most, out of the first ones that anybody learns, with every small word that belongs in it.
+    short: Two very short sentences with everyday words.
+    everyday: One or two sentences with everyday words, and not a word more than it takes.
+    at_ease: The way people talk to each other who grew up with the language, with the small words that they use, and not a word more than it takes.
+    quick: The way people talk who grew up with the language and are in a hurry, not a word too many. Some run everything together in one long sentence, others throw in half sentences.
+  speaker: { woman: a woman, man: a man }
+  takes_back: '{seen}, but they get the color wrong at first: they say {color} instead, stop, take it back and say the thing once more with the right color'
+reading:
+  setting: 'Somebody on a town square says in {language} whom they are looking for in the crowd.'
+  line: 'They say: “{line}”'
+  not_said: This is not mentioned.
+  gender:
+    asks: Do the words say whether the person they are looking for is a woman or a man? In many languages they do not.
+    values:
+      woman: { said: a woman, means: A woman or a girl. }
+      man: { said: a man, means: A man or a boy. }
+  # Whether there is a slip in it. The writer makes one in some twenty lines, and this finds two of three. Of lines with nothing
+  # wrong in them one in a hundred is turned away.
+  correct:
+    asks: Has whoever wrote this down made a mistake in the language? It is spoken language, so a sentence may be short, and people may correct themselves.
+    right: No mistake.
+    wrong: 'A mistake: a word that is spelled wrong or does not exist, a wrong form, or something that nobody there would say.'
+  # A line stays if it fits the one who is meant at least so well, and so many times better than anybody else. Of 2,840 lines
+  # in 39 languages 96 in a hundred did. Where the picture was made wrong on purpose, one in 7,000 still did. And it has to be
+  # at least so likely that there is no mistake in it.
+  enough: { fits: 0.5, times_better: 3, right: 0.6 }

@@ -920,6 +920,174 @@ definitions:
     - normal
     - fast
     type: object
+  SquareBeginsPolicy:
+    additionalProperties: false
+    description: Where it begins, by the level that somebody talks at.
+    properties:
+      absolute_zero:
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
+      advanced:
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
+      beginner:
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
+      fluent:
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
+      intermediate:
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
+    required:
+    - absolute_zero
+    - beginner
+    - intermediate
+    - advanced
+    - fluent
+    type: object
+  SquareCoinsPolicy:
+    additionalProperties: false
+    properties:
+      all_at_once:
+        description: On top, where everybody was found at once.
+        format: uint32
+        minimum: 0
+        type: integer
+      early:
+        description: On top, for whoever finds them at once, by ear, and before everything has been said.
+        format: uint32
+        minimum: 0
+        type: integer
+      later:
+        description: Found after somebody else.
+        format: uint32
+        minimum: 0
+        type: integer
+      record:
+        description: More coins than any round before.
+        format: uint32
+        minimum: 0
+        type: integer
+    required:
+    - later
+    - early
+    - all_at_once
+    - record
+    type: object
+  SquarePolicy:
+    additionalProperties: false
+    description: 'The square: how a round goes, and what comes of it.'
+    properties:
+      begins_at:
+        allOf:
+        - $ref: '#/definitions/SquareBeginsPolicy'
+        description: Where it begins, by how hard talks are for the learner. How it follows them from there on is the same as in the gym.
+      calls:
+        description: So many people are looked for in a round, and so many more lines are written, for those that nobody could be sure of.
+        format: uint32
+        minimum: 0
+        type: integer
+      coins:
+        $ref: '#/definitions/SquareCoinsPolicy'
+      easier_first:
+        description: So many of the first ones are easier than the others.
+        format: uint32
+        minimum: 0
+        type: integer
+      spare:
+        format: uint32
+        minimum: 0
+        type: integer
+      steps:
+        items:
+          $ref: '#/definitions/SquareStep'
+        type: array
+      waves_after:
+        description: Somebody who was not found after so many others gives themself away.
+        format: uint32
+        minimum: 0
+        type: integer
+    required:
+    - calls
+    - spare
+    - easier_first
+    - steps
+    - begins_at
+    - waves_after
+    - coins
+    type: object
+  SquareStep:
+    additionalProperties: false
+    description: How it is from some difficulty on.
+    properties:
+      alike:
+        description: So many of a hundred others have something in common with whoever is meant.
+        format: uint32
+        minimum: 0
+        type: integer
+      at_once:
+        description: So many coins for each one who is found with the first press.
+        format: uint32
+        minimum: 0
+        type: integer
+      changes:
+        description: In so many of a hundred somebody names a wrong color first, and takes it back.
+        format: uint32
+        minimum: 0
+        type: integer
+      from:
+        description: From 0 to 100.
+        format: uint8
+        maximum: 255
+        minimum: 0
+        type: integer
+      missing:
+        description: In so many of a hundred lines one of them is something that person does not have.
+        format: uint32
+        minimum: 0
+        type: integer
+      people:
+        description: So many stand in the crowd.
+        format: uint32
+        minimum: 0
+        type: integer
+      things:
+        description: So many things are said about the one who is meant.
+        format: uint32
+        minimum: 0
+        type: integer
+      way:
+        $ref: '#/definitions/SquareWay'
+    required:
+    - from
+    - people
+    - things
+    - missing
+    - changes
+    - alike
+    - way
+    - at_once
+    type: object
+  SquareWay:
+    description: 'How a line is put: from the first words that anybody learns to how people talk who grew up with a language.'
+    enum:
+    - first_words
+    - short
+    - everyday
+    - at_ease
+    - quick
+    type: string
   TalksForAStep:
     additionalProperties: false
     description: So many talks in a row that went well are worth a step up, and so many hard ones a step down.
@@ -1117,6 +1285,8 @@ properties:
     type: integer
   shop_pricing:
     $ref: '#/definitions/ShopPricingPolicy'
+  square:
+    $ref: '#/definitions/SquarePolicy'
   thorns:
     $ref: '#/definitions/ThornsPolicy'
   town_range:
@@ -1140,6 +1310,7 @@ required:
 - gym
 - cafe
 - garden
+- square
 - growth
 - town_range
 - near_miss

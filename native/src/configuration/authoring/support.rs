@@ -16,6 +16,7 @@ pub(super) fn require_files(files: &BTreeMap<String, String>) -> Result<()> {
         "world/phrasebook.yaml",
         crate::configuration::first_words::PATH,
         crate::configuration::cafe::PATH,
+        crate::configuration::square::PATH,
         "world/stories.yaml",
         "world/wild.yaml",
         "world/local-stories.yaml",
@@ -122,6 +123,10 @@ pub(super) fn validate_file(files: &BTreeMap<String, String>, path: &str) -> Res
         }
         crate::configuration::cafe::PATH => {
             let _: crate::configuration::cafe::CafeBook = parse(files, path)?;
+        }
+        crate::configuration::square::PATH => {
+            let book: crate::configuration::square::SquareBook = parse(files, path)?;
+            book.validate(&crate::world::square::names())?;
         }
         "world/stories.yaml" => {
             let _: crate::configuration::stories::Stories = parse(files, path)?;

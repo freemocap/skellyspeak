@@ -1,4 +1,5 @@
-//! What people hear of the games. Skelly has served guests in a café, has been to a gym or was busy in a garden, and whoever
+//! What people hear of the games. Skelly has served guests in a café, has been to a gym, was busy in a garden or has found
+//! somebody on a square, and whoever
 //! lives there knows of it, writes about it now and then, and may mention it in a talk. A game says what came of a round with
 //! `tell`, once it is over. There is one piece of news at most for each town, game and day, and the best of the day stays.
 //! That one can go into a gym, a café or a garden from now on, and that something else hangs in a gym, is news as well.
@@ -49,6 +50,7 @@ enum Game {
     Cafe,
     Gym,
     Garden,
+    Square,
 }
 
 impl Game {
@@ -57,6 +59,7 @@ impl Game {
             LocationRole::Cafe => Some(Self::Cafe),
             LocationRole::Gym => Some(Self::Gym),
             LocationRole::Garden => Some(Self::Garden),
+            // Every town has a square, so there is no news in that it has opened.
             _ => None,
         }
     }
@@ -67,6 +70,7 @@ impl Game {
             Self::Cafe => "cafe",
             Self::Gym => "gym",
             Self::Garden => "garden",
+            Self::Square => "square",
         }
     }
 }
@@ -96,6 +100,8 @@ pub(in crate::world) enum Done {
     Freed { beetles: u32 },
     /// So many plants were watered, each by saying its word.
     Watered { plants: u32 },
+    /// So many people were found on the square for those who were looking for them, and so many of them at the first try.
+    Found { people: u32, at_once: u32 },
 }
 
 impl Done {
@@ -104,6 +110,7 @@ impl Done {
             Self::Served { .. } => Game::Cafe,
             Self::Lifted { .. } | Self::Boxed { .. } | Self::Hurried { .. } => Game::Gym,
             Self::Freed { .. } | Self::Watered { .. } => Game::Garden,
+            Self::Found { .. } => Game::Square,
         }
     }
 
@@ -115,7 +122,8 @@ impl Done {
             | Self::Boxed { combinations: many }
             | Self::Hurried { words: many }
             | Self::Freed { beetles: many }
-            | Self::Watered { plants: many } => *many > 0,
+            | Self::Watered { plants: many }
+            | Self::Found { people: many, .. } => *many > 0,
         }
     }
 }

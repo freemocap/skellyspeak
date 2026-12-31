@@ -37,14 +37,14 @@ export function WorldRules({ catalog, paceDays = 7, onSetRingPace, onClose }: {
   onClose: () => void
 }) {
   const tr = useI18n()
-  const { economy_rewards: pay, shop_pricing: shop, growth, near_miss: nearMiss, variable_rewards: tips, thorns, visits, difficulty, gym, cafe, garden, policy_id } = catalog.behavioralShaping
+  const { economy_rewards: pay, shop_pricing: shop, growth, near_miss: nearMiss, variable_rewards: tips, thorns, visits, difficulty, gym, cafe, garden, square, policy_id } = catalog.behavioralShaping
   const own = useSettingsStore(state => state.settings?.pacing)
   const { town_range: range } = catalog.behavioralShaping, places = placeNames(tr)
   const percent = (share: number, sign: 'always' | 'auto' = 'auto') => tr.number(share / 100, { style: 'percent', signDisplay: sign })
   const patches = (count: number) => tr('{count} patches', { count })
   const points = (count: number) => tr.number(count, { signDisplay: 'always' })
   const gifts = catalog.templates.shop_items.map(item => item.npc_gift_bonus)
-  const [least, most] = [Math.min(...gifts), Math.max(...gifts)]
+  const [least, most] = [Math.min(...gifts), Math.max(...gifts)], found = square.steps.map(step => step.at_once)
 
   return <ScenePanel shape="sheet" label={tr('How the village works')} onClose={onClose} heading={<h2 className="world-heading">{tr('How the village works')}</h2>}>
     <Story />
@@ -109,7 +109,15 @@ export function WorldRules({ catalog, paceDays = 7, onSetRingPace, onClose }: {
         [tr('A guest in the rush'), <Coins amount={cafe.rush.coins_per_guest} />],
         [tr('A new record in the rush'), <Coins amount={cafe.rush.coins_for_a_record} />],
       ]}>{tr('Reading along costs nothing.')}</RuleTable>
-      <RuleTable title={tr('Spending coins')} rows={[
+      <RuleTable title={tr('Square')} rows={[
+        [tr('Found at once, more when harder'), <Coins amount={Math.min(...found)} most={Math.max(...found)} />],
+        [tr('Found later'), <Coins amount={square.coins.later} />],
+        [tr('Extra for sooner, without reading'), <Coins amount={square.coins.early} />],
+        [tr('All of them at once'), <Coins amount={square.coins.all_at_once} />],
+        [tr('A better round than ever before'), <Coins amount={square.coins.record} />],
+        [tr('Wrong ones until that person waves'), tr.number(square.waves_after)],
+      ]}>{tr('Reading along costs nothing.')}</RuleTable>
+      <RuleTable title={tr('Prices')} rows={[
         [tr('Discount for asking'), percent(-shop.target_language_discount_percent)],
         ...catalog.templates.menu.map((served): Rule => [tr(catalog.phrasebook.phrases.find(({ id }) => id === served.phrase)!.meaning), <Coins amount={served.price} />]),
         [tr('An improvement is pointed out at this share of its price'), percent(100 - nearMiss.surface_when_within_percent)],

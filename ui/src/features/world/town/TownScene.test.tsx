@@ -589,6 +589,20 @@ describe('the gym', () => {
   })
 })
 
+describe('the square', () => {
+  const [{ name: square }] = tiersOf('plaza')
+
+  it('leads to the people on it first, and to the message board as well', async () => {
+    const { onGame } = await open()
+    const panel = await goTo(button(`Look at: ${square}`, inTown()), square)
+    expect(button('Who are they looking for?', panel)).toHaveClass('primary')
+    expect(button('SkellyNet Message Board', panel)).not.toHaveClass('primary')
+    press('Who are they looking for?', panel)
+    expect(onGame).toHaveBeenCalledExactlyOnceWith('square')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+})
+
 describe('inside a building', () => {
   const [stall] = tiersOf('shop')
   const { things, goods } = phrasesFor(worldCatalog.phrasebook, 'spanish', 'spanish-mexico')!
