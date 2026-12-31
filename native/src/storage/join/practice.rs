@@ -13,7 +13,8 @@ pub(super) const OVER: &str = "s.ended_at IS NOT NULL AND NOT EXISTS(
     SELECT 1 FROM gym_rounds WHERE session_id=s.id AND finished_at IS NULL
     UNION ALL SELECT 1 FROM gym_bouts WHERE session_id=s.id AND finished_at IS NULL
     UNION ALL SELECT 1 FROM cafe_shifts WHERE session_id=s.id AND finished_at IS NULL
-    UNION ALL SELECT 1 FROM garden_rounds WHERE session_id=s.id AND finished_at IS NULL)";
+    UNION ALL SELECT 1 FROM garden_rounds WHERE session_id=s.id AND finished_at IS NULL
+    UNION ALL SELECT 1 FROM square_rounds WHERE session_id=s.id AND finished_at IS NULL)";
 
 /// The recordings that can be sent: these columns of `transcription_attempts t`, and then the time that says which week each
 /// belongs to.

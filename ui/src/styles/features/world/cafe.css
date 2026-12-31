@@ -2,9 +2,9 @@
    everything that is there to read are the lines of the games (lines.css). */
 .world-page .cafe [lang] { font-family: var(--font-serif); }
 .cafe .gym-ahead > .help-switches { margin-inline-start: auto; }
-.cafe .help-switches > button { border-radius: 0; color: var(--world-ink-soft); }
-.cafe .help-switches > button:hover { color: var(--world-ink); background: var(--world-paper-lit); }
-.cafe .help-switches > button[aria-pressed='true'] { color: var(--world-gold-ink); background: var(--world-gold); }
+:is(.cafe, .square) .help-switches > button { padding-inline: var(--space-4); border-radius: 0; color: var(--world-ink-soft); }
+:is(.cafe, .square) .help-switches > button:hover { color: var(--world-ink); background: var(--world-paper-lit); }
+:is(.cafe, .square) .help-switches > button[aria-pressed='true'] { color: var(--world-gold-ink); background: var(--world-gold); }
 /* What it means stands under a line, wherever that stands in the middle of something. */
 .cafe :is(.cafe-bubble .line-words, .cafe-called) { display: grid; justify-items: center; gap: 0; text-align: center; }
 .cafe .line-list .line-words { display: grid; justify-items: start; gap: 0; }

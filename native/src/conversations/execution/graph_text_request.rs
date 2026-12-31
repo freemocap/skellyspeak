@@ -11,6 +11,7 @@ use crate::{
         answer_lines, assessment_graph, attribution_graph, feedback_graph, support_graph,
     },
     model::{AppError, ErrorCode, Result},
+    world::square::graph as square,
 };
 use serde_json::Value;
 
@@ -118,6 +119,14 @@ pub fn prepare(work: &Work, wire: WireIdentity) -> Result<Prepared> {
             answer_lines::graph::decode(&work.operation, input).map_err(graph_runtime::error)?;
         name = "answer_lines";
         tokens = answer_lines::graph::OUTPUT_TOKENS;
+        (
+            request.text_request(wire.attempt, wire.operation)?,
+            request.schema(),
+        )
+    } else if square::Step::of(&work.operation).is_some() {
+        let request = square::decode(&work.operation, input).map_err(graph_runtime::error)?;
+        name = "square_lines";
+        tokens = square::OUTPUT_TOKENS;
         (
             request.text_request(wire.attempt, wire.operation)?,
             request.schema(),

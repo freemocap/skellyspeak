@@ -117,8 +117,8 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
   onWater: (near: number) => void
   /** They have walked into a building, or out of it. */
   onIndoors?: (indoors: boolean) => void
-  /** They have walked into the gym, or behind the counter of the café, which are screens of their own. */
-  onGame?: (game: 'gym' | 'cafe' | 'garden') => void
+  /** They have walked into the gym or the garden, behind the counter of the café, or among the people on the square. These are screens of their own. */
+  onGame?: (game: 'gym' | 'cafe' | 'garden' | 'square') => void
 }) {
   const tr = useI18n()
   const still = useReducedMotion()
@@ -286,6 +286,9 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
   }, [engine, inside])
   useEffect(() => engine?.setSun(sun), [engine, sun])
   useEffect(() => engine?.setStill(still), [engine, still])
+  // As soon as its square is open people come together there, and one of them may be looked for.
+  const gathers = onGame !== undefined && village.buildings.some(({ archetypeId, tier }) => tier > 0 && archetypeOf(catalog, archetypeId).role === 'plaza')
+  useEffect(() => engine?.setPassers(gathers), [engine, gathers])
   // Behind a window that hides all of it, nothing has to be drawn.
   const unseen = held?.covered.whole === true
   useEffect(() => engine?.setActive(active && !unseen), [engine, active, unseen])
@@ -700,6 +703,7 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
           inside={inside === place.slotId} onTalk={npcId => void talk(npcId)} onAsk={ask} onPoint={itemId => void buy(itemId)} onBuild={() => void build(place.slotId)}
           onBuildLot={archetypeId => void buildLot(place.slotId, archetypeId)}
           onVisit={target => void visit(target, true)} onRules={onRules}
+          onFind={onGame && (() => { payer.current = subject; close(); onGame('square') })}
           onBoard={village.awake ? () => { close(); useBoardStore.getState().show() } : undefined}
           onClose={close} onCover={setCovered} />)}
     {open === 'purse' && <PursePanel snapshot={snapshot} catalog={catalog} onRules={onRules}

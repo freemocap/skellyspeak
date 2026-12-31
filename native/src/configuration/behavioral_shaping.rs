@@ -3,7 +3,7 @@
 //! declarative, validated at startup, and inspectable in-app.
 use super::{
     Result, difficulty::LEVELS, error, garden::GardenPolicy, gym::GymPolicy,
-    pacing::DifficultyPolicy, range::TownRangePolicy,
+    pacing::DifficultyPolicy, range::TownRangePolicy, square::SquarePolicy,
 };
 use crate::learning::coaching::AnswerWay;
 use crate::model::Difficulty;
@@ -294,6 +294,7 @@ pub struct BehavioralShapingPolicy {
     pub gym: GymPolicy,
     pub cafe: CafePolicy,
     pub garden: GardenPolicy,
+    pub square: SquarePolicy,
     pub growth: GrowthPolicy,
     pub town_range: TownRangePolicy,
     pub near_miss: NearMissPolicy,
@@ -330,6 +331,7 @@ impl BehavioralShapingPolicy {
         self.gym.validate(base)?;
         self.cafe.validate(base)?;
         self.garden.validate(base)?;
+        self.square.validate(base)?;
         self.town_range.validate(base)?;
         if self.economy_rewards.paid_takes_per_line_a_day == 0 {
             return Err(error(

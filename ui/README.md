@@ -40,7 +40,7 @@ infrastructure.
 | --- | --- |
 | `app/` | `shell/`, `windows/`, `navigation/`, `shortcuts/`; startup and composition remain at the root |
 | `features/conversation/` | `session/`, `messages/`, `composer/`, `reading/`, `coaching/`, `partners/`, `progress/`, `speech/`; composed by `ConversationPage.tsx` |
-| `features/world/` | The home screen: `beginning/`, `overland/` (the globe and the map), `town/`, `gym/` (lines from talks, lifted again), `cafe/` (guests who order, and whoever serves them), `garden/` (words that grow, and beetles that want them), `lines/` (how a line of the learned language stands in any of these games), `pace/` (how hard talks are: the sign and the page about it) and the pixel-art `art/` they are drawn with; `WorldPage.tsx` moves between them and `VisitStrip.tsx` sits over a villager's chat |
+| `features/world/` | The home screen: `beginning/`, `overland/` (the globe and the map), `town/`, `gym/` (lines from talks, lifted again), `cafe/` (guests who order, and whoever serves them), `garden/` (words that grow, and beetles that want them), `square/` (a crowd, and somebody in it who is looked for), `lines/` (how a line of the learned language stands in any of these games), `pace/` (how hard talks are: the sign and the page about it) and the pixel-art `art/` they are drawn with; `WorldPage.tsx` moves between them and `VisitStrip.tsx` sits over a villager's chat |
 | `features/drill/` | Manual phrase/attempt composition, session/visit lifecycle and recording storage controls; uses shared reading components and `platform/audio/` |
 | `features/skills/` | `overview/`, `evidence/`, `learner/`; composed by `SkillsPage.tsx` |
 | `features/settings/` | `access/`, `appearance/`, `language/`, `workspace/`; composed by the settings dialog/modal |
@@ -155,6 +155,14 @@ second. `useNight.ts` brings those along for the slingshot and the megaphone (on
 signs, tools, butterflies, light and specks have a file each (`stage-*.ts`). The signs that beetles carry are elements of the page, so that
 anybody can read them, and are moved along with them (`stage-signs.ts`). A small scene without a word comes after every third night
 (`cartoon*.ts`, `mornings.ts`).
+
+The square (`square/`) is the fourth. `calls.ts` is how a round goes: who speaks, when somebody can be pressed, and when something is said
+once more. It knows of no screen, no voice and no core; `useSquare.ts` brings those along, and `useAhead.ts` has the next round written
+while somebody still looks at the door or at what the last one came to. The core throws the crowd and checks every line before it is heard, so
+nothing here knows why somebody is the right one. `scene.ts` is all that picture and screen know of one another: where everybody stands comes
+from the picture (`onSpots`), and `Crowd.tsx` lays a key over each of them. `stage.ts` draws (`stage-*.ts` has a file each for the crowd, how
+somebody moves, where everybody stands, houses and stones, pigeons and specks), and `art/passers-by.ts` with `art/holding*.ts` has the
+people and what they hold. Before a round strangers stroll there, as they do on the square of the village itself (`town/passers.ts`).
 
 Whatever is drawn here is light. A scene gives its memory back the moment it goes (`letGo()` in `art/canvas.ts`), because
 the browser keeps a canvas for as long as it likes, and every cache has a bound. Sprites stay in ordinary memory

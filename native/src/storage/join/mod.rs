@@ -10,6 +10,7 @@ mod practice;
 #[cfg(test)]
 pub(crate) mod rules;
 pub(crate) mod small;
+mod square;
 mod talks;
 mod towns;
 
@@ -118,6 +119,7 @@ pub(crate) fn join(store: &mut Store, theirs: &Small) -> Result<Joined> {
         stage = "world_and_practice";
         total_rows += merge_practice_and_gym(&tx, &src, &learner_id, &merged_deleted, &mut map)?;
         total_rows += garden::merge(&tx, &src, &learner_id, &mut map)?;
+        total_rows += square::merge(&tx, &src, &learner_id, &map)?;
         total_rows += merge_world_records(
             &tx,
             &src,

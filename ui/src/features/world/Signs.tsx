@@ -55,7 +55,7 @@ export function useReasons(): (entry: CurrencyLedgerEntry) => string {
   const tr = useI18n()
   const kinds: Record<string, string> = {
     message: tr('Message'), lookup: tr('Looked something up'), inspection: tr('Looked into the AI'), practice: tr('Practice'), wish: tr('Decided something'), goodbye: tr('Said goodbye'), gift: tr('Gave a present'), served: tr('At the café'),
-    firstMeeting: tr('New friend'), visitFinished: tr('Finished visit'), gymRound: tr('Gym'), gymBout: tr('Boxing'), gymEquipment: tr('For the gym'), cafeShift: tr('Café shift'), gardenRound: tr('Garden'), gardenFlower: tr('Picked a flower'),
+    firstMeeting: tr('New friend'), visitFinished: tr('Finished visit'), gymRound: tr('Gym'), gymBout: tr('Boxing'), gymEquipment: tr('For the gym'), cafeShift: tr('Café shift'), gardenRound: tr('Garden'), gardenFlower: tr('Picked a flower'), squareRound: tr('On the square'),
   }
   const reasons: Record<string, string> = {
     onboarding_stipend: tr('Welcome gift'), turn_understood: tr('Understood'), self_repair: tr('Own correction'), favor_completed: tr('Friendship'),

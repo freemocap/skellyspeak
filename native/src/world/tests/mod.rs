@@ -12,6 +12,7 @@ mod choosing;
 mod clearing;
 mod doing;
 mod earning;
+mod finding;
 mod following;
 mod gossip;
 mod growing;
@@ -69,6 +70,11 @@ fn found(workspace: &Store, region: &str, language: Option<(&str, &str)>) -> Vil
         .into_iter()
         .find(|other| other.id == village.id)
         .unwrap()
+}
+
+/// A village in which one can play on the square, for tests that need nothing else of it.
+pub(super) fn with_a_square(workspace: &Store) -> String {
+    found(workspace, "oaxaca-valley", None).id
 }
 
 fn found_asleep(workspace: &Store, region: &str, language: Option<(&str, &str)>) -> VillageView {

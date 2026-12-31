@@ -7,6 +7,7 @@ import { pass, until } from '../../../tests/fixtures/pace'
 import { hubAt } from '../../../tests/fixtures/skellynet-sample'
 import { createCafeStandIn } from '../../../tests/fixtures/cafe'
 import { createGymStandIn } from '../../../tests/fixtures/gym'
+import { createSquareStandIn } from '../../../tests/fixtures/square'
 import { createWorldStandIn, worldCatalog, type StandInOptions, type WorldStandIn } from '../../../tests/fixtures/world'
 import { I18nProvider } from '../../components/localization/i18n'
 import { GH, GW } from '../../domain/world/globe-grid'
@@ -517,5 +518,23 @@ describe('the café', () => {
     press('Leave the counter')
     expect(screen.queryByRole('dialog', { name: 'Café' })).not.toBeInTheDocument()
     expect(within(village('Oaxaca Valley')).getByRole('button', { name: 'Serve guests' })).toBeInTheDocument()
+  })
+})
+
+describe('the square', () => {
+  it('has people to find on it, from the panel that says what it is, and leads back out to the village', async () => {
+    await open({ villages: ['oaxaca-valley'] })
+    const square = createSquareStandIn(stand)
+    native = answerNative(async (command, args) => { if (command === 'get_snapshot') return { languages: bundledLanguages }; const answer = await square.answer(command, args); return answer === undefined ? stand.answer(command, args) : answer })
+    await until(() => press('Look at: Town square', village('Oaxaca Valley')))
+    await until(() => press('Who are they looking for?', screen.getByRole('dialog', { name: 'Town square' })))
+    const screenOf = () => screen.queryByRole('dialog', { name: 'Square' })
+    await until(() => expect(within(screenOf()!).getByRole('button', { name: 'Begin' })).toBeEnabled())
+    expect(native.asked('get_square')).toEqual([{ villageId: 'village-1' }])
+    expect(screen.queryByRole('dialog', { name: 'Town square' })).not.toBeInTheDocument()
+    expect(village('Oaxaca Valley')).toHaveAttribute('inert')
+    press('Leave the square')
+    expect(screenOf()).not.toBeInTheDocument()
+    expect(village('Oaxaca Valley')).not.toHaveAttribute('inert')
   })
 })

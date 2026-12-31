@@ -1173,6 +1173,42 @@ fn the_garden_v96_begins_empty_keeps_every_bout_and_rolls_back() {
 }
 
 #[test]
+fn the_square_v97_begins_empty_keeps_everything_and_rolls_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut db = at(&dir.path().join("square97"), 96);
+    db.execute_batch(
+        r#"INSERT INTO drill_sessions(id,language_id,ended_at,end_reason)
+             VALUES('served','spanish','2026-12-30T10:00:00.000Z','left'),('watered','spanish','2026-12-30T11:00:00.000Z','left');
+           INSERT INTO cafe_shifts(id,learner_id,language_id,session_id,rush,step,leads_to,finished_at,coins)
+             SELECT 'shift',id,'spanish','served',0,1,2,'2026-12-30T10:00:00.000Z',15 FROM learner;
+           INSERT INTO garden_rounds(id,learner_id,language_id,session_id,game,challenge,plants_json,finished_at,freed,score,coins)
+             SELECT 'night',id,'spanish','watered','slingshot',35,'[]','2026-12-30T11:00:00.000Z',7,50,2 FROM learner;"#,
+    )
+    .unwrap();
+    let kept = [
+        "learner",
+        "drill_sessions",
+        "gym_rounds",
+        "cafe_shifts",
+        "garden_rounds",
+        "currency_ledger",
+        "last_changes",
+    ];
+    let before = kept.map(|table| rows(&db, table));
+    let refused = |_: &Connection| Err(AppError::new(ErrorCode::Storage, "injected"));
+    assert!(run_chain(&mut db, 96, 97, &STEPS[..52], refused).is_err());
+    assert_eq!(version(&db), 96);
+    assert!(db.prepare("SELECT id FROM square_rounds").is_err());
+
+    run_chain(&mut db, 96, 97, &STEPS[..52], v97_square::validate).unwrap();
+    assert_eq!(version(&db), 97);
+    assert_eq!(kept.map(|table| rows(&db, table)), before);
+    for table in ["square_rounds", "square_calls"] {
+        assert!(rows(&db, table).is_empty(), "{table}");
+    }
+}
+
+#[test]
 fn only_what_travels_counts_as_a_change() {
     let dir = tempfile::tempdir().unwrap();
     let store = Store::open(&dir.path().join("sync-triggers.sqlite3")).unwrap();

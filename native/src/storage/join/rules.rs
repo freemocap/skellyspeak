@@ -88,7 +88,7 @@ pub(crate) fn classify(table: &str) -> Option<(MergeRule, TravelPart)> {
         }
         "board_thread_meta" | "board_reply_votes" => (Custom, P::Week),
 
-        // ── Practice, gym, café & garden ────────────────────────────────────
+        // ── Practice, gym, café, garden & square ────────────────────────────
         "drill_items" => (Custom, P::NowAndWeekRef),
         "gym_lines" | "garden_plants" => (Custom, P::NowAndWeekRef),
         "gym_equipment" => (AddUp, P::Now),
@@ -104,7 +104,9 @@ pub(crate) fn classify(table: &str) -> Option<(MergeRule, TravelPart)> {
         | "cafe_shifts"
         | "cafe_guests"
         | "garden_rounds"
-        | "garden_finds" => (AddUp, P::Week),
+        | "garden_finds"
+        | "square_rounds"
+        | "square_calls" => (AddUp, P::Week),
 
         // ── Device-local tables (never leave the device) ────────────────────
         "metadata"

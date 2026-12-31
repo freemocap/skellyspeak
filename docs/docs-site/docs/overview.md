@@ -41,6 +41,8 @@ The guide of the village comes to meet you. Press **Talk**. What they say first 
 
 Once the café is open, people from other places sit at its tables. Walk up to one and press **Talk** to have a chat about where they are from.
 
+Once the town square is open, people gather there. Press the square and then **Who are they looking for?**: somebody says whom they are looking for, and you press that person in the crowd. You only hear it, and **Words** shows it.
+
 Every reply that somebody understands makes some of the brambles let go. Once a place is free, a ring of light around it shows what else is near. A ring in which nobody has talked for a while loses its outermost place. How fast that happens, or whether it does at all, is set under **How the village works**, the book on the map, which lists every other rule and number too.
 
 How far a town reaches grows with what you do there: with every patch of brambles that is gone, with a café, a gym or a garden, and with every improvement. **Range** on its card opens into the list. Each of them frees more land around the town, and makes its links on SkellyNet longer.

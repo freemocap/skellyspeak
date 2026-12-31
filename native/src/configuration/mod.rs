@@ -31,6 +31,7 @@ mod skill_conversation;
 mod skill_navigation;
 pub mod skills;
 pub mod speech;
+pub mod square;
 pub mod stories;
 pub mod support;
 pub mod tongues;
@@ -101,6 +102,7 @@ pub struct Registry {
     phrasebook: phrasebook::Phrasebook,
     first_words: first_words::FirstWords,
     cafe: cafe::CafeBook,
+    square: square::SquareBook,
     stories: stories::Stories,
     wild_catalog: wild::WildCatalog,
     local_stories: local_stories::LocalStories,
@@ -213,6 +215,10 @@ impl Registry {
     /// What guests order in a café, and how.
     pub fn cafe(&self) -> &cafe::CafeBook {
         &self.cafe
+    }
+    /// What can be said of somebody on a square, and how.
+    pub fn square(&self) -> &square::SquareBook {
+        &self.square
     }
     /// Who comes to a café from somewhere else, and what they talk about.
     pub fn guests(&self) -> &guests::Guests {
@@ -642,6 +648,11 @@ pub const SPEECH_VOICES: &[&str] = &[
 ];
 /// The voice of reading requests, and of a partner who was given none.
 pub const SPEECH_VOICE: &str = "alloy";
+/// Whether whoever has this voice is heard as a woman. In many languages people put things differently for it. The voices are
+/// those of `server/app/inference/voices.py`.
+pub fn sounds_like_a_woman(voice: &str) -> bool {
+    matches!(voice, "coral" | "sage" | "shimmer" | SPEECH_VOICE)
+}
 /// Interface translations are independent of the learning-language catalog.
 pub const INTERFACE_LOCALES: &[&str] = &[
     "english",

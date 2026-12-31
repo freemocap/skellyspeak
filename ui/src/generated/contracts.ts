@@ -1,5 +1,5 @@
 // Generated from Rust contracts. Run npm run contracts.
-export const diagnosticCommands = ["workflow_control","start_drill_session","end_drill_session","enter_drill_visit","leave_drill_visit","get_drill_storage","set_drill_storage","conversation_drill_candidates","begin_drill_preview","cancel_drill_preview","preview_drill_items","accept_drill_items","discard_drill_preview","create_drill_item","get_practice_sets","preview_practice_set","accept_practice_phrases","get_drill_items","get_last_drill_item","drill_attempts","delete_drill_item","delete_drill_attempt","clear_drill_attempts","get_drill_attempt_audio","inspect_drill_audio","begin_reading","run_reading","get_skill_guide","get_cached_reading_audio","cancel_reading","get_reading_activity","get_saved_gloss_sources","get_update_channel","latest_github_release","read_speech_audio","inspect_message_speech","get_inference_cache_settings","save_inference_cache_settings","record_frontend_diagnostic","share_diagnostic_logs","save_diagnostic_logs","list_microphones","get_microphone","save_microphone","microphone_test_start","microphone_test_samples","microphone_test_stop","mic_start","mic_listen_start","mic_listen_push","mic_listen_status","mic_listen_spectrogram","mic_listen_stop","mic_listen_discard","mic_listen_tune","mic_wave","mic_spectrogram","mic_push","mic_cancel","mic_transcribe","mic_retry_transcription","inspect_take","factory_reset","export_workspace","list_saves","create_save","switch_save","rename_save","delete_save","save_to_file","look_into_file","add_save_from_file","get_sync_status","connect_google_drive","enable_drive_sync","sync_now","disable_drive_sync","get_startup_state","retry_credential_cleanup","get_snapshot","preferred_languages","preview_conversation_prompt","inspect_language","execute_command","get_access_settings","save_access_settings","check_access","local_server_available","connect_local_server","open_local_admin","get_connection","save_models","watch_conversation","begin_persona_generation","run_persona_generation","cancel_persona_generation","hosted_sign_in","hosted_account","hosted_diagnostics","hosted_sign_out","cancel_sign_in","select_route","get_profile","get_skill_evidence","get_learner_profile","claim_reward_events","initialize_skill_level_events","claim_skill_level_events","get_effort_progress","refresh_streaks","record_bot_inspection","get_effort_report","claim_effort_awards","export_learner_state","save_learner_state","view_conversation_yaml","save_conversation_yaml","get_reward_settings","get_playback_rate","save_playback_rate","save_reward_settings","save_skill_profile","get_language_totals","open_ai_window","get_practice_view","set_practice_view","list_turn_history","read_graph_history","read_native_graph_attempt","read_original_content","list_original_content","recording_original_content","list_native_workspace_runs","read_native_run_history","read_native_workspace_graph","ai_window_state","dock_ai_window","set_ai_view_selection","get_ai_view_selection","get_cloud_picture","get_lightning_picture","get_world_catalog","get_world_snapshot","enter_place","plant_flag","set_ring_pace","get_held_land","get_pace","steer_pace","build_on_lot","get_gym","start_gym_round","lift_gym_line","peek_gym_line","leave_out_gym_line","finish_gym_round","add_gym_equipment","get_gym_picks","start_gym_bout","throw_gym_combo","land_gym_combo","hit_gym_word","finish_gym_bout","get_gym_line_voice","get_cafe","start_cafe_shift","serve_cafe_guest","say_cafe_order","finish_cafe_shift","get_garden","start_garden_round","note_garden_call","hear_garden_word","water_garden_plant","finish_garden_round","pick_garden_flower","leave_out_garden_plant","drop_garden_seed","set_active_village","purchase_shop_item","upgrade_building","open_npc_conversation","get_atlas_snapshot","get_board_snapshot","trigger_board_wave","create_board_post","mediate_board_thread","translator_mediate_thread","claim_board_gift","hire_board_translator","upgrade_board_moderator","reply_to_board_thread","toggle_board_vote","mark_board_seen","get_skellynet_snapshot","upgrade_skellynet_node","lay_skellynet_cable","upgrade_skellynet_heartbeat","get_storage_report","delete_update_copies","get_turn_timings","note_screen_moments","get_busy_report"] as const;
+export const diagnosticCommands = ["workflow_control","start_drill_session","end_drill_session","enter_drill_visit","leave_drill_visit","get_drill_storage","set_drill_storage","conversation_drill_candidates","begin_drill_preview","cancel_drill_preview","preview_drill_items","accept_drill_items","discard_drill_preview","create_drill_item","get_practice_sets","preview_practice_set","accept_practice_phrases","get_drill_items","get_last_drill_item","drill_attempts","delete_drill_item","delete_drill_attempt","clear_drill_attempts","get_drill_attempt_audio","inspect_drill_audio","begin_reading","run_reading","get_skill_guide","get_cached_reading_audio","cancel_reading","get_reading_activity","get_saved_gloss_sources","get_update_channel","latest_github_release","read_speech_audio","inspect_message_speech","get_inference_cache_settings","save_inference_cache_settings","record_frontend_diagnostic","share_diagnostic_logs","save_diagnostic_logs","list_microphones","get_microphone","save_microphone","microphone_test_start","microphone_test_samples","microphone_test_stop","mic_start","mic_listen_start","mic_listen_push","mic_listen_status","mic_listen_spectrogram","mic_listen_stop","mic_listen_discard","mic_listen_tune","mic_wave","mic_spectrogram","mic_push","mic_cancel","mic_transcribe","mic_retry_transcription","inspect_take","factory_reset","export_workspace","list_saves","create_save","switch_save","rename_save","delete_save","save_to_file","look_into_file","add_save_from_file","get_sync_status","connect_google_drive","enable_drive_sync","sync_now","disable_drive_sync","get_startup_state","retry_credential_cleanup","get_snapshot","preferred_languages","preview_conversation_prompt","inspect_language","execute_command","get_access_settings","save_access_settings","check_access","local_server_available","connect_local_server","open_local_admin","get_connection","save_models","watch_conversation","begin_persona_generation","run_persona_generation","cancel_persona_generation","hosted_sign_in","hosted_account","hosted_diagnostics","hosted_sign_out","cancel_sign_in","select_route","get_profile","get_skill_evidence","get_learner_profile","claim_reward_events","initialize_skill_level_events","claim_skill_level_events","get_effort_progress","refresh_streaks","record_bot_inspection","get_effort_report","claim_effort_awards","export_learner_state","save_learner_state","view_conversation_yaml","save_conversation_yaml","get_reward_settings","get_playback_rate","save_playback_rate","save_reward_settings","save_skill_profile","get_language_totals","open_ai_window","get_practice_view","set_practice_view","list_turn_history","read_graph_history","read_native_graph_attempt","read_original_content","list_original_content","recording_original_content","list_native_workspace_runs","read_native_run_history","read_native_workspace_graph","ai_window_state","dock_ai_window","set_ai_view_selection","get_ai_view_selection","get_cloud_picture","get_lightning_picture","get_world_catalog","get_world_snapshot","enter_place","plant_flag","set_ring_pace","get_held_land","get_pace","steer_pace","build_on_lot","get_gym","start_gym_round","lift_gym_line","peek_gym_line","leave_out_gym_line","finish_gym_round","add_gym_equipment","get_gym_picks","start_gym_bout","throw_gym_combo","land_gym_combo","hit_gym_word","finish_gym_bout","get_gym_line_voice","get_cafe","start_cafe_shift","serve_cafe_guest","say_cafe_order","finish_cafe_shift","get_garden","start_garden_round","note_garden_call","hear_garden_word","water_garden_plant","finish_garden_round","pick_garden_flower","leave_out_garden_plant","drop_garden_seed","get_square","prepare_square_round","begin_square_round","pick_square_person","finish_square_round","set_active_village","purchase_shop_item","upgrade_building","open_npc_conversation","get_atlas_snapshot","get_board_snapshot","trigger_board_wave","create_board_post","mediate_board_thread","translator_mediate_thread","claim_board_gift","hire_board_translator","upgrade_board_moderator","reply_to_board_thread","toggle_board_vote","mark_board_seen","get_skellynet_snapshot","upgrade_skellynet_node","lay_skellynet_cable","upgrade_skellynet_heartbeat","get_storage_report","delete_update_copies","get_turn_timings","note_screen_moments","get_busy_report"] as const;
 export type RecordingStarted = { deviceLabel: string | null, recordingId: string, samplesPerSecond: number, browserCapture: boolean, browserDeviceId: string | null, };
 export type StorageKind = "recordings" | "speech" | "talks" | "aiRecords" | "dictionary" | "progress" | "world" | "settings" | "indexes" | "free" | "structure";
 export type StorageShare = { kind: StorageKind, bytes: number,
@@ -539,6 +539,71 @@ right_from_percent: number,
  * How hard it is at first. How that follows the learner from there on is the same as in the gym.
  */
 begins_at: GardenBeginsPolicy, coins: GardenCoinsPolicy, };
+export type SquareWay = "first_words" | "short" | "everyday" | "at_ease" | "quick";
+export type SquareStep = {
+/**
+ * From 0 to 100.
+ */
+from: number,
+/**
+ * So many stand in the crowd.
+ */
+people: number,
+/**
+ * So many things are said about the one who is meant.
+ */
+things: number,
+/**
+ * In so many of a hundred lines one of them is something that person does not have.
+ */
+missing: number,
+/**
+ * In so many of a hundred somebody names a wrong color first, and takes it back.
+ */
+changes: number,
+/**
+ * So many of a hundred others have something in common with whoever is meant.
+ */
+alike: number, way: SquareWay,
+/**
+ * So many coins for each one who is found with the first press.
+ */
+at_once: number, };
+export type SquareBeginsPolicy = { absolute_zero: number, beginner: number, intermediate: number, advanced: number, fluent: number, };
+export type SquareCoinsPolicy = {
+/**
+ * Found after somebody else.
+ */
+later: number,
+/**
+ * On top, for whoever finds them at once, by ear, and before everything has been said.
+ */
+early: number,
+/**
+ * On top, where everybody was found at once.
+ */
+all_at_once: number,
+/**
+ * More coins than any round before.
+ */
+record: number, };
+export type SquarePolicy = {
+/**
+ * So many people are looked for in a round, and so many more lines are written, for those that nobody could be sure of.
+ */
+calls: number, spare: number,
+/**
+ * So many of the first ones are easier than the others.
+ */
+easier_first: number, steps: Array<SquareStep>,
+/**
+ * Where it begins, by how hard talks are for the learner. How it follows them from there on is the same as in the gym.
+ */
+begins_at: SquareBeginsPolicy,
+/**
+ * Somebody who was not found after so many others gives themself away.
+ */
+waves_after: number, coins: SquareCoinsPolicy, };
 export type CafeTell = "more" | "remark" | "instead";
 export type CafeStep = {
 /**
@@ -588,7 +653,7 @@ export type WholeSentence = { words: number, letters: number, };
 export type DifficultyPolicy = { speeds: Speeds, free_lookup: FreeLookup, heavy_lookup: HeavyLookup, ready_speaking_offer_min_turns: number, after_a_break: AfterABreak, new_variety_below: number, whole_sentence: WholeSentence, };
 export type PacingPreferences = { speed?: PacingSpeed, };
 export type PacingNumbers = { speed: PacingSpeed, goodTalks: number, hardTalks: number, freeLookupPercent: number, heavyLookupPercent: number, };
-export type BehavioralShapingPolicy = { schema_version: number, revision: string, policy_id: string, transparency: TransparencyCommitment, onboarding: OnboardingPolicy, visits: VisitPolicy, shop_pricing: ShopPricingPolicy, thorns: ThornsPolicy, economy_rewards: EconomyRewardsPolicy, gym: GymPolicy, cafe: CafePolicy, garden: GardenPolicy, growth: GrowthPolicy, town_range: TownRangePolicy, near_miss: NearMissPolicy, variable_rewards: VariableRewardsPolicy, difficulty: DifficultyPolicy, quiet_mode: QuietModePolicy, };
+export type BehavioralShapingPolicy = { schema_version: number, revision: string, policy_id: string, transparency: TransparencyCommitment, onboarding: OnboardingPolicy, visits: VisitPolicy, shop_pricing: ShopPricingPolicy, thorns: ThornsPolicy, economy_rewards: EconomyRewardsPolicy, gym: GymPolicy, cafe: CafePolicy, garden: GardenPolicy, square: SquarePolicy, growth: GrowthPolicy, town_range: TownRangePolicy, near_miss: NearMissPolicy, variable_rewards: VariableRewardsPolicy, difficulty: DifficultyPolicy, quiet_mode: QuietModePolicy, };
 export type PurchaseMode = "target_language" | "gesture_assisted" | "reward_drop" | "gift";
 export type WorldPlaceKind = "city" | "village" | "sight";
 export type WorldPlace = { id: string,
@@ -1542,6 +1607,95 @@ export type DropGardenSeedInput = { messageId: string,
  * Where the word begins in the message, in UTF-16 units.
  */
 start: number, };
+export type SquareThing = "cat" | "dog" | "hen" | "parrot" | "book" | "letter" | "map" | "cup" | "bread" | "cake" | "ice_cream" | "flowers" | "umbrella" | "guitar" | "balloon" | "ball" | "present" | "clock";
+export type SquarePersonView = { look: PersonLook, mustache: boolean, earrings: boolean, tie: boolean,
+/**
+ * A flower in the hair.
+ */
+flower: boolean, holds: SquareThing | null,
+/**
+ * How their hair falls, and when they blink.
+ */
+seed: number, };
+export type SquareCallView = { nth: number, who: Speaker,
+/**
+ * What they say, all of it.
+ */
+text: string,
+/**
+ * Who is meant, by their number among the people of the round.
+ */
+person: number,
+/**
+ * Who comes to the square once that person has gone with them. Nobody at the end.
+ */
+comes: number | null, };
+export type SquareRoundView = { id: string, languageId: string, varietyId: string,
+/**
+ * How hard it is to be, from 0 to 100.
+ */
+challenge: number,
+/**
+ * Everybody who is there at some time. Their numbers go by this.
+ */
+people: Array<SquarePersonView>,
+/**
+ * Those who stand there when it begins.
+ */
+there: Array<number>, calls: Array<SquareCallView>, };
+export type SquareView = { languageId: string,
+/**
+ * How hard it is here now if nobody chooses anything else, from 0 to 100.
+ */
+follows: number,
+/**
+ * Rounds in which somebody was found.
+ */
+rounds: number,
+/**
+ * The most that one round has come to, without what a record pays on top.
+ */
+best: number | null, };
+export type PrepareSquareRoundInput = { villageId: string,
+/**
+ * How hard it should be, from 0 to 100. None goes by how things went for the learner.
+ */
+challenge: number | null,
+/**
+ * The language things are explained in.
+ */
+explanation: string, explanationVariety: string | null, };
+export type PickSquarePersonInput = { roundId: string, nth: number, person: number,
+/**
+ * Whoever is looking for them was still speaking.
+ */
+early: boolean,
+/**
+ * The words were there to read. That costs nothing, but does not make it harder either.
+ */
+read: boolean,
+/**
+ * How long it took, from the first word on.
+ */
+seconds: number, };
+export type SquarePickedView = {
+/**
+ * They are the one.
+ */
+right: boolean, coins: number, };
+export type SquareResultView = { snapshot: WorldSnapshot, square: SquareView,
+/**
+ * Everybody who was looked for, those of them who were found, and those who were found with the first press.
+ */
+calls: number, found: number, atOnce: number,
+/**
+ * And those who were found before everything was said.
+ */
+early: number,
+/**
+ * All it paid, and what of that was for finding all of them at once, or for more than in any round before.
+ */
+coins: number, bonus: number, record: boolean, };
 export type OpenNpcConversationResult = { snapshot: WorldSnapshot, conversationId: string, contactId: string, npcId: string, languageId: string, varietyId: string,
 /**
  * It is held inside the villager's place.
@@ -1675,7 +1829,7 @@ export type GlossSegmentKind = "gloss" | "literal" | "unresolved";
 export type GlossCoverage = "complete" | "partial";
 export type GlossSegment = { start: number, end: number, kind: GlossSegmentKind, gloss: string | null, romanization?: string, pronunciation?: string, };
 export type WordGlossView = { sourceMessageId: string, targetLanguageId: string, explanationLanguageId: string, formatVersion: string, templateVersion: string, boundaryPolicy: string, operationId: string, attemptId: string, coverage: GlossCoverage, segments: Array<GlossSegment>, };
-export type DiagnosticCommand = "workflow_control" | "start_drill_session" | "end_drill_session" | "enter_drill_visit" | "leave_drill_visit" | "get_drill_storage" | "set_drill_storage" | "conversation_drill_candidates" | "begin_drill_preview" | "cancel_drill_preview" | "preview_drill_items" | "accept_drill_items" | "discard_drill_preview" | "create_drill_item" | "get_practice_sets" | "preview_practice_set" | "accept_practice_phrases" | "get_drill_items" | "get_last_drill_item" | "drill_attempts" | "delete_drill_item" | "delete_drill_attempt" | "clear_drill_attempts" | "get_drill_attempt_audio" | "inspect_drill_audio" | "begin_reading" | "run_reading" | "get_skill_guide" | "get_cached_reading_audio" | "cancel_reading" | "get_reading_activity" | "get_saved_gloss_sources" | "get_update_channel" | "latest_github_release" | "read_speech_audio" | "inspect_message_speech" | "get_inference_cache_settings" | "save_inference_cache_settings" | "record_frontend_diagnostic" | "share_diagnostic_logs" | "save_diagnostic_logs" | "list_microphones" | "get_microphone" | "save_microphone" | "microphone_test_start" | "microphone_test_samples" | "microphone_test_stop" | "mic_start" | "mic_listen_start" | "mic_listen_push" | "mic_listen_status" | "mic_listen_spectrogram" | "mic_listen_stop" | "mic_listen_discard" | "mic_listen_tune" | "mic_wave" | "mic_spectrogram" | "mic_push" | "mic_cancel" | "mic_transcribe" | "mic_retry_transcription" | "inspect_take" | "factory_reset" | "export_workspace" | "list_saves" | "create_save" | "switch_save" | "rename_save" | "delete_save" | "save_to_file" | "look_into_file" | "add_save_from_file" | "get_sync_status" | "connect_google_drive" | "enable_drive_sync" | "sync_now" | "disable_drive_sync" | "get_startup_state" | "retry_credential_cleanup" | "get_snapshot" | "preferred_languages" | "preview_conversation_prompt" | "inspect_language" | "execute_command" | "get_access_settings" | "save_access_settings" | "check_access" | "local_server_available" | "connect_local_server" | "open_local_admin" | "get_connection" | "save_models" | "watch_conversation" | "begin_persona_generation" | "run_persona_generation" | "cancel_persona_generation" | "hosted_sign_in" | "hosted_account" | "hosted_diagnostics" | "hosted_sign_out" | "cancel_sign_in" | "select_route" | "get_profile" | "get_skill_evidence" | "get_learner_profile" | "claim_reward_events" | "initialize_skill_level_events" | "claim_skill_level_events" | "get_effort_progress" | "refresh_streaks" | "record_bot_inspection" | "get_effort_report" | "claim_effort_awards" | "export_learner_state" | "save_learner_state" | "view_conversation_yaml" | "save_conversation_yaml" | "get_reward_settings" | "get_playback_rate" | "save_playback_rate" | "save_reward_settings" | "save_skill_profile" | "get_language_totals" | "open_ai_window" | "get_practice_view" | "set_practice_view" | "list_turn_history" | "read_graph_history" | "read_native_graph_attempt" | "read_original_content" | "list_original_content" | "recording_original_content" | "list_native_workspace_runs" | "read_native_run_history" | "read_native_workspace_graph" | "ai_window_state" | "dock_ai_window" | "set_ai_view_selection" | "get_ai_view_selection" | "get_cloud_picture" | "get_lightning_picture" | "get_world_catalog" | "get_world_snapshot" | "enter_place" | "plant_flag" | "set_ring_pace" | "get_held_land" | "get_pace" | "steer_pace" | "build_on_lot" | "get_gym" | "start_gym_round" | "lift_gym_line" | "peek_gym_line" | "leave_out_gym_line" | "finish_gym_round" | "add_gym_equipment" | "get_gym_picks" | "start_gym_bout" | "throw_gym_combo" | "land_gym_combo" | "hit_gym_word" | "finish_gym_bout" | "get_gym_line_voice" | "get_cafe" | "start_cafe_shift" | "serve_cafe_guest" | "say_cafe_order" | "finish_cafe_shift" | "get_garden" | "start_garden_round" | "note_garden_call" | "hear_garden_word" | "water_garden_plant" | "finish_garden_round" | "pick_garden_flower" | "leave_out_garden_plant" | "drop_garden_seed" | "set_active_village" | "purchase_shop_item" | "upgrade_building" | "open_npc_conversation" | "get_atlas_snapshot" | "get_board_snapshot" | "trigger_board_wave" | "create_board_post" | "mediate_board_thread" | "translator_mediate_thread" | "claim_board_gift" | "hire_board_translator" | "upgrade_board_moderator" | "reply_to_board_thread" | "toggle_board_vote" | "mark_board_seen" | "get_skellynet_snapshot" | "upgrade_skellynet_node" | "lay_skellynet_cable" | "upgrade_skellynet_heartbeat" | "get_storage_report" | "delete_update_copies" | "get_turn_timings" | "note_screen_moments" | "get_busy_report";
+export type DiagnosticCommand = "workflow_control" | "start_drill_session" | "end_drill_session" | "enter_drill_visit" | "leave_drill_visit" | "get_drill_storage" | "set_drill_storage" | "conversation_drill_candidates" | "begin_drill_preview" | "cancel_drill_preview" | "preview_drill_items" | "accept_drill_items" | "discard_drill_preview" | "create_drill_item" | "get_practice_sets" | "preview_practice_set" | "accept_practice_phrases" | "get_drill_items" | "get_last_drill_item" | "drill_attempts" | "delete_drill_item" | "delete_drill_attempt" | "clear_drill_attempts" | "get_drill_attempt_audio" | "inspect_drill_audio" | "begin_reading" | "run_reading" | "get_skill_guide" | "get_cached_reading_audio" | "cancel_reading" | "get_reading_activity" | "get_saved_gloss_sources" | "get_update_channel" | "latest_github_release" | "read_speech_audio" | "inspect_message_speech" | "get_inference_cache_settings" | "save_inference_cache_settings" | "record_frontend_diagnostic" | "share_diagnostic_logs" | "save_diagnostic_logs" | "list_microphones" | "get_microphone" | "save_microphone" | "microphone_test_start" | "microphone_test_samples" | "microphone_test_stop" | "mic_start" | "mic_listen_start" | "mic_listen_push" | "mic_listen_status" | "mic_listen_spectrogram" | "mic_listen_stop" | "mic_listen_discard" | "mic_listen_tune" | "mic_wave" | "mic_spectrogram" | "mic_push" | "mic_cancel" | "mic_transcribe" | "mic_retry_transcription" | "inspect_take" | "factory_reset" | "export_workspace" | "list_saves" | "create_save" | "switch_save" | "rename_save" | "delete_save" | "save_to_file" | "look_into_file" | "add_save_from_file" | "get_sync_status" | "connect_google_drive" | "enable_drive_sync" | "sync_now" | "disable_drive_sync" | "get_startup_state" | "retry_credential_cleanup" | "get_snapshot" | "preferred_languages" | "preview_conversation_prompt" | "inspect_language" | "execute_command" | "get_access_settings" | "save_access_settings" | "check_access" | "local_server_available" | "connect_local_server" | "open_local_admin" | "get_connection" | "save_models" | "watch_conversation" | "begin_persona_generation" | "run_persona_generation" | "cancel_persona_generation" | "hosted_sign_in" | "hosted_account" | "hosted_diagnostics" | "hosted_sign_out" | "cancel_sign_in" | "select_route" | "get_profile" | "get_skill_evidence" | "get_learner_profile" | "claim_reward_events" | "initialize_skill_level_events" | "claim_skill_level_events" | "get_effort_progress" | "refresh_streaks" | "record_bot_inspection" | "get_effort_report" | "claim_effort_awards" | "export_learner_state" | "save_learner_state" | "view_conversation_yaml" | "save_conversation_yaml" | "get_reward_settings" | "get_playback_rate" | "save_playback_rate" | "save_reward_settings" | "save_skill_profile" | "get_language_totals" | "open_ai_window" | "get_practice_view" | "set_practice_view" | "list_turn_history" | "read_graph_history" | "read_native_graph_attempt" | "read_original_content" | "list_original_content" | "recording_original_content" | "list_native_workspace_runs" | "read_native_run_history" | "read_native_workspace_graph" | "ai_window_state" | "dock_ai_window" | "set_ai_view_selection" | "get_ai_view_selection" | "get_cloud_picture" | "get_lightning_picture" | "get_world_catalog" | "get_world_snapshot" | "enter_place" | "plant_flag" | "set_ring_pace" | "get_held_land" | "get_pace" | "steer_pace" | "build_on_lot" | "get_gym" | "start_gym_round" | "lift_gym_line" | "peek_gym_line" | "leave_out_gym_line" | "finish_gym_round" | "add_gym_equipment" | "get_gym_picks" | "start_gym_bout" | "throw_gym_combo" | "land_gym_combo" | "hit_gym_word" | "finish_gym_bout" | "get_gym_line_voice" | "get_cafe" | "start_cafe_shift" | "serve_cafe_guest" | "say_cafe_order" | "finish_cafe_shift" | "get_garden" | "start_garden_round" | "note_garden_call" | "hear_garden_word" | "water_garden_plant" | "finish_garden_round" | "pick_garden_flower" | "leave_out_garden_plant" | "drop_garden_seed" | "get_square" | "prepare_square_round" | "begin_square_round" | "pick_square_person" | "finish_square_round" | "set_active_village" | "purchase_shop_item" | "upgrade_building" | "open_npc_conversation" | "get_atlas_snapshot" | "get_board_snapshot" | "trigger_board_wave" | "create_board_post" | "mediate_board_thread" | "translator_mediate_thread" | "claim_board_gift" | "hire_board_translator" | "upgrade_board_moderator" | "reply_to_board_thread" | "toggle_board_vote" | "mark_board_seen" | "get_skellynet_snapshot" | "upgrade_skellynet_node" | "lay_skellynet_cable" | "upgrade_skellynet_heartbeat" | "get_storage_report" | "delete_update_copies" | "get_turn_timings" | "note_screen_moments" | "get_busy_report";
 export type RewardSettings = { revision: number, fastMode: boolean, effectsEnabled: boolean, rewardSounds: string, masterVolume: number, voiceVolume: number, effectsVolume: number, };
 export type MicrophoneSource = "native" | "browser";
 export type MicrophoneDevice = { id: string, label: string, isDefault: boolean, channels: number | null, sampleRate: number | null, unavailable: string | null, };

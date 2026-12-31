@@ -6,7 +6,7 @@ use super::{
     WorldSnapshot, atlas, board, cafe, economy, garden,
     gym::{self, boxing},
     held::{self, HeldLand},
-    overland, pace, snapshot, store, villagers,
+    overland, pace, snapshot, square, store, villagers,
 };
 use crate::application::Application;
 use crate::configuration::Registry;
@@ -477,6 +477,66 @@ pub(crate) async fn drop_garden_seed(
 ) -> Result<bool> {
     change(&state, session_id, move |db, _, _| {
         garden::drop_seed(db, &input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn get_square(state: State<'_>, village_id: String) -> Result<square::SquareView> {
+    change(&state, None, move |db, _, config| {
+        square::read(db, config, &village_id)
+    })
+    .await
+}
+
+/// Has a round written that can begin at once later on. It takes some seconds, and nothing has been played by that.
+#[tauri::command]
+pub(crate) async fn prepare_square_round(
+    state: State<'_>,
+    session_id: String,
+    input: square::PrepareSquareRoundInput,
+) -> Result<square::SquareRoundView> {
+    square::prepare(state.inner().clone(), session_id, input).await
+}
+
+#[tauri::command]
+pub(crate) async fn begin_square_round(
+    state: State<'_>,
+    session_id: String,
+    round_id: String,
+) -> Result<()> {
+    let waiting = &state.square;
+    let ready = waiting
+        .find(&round_id)
+        .ok_or_else(|| AppError::new(ErrorCode::NotFound, "That round is not ready any more."))?;
+    change(&state, Some(session_id), move |db, _, config| {
+        square::begin(db, config, &ready)
+    })
+    .await?;
+    waiting.begun(&round_id);
+    Ok(())
+}
+
+#[tauri::command]
+pub(crate) async fn pick_square_person(
+    state: State<'_>,
+    session_id: Option<String>,
+    input: square::PickSquarePersonInput,
+) -> Result<square::SquarePickedView> {
+    change(&state, session_id, move |db, _, config| {
+        square::pick(db, config, &input)
+    })
+    .await
+}
+
+#[tauri::command]
+pub(crate) async fn finish_square_round(
+    state: State<'_>,
+    session_id: String,
+    round_id: String,
+) -> Result<square::SquareResultView> {
+    change(&state, Some(session_id), move |db, session, config| {
+        square::finish(db, session, config, &round_id)
     })
     .await
 }

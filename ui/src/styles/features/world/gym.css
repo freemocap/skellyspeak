@@ -43,8 +43,12 @@
 .gym-board > .gym-result { width: min(560px, 46cqw); }
 .gym-board > .world-frame { box-sizing: border-box; max-width: min(560px, 100cqw - 2 * var(--space-11)); padding: var(--space-9) var(--space-11); animation: panel-rise var(--dur-slow) var(--ease-out); }
 .gym-door { display: grid; justify-items: center; gap: var(--space-7); text-align: center; }
+/* The slider is long enough for a thumb also where nothing else needs the room. */
+.gym-board > .gym-door:has(.line-difficulty) { min-width: min(400px, 100cqw - 2 * var(--space-11)); }
 /* What it is for, and the key for how it goes. */
 .gym-door-head { display: flex; align-items: center; justify-content: center; gap: var(--space-5); }
+/* Where it is cut off for want of room, its letters still reach as far down as they do. */
+.gym-door-head > .world-heading:dir(rtl) { line-height: var(--leading-relaxed); }
 .world-button.icon.how-to-key { flex: none; width: var(--control-height-sm); min-height: var(--control-height-sm); }
 .how-to { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-5); justify-self: stretch; margin: 0; padding: 0; list-style: none; counter-reset: how-to; }
 .how-to > li { position: relative; display: grid; grid-template-rows: 44px auto; justify-items: center; align-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-3); background: var(--world-paper-lit); font-size: var(--type-ui); line-height: var(--leading-snug); text-align: center; text-wrap: balance; counter-increment: how-to; }

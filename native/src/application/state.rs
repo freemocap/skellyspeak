@@ -46,6 +46,8 @@ pub(crate) struct Application {
     pub(super) native_audio_slots: tokio::sync::Semaphore,
     pub(super) speech_pending: crate::ai::results::pending::Registry<crate::ai::results::Retained>,
     pub(super) reading: crate::language::reading::Registry,
+    /// Rounds on a square that can begin at once.
+    pub(crate) square: crate::world::square::Waiting,
     pub(crate) admission: admission::Admission,
     pub(super) generations: generation::Registry,
     pub(crate) listening: Mutex<Option<Arc<crate::speech::recording::continuous::Session>>>,
@@ -174,7 +176,7 @@ impl Application {
         Self::start(workspace, None)
     }
     #[cfg(test)]
-    pub(super) fn start(workspace: &std::path::Path, cleanup: Option<AppError>) -> Arc<Self> {
+    pub(crate) fn start(workspace: &std::path::Path, cleanup: Option<AppError>) -> Arc<Self> {
         let (store, refusal) = match Store::open(workspace) {
             Ok(store) => (Some(store), None),
             Err(error) => (None, Some(error)),
@@ -288,6 +290,7 @@ impl Application {
             admission: admission::Admission::new(),
             reading: Default::default(),
             generations: generation::Registry::default(),
+            square: Default::default(),
             microphone_test: Mutex::new(None),
             capture: Mutex::new(None),
             failed_take: Default::default(),

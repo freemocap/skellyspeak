@@ -62,7 +62,7 @@ pub(super) async fn provide(
                 .transpose()?;
             Ok((prepared, proposal))
         };
-        let (prepared, proposal) = authorize()?;
+        let (mut prepared, proposal) = authorize()?;
         model = prepared.request.model.clone();
         private = prepared
             .request
@@ -103,6 +103,8 @@ pub(super) async fn provide(
                 authorize()?;
                 negotiated
             };
+        prepared.request.settle(&server.decisions);
+        model = prepared.request.model.clone();
         if let Some(request) = &proposal {
             let mut store = state.lock()?;
             request.validate(&store)?;

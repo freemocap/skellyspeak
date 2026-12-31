@@ -2,7 +2,7 @@
 use super::super::cards::{self, card};
 use super::super::dice::Dice;
 use super::super::games::{Town, missing, refuse, town_with};
-use super::super::people::speaker;
+use super::super::people::{passing_by, speaker};
 use super::super::{earnings, pace, snapshot, store};
 use super::orders::{Menu, Order, order};
 use super::{
@@ -24,8 +24,6 @@ use std::collections::{BTreeMap, BTreeSet};
 
 /// What was brought wrong in so many of the last shifts comes up more often.
 const LATELY: u32 = 3;
-/// So many people can come by, those the learner has talked with last first.
-const KNOWN_PEOPLE: u32 = 24;
 
 fn number(many: usize) -> u32 {
     u32::try_from(many).unwrap_or(u32::MAX)
@@ -122,18 +120,6 @@ pub(super) fn read(db: &Connection, config: &Registry, village: &str) -> Result<
     let learner = store::learner_id(db)?;
     let town = stands(db, config, &learner, village)?;
     view(db, config, &learner, &town)
-}
-
-/// Who comes by: people of this language that the learner has talked with, and the neighbors of the café.
-fn people(db: &Connection, learner: &str, language: &str, village: &str) -> Result<Vec<String>> {
-    Ok(db
-        .prepare(
-            "SELECT n.id FROM village_npcs n JOIN villages v ON v.id=n.village_id
-             WHERE v.learner_id=?1 AND v.language_id=?2 AND (n.last_visited_at IS NOT NULL OR v.id=?3)
-             ORDER BY n.last_visited_at IS NULL,n.last_visited_at DESC,n.rowid LIMIT ?4",
-        )?
-        .query_map(params![learner, language, village, KNOWN_PEOPLE], |r| r.get(0))?
-        .collect::<rusqlite::Result<_>>()?)
 }
 
 /// What the learner has brought somebody who wanted something else, in the last few shifts.
@@ -237,7 +223,7 @@ pub(super) fn start(
     }
     let id = uuid::Uuid::new_v4().to_string();
     let mut dice = Dice::of(&id);
-    let known = people(db, &learner, &town.language, &input.village_id)?;
+    let known = passing_by(db, &learner, &town.language, &input.village_id)?;
     let mut waiting: Vec<String> = Vec::new();
     db.execute(
         "INSERT INTO cafe_shifts(id,learner_id,village_id,language_id,session_id,rush,step) VALUES(?1,?2,?3,?4,?5,?6,?7)",

@@ -2,7 +2,7 @@
 use crate::configuration::world_look::PersonLook;
 use crate::configuration::{Registry, SPEECH_VOICE};
 use crate::model::Result;
-use rusqlite::Connection;
+use rusqlite::{Connection, params};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -17,6 +17,36 @@ pub struct Speaker {
     pub town: String,
     /// The voice they have in their talks.
     pub voice: String,
+}
+
+/// So many people can come by, those the learner has talked with last first.
+const KNOWN_PEOPLE: u32 = 24;
+
+/// Who comes by in a game: people of this language that the learner has talked with, and those who live in the town.
+pub(super) fn passing_by(
+    db: &Connection,
+    learner: &str,
+    language: &str,
+    village: &str,
+) -> Result<Vec<String>> {
+    Ok(db
+        .prepare(
+            "SELECT n.id FROM village_npcs n JOIN villages v ON v.id=n.village_id
+             WHERE v.learner_id=?1 AND v.language_id=?2 AND (n.last_visited_at IS NOT NULL OR v.id=?3)
+             ORDER BY n.last_visited_at IS NULL,n.last_visited_at DESC,n.rowid LIMIT ?4",
+        )?
+        .query_map(params![learner, language, village, KNOWN_PEOPLE], |r| r.get(0))?
+        .collect::<rusqlite::Result<_>>()?)
+}
+
+/// Whether brambles still hold on to somebody, who then goes nowhere.
+pub(super) fn is_stuck(db: &Connection, npc: &str) -> Result<bool> {
+    Ok(db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM village_npcs n JOIN village_buildings b ON b.village_id=n.village_id AND b.slot_id=n.slot_id
+           WHERE n.id=?1 AND n.role<>'guest' AND b.tier=0)",
+        [npc],
+        |r| r.get(0),
+    )?)
 }
 
 /// How somebody looks and sounds in their village. Nothing for a person that nobody has given a look.

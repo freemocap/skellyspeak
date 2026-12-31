@@ -5,7 +5,7 @@
 //! The ledger allows one entry per source and reason, so settling is safe to repeat and does not
 //! depend on which screen was open. Its `reason` is one of a few broad words that the workspace
 //! format fixes; `kind` in the details says exactly what an entry was for.
-use super::{cafe, deeds, garden, gym, pace, thorns, visits, wishes};
+use super::{cafe, deeds, garden, gym, pace, square, thorns, visits, wishes};
 use crate::configuration::Registry;
 use crate::learning::coaching::AnswerWay;
 use crate::model::{Difficulty, Result};
@@ -121,6 +121,7 @@ pub(super) fn settle(db: &Connection, learner: &str, config: &Registry) -> Resul
     gym::settle(db, learner, config)?;
     cafe::settle(db, learner, config)?;
     garden::settle(db, learner, config)?;
+    square::settle(db, learner, config)?;
     settle_visits(db, learner, config)?;
     wishes::settle(db, learner, config)?;
     deeds::settle(db, learner, config)

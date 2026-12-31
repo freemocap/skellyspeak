@@ -1,0 +1,198 @@
+$schema: http://json-schema.org/draft-07/schema#
+additionalProperties: false
+definitions:
+  SeenKind:
+    additionalProperties: false
+    description: Something that people differ in, like what they have on their heads.
+    properties:
+      asks:
+        description: What the model is asked about a line.
+        type: string
+      values:
+        additionalProperties:
+          $ref: '#/definitions/SeenValue'
+        type: object
+    required:
+    - asks
+    - values
+    type: object
+  SeenValue:
+    additionalProperties: false
+    description: One thing that can be so with somebody.
+    properties:
+      color:
+        default: null
+        description: 'The color alone, where it is one that can be named by mistake: “red”.'
+        type:
+        - string
+        - 'null'
+      means:
+        description: 'What the model takes it for that reads the line: “A straw hat, or a hat that is not a cap.”'
+        type: string
+      said:
+        description: 'What the model is told that writes the line: “a straw hat”.'
+        type: string
+    required:
+    - said
+    - means
+    type: object
+  SquareCorrect:
+    additionalProperties: false
+    description: Whether a line is good language.
+    properties:
+      asks:
+        description: What the model is asked about a line, and what its two answers stand for.
+        type: string
+      right:
+        type: string
+      wrong:
+        type: string
+    required:
+    - asks
+    - right
+    - wrong
+    type: object
+  SquareEnough:
+    additionalProperties: false
+    description: How sure it has to be that a line fits the one who is meant.
+    properties:
+      fits:
+        description: It fits them at least so well, from 0 to 1.
+        format: double
+        type: number
+      right:
+        description: It is at least so likely that there is no mistake in it, from 0 to 1.
+        format: double
+        type: number
+      times_better:
+        description: And so many times better than anybody else.
+        format: double
+        type: number
+    required:
+    - fits
+    - times_better
+    - right
+    type: object
+  SquareReading:
+    additionalProperties: false
+    description: How a second model reads a line without knowing who is meant.
+    properties:
+      correct:
+        $ref: '#/definitions/SquareCorrect'
+      enough:
+        $ref: '#/definitions/SquareEnough'
+      gender:
+        allOf:
+        - $ref: '#/definitions/SeenKind'
+        description: Whether it is about a woman or a man.
+      line:
+        description: Put before each question; {line} is the line.
+        type: string
+      not_said:
+        description: What the answer stands for that every question has besides the others.
+        type: string
+      setting:
+        description: What it is told about all of the lines; {language} is the language with its variety.
+        type: string
+    required:
+    - setting
+    - line
+    - not_said
+    - gender
+    - correct
+    - enough
+    type: object
+  SquareWho:
+    additionalProperties: false
+    description: Whom somebody can be looking for.
+    properties:
+      man:
+        items:
+          type: string
+        type: array
+      woman:
+        items:
+          type: string
+        type: array
+    required:
+    - woman
+    - man
+    type: object
+  SquareWriting:
+    additionalProperties: false
+    description: How the lines are written.
+    properties:
+      instructions:
+        description: '{language} is the language with its variety.'
+        type: string
+      speaker:
+        allOf:
+        - $ref: '#/definitions/WomanOrMan'
+        description: Who says it. In many languages the words depend on that.
+      takes_back:
+        description: Somebody takes a color back. {seen} is what is right in the end, and {color} the one that they name first.
+        type: string
+      ways:
+        additionalProperties: false
+        description: How long a line is, and how it is put.
+        properties:
+          at_ease:
+            type: string
+          everyday:
+            type: string
+          first_words:
+            type: string
+          quick:
+            type: string
+          short:
+            type: string
+        type: object
+      writing:
+        description: Stands before what the language itself has to say about how it is written.
+        type: string
+    required:
+    - instructions
+    - writing
+    - ways
+    - speaker
+    - takes_back
+    type: object
+  WomanOrMan:
+    additionalProperties: false
+    description: What is said about a person of either kind.
+    properties:
+      man:
+        type: string
+      woman:
+        type: string
+    required:
+    - woman
+    - man
+    type: object
+properties:
+  reading:
+    $ref: '#/definitions/SquareReading'
+  revision:
+    type: string
+  schema_version:
+    format: uint32
+    minimum: 0
+    type: integer
+  seen:
+    additionalProperties:
+      $ref: '#/definitions/SeenKind'
+    description: Everything that can be said of somebody. What the app draws goes by the names of these.
+    type: object
+  who:
+    $ref: '#/definitions/SquareWho'
+  writing:
+    $ref: '#/definitions/SquareWriting'
+required:
+- schema_version
+- revision
+- who
+- seen
+- writing
+- reading
+title: SquareBook
+type: object

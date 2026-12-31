@@ -1,0 +1,79 @@
+/* The square (features/world/square). It is a room like the gym's (gym.css), and this is only what is its own. */
+.world-page .square [lang] { font-family: var(--font-serif); }
+
+/* Everybody who can be pressed. Nothing of that is drawn, because the picture is under it, and shows as well whom somebody points at or
+   has reached with the keys. */
+.square-crowd { position: absolute; inset: 0; }
+.square-person { position: absolute; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; touch-action: manipulation; }
+.square-person[aria-disabled='true'] { cursor: default; }
+.square-crowd > .square-person:focus-visible { outline: none; }
+
+/* Over whoever is looking for somebody, or beside their face, with a tail that points at them. */
+.square-bubble { position: absolute; z-index: var(--z-raised); display: grid; place-items: center; align-content: center; gap: var(--space-1); box-sizing: border-box; min-height: 52px; padding: var(--space-2) 0; transform: translate(-50%, calc(-100% - var(--space-4))); border: 0; border-radius: 0; color: var(--world-ink); background: var(--world-paper-lit); box-shadow: 0 0 0 var(--world-pixel) var(--world-edge); cursor: pointer; animation: cafe-speaks var(--dur-base) var(--ease-out) backwards; }
+.square-bubble::before, .square-bubble::after { content: ''; position: absolute; left: calc(50% + var(--bubble-tail)); top: calc(100% - var(--space-hairline)); transform: translateX(-50%); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.square-bubble::before { width: 19px; height: 14px; background: var(--world-edge); }
+.square-bubble::after { width: 12px; height: 9px; background: var(--world-paper-lit); }
+.square-bubble[data-beside] { transform: translate(var(--space-6), -68%); }
+.square-bubble[data-beside]::before, .square-bubble[data-beside]::after { inset: 68% calc(100% - var(--space-hairline)) auto auto; transform: translateY(-50%); clip-path: polygon(100% 0, 100% 100%, 0 50%); }
+.square-bubble[data-beside]::before { width: 14px; height: 19px; }
+.square-bubble[data-beside]::after { width: 9px; height: 12px; }
+/* What is there to be earned melts away: a coin falls off when they have finished, and another one after somebody else was pressed. */
+.square-stake { display: flex; justify-content: center; }
+.square-stake > i { transition: opacity var(--dur-slow) var(--ease-out), translate var(--dur-slow) var(--ease-out); }
+.square-stake > i[data-gone] { opacity: 0; translate: 0 var(--space-7); }
+/* It is only there before they speak where one has to wait for their voice. */
+.square-bubble[data-waits] { cursor: default; animation-delay: var(--dur-deliberate); }
+
+/* Dragged up, it leaves the crowd enough of the picture, and the line has all the room. */
+.gym-panel.square-panel { max-height: 58cqh; }
+.square-panel[data-sized] > .square-said { max-height: none; }
+/* Under the picture. Every line of the round has its room there from the beginning on, one behind the other, and so has what will stand
+   under it: that is the line once more, written so large that a long translation is no longer. */
+.square-panel > .square-said { flex: 1 1 auto; display: grid; align-items: start; max-height: 40cqh; margin: var(--space-4) var(--space-8) 0; overflow-y: auto; scrollbar-width: thin; }
+.square-panel > .square-keys { flex: none; gap: var(--space-5); padding: var(--space-3) var(--space-7) var(--space-4); }
+.square-said > * { grid-area: 1 / 1; min-width: 0; }
+.square-said > .line-to-say { align-items: start; }
+.square-said .line-words { display: grid; justify-items: start; gap: 0; }
+.square-said .answer-text { font: var(--weight-medium) calc(var(--type-display) * var(--reading-scale) * var(--script-scale))/var(--leading-snug) var(--font-serif); word-spacing: var(--word-spacing); text-wrap: pretty; }
+.square-said .answer-text:dir(rtl) { line-height: var(--leading-vocalized); }
+.square-said .line-words > small { color: var(--world-ink-soft); font-size: var(--type-body); line-height: var(--leading-snug); }
+.square-said .line-words > small:dir(rtl) { line-height: var(--leading-relaxed); }
+.square-said > .square-room { visibility: hidden; }
+.square-said > .square-room > small { font-size: calc(var(--type-body) * 1.5); line-height: calc(var(--leading-snug) / 1.5); }
+.square-said > .square-room > small:dir(rtl) { line-height: calc(var(--leading-relaxed) / 1.5); }
+.square-help[aria-hidden='true'] { visibility: hidden; }
+.square-keys > .world-button { min-height: var(--control-height); white-space: nowrap; }
+.square-keys > .world-button[aria-pressed='true'], .square-again[data-speaking] { background: var(--world-gold); color: var(--world-gold-ink); }
+
+/* Before a round and after it. Where the next one is written already nobody has to read that people are coming. */
+.square .gym-notice { animation: hydrate-arrive var(--dur-base) var(--ease-out) var(--dur-slow) backwards; }
+.square-best { display: flex; flex-wrap: wrap; column-gap: var(--space-7); font-variant-numeric: tabular-nums; }
+.square-best > span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.square-door > .primary { justify-self: stretch; }
+.square-result .line-list > li { padding-block: var(--space-2); }
+.square-result .line-words { display: grid; justify-items: start; gap: 0; }
+.square-result .line-words > small { color: var(--world-ink-soft); font-size: var(--type-ui); }
+.square-meant { flex: none; display: grid; background: var(--world-paper-lit); box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-leaf); }
+.square-meant[data-misses] { box-shadow: 0 0 0 var(--world-pixel-fine) var(--world-heart); }
+
+@container world (max-width: 700px) {
+  .square-panel > .square-said { margin-inline: var(--space-6); }
+  .square-panel > .square-keys { gap: var(--space-3); padding: var(--space-2) var(--space-5) var(--space-3); }
+  .square-said .answer-text { font-size: calc(var(--type-title) * var(--reading-scale) * var(--script-scale)); }
+  .square-said .line-words > small { font-size: var(--type-ui); }
+  .square-said > .square-room > small { font-size: calc(var(--type-ui) * 1.5); }
+}
+@container world (max-width: 480px) {
+  /* The sign says enough, and stands beside whoever speaks as well. */
+  .square-again > span { display: none; }
+}
+/* A phone on its side has room beside the line, and none to spare over it. */
+@media (max-height: 550px) {
+  .square-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .square-panel > :is(.resizable-grip, .error-notice) { grid-column: 1 / -1; }
+  .square-panel > .square-said { align-self: stretch; }
+  .square-said .answer-text { font-size: calc(var(--type-title) * var(--reading-scale) * var(--script-scale)); }
+  .square-said .line-words > small { font-size: var(--type-ui); }
+  .square-said > .square-room > small { font-size: calc(var(--type-ui) * 1.5); }
+  .square-again > span, .square .help-switches > button > span { display: none; }
+}

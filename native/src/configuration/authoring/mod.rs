@@ -176,6 +176,7 @@ pub fn schemas() -> BTreeMap<String, serde_json::Value> {
         schema!("phrasebook.yaml", super::phrasebook::Phrasebook),
         schema!("first-words.yaml", super::first_words::FirstWords),
         schema!("cafe.yaml", super::cafe::CafeBook),
+        schema!("square.yaml", super::square::SquareBook),
         schema!("stories.yaml", super::stories::Stories),
         schema!("wild.yaml", super::wild::WildCatalog),
         schema!("local-stories.yaml", super::local_stories::LocalStories),
