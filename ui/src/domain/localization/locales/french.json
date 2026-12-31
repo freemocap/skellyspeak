@@ -497,6 +497,7 @@
   "Configuration error": "Erreur de configuration",
   "Confirm delete": "Confirmer la suppression",
   "Congratulations": "Félicitations",
+  "Connect": "Relier",
   "Connect to local server": "Se connecter au serveur local",
   "Connected": "Connecté",
   "Connecting…": "Connexion…",
@@ -1439,6 +1440,7 @@
   "No partner reply yet.": "Pas encore de réponse du partenaire.",
   "No posts in this language.": "Aucun message dans cette langue.",
   "No posts left today.": "Plus de messages aujourd’hui.",
+  "No posts on this line yet.": "Aucun message sur cette ligne.",
   "No posts yet.": "Aucun message pour le moment.",
   "No practice cards yet": "Aucune carte d’entraînement",
   "No recorded AI operations.": "Aucune opération IA enregistrée.",
@@ -1562,6 +1564,7 @@
   "Original recording · ": "Enregistrement original · ",
   "Other": "Autre",
   "Others": "D’autres",
+  "Out of reach": "Hors de portée",
   "Outcome unknown": "Issue inconnue",
   "Output schema": "Schéma de sortie",
   "Over there": "Là-bas",
@@ -2406,6 +2409,7 @@
   "This is its name": "Voici son nom",
   "This is the desktop interface. Run": "Ceci est l’interface de bureau. Lancez",
   "This language uses Latin letters already.": "Cette langue utilise déjà les lettres latines.",
+  "This net": "Ce réseau",
   "This revision removes ": "Cette révision supprime ",
   "This run has finished": "Cette exécution est terminée",
   "This step is turned off for this run.": "Cette étape est désactivée pour cette exécution.",
@@ -2960,6 +2964,22 @@
     "two": "{count} buissons",
     "zero": "{count} buissons"
   },
+  "{count} posts": {
+    "few": "{count} messages",
+    "many": "{count} messages",
+    "one": "{count} message",
+    "other": "{count} messages",
+    "two": "{count} messages",
+    "zero": "{count} messages"
+  },
+  "{count} posts out of reach": {
+    "few": "{count} messages hors de portée",
+    "many": "{count} messages hors de portée",
+    "one": "{count} message hors de portée",
+    "other": "{count} messages hors de portée",
+    "two": "{count} messages hors de portée",
+    "zero": "{count} messages hors de portée"
+  },
   "{count} replies": {
     "few": "{count} réponses",
     "many": "{count} réponses",
@@ -3009,6 +3029,22 @@
     "other": "à {count} villages · {km} km",
     "two": "à {count} villages · {km} km",
     "zero": "à {count} villages · {km} km"
+  },
+  "{count} towns on this line": {
+    "few": "{count} villes sur cette ligne",
+    "many": "{count} villes sur cette ligne",
+    "one": "{count} ville sur cette ligne",
+    "other": "{count} villes sur cette ligne",
+    "two": "{count} villes sur cette ligne",
+    "zero": "{count} villes sur cette ligne"
+  },
+  "{count} towns unlinked": {
+    "few": "{count} villes non reliées",
+    "many": "{count} villes non reliées",
+    "one": "{count} ville non reliée",
+    "other": "{count} villes non reliées",
+    "two": "{count} villes non reliées",
+    "zero": "{count} villes non reliées"
   },
   "{count} villages": {
     "few": "{count} villages",
@@ -3295,5 +3331,28 @@
   "“ș” is said “sh” and “ț” is said “ts”. “â” and “î” are the same sound.": "« ș » se dit « ch » et « ț » se dit « ts ». « â » et « î » sont le même son.",
   "“Ты” is “you” for people you know, and “вы” is polite.": "« Ты » est « tu », pour les gens qu’on connaît, et « вы » est la forme polie.",
   "… for you": "… pour vous",
-  "← Time": "← Temps"
+  "← Time": "← Temps",
+  "This line": "Cette ligne",
+  "Translate this post yourself": "Traduisez ce message vous-même",
+  "Pay {name} to translate this post": "Payez {name} pour traduire ce message",
+  "How often neighbors post each day.": "Fréquence des messages des voisins par jour.",
+  "Link hubs across oceans.": "Reliez des nœuds à travers les océans.",
+  "Guide": "Guide",
+  "Shopkeeper": "Commerçant",
+  "Square keeper": "Gardien de la place",
+  "Neighbor": "Voisin",
+  "Barista": "Barista",
+  "Artisan": "Artisan",
+  "Gardener": "Jardinier",
+  "Talking": "En discussion",
+  "Has a question": "A une question",
+  "A neighbor moves in": "Un voisin emménage",
+  "An artisan moves in": "Un artisan emménage",
+  "Learn more": "En savoir plus",
+  "Move on": "Passer",
+  "Links reach farther": "Les liens portent plus loin",
+  "Talk with locals or play town games in the square, café, gym, and garden to earn coins.": "Parlez aux habitants ou jouez sur la place, au café, au gymnase et au jardin pour gagner des pièces.",
+  "Spend coins to build and upgrade places in town. Every improvement pushes your town’s range farther.": "Dépensez des pièces pour bâtir et améliorer la ville. Chaque progrès étend sa portée.",
+  "Upgrade a city’s hub rank to stretch its links to neighbors, or lay sea cables across oceans.": "Montez le rang d’un nœud pour relier les villes voisines, ou posez des câbles sous-marins.",
+  "Your board shows your connected line first. Hire café guests or close friends to translate between languages.": "Votre tableau affiche d’abord votre ligne reliée. Recrutez des clients du café ou des amis proches comme traducteurs."
 }

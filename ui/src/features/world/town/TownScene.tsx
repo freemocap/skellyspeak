@@ -40,7 +40,7 @@ import { PlacePanel } from './PlacePanel'
 import { PursePanel } from './PursePanel'
 import { RoomBar, ThingCard } from './RoomSigns'
 import { Said, useStays } from './Said'
-import { archetypeOf, calledIn, homeOfGuest, keeperOf, placeOf, stuckIn, tierOf, villagersOf } from '../residents'
+import { archetypeOf, calledIn, homeOfGuest, keeperOf, placeOf, roleLabel, stuckIn, tierOf, villagersOf } from '../residents'
 import { murmur, pitchOf } from '../sound/voices'
 import { drawVillage, forgetVillages, planKey, sceneryPlan } from './studio'
 import { ROAD, type Scenery, type SceneryPlan } from './scenery'
@@ -663,8 +663,17 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
         const calm = greets === null && !open && !busyHere && talking === null
         const muddled = calm && blocked && npc.visits === 0 && inside === null && !sameTarget(target, near)
         const calls = calm && !muddled && !npc.guest && (npc.visits === 0 || (inside === null && npc.asks))
+        const statusTag = blocked || npc.guest
+          ? null
+          : talkIn(npc, inside !== null).open
+            ? tr('Talking')
+            : npc.asks
+              ? tr('Has a question')
+              : village.kind === 'village'
+                ? roleLabel(npc.templateNpcId, tr)
+                : null
         return <div key={npc.id} className={npc.guest ? 'town-pin person guest' : 'town-pin person'} {...pinned(target)}>
-          <button type="button" {...pressed(target, npc.guest ? tr('{name}, a guest from {place}', { name: nameOf(target), place: from }) : labelOf(target))}><span className="name-tag"><OwnName lang={npc.guest ? undefined : language.languageTag} dir={npc.guest ? 'auto' : language.direction}>{npc.displayName}</OwnName>{npc.romanizedName && <small>{npc.romanizedName}</small>}{npc.guest && <small>{from}</small>}{blocked && <Patches gone={blocked.cleared} all={blocked.thorns} />}</span>
+          <button type="button" {...pressed(target, npc.guest ? tr('{name}, a guest from {place}', { name: nameOf(target), place: from }) : labelOf(target))}><span className="name-tag"><OwnName lang={npc.guest ? undefined : language.languageTag} dir={npc.guest ? 'auto' : language.direction}>{npc.displayName}</OwnName>{npc.romanizedName && <small>{npc.romanizedName}</small>}{npc.guest && <small>{from}</small>}{statusTag && <small>{statusTag}</small>}{blocked && <Patches gone={blocked.cleared} all={blocked.thorns} />}</span>
             {calls && <span className="town-cue" aria-hidden="true"><Glyph name="call" scale={3} /></span>}</button>
           {heard && <Said key={heard.nth} line={heard.phrase} meaning={tr(heard.phrase.meaning)} language={language} varietyId={varietyId} />}
           {inside === null && talking === null && !open && blocked && blocked.thorns > 0 && <BrambleBar gone={blocked.cleared} all={blocked.thorns} />}
@@ -716,16 +725,15 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
 /** Three dots that take turns, while somebody works out what to say. */
 const Pondering = () => <span className="pondering" aria-hidden="true"><i /><i /><i /></span>
 
-/** Always-visible bramble health bar under a blocked villager/place in town, draining as patches clear. */
+/** Always-visible bramble clearing bar under a blocked villager/place in town, matching Patches (cleared/total). */
 function BrambleBar({ gone, all }: { gone: number; all: number }) {
-  const left = Math.max(0, all - gone)
   return <span className="town-bramble-bar" aria-hidden="true">
     <Glyph name="thorn" scale={1} />
     <span className="town-bramble-track">
       {Array.from({ length: all }, (_, index) => (
-        <span key={index} className="town-bramble-pip" data-cleared={index >= left ? '' : undefined} />
+        <span key={index} className="town-bramble-pip" data-cleared={index < gone ? '' : undefined} />
       ))}
     </span>
-    <span className="town-bramble-count">{left}/{all}</span>
+    <span className="town-bramble-count">{gone}/{all}</span>
   </span>
 }

@@ -119,6 +119,39 @@ it('lets the learner choose the languages they would like, and begins with the f
   expect([...settings!.my_languages].sort()).toEqual(['arabic', 'irish', 'spanish'])
 })
 
+it('offers optional Learn more pauses for games, building, ranks, and translators without slowing the fast path', async () => {
+  await open()
+  await press('Begin')
+  // Beat 0 and 1 have no extra branch so the start stays brisk.
+  expect(screen.queryByRole('button', { name: 'Learn more' })).not.toBeInTheDocument()
+  await press('Continue')
+  expect(screen.queryByRole('button', { name: 'Learn more' })).not.toBeInTheDocument()
+  // Beat 2: clearing towns -> optional 2-card deep dive on town games and building range.
+  await press('Continue')
+  expect(screen.getByRole('button', { name: 'Learn more' })).toBeInTheDocument()
+  await press('Learn more')
+  expect(document.querySelector('.intro-sample-games')).toBeInTheDocument()
+  expect(told()).toContain('square, café, gym, and garden')
+  // Advancing to sub-beat 2 shows building & range, and Back returns cleanly.
+  await press('Next')
+  expect(told()).toContain('range farther')
+  await press('Back')
+  expect(document.querySelector('.intro-sample-games')).toBeInTheDocument()
+  // Move on jumps straight to Beat 3 (SkellyNet roads).
+  await press('Move on')
+  expect(document.querySelector('.intro-sample-network')).toBeInTheDocument()
+  // Beat 3 -> Learn more shows hub ranks & sea cables.
+  await press('Learn more')
+  expect(document.querySelector('.intro-sample-ranks')).toBeInTheDocument()
+  await press('Move on')
+  // Beat 4 -> Learn more shows connected line & hiring translators.
+  expect(document.querySelector('.intro-sample-board')).toBeInTheDocument()
+  await press('Learn more')
+  expect(told()).toContain('connected line first')
+  await press('Move on')
+  expect(told()).toBe(ASKS)
+})
+
 it('has the languages there already that somebody chose before, when they hear it again', async () => {
   await open({ onboarding: 'completed', onboardingRequired: true, myLanguages: ['spanish'] })
   await press('Begin')

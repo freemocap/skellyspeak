@@ -15,8 +15,10 @@ import {
   type SkellyNetNodeView,
 } from '../../../state/world/board'
 import { Glyph } from '../PixelArt'
+import { townNames } from './net'
 import { BoardComposer } from './BoardComposer'
 import { BoardNetwork } from './BoardNetwork'
+import { BoardOriginMap } from './BoardOriginMap'
 import { BoardThread } from './BoardThread'
 import { BoardTranslators } from './BoardTranslators'
 
@@ -63,7 +65,11 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
 
   const [view, setView] = useState<BoardViewTab>(initialView)
   useEffect(() => { setView(initialView) }, [initialView])
+  const [networkFocusHubId, setNetworkFocusHubId] = useState<string | null>(focusHubId)
+  useEffect(() => { setNetworkFocusHubId(focusHubId) }, [focusHubId])
   const [villageFilter, setVillageFilter] = useState<string | null>(null)
+  const [hoveredVillageId, setHoveredVillageId] = useState<string | null>(null)
+  const [mapOpen, setMapOpen] = useState(false)
   const [topicFilter, setTopicFilter] = useState<{ kind: string; label: string } | null>(null)
   const [translateAll, setTranslateAll] = useState<boolean | null>(null)
   const [languageFilter, setLanguageFilter] = useState('all')
@@ -167,6 +173,15 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
     return baseThreads.filter(t => threadNeedsBridge(t, uniqueLanguages)).length
   }, [baseThreads, uniqueLanguages])
 
+  const unlinkedNodes = useMemo(
+    () => (snapshot?.network?.nodes ?? []).filter(n => n.hops === null && n.villageId !== activeVillageId),
+    [snapshot?.network?.nodes, activeVillageId],
+  )
+  const unlinkedThreadsCount = useMemo(
+    () => (snapshot?.threads ?? []).filter(t => !matchesConnected(t)).length,
+    [snapshot?.threads, activeVillageId, nodeByVillageId],
+  )
+
   const filteredThreads = useMemo(() => {
     let list = baseThreads
     if (topicFilter) {
@@ -177,6 +192,10 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
     if (villageFilter) {
       list = list.filter(thread =>
         thread.villageId === villageFilter || thread.replies.some(r => r.villageId === villageFilter))
+    } else if (clusterFilter !== 'all' || languageFilter !== 'all') {
+      // Explicit cluster or language filter lets the learner inspect that subset directly.
+      if (scopeMode === 'unread') list = list.filter(thread => thread.isNew)
+      else if (scopeMode === 'here') list = list.filter(matchesHere)
     } else if (scopeMode === 'unread') {
       list = list.filter(thread => thread.isNew)
     } else if (scopeMode === 'here') {
@@ -188,7 +207,20 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
       list = list.filter(thread => threadNeedsBridge(thread, uniqueLanguages))
     }
     return rankBoardThreads(list, sortMode, nodeByVillageId)
-  }, [baseThreads, topicFilter, villageFilter, scopeMode, sortMode, activeVillageId, nodeByVillageId, uniqueLanguages])
+  }, [baseThreads, topicFilter, villageFilter, clusterFilter, languageFilter, scopeMode, sortMode, activeVillageId, nodeByVillageId, uniqueLanguages])
+
+  const hasOriginMap = Boolean(snapshot?.unlocked && view === 'feed' && (snapshot.network?.nodes?.length ?? 0) > 0)
+  const showCutoffNotice = !villageFilter
+    && clusterFilter === 'all'
+    && languageFilter === 'all'
+    && (scopeMode === 'connected' || scopeMode === 'here')
+    && (unlinkedThreadsCount > 0 || unlinkedNodes.length > 0)
+
+  function openNetworkFor(hubId?: string | null) {
+    setComposerOpen(false)
+    setNetworkFocusHubId(hubId ?? null)
+    setView('network')
+  }
 
   const title = view === 'translators' ? tr('Translators') : view === 'network' ? tr('SkellyNet') : tr('SkellyNet Message Board')
   const canMail = Boolean(snapshot && snapshot.unlocked && snapshot.paidRefreshesRemaining > 0)
@@ -216,7 +248,7 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
     }
   }
 
-  return <DetailDialog title={title} size="wide" className="board-dialog world-frame" closeControl="content" onClose={hide}>
+  return <DetailDialog title={title} size="wide" className={hasOriginMap ? 'board-dialog world-frame has-origin-map' : 'board-dialog world-frame'} closeControl="content" onClose={hide}>
     <header className="board-head one-row">
       <h2 className="world-heading">{view === 'feed' && widthTier !== 'full' ? tr('Message board') : title}</h2>
 
@@ -377,7 +409,7 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
       <BoardNetwork
         snapshot={snapshot}
         globe={globe}
-        focusHubId={focusHubId}
+        focusHubId={networkFocusHubId}
         busy={busy}
         onUpgradeNode={upgradeNode}
         onLayCable={layCable}
@@ -427,7 +459,7 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
           </div>
 
           <div className="board-seg" role="tablist" aria-label={tr('Scope')}>
-            {(['all', ...(scopeCounts.unread > 0 || scopeMode === 'unread' ? ['unread'] as const : []), 'connected', 'here'] as const).map(scope => (
+            {(['connected', 'here', ...(scopeCounts.unread > 0 || scopeMode === 'unread' ? ['unread'] as const : []), 'all'] as const).map(scope => (
               <button
                 key={scope}
                 type="button"
@@ -449,6 +481,20 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
               </button>
             ))}
           </div>
+
+          {hasOriginMap && (
+            <button
+              type="button"
+              className="board-translate-btn board-map-toggle"
+              aria-pressed={mapOpen}
+              aria-label={tr('Map')}
+              title={tr('Map')}
+              onClick={() => setMapOpen(value => !value)}
+            >
+              <Glyph name="map" scale={1} />
+              <span>{tr('Map')}</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -559,42 +605,90 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
           />
         )}
 
-        {filteredThreads.length === 0 ? (
-          !waving && (
-            <p className="world-note board-empty">
-              {languageFilter === 'all' ? tr('No posts yet.') : tr('No posts in this language.')}
-            </p>
-          )
-        ) : (
-          <div className="board-feed">
-            {filteredThreads.map((thread, index) => (
-              <BoardThread
-                key={thread.id}
-                rank={index + 1}
-                thread={thread}
-                languages={languages}
-                translators={snapshot.translators}
-                bridges={snapshot.bridges}
-                coins={snapshot.coins}
-                busy={busy}
-                collapsed={collapsedIds.has(thread.id)}
-                globe={globe}
-                network={snapshot.network}
-                authorById={authorById}
-                onMediate={mediateThread}
-                onTranslatorMediate={translatorMediate}
-                onReply={replyToThread}
-                onToggleVote={toggleVote}
-                onClaimGift={claimGift}
-                onToggleCollapse={() => toggleCollapse(thread.id)}
-                onSelectPlace={onSelectPlace ? handleSelectPlace : undefined}
-                onFilterVillage={vid => { setVillageFilter(vid); setScopeMode('all') }}
-                onFilterTopic={(kind, label) => setTopicFilter({ kind, label })}
-                placeByVillageId={placeByVillageId}
-                nodeByVillageId={nodeByVillageId}
-                translateAll={translateAll}
-              />
-            ))}
+        <div className={hasOriginMap ? 'board-split' : undefined} data-map-open={mapOpen ? '' : undefined}>
+          <div className="board-feed-pane">
+            {filteredThreads.length === 0 ? (
+              !waving && (
+                <p className="world-note board-empty">
+                  {languageFilter !== 'all'
+                    ? tr('No posts in this language.')
+                    : scopeMode === 'connected' && unlinkedThreadsCount > 0
+                      ? tr('No posts on this line yet.')
+                      : tr('No posts yet.')}
+                </p>
+              )
+            ) : (
+              <div className="board-feed">
+                {filteredThreads.map((thread, index) => (
+                  <BoardThread
+                    key={thread.id}
+                    rank={index + 1}
+                    thread={thread}
+                    languages={languages}
+                    translators={snapshot.translators}
+                    bridges={snapshot.bridges}
+                    coins={snapshot.coins}
+                    busy={busy}
+                    collapsed={collapsedIds.has(thread.id)}
+                    globe={globe}
+                    network={snapshot.network}
+                    authorById={authorById}
+                    onMediate={mediateThread}
+                    onTranslatorMediate={translatorMediate}
+                    onReply={replyToThread}
+                    onToggleVote={toggleVote}
+                    onClaimGift={claimGift}
+                    onToggleCollapse={() => toggleCollapse(thread.id)}
+                    onSelectPlace={onSelectPlace ? handleSelectPlace : undefined}
+                    onFilterVillage={vid => { setVillageFilter(vid); setScopeMode('connected') }}
+                    onFilterTopic={(kind, label) => setTopicFilter({ kind, label })}
+                    onHoverVillage={setHoveredVillageId}
+                    placeByVillageId={placeByVillageId}
+                    nodeByVillageId={nodeByVillageId}
+                    translateAll={translateAll}
+                  />
+                ))}
+              </div>
+            )}
+
+            {showCutoffNotice && (
+              <div className="board-cutoff-bar">
+                <div className="board-meta">
+                  <Glyph name="strand" scale={1} />
+                  <strong>
+                    {unlinkedThreadsCount > 0
+                      ? tr('{count} posts out of reach', { count: unlinkedThreadsCount })
+                      : tr('{count} towns unlinked', { count: unlinkedNodes.length })}
+                  </strong>
+                  {unlinkedNodes.length > 0 && (
+                    <>
+                      <span className="board-sep" aria-hidden="true">·</span>
+                      <span dir="auto">{townNames(tr, unlinkedNodes.map(n => n.name))}</span>
+                    </>
+                  )}
+                </div>
+                <div className="board-cutoff-actions">
+                  <button
+                    type="button"
+                    className="world-button board-dossier-btn"
+                    onClick={() => openNetworkFor(unlinkedNodes[0]?.villageId ?? null)}
+                  >
+                    <Glyph name="strand" scale={1} />
+                    <span>{tr('Connect')}</span>
+                  </button>
+                  {unlinkedThreadsCount > 0 && (
+                    <button
+                      type="button"
+                      className="board-action"
+                      onClick={() => setScopeMode('all')}
+                    >
+                      {tr('Show all')}
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
             {canMail && (
               <div className="board-feed-footer">
                 <button
@@ -613,7 +707,23 @@ function Opened({ globe, onSelectPlace }: { globe: Globe | null; onSelectPlace?:
               </div>
             )}
           </div>
-        )}
+
+          {hasOriginMap && (
+            <div className="board-map-pane">
+              <BoardOriginMap
+                network={snapshot.network}
+                globe={globe}
+                threads={snapshot.threads}
+                activeVillageId={activeVillageId}
+                hoveredVillageId={hoveredVillageId}
+                selectedVillageId={villageFilter}
+                onFilterVillage={vid => setVillageFilter(vid)}
+                onSelectPlace={onSelectPlace ? handleSelectPlace : undefined}
+                onOpenNetwork={openNetworkFor}
+              />
+            </div>
+          )}
+        </div>
       </>
     )}
   </DetailDialog>

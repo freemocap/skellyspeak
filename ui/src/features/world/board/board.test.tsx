@@ -18,9 +18,11 @@ vi.hoisted(() => { Object.assign(window, { __TAURI_INTERNALS__: {} }) })
 const BOARD_KEYS = [
   'Active',
   'Active bridges',
+  'Artisan',
   'Ask {name}',
   'Available to hire',
   'Babel border',
+  'Barista',
   'SkellyNet Message Board',
   'Translate all',
   'Bridge',
@@ -36,22 +38,38 @@ const BOARD_KEYS = [
   'Claimed',
   'Clear a town square to bring a hub online.',
   'Clear the town square to open the board.',
+  'Connect',
   'Collapse thread',
   'Delivering mail…',
   'Expand thread',
+  'Gardener',
   'Go',
   'Go to {place}',
+  'Guide',
   'Help {name}',
+  'How often neighbors post each day.',
   'In brambles',
+  'Link hubs across oceans.',
+  'Map',
   'Mark read',
   'Meet a town in another language to bridge posts.',
   'Message board',
+  'Neighbor',
   'New',
+  'No posts on this line yet.',
+  'Out of reach',
+  'Pay {name} to translate this post',
   'Posts here',
   'Scope',
+  'Shopkeeper',
+  'Show all',
   'Sort',
+  'Square keeper',
   'Talk to a café guest or a two-heart friend.',
+  'This line',
+  'This net',
   'Top',
+  'Translate this post yourself',
   'Translators bridge posts between languages so distant towns can reply.',
   'Unlinked · {km} km',
   'Unread',
@@ -62,7 +80,11 @@ const BOARD_KEYS = [
   '{count} left today',
   '{count} new',
   '{count} notes',
+  '{count} posts',
+  '{count} posts out of reach',
   '{count} replies',
+  '{count} towns on this line',
+  '{count} towns unlinked',
   '{count}d ago',
   '{count}h ago',
   '{count}m ago',
@@ -1300,4 +1322,31 @@ it('sinks old already-answered learner posts below fresh unread threads in Hot a
   fireEvent.click(within(freshCard).getByRole('button', { name: 'Collapse thread' }))
   expect(within(freshCard).queryByText('¿Alguien más vio a Skelly en la plaza?')).not.toBeInTheDocument()
   expect(within(freshCard).getByText('Skelly asked for bread at midnight')).toBeInTheDocument()
+})
+
+it('shows only the connected net by default, dims unlinked islands on the side-by-side origin map, and links out-of-reach posts to SkellyNet', async () => {
+  useBoardStore.setState({ scopeMode: 'connected' })
+  const base = sampleSnapshot()
+  const dialog = await openBoard(base)
+
+  // In Connected scope, Oaxaca (hops: 0) appears, while unlinked Byblos (hops: null) is held back!
+  const threads = within(dialog).getAllByRole('article', { name: 'Thread' })
+  expect(threads).toHaveLength(1)
+  expect(threads[0]).toHaveTextContent('Carmen')
+  expect(within(dialog).queryByText('Nadia')).not.toBeInTheDocument()
+
+  // The out-of-reach bar names Byblos and offers Connect + Show all
+  expect(within(dialog).getByText('1 post out of reach')).toBeInTheDocument()
+  expect(within(dialog).getByText('1 town on this line')).toBeInTheDocument()
+  expect(within(dialog).getByText('1 town unlinked')).toBeInTheDocument()
+
+  // Side-by-side origin map renders both the connected hub (Oaxaca) and the unlinked hub (Byblos)
+  const mapPane = within(dialog).getByRole('complementary', { name: 'Map' })
+  const unlinkedNode = within(mapPane).getByRole('button', { name: 'Byblos, Unlinked' })
+  fireEvent.click(unlinkedNode)
+  expect(within(mapPane).getByText('1 post out of reach')).toBeInTheDocument()
+
+  // Clicking Connect from the unlinked hub opens the SkellyNet view focused on Byblos
+  fireEvent.click(within(mapPane).getByRole('button', { name: 'Connect' }))
+  await waitFor(() => expect(within(dialog).getByRole('region', { name: 'SkellyNet hubs' })).toHaveTextContent('Byblos'))
 })

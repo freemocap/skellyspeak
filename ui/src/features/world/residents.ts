@@ -31,6 +31,23 @@ export const calledIn = (languageId: string, npc: Pick<VillageNpcView, 'displayN
 export const occupationOf = (catalog: WorldCatalog, npc: Pick<VillageNpcView, 'templateNpcId'>): string =>
   catalog.templates.villagers.find(entry => entry.id === npc.templateNpcId)?.occupation ?? ''
 
+/** Short, localized role name for a villager on outer tags and board cards. */
+export function roleLabel(role: string, tr: ReturnType<typeof useI18n>): string | null {
+  switch (role) {
+    case 'guide': return tr('Guide')
+    case 'shopkeeper': return tr('Shopkeeper')
+    case 'greeter-neighbor':
+    case 'greeter_neighbor': return tr('Square keeper')
+    case 'home-neighbor':
+    case 'home_neighbor': return tr('Neighbor')
+    case 'barista': return tr('Barista')
+    case 'artisan': return tr('Artisan')
+    case 'gardener': return tr('Gardener')
+    case 'guest': return tr('Café guest')
+    default: return null
+  }
+}
+
 
 /** One of these regions that speaks a language: in this variety if any does. */
 export function whereSpoken(regions: WorldRegion[], languageId: string, varietyId: string): WorldRegion | undefined {

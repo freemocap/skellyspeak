@@ -83,7 +83,7 @@
 }
 .town-bramble-track { display: inline-flex; gap: var(--space-1); }
 .town-bramble-pip { width: var(--space-4); height: calc(3 * var(--world-pixel-fine)); background: var(--world-leaf); box-shadow: inset 0 0 0 var(--space-hairline) var(--world-edge); }
-.town-bramble-pip[data-cleared] { background: var(--world-paper-worn); }
+.town-bramble-pip[data-cleared] { background: var(--world-gold); }
 .town-bramble-count { line-height: var(--leading-none); }
 .town[data-talking] .town-bramble-bar { visibility: hidden; }
 

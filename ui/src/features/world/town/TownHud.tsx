@@ -30,7 +30,7 @@ export function TownHud({ village, catalog, now, timeZone, night, coins, bagCoun
   const [arrivedAt] = useState(open)
   const time = tr.date(now, { hour: 'numeric', minute: '2-digit', timeZone })
   return <header className="town-hud one-row">
-    <button type="button" className="world-button icon town-map" disabled={busy} aria-label={tr('World map')} onClick={onMap}><Glyph name="map" /></button>
+    <button type="button" className="world-button icon town-map" disabled={busy} aria-label={tr('World map')} title={tr('World map')} onClick={onMap}><Glyph name="map" /></button>
     <div className="world-chip town-plate">
       <strong dir="auto">{village.name}</strong>
       <VillageOpen village={village} catalog={catalog} sign={<span key={open} className="town-open" data-raised={open > arrivedAt ? '' : undefined}>
@@ -39,7 +39,7 @@ export function TownHud({ village, catalog, now, timeZone, night, coins, bagCoun
     </div>
     <SoundButton />
     {/* It closes what it opened: marked as a trigger, pressing it is not a press outside the panel. */}
-    <button type="button" ref={counterRef} className="world-button town-purse" data-gloss-trigger="" aria-disabled={busy || undefined} aria-expanded={purseOpen} aria-label={tr('Bag and coins: {count} coins', { count: coins })} onClick={() => { if (!busy) onPurse() }}>
+    <button type="button" ref={counterRef} className="world-button town-purse" data-gloss-trigger="" aria-disabled={busy || undefined} aria-expanded={purseOpen} aria-label={tr('Bag and coins: {count} coins', { count: coins })} title={tr('Bag and coins')} onClick={() => { if (!busy) onPurse() }}>
       <span className="town-bag"><Glyph name="bag" />{bagCount > 0 && tr.number(bagCount)}</span>
       <Coins amount={coins} />
     </button>

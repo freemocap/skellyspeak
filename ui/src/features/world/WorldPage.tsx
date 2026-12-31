@@ -595,6 +595,17 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
             )}
             <div className="overland-hud-actions">
               <SoundButton />
+              {Boolean(skellyNet?.nodes.length) && (
+                <button
+                  type="button"
+                  className="world-button icon"
+                  aria-label={tr('Message board')}
+                  title={tr('Message board')}
+                  onClick={() => useBoardStore.getState().show('feed')}
+                >
+                  <Glyph name="said" scale={2.4} />
+                </button>
+              )}
               <button
                 type="button"
                 className="world-button icon"
@@ -608,6 +619,7 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
                 type="button"
                 className="world-button icon"
                 aria-label={tr('How the village works')}
+                title={tr('How the village works')}
                 onClick={() => setRules(true)}
               >
                 <Glyph name="book" scale={2.4} />

@@ -185,6 +185,7 @@ export function BoardThread({
   onSelectPlace,
   onFilterVillage,
   onFilterTopic,
+  onHoverVillage,
   placeByVillageId,
   nodeByVillageId,
   translateAll = null,
@@ -209,6 +210,7 @@ export function BoardThread({
   onSelectPlace?: (placeId: string) => void
   onFilterVillage?: (villageId: string) => void
   onFilterTopic?: (kind: string, label: string) => void
+  onHoverVillage?: (villageId: string | null) => void
   placeByVillageId?: ReadonlyMap<string, string>
   nodeByVillageId?: ReadonlyMap<string, SkellyNetNodeView>
   translateAll?: boolean | null
@@ -380,6 +382,7 @@ export function BoardThread({
             data-depth={slot}
             data-learner={reply.authorKind === 'learner' ? '' : undefined}
             data-new={reply.isNew ? '' : undefined}
+            onMouseEnter={() => { if (reply.villageId) onHoverVillage?.(reply.villageId) }}
           >
             <div className="board-meta">
               {children.length > 0 && <button
@@ -474,6 +477,9 @@ export function BoardThread({
       data-new={thread.isNew ? '' : undefined}
       data-collapsed={collapsed ? '' : undefined}
       aria-label={tr('Thread')}
+      onMouseEnter={() => onHoverVillage?.(thread.villageId)}
+      onMouseLeave={() => onHoverVillage?.(null)}
+      onFocus={() => onHoverVillage?.(thread.villageId)}
     >
       <div className="board-vote-rail">
         <button
@@ -634,6 +640,7 @@ export function BoardThread({
             type="button"
             className="board-action"
             aria-expanded={bridgeOpen}
+            title={tr('Translate this post yourself')}
             onClick={toggleBridge}
           >
             {bridgeOpen
@@ -647,6 +654,7 @@ export function BoardThread({
               type="button"
               className="board-action board-translator-action"
               disabled={busy || coins < availableTranslator.feePerTranslation}
+              title={tr('Pay {name} to translate this post', { name: availableTranslator.npcName })}
               onClick={() => void onTranslatorMediate({
                 threadId: thread.id,
                 targetLanguageId: bridgeTarget.languageId,
@@ -654,7 +662,8 @@ export function BoardThread({
               })}
             >
               <span>{tr('Ask {name}', { name: availableTranslator.npcName })}</span>
-              <span className="board-cost">({tr.number(availableTranslator.feePerTranslation)})</span>
+              <Glyph name="coin" scale={1} />
+              <span className="board-cost">{tr.number(availableTranslator.feePerTranslation)}</span>
             </button>
           )}
         </div>}

@@ -497,6 +497,7 @@
   "Configuration error": "Configuration error",
   "Confirm delete": "Confirm delete",
   "Congratulations": "Congratulations",
+  "Connect": "Connect",
   "Connect to local server": "Connect to local server",
   "Connected": "Connected",
   "Connecting…": "Connecting…",
@@ -1439,6 +1440,7 @@
   "No partner reply yet.": "No partner reply yet.",
   "No posts in this language.": "No posts in this language.",
   "No posts left today.": "No posts left today.",
+  "No posts on this line yet.": "No posts on this line yet.",
   "No posts yet.": "No posts yet.",
   "No practice cards yet": "No practice cards yet",
   "No recorded AI operations.": "No recorded AI operations.",
@@ -1562,6 +1564,7 @@
   "Original recording · ": "Original recording · ",
   "Other": "Other",
   "Others": "Others",
+  "Out of reach": "Out of reach",
   "Outcome unknown": "Outcome unknown",
   "Output schema": "Output schema",
   "Over there": "Over there",
@@ -2406,6 +2409,7 @@
   "This is its name": "This is its name",
   "This is the desktop interface. Run": "This is the desktop interface. Run",
   "This language uses Latin letters already.": "This language uses Latin letters already.",
+  "This net": "This net",
   "This revision removes ": "This revision removes ",
   "This run has finished": "This run has finished",
   "This step is turned off for this run.": "This step is turned off for this run.",
@@ -2960,6 +2964,22 @@
     "two": "{count} patches",
     "zero": "{count} patches"
   },
+  "{count} posts": {
+    "few": "{count} posts",
+    "many": "{count} posts",
+    "one": "{count} post",
+    "other": "{count} posts",
+    "two": "{count} posts",
+    "zero": "{count} posts"
+  },
+  "{count} posts out of reach": {
+    "few": "{count} posts out of reach",
+    "many": "{count} posts out of reach",
+    "one": "{count} post out of reach",
+    "other": "{count} posts out of reach",
+    "two": "{count} posts out of reach",
+    "zero": "{count} posts out of reach"
+  },
   "{count} replies": {
     "few": "{count} replies",
     "many": "{count} replies",
@@ -3009,6 +3029,22 @@
     "other": "{count} towns away · {km} km",
     "two": "{count} towns away · {km} km",
     "zero": "{count} towns away · {km} km"
+  },
+  "{count} towns on this line": {
+    "few": "{count} towns on this line",
+    "many": "{count} towns on this line",
+    "one": "{count} town on this line",
+    "other": "{count} towns on this line",
+    "two": "{count} towns on this line",
+    "zero": "{count} towns on this line"
+  },
+  "{count} towns unlinked": {
+    "few": "{count} towns unlinked",
+    "many": "{count} towns unlinked",
+    "one": "{count} town unlinked",
+    "other": "{count} towns unlinked",
+    "two": "{count} towns unlinked",
+    "zero": "{count} towns unlinked"
   },
   "{count} villages": {
     "few": "{count} villages",
@@ -3295,5 +3331,28 @@
   "“ș” is said “sh” and “ț” is said “ts”. “â” and “î” are the same sound.": "“ș” is said “sh” and “ț” is said “ts”. “â” and “î” are the same sound.",
   "“Ты” is “you” for people you know, and “вы” is polite.": "“Ты” is “you” for people you know, and “вы” is polite.",
   "… for you": "… for you",
-  "← Time": "← Time"
+  "← Time": "← Time",
+  "This line": "This line",
+  "Translate this post yourself": "Translate this post yourself",
+  "Pay {name} to translate this post": "Pay {name} to translate this post",
+  "How often neighbors post each day.": "How often neighbors post each day.",
+  "Link hubs across oceans.": "Link hubs across oceans.",
+  "Guide": "Guide",
+  "Shopkeeper": "Shopkeeper",
+  "Square keeper": "Square keeper",
+  "Neighbor": "Neighbor",
+  "Barista": "Barista",
+  "Artisan": "Artisan",
+  "Gardener": "Gardener",
+  "Talking": "Talking",
+  "Has a question": "Has a question",
+  "A neighbor moves in": "A neighbor moves in",
+  "An artisan moves in": "An artisan moves in",
+  "Learn more": "Learn more",
+  "Move on": "Move on",
+  "Links reach farther": "Links reach farther",
+  "Talk with locals or play town games in the square, café, gym, and garden to earn coins.": "Talk with locals or play town games in the square, café, gym, and garden to earn coins.",
+  "Spend coins to build and upgrade places in town. Every improvement pushes your town’s range farther.": "Spend coins to build and upgrade places in town. Every improvement pushes your town’s range farther.",
+  "Upgrade a city’s hub rank to stretch its links to neighbors, or lay sea cables across oceans.": "Upgrade a city’s hub rank to stretch its links to neighbors, or lay sea cables across oceans.",
+  "Your board shows your connected line first. Hire café guests or close friends to translate between languages.": "Your board shows your connected line first. Hire café guests or close friends to translate between languages."
 }

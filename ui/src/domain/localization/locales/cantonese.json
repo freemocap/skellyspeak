@@ -497,6 +497,7 @@
   "Configuration error": "設定錯誤",
   "Confirm delete": "確認刪除",
   "Congratulations": "恭喜",
+  "Connect": "駁通",
   "Connect to local server": "連接本機伺服器",
   "Connected": "已連線",
   "Connecting…": "連接緊…",
@@ -1439,6 +1440,7 @@
   "No partner reply yet.": "夥伴暫時未回覆。",
   "No posts in this language.": "呢種語言仲未有帖。",
   "No posts left today.": "今日出帖次數用完。",
+  "No posts on this line yet.": "呢條線仲未有帖文。",
   "No posts yet.": "仲未有帖。",
   "No practice cards yet": "暫時未有練習卡",
   "No recorded AI operations.": "冇已記錄嘅 AI 操作。",
@@ -1562,6 +1564,7 @@
   "Original recording · ": "原始錄音 · ",
   "Other": "其他",
   "Others": "換一批",
+  "Out of reach": "未駁通",
   "Outcome unknown": "結果未知",
   "Output schema": "輸出結構描述",
   "Over there": "嗰度",
@@ -2406,6 +2409,7 @@
   "This is its name": "佢叫呢個",
   "This is the desktop interface. Run": "呢個係桌面介面。請執行",
   "This language uses Latin letters already.": "呢種語言本身用拉丁字母。",
+  "This net": "呢條網",
   "This revision removes ": "呢次修訂會移除 ",
   "This run has finished": "呢次運行已經完結",
   "This step is turned off for this run.": "呢個步驟喺今次執行已經關閉。",
@@ -2960,6 +2964,22 @@
     "two": "{count} 叢",
     "zero": "{count} 叢"
   },
+  "{count} posts": {
+    "few": "{count} 則帖文",
+    "many": "{count} 則帖文",
+    "one": "{count} 則帖文",
+    "other": "{count} 則帖文",
+    "two": "{count} 則帖文",
+    "zero": "{count} 則帖文"
+  },
+  "{count} posts out of reach": {
+    "few": "{count} 則帖文未駁通",
+    "many": "{count} 則帖文未駁通",
+    "one": "{count} 則帖文未駁通",
+    "other": "{count} 則帖文未駁通",
+    "two": "{count} 則帖文未駁通",
+    "zero": "{count} 則帖文未駁通"
+  },
   "{count} replies": {
     "few": "{count} 條回覆",
     "many": "{count} 條回覆",
@@ -3009,6 +3029,22 @@
     "other": "隔 {count} 個村鎮 · {km} 公里",
     "two": "隔 {count} 個村鎮 · {km} 公里",
     "zero": "隔 {count} 個村鎮 · {km} 公里"
+  },
+  "{count} towns on this line": {
+    "few": "已駁通 {count} 個城鎮",
+    "many": "已駁通 {count} 個城鎮",
+    "one": "已駁通 {count} 個城鎮",
+    "other": "已駁通 {count} 個城鎮",
+    "two": "已駁通 {count} 個城鎮",
+    "zero": "已駁通 {count} 個城鎮"
+  },
+  "{count} towns unlinked": {
+    "few": "{count} 個城鎮未駁通",
+    "many": "{count} 個城鎮未駁通",
+    "one": "{count} 個城鎮未駁通",
+    "other": "{count} 個城鎮未駁通",
+    "two": "{count} 個城鎮未駁通",
+    "zero": "{count} 個城鎮未駁通"
   },
   "{count} villages": {
     "few": "{count} 條村",
@@ -3295,5 +3331,28 @@
   "“ș” is said “sh” and “ț” is said “ts”. “â” and “î” are the same sound.": "「ș」讀「sh」，「ț」讀「ts」。「â」同「î」係同一個音。",
   "“Ты” is “you” for people you know, and “вы” is polite.": "「ты」係對熟人講嘅「你」，「вы」係有禮貌嘅「您」。",
   "… for you": "…俾你",
-  "← Time": "← 時間"
+  "← Time": "← 時間",
+  "This line": "呢條線路",
+  "Translate this post yourself": "自己翻譯呢個帖",
+  "Pay {name} to translate this post": "俾錢搵{name}翻譯呢個帖",
+  "How often neighbors post each day.": "鄰居每日出帖嘅次數。",
+  "Link hubs across oceans.": "跨海連接各個節點。",
+  "Guide": "嚮導",
+  "Shopkeeper": "舖頭老闆",
+  "Square keeper": "廣場管理員",
+  "Neighbor": "鄰居",
+  "Barista": "咖啡師",
+  "Artisan": "工匠",
+  "Gardener": "花王",
+  "Talking": "傾緊偈",
+  "Has a question": "有嘢想問",
+  "A neighbor moves in": "有新鄰居搬入嚟",
+  "An artisan moves in": "有工匠搬入嚟",
+  "Learn more": "想知多啲",
+  "Move on": "繼續行",
+  "Links reach farther": "連線去得更遠",
+  "Talk with locals or play town games in the square, café, gym, and garden to earn coins.": "同街坊傾偈，或者喺廣場、咖啡店、健身室同花園玩小遊戲賺金幣。",
+  "Spend coins to build and upgrade places in town. Every improvement pushes your town’s range farther.": "用金幣喺鎮入面起樓同升級。每次升級都會擴大城鎮嘅覆蓋範圍。",
+  "Upgrade a city’s hub rank to stretch its links to neighbors, or lay sea cables across oceans.": "升級城市節點去連去附近城鎮，或者鋪海底電纜跨過大海。",
+  "Your board shows your connected line first. Hire café guests or close friends to translate between languages.": "佈告板會優先顯示連通咗嘅線路。請咖啡店客人或者熟朋友幫手跨語言翻譯。"
 }

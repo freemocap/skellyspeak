@@ -61,6 +61,8 @@ export function Opening({ again, busy, catalog, favorites, onLocale, onReady, on
   const [cosmos, setCosmos] = useState<Cosmos | null>(null)
   /** Which line is being told: none before the learner has begun, and one more than there are to choose. */
   const [line, setLine] = useState<number | null>(null)
+  /** Optional secondary beat index inside `STORY[line].more`, or null on the fast main path. */
+  const [detail, setDetail] = useState<number | null>(null)
   const [chosen, setChosen] = useState<readonly string[]>(favorites)
   const [more, setMore] = useState(false)
   const [leaving, setLeaving] = useState(false)
@@ -118,11 +120,14 @@ export function Opening({ again, busy, catalog, favorites, onLocale, onReady, on
     return () => watch.disconnect()
   }, [cosmos, telling])
 
-  const tell = (next: number) => {
+  const tell = (next: number, nextDetail: number | null = null) => {
     setLine(next)
+    setDetail(nextDetail)
+    const beat = STORY[next]
+    const step = nextDetail !== null ? beat?.more?.[nextDetail] : beat
     cosmos?.speak(true)
-    cosmos?.act(STORY[next]?.does ?? 'ask')
-    const brings = STORY[next]?.brings
+    cosmos?.act(step?.does ?? 'ask')
+    const brings = step?.brings
     if (brings === 'hop') cosmos?.hop()
     if (brings === 'brambles') {
       cosmos?.overgrow(OUTBREAK_S)
@@ -183,8 +188,13 @@ export function Opening({ again, busy, catalog, favorites, onLocale, onReady, on
     cosmos.send({ lat: home.lat, lon: home.lon }, () => onDone(chosen))
   }
 
-  const says = leaving ? FAREWELL : choosing ? ASKS : line === null ? '' : STORY[line].says
-  const sample = !leaving && !choosing && line !== null ? STORY[line]?.sample : undefined
+  const beat = line !== null && !choosing ? STORY[line] : undefined
+  const extras = beat?.more ?? []
+  const activeStep = detail !== null ? extras[detail] : beat
+  const says = leaving ? FAREWELL : choosing ? ASKS : activeStep?.says ?? ''
+  const sample = !leaving && !choosing ? activeStep?.sample : undefined
+  const hasMoreDetails = detail !== null && detail + 1 < extras.length
+  const stepKey = `${line ?? 'none'}:${detail ?? 'main'}`
   return <section className="world-scene globe opening" aria-label="SkellySpeak" data-telling={waiting ? undefined : ''}>
     <canvas ref={canvas} className="globe-canvas" aria-hidden="true" onPointerDown={grab} onPointerMove={drag} onPointerUp={release} onPointerCancel={release} />
     <header className="opening-head one-row">
@@ -214,10 +224,28 @@ export function Opening({ again, busy, catalog, favorites, onLocale, onReady, on
         ? <button type="button" className="world-button primary" disabled={chosen.length === 0 || busy} onClick={leave}>{tr('Jump down')}</button>
         : <div className="opening-actions">
             <span className="opening-pips" aria-hidden="true">
-              {STORY.map((beat, index) => <i key={beat.says} data-state={index === line ? 'now' : index < line ? 'past' : 'next'} />)}
+              {STORY.map((item, index) => <i key={item.says} data-state={index === line ? 'now' : index < line ? 'past' : 'next'} />)}
+              {detail !== null && extras.length > 1 && <span className="opening-detail-step">{`${tr.number(detail + 1)}/${tr.number(extras.length)}`}</span>}
             </span>
-            {line > 0 && <button type="button" className="world-button" onClick={() => tell(line - 1)}>{tr('Back')}</button>}
-            <button key={line} type="button" className="world-button primary" autoFocus onClick={() => tell(line + 1)}>{tr('Continue')}</button>
+            {detail !== null ? (
+              <>
+                <button type="button" className="world-button" onClick={() => tell(line, detail > 0 ? detail - 1 : null)}>{tr('Back')}</button>
+                {hasMoreDetails ? (
+                  <>
+                    <button type="button" className="world-button" onClick={() => tell(line + 1, null)}>{tr('Move on')}</button>
+                    <button key={stepKey} type="button" className="world-button primary" autoFocus onClick={() => tell(line, detail + 1)}>{tr('Next')}</button>
+                  </>
+                ) : (
+                  <button key={stepKey} type="button" className="world-button primary" autoFocus onClick={() => tell(line + 1, null)}>{tr('Move on')}</button>
+                )}
+              </>
+            ) : (
+              <>
+                {line > 0 && <button type="button" className="world-button" onClick={() => tell(line - 1, null)}>{tr('Back')}</button>}
+                {extras.length > 0 && <button type="button" className="world-button" onClick={() => tell(line, 0)}>{tr('Learn more')}</button>}
+                <button key={stepKey} type="button" className="world-button primary" autoFocus onClick={() => tell(line + 1, null)}>{tr('Continue')}</button>
+              </>
+            )}
           </div>)}
     </div>}
   </section>

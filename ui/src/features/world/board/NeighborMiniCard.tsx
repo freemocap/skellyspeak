@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useI18n } from '../../../components/localization/i18n'
+import { translatedScene } from '../../../domain/localization'
 import { cellAt, type Globe } from '../../../domain/world/globe-grid'
 import { KINDS, RAD, kmTo } from '../../../domain/world/land'
 import {
@@ -11,6 +12,7 @@ import {
 import { GLOBE, channels, color, mix, type Color } from '../art/palette'
 import { Portrait } from '../Portrait'
 import { Glyph } from '../PixelArt'
+import { roleLabel } from '../residents'
 
 const MINI_W = 224
 const MINI_H = 108
@@ -299,6 +301,8 @@ export function NeighborAvatar({
 
   const langName = boardLanguageName(tr.locale, profile.languageId, profile.varietyId)
   const hubPeopleK = network?.nodes.find(n => n.villageId === profile.villageId)?.peopleK ?? null
+  const customOccupation = profile.occupation && profile.occupation !== profile.role ? translatedScene(tr.locale, profile.occupation) : null
+  const roleTitle = customOccupation ?? roleLabel(profile.role, tr) ?? tr('Neighbor')
 
   return (
     <span
@@ -343,7 +347,7 @@ export function NeighborAvatar({
             <div className="board-dossier-who">
               <strong dir="auto">{profile.name}</strong>
               <span className="board-dossier-sub" dir="auto">
-                {profile.occupation || profile.role} · {profile.villageName}
+                {roleTitle} · {profile.villageName}
               </span>
               <span className="board-dossier-meta">
                 <span>{langName}</span>

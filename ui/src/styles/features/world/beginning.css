@@ -46,20 +46,26 @@
 .opening-story[data-has-sample] > .spoken-line { flex-basis: 100%; }
 .opening-story > button { flex: none; }
 
-.opening-actions { flex: 0 0 auto; display: flex; align-items: center; gap: var(--space-5); margin-inline-start: auto; }
+.opening-actions { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-5); margin-inline-start: auto; }
 .opening-story[data-has-sample] > .opening-actions { flex-basis: 100%; justify-content: flex-end; }
 .opening-pips { display: inline-flex; align-items: center; gap: var(--space-3); margin-inline-end: auto; }
 .opening-pips > i { width: var(--space-3); height: var(--space-3); background: var(--world-wood-worn); transition: background var(--dur-fast) var(--ease-out); }
 .opening-pips > i[data-state='past'] { background: var(--world-gold); }
 .opening-pips > i[data-state='now'] { width: var(--space-5); background: var(--world-ink); }
+.opening-detail-step { margin-inline-start: var(--space-2); color: var(--world-ink-soft); font-size: var(--type-meta); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
 
 /* Compact instructional samples inside the opening story card: real pixel glyphs and warm parchment cards. */
 .intro-sample { flex: 1 1 100%; min-width: 0; padding: var(--space-5) var(--space-6); border: var(--border-width) solid var(--world-wood-worn); background: var(--world-paper-lit); color: var(--world-ink); font-size: var(--type-ui); }
 
-.intro-sample-talk { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-4); }
+.intro-sample-talk,
+.intro-sample-games,
+.intro-sample-ranks { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3) var(--space-4); }
 .intro-step { display: inline-flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-5); border: var(--border-width) solid var(--world-wood-worn); background: var(--world-paper); font-weight: var(--weight-medium); }
 .intro-step-bubble { background: var(--bubble-partner-bg); border-color: var(--bubble-partner-line); }
 .intro-step-lit { background: var(--progress-tint); border-color: var(--progress-line); }
+.intro-step-muted { border-style: dashed; background: var(--world-paper-worn); color: var(--world-ink-soft); }
+.intro-rank-pips { display: inline-flex; gap: var(--space-1); }
+.intro-rank-pips > i { width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); background: var(--world-gold-worn); }
 .intro-quote { color: var(--target-ink); font-weight: var(--weight-semibold); }
 .intro-delta { padding: 0 var(--space-2); border: var(--border-width) solid var(--practice-line); background: var(--practice-tint); color: var(--practice-ink); font-size: var(--type-meta); font-weight: var(--weight-semibold); }
 .intro-arrow { display: inline-flex; align-items: center; opacity: 0.7; }

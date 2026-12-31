@@ -1,5 +1,7 @@
 import { useI18n } from '../../../components/localization/i18n'
 import { Glyph } from '../PixelArt'
+import { gameSign, GAMES, placeNames } from '../town-range'
+import { RANKS } from '../board/net'
 import type { IntroSampleKind } from './story'
 
 const TALK_SAMPLE = {
@@ -54,6 +56,90 @@ export function IntroSample({ kind }: { kind: IntroSampleKind }) {
         <span className="intro-step intro-step-lit">
           <Glyph name="bloom" />
           <span>{tr('Hub online')}</span>
+        </span>
+      </div>
+    )
+  }
+
+  if (kind === 'games') {
+    const places = placeNames(tr)
+    return (
+      <div className="intro-sample intro-sample-games" aria-hidden="true">
+        <span className="intro-step">
+          <Glyph name="voice" />
+          <span>{tr('Square')}</span>
+        </span>
+        {GAMES.map(role => (
+          <span key={role} className="intro-step">
+            <Glyph name={gameSign(role)} />
+            <span>{places[role]}</span>
+          </span>
+        ))}
+        <span className="intro-arrow"><Glyph name="onward" scale={1} /></span>
+        <span className="intro-step intro-step-lit">
+          <Glyph name="coin" />
+          <span>{tr('Coins')}</span>
+        </span>
+      </div>
+    )
+  }
+
+  if (kind === 'build') {
+    const places = placeNames(tr)
+    return (
+      <div className="intro-sample intro-sample-talk" aria-hidden="true">
+        <span className="intro-step">
+          <Glyph name="hammer" />
+          <span>{places.gym}</span>
+        </span>
+        <span className="intro-arrow"><Glyph name="onward" scale={1} /></span>
+        <span className="intro-step intro-step-lit">
+          <Glyph name="strand" />
+          <span>{tr('Range {share}', { share: tr.number(0.1, { style: 'percent', signDisplay: 'always' }) })}</span>
+        </span>
+        <span className="intro-arrow"><Glyph name="onward" scale={1} /></span>
+        <span className="intro-step intro-step-bubble">
+          <Glyph name="bloom" />
+          <span>{tr('Links reach farther')}</span>
+        </span>
+      </div>
+    )
+  }
+
+  if (kind === 'ranks') {
+    return (
+      <div className="intro-sample intro-sample-ranks" aria-hidden="true">
+        {RANKS.map((rank, index) => (
+          <span key={rank} className="intro-net-slot">
+            {index > 0 && <span className="intro-arrow"><Glyph name="onward" scale={1} /></span>}
+            <span className={index === RANKS.length - 1 ? 'intro-step intro-step-lit' : 'intro-step'}>
+              <span className="intro-rank-pips">
+                {Array.from({ length: index + 1 }, (_, pip) => <i key={pip} />)}
+              </span>
+              <span>{tr(rank)}</span>
+            </span>
+          </span>
+        ))}
+      </div>
+    )
+  }
+
+  if (kind === 'translators') {
+    return (
+      <div className="intro-sample intro-sample-talk" aria-hidden="true">
+        <span className="intro-step intro-step-lit">
+          <Glyph name="strand" />
+          <span>{tr('This line')}</span>
+        </span>
+        <span className="intro-step intro-step-muted">
+          <Glyph name="thorn" />
+          <span>{tr('Out of reach')}</span>
+        </span>
+        <span className="intro-arrow"><Glyph name="onward" scale={1} /></span>
+        <span className="intro-step intro-step-bubble">
+          <Glyph name="tongues" />
+          <span>{tr('Translator')}</span>
+          <span className="intro-board-bridge">{BOARD_SAMPLE.reply.bridge}</span>
         </span>
       </div>
     )

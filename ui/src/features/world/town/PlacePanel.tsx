@@ -5,6 +5,7 @@ import type { LocalPhrases } from '../../../domain/world/phrasebook'
 import type { VillageBuildingView, VillageView, WorldCatalog } from '../../../generated/contracts'
 import type { LanguageInfo } from '../../../platform/ipc/tauri'
 import { Coins, Patches } from '../Counters'
+import { Glyph } from '../PixelArt'
 import { BuildPlan } from './BuildPlan'
 import { archetypeOf, calledIn, tierOf, villagersOf } from '../residents'
 import { ResidentRow } from './ResidentRow'
@@ -61,7 +62,13 @@ export function PlacePanel({ building, inside, village, catalog, language, phras
   const [speaking, setSpeaking] = useState(true)
   const spoken = useCallback(() => setSpeaking(false), [])
   const elsewhere = archetype.role === 'plaza' ? village.buildings.filter(entry => entry.slotId !== building.slotId) : []
-  const notes: Partial<Record<string, string>> = { gym: tr('Say lines again, for coins'), cafe: tr('Bring guests what they order'), garden: tr('Words grow here, beetles come') }
+  const notes: Partial<Record<string, string>> = {
+    gym: tr('Say lines again, for coins'),
+    cafe: tr('Bring guests what they order'),
+    garden: tr('Words grow here, beetles come'),
+    home: tr('A neighbor moves in'),
+    workshop: tr('An artisan moves in'),
+  }
   const lots = [{ archetypeId: 'gym', cost: gymPrice(catalog.behavioralShaping) }, ...LOT_OPTIONS].map(option => ({ ...option, note: notes[option.archetypeId] ?? null }))
   const farther = (archetypeId: string) => {
     const place = catalog.behavioralShaping.town_range.places.find(({ role }) => role === archetypeOf(catalog, archetypeId).role)
@@ -77,8 +84,8 @@ export function PlacePanel({ building, inside, village, catalog, language, phras
     {here.map(npc => <ResidentRow key={npc.id} npc={npc} inside={inside} village={village} catalog={catalog} language={language} busy={busy} onTalk={() => onTalk(npc.id)} />)}
     {archetype.role === 'plaza' && building.tier > 0 && (onFind || onBoard) && (
       <section className="scene-panel-part" aria-label={tr('On the square')}>
-        {onFind && <button type="button" className="world-button primary" onClick={onFind}>{tr('Who are they looking for?')}</button>}
-        {onBoard && <button type="button" className="world-button" onClick={onBoard}>{tr('SkellyNet Message Board')}</button>}
+        {onFind && <button type="button" className="world-button primary" onClick={onFind}><Glyph name="voice" scale={1.5} /><span>{tr('Who are they looking for?')}</span></button>}
+        {onBoard && <button type="button" className="world-button" onClick={onBoard}><Glyph name="strand" scale={1.5} /><span>{tr('SkellyNet Message Board')}</span></button>}
       </section>
     )}
     {keeper && <Shelves catalog={catalog} tier={building.tier} keeper={keeper} language={language} varietyId={village.varietyId} goods={phrases?.goods ?? {}} coins={coins} busy={busy} onAsk={onAsk} onPoint={onPoint} />}

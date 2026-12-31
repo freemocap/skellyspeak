@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { InfoTip } from '../../../components/controls/InfoTip'
 import { useI18n } from '../../../components/localization/i18n'
 import type { Globe } from '../../../domain/world/globe-grid'
 import { boardLanguageName, formatPopulation, type BoardSnapshot } from '../../../state/world/board'
@@ -78,7 +79,11 @@ export function BoardNetwork({ snapshot, globe = null, focusHubId = null, busy, 
         </section>
 
         <section className="skellynet-branch" aria-label={tr('Heartbeat')}>
-          <div className="net-title"><strong className="skellynet-hub-name">{tr('Heartbeat')}</strong><Pips level={heartbeatLevel} /></div>
+          <div className="net-title">
+            <strong className="skellynet-hub-name">{tr('Heartbeat')}</strong>
+            <Pips level={heartbeatLevel} />
+            <InfoTip label={tr('About: {name}', { name: tr('Heartbeat') })}>{tr('How often neighbors post each day.')}</InfoTip>
+          </div>
           {heartbeatUpgradeCost > 0 && <Offer gains={beatGains(tr, heartbeatLevel, translators.length > 0)} name={tr('Heartbeat {level}', { level: heartbeatLevel + 1 })} price={heartbeatUpgradeCost} coins={coins} busy={busy} onBuy={() => void onUpgradeHeartbeat()} />}
         </section>
 
@@ -101,7 +106,10 @@ export function BoardNetwork({ snapshot, globe = null, focusHubId = null, busy, 
         </section>
 
         <section className="skellynet-branch is-wide" aria-label={tr('Undersea cables')}>
-          <div className="net-title"><strong className="skellynet-hub-name">{tr('Undersea cables')}</strong></div>
+          <div className="net-title">
+            <strong className="skellynet-hub-name">{tr('Undersea cables')}</strong>
+            <InfoTip label={tr('About: {name}', { name: tr('Undersea cables') })}>{tr('Link hubs across oceans.')}</InfoTip>
+          </div>
           {cableOffers.length === 0 ? <p className="world-note">{tr('No distant hubs ready for a cable yet.')}</p> : <div className="net-cables">
             {cableOffers.map(({ villageA, villageAName, villageB, villageBName, distanceKm, costCoins, requiredRank, eligible }) => <Offer
               key={`${villageA}-${villageB}`}

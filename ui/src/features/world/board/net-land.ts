@@ -18,6 +18,8 @@ const DUSK_TINT = color('182048')
 const VORONOI_GOLD = color('ffdf7a')
 const VORONOI_BORDER = color('d9a6ff')
 const VORONOI_RIM = color('fff2b8')
+const VORONOI_UNLINKED = color('7c89a6')
+const VORONOI_UNLINKED_RIM = color('95a3bf')
 
 const OCEAN_TONES: readonly Color[] = GLOBE.ocean.map(tone => mix(tone, DUSK_TINT, 0.34))
 const LAND_TONES: readonly (readonly [Color, Color, Color])[] = KINDS.map(kind => {
@@ -91,6 +93,28 @@ export function regionalViewFor(nodes: readonly SkellyNetNodeView[], focusId: st
   return { centerLon, centerLat, spanLon }
 }
 
+/** Computes a framing that fits a chosen set of hubs comfortably (e.g. only the active connected net). */
+export function framingForNodes(nodes: readonly SkellyNetNodeView[]): Framing {
+  if (nodes.length === 0) return WHOLE_WORLD
+  if (nodes.length === 1) return regionalViewFor(nodes, nodes[0].villageId)
+  const lons = nodes.map(n => n.lon)
+  const lats = nodes.map(n => n.lat)
+  const minLon = Math.min(...lons)
+  const maxLon = Math.max(...lons)
+  const minLat = Math.min(...lats)
+  const maxLat = Math.max(...lats)
+  // If nodes span across the antimeridian / whole globe, fall back to the whole world map.
+  if (maxLon - minLon > 170) return WHOLE_WORLD
+  const centerLon = (minLon + maxLon) / 2
+  const centerLat = (minLat + maxLat) / 2
+  const cosLat = Math.max(0.4, Math.cos(centerLat * RAD))
+  const neededLon = Math.max(20, (maxLon - minLon) * 1.55 + 12)
+  const neededFromLat = ((maxLat - minLat) * 1.65 + 10) * ASPECT / cosLat
+  const spanLon = Math.min(WORLD_SPAN_LON, Math.max(neededLon, neededFromLat))
+  if (spanLon >= 280) return WHOLE_WORLD
+  return { centerLon, centerLat, spanLon }
+}
+
 /** Where a place stands on a map that is so wide. */
 export function onMap(bounds: MapBounds, { lat, lon }: At, width: number): { x: number; y: number } {
   return { x: ((lon - bounds.lon0) / bounds.spanLon) * width, y: ((bounds.lat1 - lat) / bounds.spanLat) * (width / ASPECT) }
@@ -113,8 +137,16 @@ function groundAt(globe: Globe | null, lat: number, lon: number): Color {
   return relief > 158 ? high : relief < 78 ? low : middle
 }
 
-/** The ground, and who holds which part of it. */
-export function paintLand(canvas: HTMLCanvasElement, globe: Globe | null, bounds: MapBounds, network: SkellyNetSnapshot, selectedId: string | null): void {
+/** The ground, and who holds which part of it. When `reachableIds` is supplied, cut-off hubs
+ * outside the active connected net paint in muted cool slate so the active board's reach stands out. */
+export function paintLand(
+  canvas: HTMLCanvasElement,
+  globe: Globe | null,
+  bounds: MapBounds,
+  network: SkellyNetSnapshot,
+  selectedId: string | null,
+  reachableIds?: ReadonlySet<string> | null,
+): void {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
   const picture = ctx.createImageData(GRID_W, GRID_H), pixels = new Uint32Array(picture.data.buffer)
@@ -131,16 +163,32 @@ export function paintLand(canvas: HTMLCanvasElement, globe: Globe | null, bounds
 
   // Where two hubs meet there is a seam, a border where nobody translates, and a rim where nobody holds the ground.
   const { tints } = holds, selected = network.nodes.findIndex(({ villageId }) => villageId === selectedId)
+  const reachable = reachableIds ? network.nodes.map(({ villageId }) => reachableIds.has(villageId)) : null
   for (let gy = 0; gy < GRID_H; gy += 1) for (let gx = 0; gx < GRID_W; gx += 1) {
     const at = gy * GRID_W + gx, owner = owners[at]
     if (owner < 0) continue
     const around = [gx > 0 ? owners[at - 1] : -1, gx + 1 < GRID_W ? owners[at + 1] : -1, gy > 0 ? owners[at - GRID_W] : -1, gy + 1 < GRID_H ? owners[at + GRID_W] : -1]
     const other = around.find(one => one >= 0 && one !== owner), picked = owner === selected
+    const isReachable = reachable ? reachable[owner] : true
     if (other !== undefined) {
       const parted = holds.parted(owner, other)
-      pixels[at] = mix(pixels[at], parted ? VORONOI_BORDER : VORONOI_GOLD, parted ? 0.92 : 0.88)
-    } else if (around.includes(-1)) pixels[at] = mix(pixels[at], picked ? VORONOI_RIM : VORONOI_GOLD, picked ? 0.92 : 0.72)
-    else pixels[at] = mix(pixels[at], tints[owner], (picked ? 0.2 : 0.14) + shares[at] ** 2 * (picked ? 0.24 : 0.18))
+      const eitherReachable = !reachable || reachable[owner] || reachable[other]
+      if (!eitherReachable) {
+        pixels[at] = mix(pixels[at], VORONOI_UNLINKED_RIM, 0.52)
+      } else {
+        pixels[at] = mix(pixels[at], parted ? VORONOI_BORDER : VORONOI_GOLD, parted ? 0.92 : 0.88)
+      }
+    } else if (around.includes(-1)) {
+      if (!isReachable) {
+        pixels[at] = mix(pixels[at], picked ? VORONOI_UNLINKED_RIM : VORONOI_UNLINKED, picked ? 0.72 : 0.45)
+      } else {
+        pixels[at] = mix(pixels[at], picked ? VORONOI_RIM : VORONOI_GOLD, picked ? 0.92 : 0.72)
+      }
+    } else if (!isReachable) {
+      pixels[at] = mix(pixels[at], VORONOI_UNLINKED, (picked ? 0.2 : 0.1) + shares[at] ** 2 * 0.1)
+    } else {
+      pixels[at] = mix(pixels[at], tints[owner], (picked ? 0.2 : 0.14) + shares[at] ** 2 * (picked ? 0.24 : 0.18))
+    }
   }
   ctx.putImageData(picture, 0, 0)
 }

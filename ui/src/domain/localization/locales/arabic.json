@@ -497,6 +497,7 @@
   "Configuration error": "خطأ في الإعدادات",
   "Confirm delete": "تأكيد الحذف",
   "Congratulations": "تهانينا",
+  "Connect": "ربط",
   "Connect to local server": "الاتصال بالخادم المحلي",
   "Connected": "متصل",
   "Connecting…": "جارٍ الاتصال…",
@@ -1439,6 +1440,7 @@
   "No partner reply yet.": "لا رد من الشريك بعد.",
   "No posts in this language.": "لا توجد منشورات بهذه اللغة.",
   "No posts left today.": "لا توجد منشورات متبقية اليوم.",
+  "No posts on this line yet.": "لا منشورات على هذا الخط بعد.",
   "No posts yet.": "لا توجد منشورات بعد.",
   "No practice cards yet": "لا توجد بطاقات تدريب بعد",
   "No recorded AI operations.": "لا عمليات ذكاء اصطناعي مسجلة.",
@@ -1562,6 +1564,7 @@
   "Original recording · ": "التسجيل الأصلي · ",
   "Other": "أخرى",
   "Others": "غيرها",
+  "Out of reach": "خارج النطاق",
   "Outcome unknown": "النتيجة غير معروفة",
   "Output schema": "مخطط المخرجات",
   "Over there": "هناك",
@@ -2406,6 +2409,7 @@
   "This is its name": "هذا اسمه",
   "This is the desktop interface. Run": "هذه واجهة سطح المكتب. شغّل",
   "This language uses Latin letters already.": "هذه اللغة تُكتب بحروف لاتينية أصلًا.",
+  "This net": "هذه الشبكة",
   "This revision removes ": "تزيل هذه المراجعة ",
   "This run has finished": "انتهى هذا التشغيل",
   "This step is turned off for this run.": "هذه الخطوة متوقفة في هذا التشغيل.",
@@ -2960,6 +2964,22 @@
     "two": "{count} شجيرتان",
     "zero": "{count} شجيرة"
   },
+  "{count} posts": {
+    "few": "{count} منشورات",
+    "many": "{count} منشورًا",
+    "one": "{count} منشور",
+    "other": "{count} منشور",
+    "two": "{count} منشوران",
+    "zero": "{count} منشور"
+  },
+  "{count} posts out of reach": {
+    "few": "{count} منشورات خارج النطاق",
+    "many": "{count} منشورًا خارج النطاق",
+    "one": "{count} منشور خارج النطاق",
+    "other": "{count} منشور خارج النطاق",
+    "two": "{count} منشوران خارج النطاق",
+    "zero": "{count} منشور خارج النطاق"
+  },
   "{count} replies": {
     "few": "{count} ردود",
     "many": "{count} ردًا",
@@ -3009,6 +3029,22 @@
     "other": "على بعد {count} بلدة · {km} كم",
     "two": "على بعد {count} بلدتين · {km} كم",
     "zero": "على بعد {count} بلدة · {km} كم"
+  },
+  "{count} towns on this line": {
+    "few": "{count} قرى على هذا الخط",
+    "many": "{count} قرية على هذا الخط",
+    "one": "{count} قرية على هذا الخط",
+    "other": "{count} قرية على هذا الخط",
+    "two": "{count} قريتان على هذا الخط",
+    "zero": "{count} قرية على هذا الخط"
+  },
+  "{count} towns unlinked": {
+    "few": "{count} قرى غير متصلة",
+    "many": "{count} قرية غير متصلة",
+    "one": "{count} قرية غير متصلة",
+    "other": "{count} قرية غير متصلة",
+    "two": "{count} قريتان غير متصلتين",
+    "zero": "{count} قرية غير متصلة"
   },
   "{count} villages": {
     "few": "{count} قرى",
@@ -3295,5 +3331,28 @@
   "“ș” is said “sh” and “ț” is said “ts”. “â” and “î” are the same sound.": "يُنطق الحرف «ș» مثل «ش»، والحرف «ț» مثل «تس». أما «â» و«î» فصوت واحد.",
   "“Ты” is “you” for people you know, and “вы” is polite.": "«Ты» تعني «أنت» لمن تعرفهم، و«вы» للمخاطبة بأدب.",
   "… for you": "… لك",
-  "← Time": "← الزمن"
+  "← Time": "← الزمن",
+  "This line": "هذا الخط",
+  "Translate this post yourself": "ترجم هذا المنشور بنفسك",
+  "Pay {name} to translate this post": "ادفع لـ {name} لترجمة هذا المنشور",
+  "How often neighbors post each day.": "عدد منشورات الجيران يومياً.",
+  "Link hubs across oceans.": "اربط المراكز عبر المحيطات.",
+  "Guide": "مرشد",
+  "Shopkeeper": "صاحب المتجر",
+  "Square keeper": "مسؤول الساحة",
+  "Neighbor": "جار",
+  "Barista": "مُعد القهوة",
+  "Artisan": "حرفي",
+  "Gardener": "بستاني",
+  "Talking": "يتحدث الآن",
+  "Has a question": "لديه سؤال",
+  "A neighbor moves in": "ينتقل جار جديد",
+  "An artisan moves in": "ينتقل حرفي جديد",
+  "Learn more": "اعرف المزيد",
+  "Move on": "تابع",
+  "Links reach farther": "الروابط تصل أبعد",
+  "Talk with locals or play town games in the square, café, gym, and garden to earn coins.": "تحدث مع السكان أو العب في الساحة والمقهى والنادي والحديقة لكسب العملات.",
+  "Spend coins to build and upgrade places in town. Every improvement pushes your town’s range farther.": "أنفق العملات لبناء وتطوير أماكن البلدة. كل تطوير يوسع مدى بلدتك.",
+  "Upgrade a city’s hub rank to stretch its links to neighbors, or lay sea cables across oceans.": "ارفع رتبة المركز لمد الروابط إلى المدن المجاورة، أو مد كابلات بحرية عبر المحيطات.",
+  "Your board shows your connected line first. Hire café guests or close friends to translate between languages.": "تعرض اللوحة خطك المتصل أولاً. وظّف ضيوف المقهى أو الأصدقاء المقربين للترجمة بين اللغات."
 }

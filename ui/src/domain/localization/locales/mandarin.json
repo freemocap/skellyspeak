@@ -497,6 +497,7 @@
   "Configuration error": "配置错误",
   "Confirm delete": "确认删除",
   "Congratulations": "恭喜",
+  "Connect": "连接",
   "Connect to local server": "连接到本地服务器",
   "Connected": "已连接",
   "Connecting…": "正在连接…",
@@ -1439,6 +1440,7 @@
   "No partner reply yet.": "伙伴尚未回复。",
   "No posts in this language.": "这种语言还没有帖子。",
   "No posts left today.": "今天发帖次数已用完。",
+  "No posts on this line yet.": "这条线路上还没有帖子。",
   "No posts yet.": "还没有帖子。",
   "No practice cards yet": "还没有练习卡片",
   "No recorded AI operations.": "暂无 AI 操作记录。",
@@ -1562,6 +1564,7 @@
   "Original recording · ": "原始录音 · ",
   "Other": "其他",
   "Others": "换一批",
+  "Out of reach": "尚未连通",
   "Outcome unknown": "结果未知",
   "Output schema": "输出结构",
   "Over there": "那边",
@@ -2406,6 +2409,7 @@
   "This is its name": "它叫这个",
   "This is the desktop interface. Run": "这是桌面界面。请运行",
   "This language uses Latin letters already.": "这种语言本来就用拉丁字母。",
+  "This net": "当前网络",
   "This revision removes ": "此修订会移除 ",
   "This run has finished": "此次运行已结束",
   "This step is turned off for this run.": "此步骤在本次运行中已关闭。",
@@ -2960,6 +2964,22 @@
     "two": "{count} 丛",
     "zero": "{count} 丛"
   },
+  "{count} posts": {
+    "few": "{count} 条帖子",
+    "many": "{count} 条帖子",
+    "one": "{count} 条帖子",
+    "other": "{count} 条帖子",
+    "two": "{count} 条帖子",
+    "zero": "{count} 条帖子"
+  },
+  "{count} posts out of reach": {
+    "few": "{count} 条帖子尚未连通",
+    "many": "{count} 条帖子尚未连通",
+    "one": "{count} 条帖子尚未连通",
+    "other": "{count} 条帖子尚未连通",
+    "two": "{count} 条帖子尚未连通",
+    "zero": "{count} 条帖子尚未连通"
+  },
   "{count} replies": {
     "few": "{count} 条回复",
     "many": "{count} 条回复",
@@ -3009,6 +3029,22 @@
     "other": "隔 {count} 个村镇 · {km} 公里",
     "two": "隔 {count} 个村镇 · {km} 公里",
     "zero": "隔 {count} 个村镇 · {km} 公里"
+  },
+  "{count} towns on this line": {
+    "few": "已连通 {count} 座城镇",
+    "many": "已连通 {count} 座城镇",
+    "one": "已连通 {count} 座城镇",
+    "other": "已连通 {count} 座城镇",
+    "two": "已连通 {count} 座城镇",
+    "zero": "已连通 {count} 座城镇"
+  },
+  "{count} towns unlinked": {
+    "few": "{count} 座城镇未连通",
+    "many": "{count} 座城镇未连通",
+    "one": "{count} 座城镇未连通",
+    "other": "{count} 座城镇未连通",
+    "two": "{count} 座城镇未连通",
+    "zero": "{count} 座城镇未连通"
   },
   "{count} villages": {
     "few": "{count} 个村庄",
@@ -3295,5 +3331,28 @@
   "“ș” is said “sh” and “ț” is said “ts”. “â” and “î” are the same sound.": "“ș”读作“sh”，“ț”读作“ts”。“â”和“î”是同一个音。",
   "“Ты” is “you” for people you know, and “вы” is polite.": "“ты”是对熟人说的“你”，“вы”是礼貌的“您”。",
   "… for you": "…给你",
-  "← Time": "← 时间"
+  "← Time": "← 时间",
+  "This line": "本条线路",
+  "Translate this post yourself": "亲自翻译这条帖子",
+  "Pay {name} to translate this post": "付币请{name}翻译这条帖子",
+  "How often neighbors post each day.": "邻居每天发帖的频率。",
+  "Link hubs across oceans.": "跨洋连接各地节点。",
+  "Guide": "向导",
+  "Shopkeeper": "店主",
+  "Square keeper": "广场管理员",
+  "Neighbor": "邻居",
+  "Barista": "咖啡师",
+  "Artisan": "工匠",
+  "Gardener": "园丁",
+  "Talking": "交谈中",
+  "Has a question": "有事相问",
+  "A neighbor moves in": "一位新邻居搬入",
+  "An artisan moves in": "一位工匠搬入",
+  "Learn more": "了解更多",
+  "Move on": "继续前进",
+  "Links reach farther": "连线覆盖更远",
+  "Talk with locals or play town games in the square, café, gym, and garden to earn coins.": "与当地人聊天，或在广场、咖啡馆、健身房和花园玩小游戏来赚取金币。",
+  "Spend coins to build and upgrade places in town. Every improvement pushes your town’s range farther.": "花费金币建造和升级镇上的建筑。每次升级都会扩大城镇的覆盖范围。",
+  "Upgrade a city’s hub rank to stretch its links to neighbors, or lay sea cables across oceans.": "提升城市节点等级以延伸连线，或铺设海底光缆跨越海洋。",
+  "Your board shows your connected line first. Hire café guests or close friends to translate between languages.": "布告板优先显示已连通的线路。雇用咖啡馆客人或好友来跨语言翻译。"
 }

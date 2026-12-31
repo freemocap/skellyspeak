@@ -497,6 +497,7 @@
   "Configuration error": "Erro de configuração",
   "Confirm delete": "Confirmar exclusão",
   "Congratulations": "Parabéns",
+  "Connect": "Conectar",
   "Connect to local server": "Conectar ao servidor local",
   "Connected": "Conectado",
   "Connecting…": "Conectando…",
@@ -1439,6 +1440,7 @@
   "No partner reply yet.": "Ainda não há resposta do parceiro.",
   "No posts in this language.": "Nenhuma nota neste idioma.",
   "No posts left today.": "Sem notas restantes hoje.",
+  "No posts on this line yet.": "Ainda não há notas nesta linha.",
   "No posts yet.": "Ainda sem notas.",
   "No practice cards yet": "Ainda não há cartões de prática",
   "No recorded AI operations.": "Nenhuma operação de IA registrada.",
@@ -1562,6 +1564,7 @@
   "Original recording · ": "Gravação original · ",
   "Other": "Outros",
   "Others": "Outras",
+  "Out of reach": "Fora de alcance",
   "Outcome unknown": "Resultado desconhecido",
   "Output schema": "Esquema de saída",
   "Over there": "Ali",
@@ -2406,6 +2409,7 @@
   "This is its name": "Este é o nome",
   "This is the desktop interface. Run": "Esta é a interface de desktop. Execute",
   "This language uses Latin letters already.": "Este idioma já usa letras latinas.",
+  "This net": "Esta rede",
   "This revision removes ": "Esta revisão remove ",
   "This run has finished": "Esta execução terminou",
   "This step is turned off for this run.": "Esta etapa está desligada nesta execução.",
@@ -2960,6 +2964,22 @@
     "two": "{count} moitas",
     "zero": "{count} moitas"
   },
+  "{count} posts": {
+    "few": "{count} notas",
+    "many": "{count} notas",
+    "one": "{count} nota",
+    "other": "{count} notas",
+    "two": "{count} notas",
+    "zero": "{count} notas"
+  },
+  "{count} posts out of reach": {
+    "few": "{count} notas fora de alcance",
+    "many": "{count} notas fora de alcance",
+    "one": "{count} nota fora de alcance",
+    "other": "{count} notas fora de alcance",
+    "two": "{count} notas fora de alcance",
+    "zero": "{count} notas fora de alcance"
+  },
   "{count} replies": {
     "few": "{count} respostas",
     "many": "{count} respostas",
@@ -3009,6 +3029,22 @@
     "other": "a {count} vilas · {km} km",
     "two": "a {count} vilas · {km} km",
     "zero": "a {count} vilas · {km} km"
+  },
+  "{count} towns on this line": {
+    "few": "{count} cidades nesta linha",
+    "many": "{count} cidades nesta linha",
+    "one": "{count} cidade nesta linha",
+    "other": "{count} cidades nesta linha",
+    "two": "{count} cidades nesta linha",
+    "zero": "{count} cidades nesta linha"
+  },
+  "{count} towns unlinked": {
+    "few": "{count} cidades desconectadas",
+    "many": "{count} cidades desconectadas",
+    "one": "{count} cidade desconectada",
+    "other": "{count} cidades desconectadas",
+    "two": "{count} cidades desconectadas",
+    "zero": "{count} cidades desconectadas"
   },
   "{count} villages": {
     "few": "{count} vilas",
@@ -3295,5 +3331,28 @@
   "“ș” is said “sh” and “ț” is said “ts”. “â” and “î” are the same sound.": "“ș” se diz como “ch” e “ț” como “ts”. “â” e “î” são o mesmo som.",
   "“Ты” is “you” for people you know, and “вы” is polite.": "“Ты” é “você” para quem se conhece, e “вы” é a forma respeitosa.",
   "… for you": "… para você",
-  "← Time": "← Tempo"
+  "← Time": "← Tempo",
+  "This line": "Esta linha",
+  "Translate this post yourself": "Traduza esta postagem você mesmo",
+  "Pay {name} to translate this post": "Pague {name} para traduzir isto",
+  "How often neighbors post each day.": "Com que frequência vizinhos postam por dia.",
+  "Link hubs across oceans.": "Ligue polos através dos oceanos.",
+  "Guide": "Guia",
+  "Shopkeeper": "Lojista",
+  "Square keeper": "Zelador da praça",
+  "Neighbor": "Vizinho",
+  "Barista": "Barista",
+  "Artisan": "Artesão",
+  "Gardener": "Jardineiro",
+  "Talking": "Conversando",
+  "Has a question": "Tem uma pergunta",
+  "A neighbor moves in": "Um vizinho se muda",
+  "An artisan moves in": "Um artesão se muda",
+  "Learn more": "Saber mais",
+  "Move on": "Seguir",
+  "Links reach farther": "Os elos vão mais longe",
+  "Talk with locals or play town games in the square, café, gym, and garden to earn coins.": "Converse com moradores ou jogue na praça, café, academia e jardim para ganhar moedas.",
+  "Spend coins to build and upgrade places in town. Every improvement pushes your town’s range farther.": "Gaste moedas para construir e melhorar lugares na cidade. Cada melhoria amplia o alcance.",
+  "Upgrade a city’s hub rank to stretch its links to neighbors, or lay sea cables across oceans.": "Suba o nível de um polo para alcançar cidades vizinhas, ou passe cabos submarinos entre oceanos.",
+  "Your board shows your connected line first. Hire café guests or close friends to translate between languages.": "Seu mural mostra primeiro sua linha conectada. Contrate clientes do café ou amigos próximos para traduzir idiomas."
 }

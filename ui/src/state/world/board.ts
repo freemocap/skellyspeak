@@ -488,7 +488,7 @@ export const useBoardStore = create<BoardState>((set, get) => {
     initialView: 'feed',
     focusHubId: null,
     sortMode: 'hot',
-    scopeMode: 'all',
+    scopeMode: 'connected',
     collapsedIds: new Set<string>(),
     loading: false,
     waving: false,
