@@ -615,8 +615,8 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
   const host = subject?.kind === 'villager' ? village.npcs.find(npc => npc.id === subject.id) : undefined
   const place = subject?.kind === 'building' ? village.buildings.find(entry => entry.slotId === subject.id) : undefined
 
-  // Only one of them speaks at a time.
-  const moment = useStays(held && doing !== 'recording' ? held.moment : null, looked), said = moment && overhead(moment)
+  // Only one of them speaks at a time; when the whole village is covered, none of it is drawn.
+  const moment = useStays(held && !unseen && doing !== 'recording' ? held.moment : null, looked), said = moment && overhead(moment)
   /** Something is being opened or built. Nothing else asks for attention meanwhile. */
   const busyHere = building !== null
 
@@ -669,13 +669,13 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
           {heard && <Said key={heard.nth} line={heard.phrase} meaning={tr(heard.phrase.meaning)} language={language} varietyId={varietyId} />}
           {inside === null && talking === null && !open && blocked && blocked.thorns > 0 && <BrambleBar gone={blocked.cleared} all={blocked.thorns} />}
           {muddled && <span className="speech muddle" style={{ '--label-turn': stuck.indexOf(npc) } as CSSProperties} aria-hidden="true"><PixelArt art={muddle(stuck.indexOf(npc) * 7 + 3)} /></span>}
-          {talking !== null ? talking === npc.id && (doing === 'puzzled' ? <span className="speech"><Glyph name="puzzled" scale={3} /></span> : said?.theirs ? <Said key={moment!.theirs!.turn} talk line={{ text: said.theirs, romanized: null }} language={language} varietyId={varietyId} /> : doing === 'thinking' && <span className="speech"><Pondering /></span>)
+          {talking !== null ? !unseen && talking === npc.id && (doing === 'puzzled' ? <span className="speech"><Glyph name="puzzled" scale={3} /></span> : said?.theirs ? <Said key={moment!.theirs!.turn} talk line={{ text: said.theirs, romanized: null }} language={language} varietyId={varietyId} /> : doing === 'thinking' && <span className="speech"><Pondering /></span>)
             : takesLeave === npc.id && phrases ? !open && <Said line={phrases.farewell} language={language} varietyId={varietyId} />
             : greets === npc.id && !open && <Said line={language.greeting} language={language} varietyId={varietyId} />}
         </div>
       })}
       {engine && held && <div className="town-pin person hero" ref={engine.pinHero}>
-        {doing === 'recording' ? <span className="speech"><Glyph name="voice" /></span> : said?.mine && <Said key={moment!.mine!.turn} talk line={{ text: said.mine, romanized: null }} language={language} varietyId={varietyId} />}
+        {!unseen && (doing === 'recording' ? <span className="speech"><Glyph name="voice" /></span> : said?.mine && <Said key={moment!.mine!.turn} talk line={{ text: said.mine, romanized: null }} language={language} varietyId={varietyId} />)}
       </div>}
     </div></div></LookingUpContext></Grounds>
     <TownHud village={village} catalog={catalog} now={now} timeZone={village.timeZone} night={darkness(sun) > 0.6} coins={coins} counterRef={counter}

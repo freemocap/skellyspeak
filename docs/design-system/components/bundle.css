@@ -2055,7 +2055,7 @@ select:open { box-shadow: 0 0 0 100vmax var(--scrim), var(--shadow-menu); }
 
 /* ── components/reading.css ── */
 /* Absolute layers avoid distorted fixed-layer painting in software WebViews.
-   Geometry is measured in the owning document/dialog without reflowing text. */
+   They stay inside their text's own stacking context without reflowing text. */
 .speech-follow-overlay {
   position: absolute;
   left: 0;
@@ -2063,14 +2063,12 @@ select:open { box-shadow: 0 0 0 100vmax var(--scrim), var(--shadow-menu); }
   width: 0;
   height: 0;
   pointer-events: none;
-  z-index: var(--z-popover);
   opacity: 0;
 }
 .speech-follow-overlay[data-active='true'] { opacity: 1; }
 .speech-follow-word {
   position: absolute;
   pointer-events: none;
-  z-index: var(--z-popover);
   /* Existing interaction ink supplies the light/dark blue; keep glyphs visible. */
   background: color-mix(in srgb, var(--interaction-ink) 24%, transparent);
   border-radius: var(--radius-xs);

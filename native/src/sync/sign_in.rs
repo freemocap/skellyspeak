@@ -163,14 +163,23 @@ pub(crate) async fn connect_google_drive(app: &tauri::AppHandle) -> Result<Drive
     exchange_code(ORIGIN, &code, &verifier).await
 }
 
-#[cfg(not(desktop))]
+#[cfg(any(target_os = "android", target_os = "ios"))]
+pub(crate) async fn connect_google_drive(app: &tauri::AppHandle) -> Result<DriveTokens> {
+    let (verifier, challenge) = new_pkce()?;
+    let url = start_url(ORIGIN, "skellyspeak://auth", &challenge)?;
+    let code = crate::ai::hosted::mobile_oauth_code(app, &url, &challenge).await?;
+    exchange_code(ORIGIN, &code, &verifier).await
+}
+
+#[cfg(not(any(desktop, target_os = "android", target_os = "ios")))]
 pub(crate) async fn connect_google_drive(_app: &tauri::AppHandle) -> Result<DriveTokens> {
     Err(AppError::new(
         ErrorCode::Validation,
-        "Mobile Google Drive sign-in uses the deep-link callback.",
+        "Google Drive sign-in is not available on this platform.",
     ))
 }
 
+#[cfg(desktop)]
 fn parse_callback(target: &str, expected_state: &str) -> Result<String> {
     let url = reqwest::Url::parse(&format!("http://127.0.0.1{target}"))
         .map_err(|_| AppError::new(ErrorCode::Provider, "Malformed sign-in callback."))?;
@@ -211,6 +220,16 @@ struct RefreshResponse {
     expires_in: u64,
 }
 
+fn server_detail(body: &[u8], private: &[&str]) -> Option<String> {
+    let parsed: serde_json::Value = serde_json::from_slice(body).ok()?;
+    let detail = parsed.get("detail")?.as_str()?.trim();
+    if detail.is_empty() {
+        return None;
+    }
+    let scrubbed = crate::diagnostics::response::scrub(detail, private);
+    Some(scrubbed.chars().take(240).collect())
+}
+
 pub(crate) async fn exchange_code(origin: &str, code: &str, verifier: &str) -> Result<DriveTokens> {
     let client = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
@@ -225,12 +244,39 @@ pub(crate) async fn exchange_code(origin: &str, code: &str, verifier: &str) -> R
         .json(&serde_json::json!({ "code": code, "code_verifier": verifier }))
         .send()
         .await
-        .map_err(|_| AppError::new(ErrorCode::Provider, "Google Drive cannot be reached."))?;
+        .map_err(|cause| {
+            crate::diagnostics::response::network_context(
+                &cause,
+                "drive_exchange",
+                AppError::new(ErrorCode::Provider, "Google Drive cannot be reached."),
+            )
+        })?;
     if !resp.status().is_success() {
-        return Err(AppError::new(
-            ErrorCode::Credential,
-            "Connect Google Drive again.",
-        ));
+        let status = resp.status().as_u16();
+        let body = resp.bytes().await.unwrap_or_default();
+        let detail = server_detail(&body, &[code, verifier]);
+        log::warn!(
+            "drive_exchange_failed status={} detail={}",
+            status,
+            detail.as_deref().unwrap_or("")
+        );
+        let message = if status >= 500 || status == 404 {
+            "Google Drive cannot be reached."
+        } else {
+            "Connect Google Drive again."
+        };
+        let code_kind = if status >= 500 || status == 404 {
+            ErrorCode::Provider
+        } else {
+            ErrorCode::Credential
+        };
+        return Err(
+            AppError::new(code_kind, message).with_diagnostics(serde_json::json!({
+                "stage": "drive_exchange",
+                "status": status,
+                "detail": detail,
+            })),
+        );
     }
     let parsed: ExchangeResponse = resp
         .json()
@@ -261,18 +307,37 @@ pub(crate) async fn refresh_access_token(
         .json(&serde_json::json!({ "refresh_token": refresh_token }))
         .send()
         .await
-        .map_err(|_| AppError::new(ErrorCode::Provider, "Google Drive cannot be reached."))?;
-    if resp.status().as_u16() == 401 || resp.status().as_u16() == 400 {
-        return Err(AppError::new(
-            ErrorCode::Credential,
-            "Connect Google Drive again.",
-        ));
-    }
+        .map_err(|cause| {
+            crate::diagnostics::response::network_context(
+                &cause,
+                "drive_refresh",
+                AppError::new(ErrorCode::Provider, "Google Drive cannot be reached."),
+            )
+        })?;
     if !resp.status().is_success() {
-        return Err(AppError::new(
-            ErrorCode::Provider,
-            "Google Drive cannot be reached.",
-        ));
+        let status = resp.status().as_u16();
+        let body = resp.bytes().await.unwrap_or_default();
+        let detail = server_detail(&body, &[refresh_token]);
+        log::warn!(
+            "drive_refresh_failed status={} detail={}",
+            status,
+            detail.as_deref().unwrap_or("")
+        );
+        let diag = serde_json::json!({
+            "stage": "drive_refresh",
+            "status": status,
+            "detail": detail,
+        });
+        if status == 401 || status == 400 {
+            return Err(
+                AppError::new(ErrorCode::Credential, "Connect Google Drive again.")
+                    .with_diagnostics(diag),
+            );
+        }
+        return Err(
+            AppError::new(ErrorCode::Provider, "Google Drive cannot be reached.")
+                .with_diagnostics(diag),
+        );
     }
     let parsed: RefreshResponse = resp
         .json()

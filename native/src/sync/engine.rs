@@ -100,6 +100,8 @@ pub(crate) struct SyncConfig {
     #[serde(default)]
     pub needs_update: bool,
     #[serde(default)]
+    pub auto_sync_opted_out: bool,
+    #[serde(default)]
     pub devices: BTreeMap<String, DeviceSyncInfo>,
 }
 
@@ -120,6 +122,7 @@ impl SyncConfig {
             last_sync_ms: None,
             last_error: None,
             needs_update: false,
+            auto_sync_opted_out: false,
             devices: BTreeMap::new(),
         }
     }
@@ -400,6 +403,25 @@ pub(crate) fn apply_and_prepare(
     store: &mut Store,
 ) -> Result<(bool, u32, bool, String, Vec<PreparedUpload>)> {
     let had_local_content = has_local_content(store)?;
+    let clean_all = cfg.sent.is_empty() && !had_local_content;
+    let mut weeks_before = std::collections::BTreeSet::new();
+    let mut clean_parts = std::collections::BTreeSet::new();
+    if !pulled.files.is_empty() && !clean_all {
+        let mut pre_parts = vec![Part::Now];
+        for w in small::weeks_in(&store.connection)? {
+            weeks_before.insert(w.clone());
+            pre_parts.push(Part::Week(w));
+        }
+        for p in &pre_parts {
+            let key_str = p.as_str();
+            if let Some(sent_fp) = cfg.sent.get(key_str)
+                && small::fingerprint(&store.connection, p)?.as_str() == sent_fp.as_str()
+            {
+                clean_parts.insert(key_str.to_owned());
+            }
+        }
+    }
+
     let mut downloaded_parts = 0u32;
     let mut joined_any = false;
     let tmp = small::ScratchDir::new()?;
@@ -424,22 +446,20 @@ pub(crate) fn apply_and_prepare(
         }
     }
 
-    if downloaded_parts > 0 {
-        let mut all_parts = vec![Part::Now];
-        for w in small::weeks_in(&store.connection)? {
-            all_parts.push(Part::Week(w));
-        }
-        if cfg.sent.is_empty() && !had_local_content {
-            for p in &all_parts {
-                let fp = small::fingerprint(&store.connection, p)?;
-                cfg.sent.insert(p.as_str().to_owned(), fp);
-            }
-        }
-    }
-
     let mut parts_to_check = vec![Part::Now];
     for w in small::weeks_in(&store.connection)? {
         parts_to_check.push(Part::Week(w));
+    }
+
+    if downloaded_parts > 0 {
+        for p in &parts_to_check {
+            let key_str = p.as_str();
+            let arrived_only_from_remote = matches!(p, Part::Week(w) if !weeks_before.contains(w));
+            if clean_all || clean_parts.contains(key_str) || arrived_only_from_remote {
+                let fp = small::fingerprint(&store.connection, p)?;
+                cfg.sent.insert(key_str.to_owned(), fp);
+            }
+        }
     }
 
     let ts = now_ms();

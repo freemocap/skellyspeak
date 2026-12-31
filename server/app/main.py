@@ -202,8 +202,8 @@ async def provider_json(client: httpx.AsyncClient, url: str, *, limit: int, prov
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+def health() -> dict[str, object]:
+    return {"status": "ok", "unified_drive_auth": True}
 
 
 # ── Abuse guard on the one unauthenticated write ────────────────────────────
@@ -266,7 +266,7 @@ def auth_start(
             status_code=400,
             detail="Only Google sign-in is available.",
         )
-    if purpose not in ("account", "drive"):
+    if purpose not in ("account", "drive", "account_drive"):
         raise HTTPException(status_code=400, detail="Unsupported sign-in purpose.")
     try:
         target = auth.validate_redirect_uri(redirect_uri)
@@ -294,6 +294,14 @@ def auth_start(
     if purpose == "drive":
         return RedirectResponse(
             drive.drive_authorize_url(
+                client_id=CFG.google_client_id,
+                redirect_uri=CFG.google_redirect_uri,
+                state=state,
+            )
+        )
+    if purpose == "account_drive":
+        return RedirectResponse(
+            drive.account_drive_authorize_url(
                 client_id=CFG.google_client_id,
                 redirect_uri=CFG.google_redirect_uri,
                 state=state,
@@ -339,14 +347,15 @@ async def auth_callback_google(request: Request, code: str = "", state: str = ""
     except auth.AuthError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    if stored.get("purpose") == "drive":
-        # Hold Google's one-time code for 120s without creating an account or session,
-        # and without ever storing an access or refresh token in Firestore.
-        login_code = auth.issue_code(purpose="drive", signing_key=CFG.jwt_signing_key)
+    if stored.get("purpose") in ("drive", "account_drive"):
+        # Hold Google's one-time code for 120s without ever storing an access or
+        # refresh token in Firestore.
+        code_purpose = "drive" if stored.get("purpose") == "drive" else "login"
+        login_code = auth.issue_code(purpose=code_purpose, signing_key=CFG.jwt_signing_key)
         await asyncio.to_thread(
             db.collection(quota.LOGIN_CODES).document(login_code).set,
             {
-                "purpose": "drive",
+                "purpose": stored.get("purpose"),
                 "google_code": code,
                 "code_challenge": stored.get("code_challenge", ""),
                 "expires_at": int(time.time()) + auth.LOGIN_CODE_TTL_SECONDS,
@@ -425,7 +434,7 @@ async def auth_callback_google(request: Request, code: str = "", state: str = ""
 
 
 @app.post("/auth/exchange")
-async def auth_exchange(request: Request) -> dict[str, str | int]:
+async def auth_exchange(request: Request) -> dict[str, object]:
     body = await read_capped_body(request, 4096, "Sign-in request")
     try:
         payload = json.loads(body)
@@ -446,6 +455,77 @@ async def auth_exchange(request: Request) -> dict[str, str | int]:
                                          code=payload["code"], validate=validate_code)
     except auth.AuthError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    if stored.get("purpose") == "account_drive":
+        async with httpx.AsyncClient(timeout=20) as client:
+            token_payload = await provider_json(
+                client,
+                auth.GOOGLE_TOKEN_URL,
+                limit=65536,
+                data={
+                    "code": str(stored["google_code"]),
+                    "client_id": CFG.google_client_id,
+                    "client_secret": CFG.google_client_secret,
+                    "redirect_uri": CFG.google_redirect_uri,
+                    "grant_type": "authorization_code",
+                },
+            )
+        id_token = token_payload.get("id_token", "")
+        if not isinstance(id_token, str) or not id_token:
+            raise HTTPException(status_code=502, detail="Google returned no identity token.")
+        try:
+            identity = await asyncio.to_thread(
+                auth.parse_google_id_token,
+                id_token,
+                client_id=CFG.google_client_id,
+                jwks_client=_google_jwks,
+            )
+        except auth.AuthError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        try:
+            token_version = await asyncio.to_thread(
+                quota.upsert_user,
+                db,
+                user_id=identity.user_id,
+                email=identity.email,
+                name=identity.name,
+                max_users=CFG.max_users,
+            )
+        except quota.SignupClosed as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+
+        result: dict[str, object] = {
+            "token": auth.issue_session_token(
+                user_id=identity.user_id,
+                signing_key=CFG.jwt_signing_key,
+                token_version=token_version,
+            ),
+            "expires_in": auth.SESSION_TTL_SECONDS,
+        }
+        scope = token_payload.get("scope", "")
+        access_token = token_payload.get("access_token", "")
+        refresh_token = token_payload.get("refresh_token", "")
+        expires_in = token_payload.get("expires_in", 3600)
+        if (
+            isinstance(scope, str)
+            and drive.has_drive_scope(scope)
+            and isinstance(access_token, str)
+            and access_token
+            and isinstance(refresh_token, str)
+            and refresh_token
+        ):
+            key = await asyncio.to_thread(
+                drive.get_or_create_sync_key, db, user_id=identity.user_id
+            )
+            result["drive"] = {
+                "access_token": access_token,
+                "expires_in": expires_in if type(expires_in) is int and expires_in > 0 else 3600,
+                "refresh_token": refresh_token,
+                "account": identity.email,
+                "key": key,
+            }
+        return result
+
     return {
         "token": auth.issue_session_token(user_id=str(stored["user_id"]), signing_key=CFG.jwt_signing_key,
                                           token_version=int(stored["token_version"])),

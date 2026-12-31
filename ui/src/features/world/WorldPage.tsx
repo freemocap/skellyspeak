@@ -565,6 +565,7 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
           initialEye={initialEye}
           whole={newcomer || back !== null}
           welcome={back ? { name: back.name, place: back.regionId, onBack: () => enter(back.id), onLooked: arrivedHere } : null}
+          home={home ? { name: home.name, place: home.regionId, onBack: () => enter(home.id) } : null}
           skipIntro={scene.from !== null}
           rise={scene.rise}
           joined={joined?.villageId ?? null}

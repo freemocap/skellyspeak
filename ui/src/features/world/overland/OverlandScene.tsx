@@ -58,6 +58,8 @@ export interface OverlandSceneProps {
   /** Somebody is back after a while: the name of the app stands over the globe, and the way to where they were last
    * under it, until they do anything with it. */
   welcome?: { name: string; place: string; onBack: () => void; onLooked: () => void } | null
+  /** The active village to return to when zooming all the way back out to the whole globe. */
+  home?: { name: string; place: string; onBack: () => void } | null
   /** Tells the story of the beginning once more. */
   onReplay?: () => void
   /** Opens the save picker on the title screen. */
@@ -87,7 +89,7 @@ export interface OverlandSceneProps {
 const MOST_CITIES = 8
 const NAME = title()
 
-export default function OverlandScene({ globe, outlines, world, tongues, initialHero, initialEye, skipIntro = false, whole = false, welcome = null, still = false, active = true, news = '', beginnings = [], rise = null, joined = null, onReplay, onSaves, onEnter, onNear, onDive, onNews, onReady, onEngineReady, children }: OverlandSceneProps) {
+export default function OverlandScene({ globe, outlines, world, tongues, initialHero, initialEye, skipIntro = false, whole = false, welcome = null, home = null, still = false, active = true, news = '', beginnings = [], rise = null, joined = null, onReplay, onSaves, onEnter, onNear, onDive, onNews, onReady, onEngineReady, children }: OverlandSceneProps) {
   const tr = useI18n()
   const root = useRef<HTMLDivElement>(null)
   const surface = useRef<HTMLDivElement>(null)
@@ -102,6 +104,9 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
   const [above, setAbove] = useState(true)
   /** The whole globe is to be seen already. */
   const [fits, setFits] = useState(true)
+  /** Zooming back out to the whole globe brings up the title and Saves overlay again. */
+  const [globeMenu, setGlobeMenu] = useState(false)
+  const wasFits = useRef(true)
   const [tip, setTip] = useState<Pointed | null>(null)
   const [atlas, setAtlas] = useState(false)
   const [layering, setLayering] = useState(false)
@@ -236,6 +241,18 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
     engine.current.visit(spot)
   }
   const greeting = far && beginnings.length > 0 && !greeted && !selected && !atlas
+  const titleHome = welcome ?? home
+  const showTitle = Boolean(welcome) || (globeMenu && fits && !selected && !atlas && !layering && !flat && !diving && !greeting && Boolean(titleHome || onSaves))
+
+  // Zooming out from close-up to the whole globe brings the title and Saves overlay right back.
+  useEffect(() => {
+    if (!fits) {
+      setGlobeMenu(false)
+    } else if (!wasFits.current && !selected && !atlas && !layering && !flat && !diving && !greeting) {
+      setGlobeMenu(true)
+    }
+    wasFits.current = fits
+  }, [fits, selected, atlas, layering, flat, diving, greeting])
   // Beside a panel, or above it, the globe has a middle of its own.
   useLayoutEffect(() => {
     const box = root.current, name = box?.querySelector<HTMLElement>('.overland-name')
@@ -257,19 +274,25 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
     if (panel) watch.observe(panel)
     if (name) watch.observe(name)
     return () => watch.disconnect()
-  }, [drawn, atlas, layering, languages, greeting, far, places, welcome, selected])
+  }, [drawn, atlas, layering, languages, greeting, far, places, showTitle, selected])
 
   // --- Coming back ---
   const begun = useRef(false)
+  useEffect(() => { if (showTitle) begun.current = false }, [showTitle])
   /** Whatever they do with the globe, they have looked at the name long enough. */
   const onLooked = welcome?.onLooked
-  useEffect(() => { if (selected || atlas || layering || flat) onLooked?.() }, [onLooked, selected, atlas, layering, flat])
+  const dismissTitle = useCallback(() => {
+    onLooked?.()
+    setGlobeMenu(false)
+  }, [onLooked])
+  useEffect(() => { if (selected || atlas || layering || flat) dismissTitle() }, [dismissTitle, selected, atlas, layering, flat])
   const goBack = () => {
-    if (!welcome || begun.current) return
+    if (!titleHome || begun.current) return
     begun.current = true
+    setGlobeMenu(false)
     unlockRewardAudio()
-    const spot = world.get(welcome.place)
-    if (spot && engine.current) engine.current.goIn(spot); else welcome.onBack()
+    const spot = world.get(titleHome.place)
+    if (spot && engine.current) engine.current.goIn(spot); else titleHome.onBack()
   }
 
   /** The languages to look through, with the colors that they have on the globe. Where they are spoken is only to be seen
@@ -299,30 +322,41 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
 
   const layout = useCallback((spot: OverlandSpot, rect: DOMRect) => engine.current?.makeRoomForCard(spot, rect), [])
 
-  return <><div ref={root} className="overland-root" data-far={far ? '' : undefined} data-welcome={welcome ? '' : undefined} data-diving={diving ? '' : undefined} inert={flat}>
-    <div ref={surface} className="overland-map" role="application" aria-label={tr('World map')} tabIndex={0} onPointerDown={onLooked} onWheel={onLooked}>
+  return <><div ref={root} className="overland-root" data-far={far ? '' : undefined} data-welcome={showTitle ? '' : undefined} data-diving={diving ? '' : undefined} inert={flat}>
+    <div
+      ref={surface}
+      className="overland-map"
+      role="application"
+      aria-label={tr('World map')}
+      tabIndex={0}
+      onPointerDown={dismissTitle}
+      onWheel={event => {
+        if (event.deltaY < 0) dismissTitle()
+        else if (event.deltaY > 0 && fits && !selected && !atlas && !layering && !flat && !diving && !greeting) setGlobeMenu(true)
+      }}
+    >
       <canvas ref={canvas} className="overland-canvas" />
       <div ref={tags} className="overland-tags" />
     </div>
     {children}
-    <GlobeSwitches near={!above} listed={atlas} onList={list} net={Boolean(skellyNet?.nodes.length)} onHubs={welcome ? undefined : () => showBoard('network', skellyNet?.activeVillageId ?? null)} onLayers={setLayering} />
+    <GlobeSwitches near={!above} listed={atlas} onList={list} net={Boolean(skellyNet?.nodes.length)} onHubs={showTitle ? undefined : () => showBoard('network', skellyNet?.activeVillageId ?? null)} onLayers={setLayering} />
 
     <div className="overland-panel world-frame overland-zoom">
       <button type="button" className="world-button icon" aria-label={tr('Zoom in')} title={tr('Zoom in')} onClick={() => engine.current?.zoomStep(1)}>+</button>
       <div className="overland-where" aria-hidden="true"><span className="overland-where-thumb" style={{ bottom: `calc(${meter * 100}% - 3px)` }} /></div>
-      <button type="button" className="world-button icon" aria-label={tr('Zoom out')} title={tr('Zoom out')} onClick={() => engine.current?.zoomStep(-1)}>−</button>
-      <button type="button" className="world-button icon" disabled={fits} aria-label={tr('The whole globe')} title={tr('The whole globe')} onClick={() => engine.current?.flyGlobe()}><Glyph name="map" /></button>
+      <button type="button" className="world-button icon" aria-label={tr('Zoom out')} title={tr('Zoom out')} onClick={() => { if (fits && !selected && !atlas && !layering && !flat && !diving && !greeting) setGlobeMenu(true); else engine.current?.zoomStep(-1) }}>−</button>
+      <button type="button" className="world-button icon" disabled={fits && showTitle} aria-label={tr('The whole globe')} title={tr('The whole globe')} onClick={() => { if (fits) setGlobeMenu(true); else engine.current?.flyGlobe() }}><Glyph name="map" /></button>
       <button type="button" className="world-button icon" aria-label={tr('Flat map')} title={tr('Flat map')} onClick={() => setFlat(true)}><Glyph name="sheet" /></button>
       <button type="button" className="world-button icon" disabled={follow} aria-label={tr('Back to Skelly')} title={tr('Back to Skelly')} onClick={() => engine.current?.flyHome()}><Glyph name="home" /></button>
     </div>
 
-    {welcome && <>
+    {showTitle && <>
       <h1 className="opening-title overland-name"><span className="sr-only">SkellySpeak</span><PixelArt art={NAME} style={{ width: undefined, height: undefined }} /></h1>
       <footer className="opening-foot overland-welcome">
         <div>
-          <button type="button" className="world-button primary opening-begin" autoFocus onClick={goBack}>{tr('Back to {village}', { village: welcome.name })}</button>
+          {titleHome && <button type="button" className="world-button primary opening-begin" autoFocus={Boolean(welcome)} onClick={goBack}>{tr('Back to {village}', { village: titleHome.name })}</button>}
           {onSaves && <button type="button" className="world-button" onClick={onSaves}>{tr('Saves')}</button>}
-          <button type="button" className="world-button icon" aria-label={tr('Replay intro')} title={tr('Replay intro')} onClick={onReplay}><Glyph name="onward" /></button>
+          {onReplay && <button type="button" className="world-button" onClick={onReplay}>{tr('Replay intro')}</button>}
         </div>
         <Gift><VersionMark /></Gift>
       </footer>

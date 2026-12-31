@@ -162,10 +162,12 @@ pub(crate) async fn build_on_lot(
     session_id: String,
     input: BuildOnLotInput,
 ) -> Result<BuildOnLotResult> {
-    change(&state, Some(session_id), |db, session, config| {
+    let result = change(&state, Some(session_id), |db, session, config| {
         economy::build_on_lot(db, session, config, input)
     })
-    .await
+    .await?;
+    state.request_sync();
+    Ok(result)
 }
 
 #[tauri::command]
@@ -230,10 +232,12 @@ pub(crate) async fn finish_gym_round(
     session_id: String,
     round_id: String,
 ) -> Result<gym::GymResultView> {
-    change(&state, Some(session_id), move |db, session, config| {
+    let result = change(&state, Some(session_id), move |db, session, config| {
         gym::finish(db, session, config, &round_id)
     })
-    .await
+    .await?;
+    state.request_sync();
+    Ok(result)
 }
 
 #[tauri::command]
@@ -286,10 +290,12 @@ pub(crate) async fn finish_cafe_shift(
     session_id: String,
     shift_id: String,
 ) -> Result<cafe::CafeResultView> {
-    change(&state, Some(session_id), move |db, session, config| {
+    let result = change(&state, Some(session_id), move |db, session, config| {
         cafe::finish(db, session, config, &shift_id)
     })
-    .await
+    .await?;
+    state.request_sync();
+    Ok(result)
 }
 
 #[tauri::command]
@@ -370,10 +376,12 @@ pub(crate) async fn finish_gym_bout(
     session_id: String,
     bout_id: String,
 ) -> Result<boxing::GymBoutResultView> {
-    change(&state, Some(session_id), move |db, session, config| {
+    let result = change(&state, Some(session_id), move |db, session, config| {
         boxing::finish(db, session, config, &bout_id)
     })
-    .await
+    .await?;
+    state.request_sync();
+    Ok(result)
 }
 
 #[tauri::command]
@@ -438,10 +446,12 @@ pub(crate) async fn finish_garden_round(
     session_id: String,
     input: garden::FinishGardenRoundInput,
 ) -> Result<garden::GardenResultView> {
-    change(&state, Some(session_id), move |db, session, config| {
+    let result = change(&state, Some(session_id), move |db, session, config| {
         garden::finish(db, session, config, &input)
     })
-    .await
+    .await?;
+    state.request_sync();
+    Ok(result)
 }
 
 #[tauri::command]
@@ -568,10 +578,12 @@ pub(crate) async fn purchase_shop_item(
     session_id: String,
     input: PurchaseShopItemInput,
 ) -> Result<PurchaseShopItemResult> {
-    change(&state, Some(session_id), |db, session, config| {
+    let result = change(&state, Some(session_id), |db, session, config| {
         economy::purchase_shop_item(db, session, config, input)
     })
-    .await
+    .await?;
+    state.request_sync();
+    Ok(result)
 }
 
 #[tauri::command]
@@ -580,10 +592,12 @@ pub(crate) async fn upgrade_building(
     session_id: String,
     input: UpgradeBuildingInput,
 ) -> Result<UpgradeBuildingResult> {
-    change(&state, Some(session_id), |db, session, config| {
+    let result = change(&state, Some(session_id), |db, session, config| {
         economy::upgrade_building(db, session, config, input)
     })
-    .await
+    .await?;
+    state.request_sync();
+    Ok(result)
 }
 
 #[tauri::command]

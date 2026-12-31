@@ -88,6 +88,7 @@ pub(super) fn tell_answers(state: &Arc<Application>, store: &Store) {
         state.timings.answers(&told.turn_id, &told.message_id);
         state.timings.handed_over(&told.turn_id, bytes);
         state.announce("talk-answered", told);
+        state.request_sync();
     }));
 }
 

@@ -178,3 +178,32 @@ describe('the languages on the globe', () => {
     expect([isOn('Languages'), shown().named]).toEqual([true, null])
   })
 })
+
+it('shows the title, Saves, and Replay intro again when zooming back out to the whole globe', () => {
+  const onSaves = vi.fn()
+  const onReplay = vi.fn()
+  render(
+    <I18nProvider locale="english">
+      <OverlandScene
+        globe={globe}
+        outlines={new Uint8Array()}
+        world={world}
+        tongues={tongues}
+        initialHero={{ lat: 0, lon: 0 }}
+        home={{ name: 'Oaxaca Valley', place: 'one', onBack: vi.fn() }}
+        onSaves={onSaves}
+        onReplay={onReplay}
+        onEnter={vi.fn()}
+      />
+    </I18nProvider>,
+  )
+  // Zoom in, then zoom all the way back out to the whole globe.
+  see(false)
+  expect(screen.queryByRole('button', { name: 'Saves' })).not.toBeInTheDocument()
+  see(true)
+  expect(screen.getByRole('heading', { name: 'SkellySpeak' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Back to Oaxaca Valley' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Replay intro' })).toHaveTextContent('Replay intro')
+  fireEvent.click(screen.getByRole('button', { name: 'Saves' }))
+  expect(onSaves).toHaveBeenCalledOnce()
+})

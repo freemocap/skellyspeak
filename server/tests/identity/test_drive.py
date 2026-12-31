@@ -143,6 +143,10 @@ def test_whole_drive_flow_reuses_account_key_and_never_writes_tokens(drive_env, 
     monkeypatch.setattr(main, "provider_json", fake_provider_json)
     caplog.set_level(logging.DEBUG)
 
+    health = client.get("/health")
+    assert health.status_code == 200
+    assert health.json().get("unified_drive_auth") is True
+
     verifier = auth.new_code_verifier()
     code = _start_and_callback(client, verifier)
 
@@ -216,3 +220,95 @@ def test_drive_refresh_reports_revoked_access(drive_env, monkeypatch):
     monkeypatch.setattr(main, "provider_json", revoked)
     res = client.post("/auth/drive/refresh", json={"refresh_token": "1//revoked-token"})
     assert res.status_code == 401
+
+
+def test_unified_account_drive_sign_in_returns_session_and_drive_without_storing_tokens(
+    drive_env, monkeypatch, caplog
+):
+    client, fake_db = drive_env
+    monkeypatch.setattr(main.quota, "upsert_user", lambda *a, **kw: 0)
+    secret_access = "ya29.UNIFIED-ACCESS-SECRET"
+    secret_refresh = "1//UNIFIED-REFRESH-SECRET"
+
+    async def fake_provider_json(_client, url, *, limit, data):
+        assert url == auth.GOOGLE_TOKEN_URL
+        return {
+            "access_token": secret_access,
+            "refresh_token": secret_refresh,
+            "expires_in": 3600,
+            "id_token": "fake-id-token",
+            "scope": drive.ACCOUNT_DRIVE_SCOPES,
+        }
+
+    monkeypatch.setattr(main, "provider_json", fake_provider_json)
+    caplog.set_level(logging.DEBUG)
+
+    health = client.get("/health")
+    assert health.status_code == 200
+    assert health.json().get("unified_drive_auth") is True
+
+    verifier = auth.new_code_verifier()
+    challenge = auth.s256_challenge(verifier)
+    start = client.get(
+        "/auth/start",
+        params={
+            "provider": "google",
+            "purpose": "account_drive",
+            "redirect_uri": "skellyspeak://auth",
+            "code_challenge": challenge,
+            "code_challenge_method": "S256",
+            "app_state": challenge,
+        },
+    )
+    assert start.status_code == 307
+    loc = urlparse(start.headers["location"])
+    qs = parse_qs(loc.query)
+    assert drive.DRIVE_SCOPE in qs["scope"][0]
+    assert qs["access_type"] == ["offline"]
+    cb = client.get("/auth/callback/google", params={"code": "g-code-1", "state": qs["state"][0]})
+    assert cb.status_code == 307
+    login_code = parse_qs(urlparse(cb.headers["location"]).query)["code"][0]
+
+    ex = client.post("/auth/exchange", json={"code": login_code, "code_verifier": verifier})
+    assert ex.status_code == 200
+    body = ex.json()
+    assert isinstance(body["token"], str) and len(body["token"]) > 20
+    assert body["drive"]["access_token"] == secret_access
+    assert body["drive"]["refresh_token"] == secret_refresh
+    assert body["drive"]["account"] == "learner@example.com"
+    assert len(base64.b64decode(body["drive"]["key"])) == 32
+
+    # Still succeeds gracefully if the user declined Drive scope.
+    async def no_drive(_client, url, *, limit, data):
+        return {
+            "access_token": "ya29.only-identity",
+            "expires_in": 3600,
+            "id_token": "fake-id-token",
+            "scope": "openid email profile",
+        }
+
+    monkeypatch.setattr(main, "provider_json", no_drive)
+    verifier2 = auth.new_code_verifier()
+    challenge2 = auth.s256_challenge(verifier2)
+    start2 = client.get(
+        "/auth/start",
+        params={
+            "provider": "google",
+            "purpose": "account_drive",
+            "redirect_uri": "skellyspeak://auth",
+            "code_challenge": challenge2,
+            "code_challenge_method": "S256",
+            "app_state": challenge2,
+        },
+    )
+    state2 = parse_qs(urlparse(start2.headers["location"]).query)["state"][0]
+    cb2 = client.get("/auth/callback/google", params={"code": "g-code-2", "state": state2})
+    code2 = parse_qs(urlparse(cb2.headers["location"]).query)["code"][0]
+    ex2 = client.post("/auth/exchange", json={"code": code2, "code_verifier": verifier2})
+    assert ex2.status_code == 200
+    assert "token" in ex2.json()
+    assert "drive" not in ex2.json()
+
+    dump = repr(fake_db.collections) + "\n" + caplog.text
+    assert secret_access not in dump
+    assert secret_refresh not in dump

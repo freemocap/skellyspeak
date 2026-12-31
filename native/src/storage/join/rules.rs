@@ -69,7 +69,8 @@ pub(crate) fn classify(table: &str) -> Option<(MergeRule, TravelPart)> {
         "streak_days" | "practice_coins" => (Custom, P::Now),
         "village_dewdrops" | "village_deeds" | "village_heard" | "village_visits"
         | "village_wishes" => (AddUp, P::Week),
-        "currency_ledger" | "effort_awards" | "skill_level_events" => (AddUp, P::Week),
+        "currency_ledger" | "effort_awards" => (AddUp, P::Week),
+        "skill_level_events" => (AddUp, P::Now),
         "world_news_ledger" => (Custom, P::Week),
         "pacing_moves" | "place_marks" => (AddUpOrdered, P::Week),
         "atlas_discoveries" => (AddUp, P::Now),

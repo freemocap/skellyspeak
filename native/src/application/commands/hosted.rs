@@ -16,14 +16,15 @@ pub(in crate::application) async fn hosted_sign_in(
         (store.connection_config()?.revision, store.learner_id()?)
     };
     let authenticate = async {
-        let token = hosted::sign_in(&app).await?;
-        let account = hosted::account(&token, &install).await?;
-        Ok::<_, AppError>((token, account))
+        let signed_in = hosted::sign_in(&app).await?;
+        let account = hosted::account(&signed_in.token, &install).await?;
+        Ok::<_, AppError>((signed_in, account))
     };
     tokio::pin!(authenticate);
-    let (token, account) = loop {
+    let (signed_in, account) = loop {
         tokio::select! {result=&mut authenticate=>break result?,_=tokio::time::sleep(Duration::from_millis(100))=>{if state.auth_epoch.load(std::sync::atomic::Ordering::SeqCst)!=epoch{return Err(AppError::new(ErrorCode::Validation,"Sign-in cancelled."));}}}
     };
+    let hosted::SignInResult { token, drive } = signed_in;
     let worker = state.inner().clone();
     let email = account.email.clone();
     tauri::async_runtime::spawn_blocking(move || {
@@ -54,6 +55,12 @@ pub(in crate::application) async fn hosted_sign_in(
     .map_err(|cause| {
         crate::diagnostics::failures::join(&cause, "hosted.rs_worker", internal())
     })??;
+    if let Some(drive_tokens) = drive {
+        let sync_state = state.inner().clone();
+        tauri::async_runtime::spawn(async move {
+            super::sync::auto_connect_drive_from_sign_in(&sync_state, drive_tokens).await;
+        });
+    }
     Ok(account)
 }
 

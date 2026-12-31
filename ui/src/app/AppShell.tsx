@@ -23,6 +23,7 @@ import { reportFault } from '../platform/diagnostics/faults'
 import { SHORTCUT_DEFAULTS } from '../domain/input/keyboard'
 import { GraphHoverOverlay } from './shell/GraphHoverOverlay'
 import { useAiWindowSync } from './useAiWindowSync'
+import { useSaveSync } from './useSaveSync'
 import { ReadingTools } from './ReadingTools'
 import { UpdateBanner } from './shell/UpdateBanner'
 import { FaultBar } from './shell/FaultBar'
@@ -81,6 +82,7 @@ export function AppShell() {
   useDialogsAhead()
   useLoadSkillEvidence()
   const evidence = useSkillEvidence()
+  useSaveSync(evidence.reload)
   // The one owner of level celebrations for the active language.
   useSkillLevelEventQueue(evidence.snapshot, evidence.reload, settings?.xp_effects !== false)
   const effort = useEffortProgress(settings?.target_language ?? '', evidence.snapshot)

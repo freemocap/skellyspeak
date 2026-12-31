@@ -5,7 +5,13 @@ import type {
   SavedToFile,
   SyncStatus,
 } from '../../generated/contracts'
-import { invoke } from './tauri'
+import { invoke, isTauri } from './tauri'
+
+export async function onSaveJoined(handler: () => void): Promise<() => void> {
+  if (!isTauri) return () => {}
+  const { listen } = await import('@tauri-apps/api/event')
+  return listen('save-joined', () => handler())
+}
 
 export async function saveToFile(saveId?: string | null): Promise<SavedToFile> {
   return invoke<SavedToFile>('save_to_file', { saveId: saveId ?? null })

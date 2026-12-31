@@ -2,7 +2,7 @@
 use super::fault;
 use super::mobile_callback;
 #[cfg(any(target_os = "android", target_os = "ios"))]
-use super::{Proof, exchange, start_url};
+use super::{Proof, SignInResult, exchange, start_url, supports_unified_drive_auth};
 use crate::model::Result;
 #[cfg(any(
     target_os = "android",
@@ -107,7 +107,11 @@ fn receive_urls(urls: &[reqwest::Url]) {
 }
 
 #[cfg(any(target_os = "android", target_os = "ios"))]
-pub async fn sign_in(app: &tauri::AppHandle) -> Result<Zeroizing<String>> {
+pub(crate) async fn oauth_code(
+    app: &tauri::AppHandle,
+    browser_url: &str,
+    challenge: &str,
+) -> Result<Zeroizing<String>> {
     #[cfg(target_os = "android")]
     {
         static HANDLER: OnceLock<()> = OnceLock::new();
@@ -116,21 +120,19 @@ pub async fn sign_in(app: &tauri::AppHandle) -> Result<Zeroizing<String>> {
                 .on_open_url(|event| receive_urls(&event.urls()));
         });
     }
-    let proof = Proof::create()?;
     let (sender, receiver) = tokio::sync::oneshot::channel();
     *pending().lock().map_err(|_| {
         crate::diagnostics::failures::poisoned(fault("Sign-in state unavailable."))
-    })? = Some((proof.challenge.clone(), sender));
+    })? = Some((challenge.to_owned(), sender));
     // Removes the pending sender on timeout, cancellation, or browser failure.
-    let _attempt = Attempt(proof.challenge.clone());
-    let browser_url = start_url("skellyspeak://auth", &proof.challenge)?;
+    let _attempt = Attempt(challenge.to_owned());
     app.opener()
-        .open_url(&browser_url, None::<&str>)
+        .open_url(browser_url, None::<&str>)
         .map_err(|cause| {
             crate::diagnostics::failures::platform(
                 &cause,
                 "hosted_sign_in_browser",
-                &[&browser_url, &proof.challenge],
+                &[browser_url, challenge],
                 fault("Could not open your system browser."),
             )
         })?;
@@ -145,6 +147,15 @@ pub async fn sign_in(app: &tauri::AppHandle) -> Result<Zeroizing<String>> {
             })?
             .map_err(|_| fault("Sign-in was cancelled."))??,
     );
+    Ok(code)
+}
+
+#[cfg(any(target_os = "android", target_os = "ios"))]
+pub(crate) async fn sign_in(app: &tauri::AppHandle) -> Result<SignInResult> {
+    let proof = Proof::create()?;
+    let unified = supports_unified_drive_auth().await;
+    let browser_url = start_url("skellyspeak://auth", &proof.challenge, unified)?;
+    let code = oauth_code(app, &browser_url, &proof.challenge).await?;
     crate::diagnostics::native_event("hosted_code_exchange_started", &[]);
     let result = exchange(&code, &proof.verifier).await;
     crate::diagnostics::native_event(

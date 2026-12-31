@@ -119,3 +119,16 @@ it('remeasures the highlighted word when its bubble moves without resizing', () 
   expect(document.querySelector('.speech-follow-word')).toHaveStyle({ left: '40px' })
   view.unmount()
 })
+
+it('keeps the highlight inside its own container instead of portaling over foreground layers', () => {
+  measureRanges()
+  const view = render(<section className="background-layer" style={{ position: 'relative' }}><TargetText text="hello" /></section>)
+  const layer = view.container.querySelector('.background-layer')!
+  vi.spyOn(layer, 'getBoundingClientRect').mockReturnValue(new DOMRect(4, 6, 200, 100))
+  act(() => publishSpeechFollow({ text: 'hello', word: { start: 0, end: 5, from: 0, to: 1 } }))
+  const word = layer.querySelector('.speech-follow-word')
+  expect(word).not.toBeNull()
+  expect(word).toHaveStyle({ left: '6px', top: '14px' })
+  expect(document.body.querySelector(':scope > .speech-follow-overlay')).toBeNull()
+  view.unmount()
+})

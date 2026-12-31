@@ -410,6 +410,26 @@ fn put_away(state: &Arc<Application>, at_the_end: bool) {
         if !at_the_end {
             let _ = state.note_resources("in_the_background");
         }
+        if commands::sync::sync_enabled(&state) {
+            let sync_state = state.clone();
+            if at_the_end {
+                tauri::async_runtime::block_on(async move {
+                    let _ = tokio::time::timeout(
+                        std::time::Duration::from_secs(4),
+                        commands::sync::run_sync_for_active(&sync_state),
+                    )
+                    .await;
+                });
+            } else {
+                tauri::async_runtime::spawn(async move {
+                    let _ = tokio::time::timeout(
+                        std::time::Duration::from_secs(15),
+                        commands::sync::run_sync_for_active(&sync_state),
+                    )
+                    .await;
+                });
+            }
+        }
     };
     if at_the_end {
         work();

@@ -1,6 +1,6 @@
 # One save on all your devices
 
-- **Status:** implemented on 29 December 2026 (workspace format 95, file-based `.skelly` export/join, encrypted Google Drive `appDataFolder` sync, server Drive OAuth/key routes, Saves UI across all 8 locales, and docs). On 30 December the code was read once more beside the garden, and [several faults](#what-was-wrong-in-590) were corrected; the correction is not released. Server deployment and Google Cloud console Drive scope activation remain pending user action.
+- **Status:** implemented on 29 December 2026 (workspace format 95, file-based `.skelly` export/join, encrypted Google Drive `appDataFolder` sync, server Drive OAuth/key routes, Saves UI across all 8 locales, and docs). On 30 December 2026 the join faults, mobile Drive OAuth deep-link flow, sync serialization/triggers, UI `save-joined` refresh, multi-save Drive picker, and redacted Drive/auth diagnostics were completed in source; live server `/auth/drive/*` and GCP `drive.googleapis.com` are active. Live two-device verification on PC + Android phone remains to be run on updated builds.
 - **Asked for:** the same save on computer and phone, nothing of the learner on our server, opt in. It is fine if two devices differ for a while.
 - **Chosen by the user:** Google Drive as the place in between, and one plan for joining saves and for Drive.
 - **Chosen by Claude, open to change:** everything else on this page.
@@ -165,8 +165,7 @@ Found on 30 December 2026 by reading, and shown by tests that fail without the c
 | The refund looked for `tier`, and the ledger has `toTier` | The same building put up on both devices was paid twice |
 | A card or a line that one device had put away or thrown out | A learner's own card could be missing on the other one, and a line that was thrown out came again |
 
-Still open: level-ups do not travel by parts (`small.rs` puts them into a week that is never listed). Posts on the board of a town that both devices have found for themselves keep the ids of the other one. Whoever lived in a
-building that goes stays in the town. Buildings that 5.9.0 has turned into lots stay lots, though the ledger knows what stood there.
+Fixed on 30 December 2026 (verified by unit tests): level-ups (`skill_level_events`) now travel in `Part::Now`, board posts in a town found on both devices carry their needed village/NPC stubs for ID remapping, displaced villagers whose building lost a lot conflict leave the town (with past talks archived and deeds/dewdrops/wishes preserved), and buildings that 5.9.0 turned into empty lots recover from `currency_ledger` on join.
 
 ### At the end of every join
 

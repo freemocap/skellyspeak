@@ -19,6 +19,7 @@ import server.app.transactions as transactions
 
 DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata"
 DRIVE_AUTH_SCOPES = f"openid email {DRIVE_SCOPE}"
+ACCOUNT_DRIVE_SCOPES = f"openid email profile {DRIVE_SCOPE}"
 SYNC_KEYS = "sync_keys"
 
 
@@ -33,6 +34,22 @@ def drive_authorize_url(*, client_id: str, redirect_uri: str, state: str) -> str
             "state": state,
             "access_type": "offline",
             "prompt": "consent",
+        }
+    )
+    return f"{auth.GOOGLE_AUTH_URL}?{query}"
+
+
+def account_drive_authorize_url(*, client_id: str, redirect_uri: str, state: str) -> str:
+    """Unified Google OAuth URL for SkellySpeak account sign-in plus Drive appDataFolder sync."""
+    query = urlencode(
+        {
+            "client_id": client_id,
+            "redirect_uri": redirect_uri,
+            "response_type": "code",
+            "scope": ACCOUNT_DRIVE_SCOPES,
+            "state": state,
+            "access_type": "offline",
+            "prompt": "select_account consent",
         }
     )
     return f"{auth.GOOGLE_AUTH_URL}?{query}"

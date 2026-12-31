@@ -67,6 +67,8 @@ pub(crate) struct Application {
     pub(super) credential_operations: Mutex<()>,
     pub(super) fatal: Mutex<Option<AppError>>,
     pub(super) signing_in: tokio::sync::Mutex<()>,
+    pub(super) syncing: tokio::sync::Mutex<()>,
+    pub(super) sync_wake: tokio::sync::Notify,
     pub(super) auth_epoch: std::sync::atomic::AtomicU64,
     /// What the servers in use have said about themselves.
     pub(super) servers: crate::ai::transport::servers::Servers,
@@ -138,6 +140,10 @@ impl Application {
             .insert(key, bytes);
         Ok(value)
     }
+    pub(crate) fn request_sync(&self) {
+        self.sync_wake.notify_one();
+    }
+
     pub(crate) fn clear_graph_reports(&self) {
         *self
             .learning_reads
@@ -303,6 +309,8 @@ impl Application {
             credential_operations: Mutex::new(()),
             fatal: Mutex::new(None),
             signing_in: tokio::sync::Mutex::new(()),
+            syncing: tokio::sync::Mutex::new(()),
+            sync_wake: Default::default(),
             auth_epoch: std::sync::atomic::AtomicU64::new(0),
             servers: Default::default(),
             ai_view_selection: Mutex::new(None),

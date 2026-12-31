@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { getSpeechFollow, subscribeSpeechFollow } from '../../platform/audio/speech-follow'
 import { spokenRangeInText } from '../../domain/audio/speech-follow'
 import { readingLayerOrigin } from './reading-layer'
@@ -60,7 +59,7 @@ function FollowText({ text, children, source }: { text: string; children: ReactN
         if (/(auto|scroll|hidden|clip)/.test(style.overflowX)) { left = Math.max(left, bounds.left); right = Math.min(right, bounds.right) }
         if (/(auto|scroll|hidden|clip)/.test(style.overflowY)) { top = Math.max(top, bounds.top); bottom = Math.min(bottom, bounds.bottom) }
       }
-      const origin = readingLayerOrigin(root.closest('dialog, [popover]') ?? document.body)
+      const origin = readingLayerOrigin(root)
       const next = boxes.map(box => new DOMRect(Math.max(left, box.left) - origin.left, Math.max(top, box.top) - origin.top, Math.min(right, box.right) - Math.max(left, box.left), Math.min(bottom, box.bottom) - Math.max(top, box.top))).filter(box => box.width > 0 && box.height > 0)
       setGeometry(previous => previous.length === next.length && previous.every((box, i) => box.x === next[i].x && box.y === next[i].y && box.width === next[i].width && box.height === next[i].height) ? previous : next)
     }
@@ -104,7 +103,9 @@ function FollowText({ text, children, source }: { text: string; children: ReactN
     window.addEventListener('resize', forget)
     return () => window.removeEventListener('resize', forget)
   }, [left])
-  return <InsideFollowText value={true}><span ref={host}>{children}</span>
-    {rects.length > 0 && createPortal(<div aria-hidden="true" className="speech-follow-overlay" data-active={follow !== null}>{rects.map((rect, i) => <div key={i} className="speech-follow-word" style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }} />)}</div>, host.current?.closest('dialog, [popover]') ?? document.body)}
-  </InsideFollowText>
+  // Stay inside the text's own DOM subtree and stacking context so overlays in a
+  // hidden or background layer can never bleed through above foreground surfaces.
+  return <InsideFollowText value={true}><span ref={host}>{children}
+    {rects.length > 0 && <span aria-hidden="true" className="speech-follow-overlay" data-active={follow !== null}>{rects.map((rect, i) => <span key={i} className="speech-follow-word" style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }} />)}</span>}
+  </span></InsideFollowText>
 }

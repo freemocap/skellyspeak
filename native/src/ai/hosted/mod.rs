@@ -419,19 +419,47 @@ impl Proof {
         })
     }
 }
-fn start_url(redirect: &str, challenge: &str) -> Result<String> {
-    reqwest::Url::parse_with_params(
-        &format!("{ORIGIN}/auth/start"),
-        &[
-            ("provider", "google"),
-            ("redirect_uri", redirect),
-            ("code_challenge", challenge),
-            ("code_challenge_method", "S256"),
-            ("app_state", challenge),
-        ],
-    )
-    .map(String::from)
-    .map_err(|_| fault("Could not construct the sign-in URL."))
+async fn supports_unified_drive_auth() -> bool {
+    let Ok(client) = crate::ai::transport::provider::client() else {
+        return false;
+    };
+    let Ok(resp) = client
+        .get(format!("{ORIGIN}/health"))
+        .timeout(Duration::from_secs(3))
+        .send()
+        .await
+    else {
+        return false;
+    };
+    if !resp.status().is_success() {
+        return false;
+    }
+    resp.json::<serde_json::Value>()
+        .await
+        .ok()
+        .and_then(|v| v.get("unified_drive_auth")?.as_bool())
+        .unwrap_or(false)
+}
+
+fn start_url(redirect: &str, challenge: &str, unified_drive: bool) -> Result<String> {
+    let mut params = vec![
+        ("provider", "google"),
+        ("redirect_uri", redirect),
+        ("code_challenge", challenge),
+        ("code_challenge_method", "S256"),
+        ("app_state", challenge),
+    ];
+    if unified_drive {
+        params.push(("purpose", "account_drive"));
+    }
+    reqwest::Url::parse_with_params(&format!("{ORIGIN}/auth/start"), &params)
+        .map(String::from)
+        .map_err(|_| fault("Could not construct the sign-in URL."))
+}
+
+pub(crate) struct SignInResult {
+    pub token: Zeroizing<String>,
+    pub drive: Option<crate::sync::sign_in::DriveTokens>,
 }
 fn callback_code(target: &str, challenge: &str) -> Result<String> {
     let url = reqwest::Url::parse(&format!("http://127.0.0.1{target}"))
@@ -456,7 +484,7 @@ fn callback_code(target: &str, challenge: &str) -> Result<String> {
     Ok(codes[0].1.to_string())
 }
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
-pub async fn sign_in(app: &tauri::AppHandle) -> Result<Zeroizing<String>> {
+pub(crate) async fn sign_in(app: &tauri::AppHandle) -> Result<SignInResult> {
     #[cfg(feature = "workflow-capture")]
     crate::ai::transport::workflow::require_live_network()?;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -480,9 +508,11 @@ pub async fn sign_in(app: &tauri::AppHandle) -> Result<Zeroizing<String>> {
         })?
         .port();
     let proof = Proof::create()?;
+    let unified = supports_unified_drive_auth().await;
     let url = start_url(
         &format!("http://127.0.0.1:{port}/callback"),
         &proof.challenge,
+        unified,
     )?;
     app.opener().open_url(&url, None::<&str>).map_err(|cause| {
         crate::diagnostics::failures::platform(
@@ -578,7 +608,7 @@ pub async fn sign_in(app: &tauri::AppHandle) -> Result<Zeroizing<String>> {
     exchange(&code, &proof.verifier).await
 }
 
-async fn exchange(code: &str, verifier: &str) -> Result<Zeroizing<String>> {
+async fn exchange(code: &str, verifier: &str) -> Result<SignInResult> {
     #[cfg(feature = "workflow-capture")]
     crate::ai::transport::workflow::require_live_network()?;
     let response = crate::ai::transport::provider::client()?
@@ -595,8 +625,17 @@ async fn exchange(code: &str, verifier: &str) -> Result<Zeroizing<String>> {
             )
         })?;
     #[derive(serde::Deserialize)]
+    struct DrivePayload {
+        access_token: String,
+        refresh_token: String,
+        account: String,
+        key: String,
+    }
+    #[derive(serde::Deserialize)]
     struct Session {
         token: String,
+        #[serde(default)]
+        drive: Option<DrivePayload>,
     }
     let bytes = Zeroizing::new(body(response).await?);
     let session: Session = serde_json::from_slice(&bytes).map_err(|cause| {
@@ -610,7 +649,13 @@ async fn exchange(code: &str, verifier: &str) -> Result<Zeroizing<String>> {
     if token.len() < 20 || token.len() > 8192 || !token.bytes().all(|b| b.is_ascii_graphic()) {
         return Err(fault("The hosted service returned an invalid session."));
     }
-    Ok(token)
+    let drive = session.drive.map(|d| crate::sync::sign_in::DriveTokens {
+        access_token: Zeroizing::new(d.access_token),
+        refresh_token: Zeroizing::new(d.refresh_token),
+        account: d.account,
+        key_b64: Zeroizing::new(d.key),
+    });
+    Ok(SignInResult { token, drive })
 }
 #[cfg(any(target_os = "android", target_os = "ios", test))]
 #[path = "hosted_mobile.rs"]
@@ -618,7 +663,9 @@ mod mobile;
 #[cfg(target_os = "ios")]
 pub use mobile::ios_callback_plugin;
 #[cfg(any(target_os = "android", target_os = "ios"))]
-pub use mobile::sign_in;
+pub(crate) use mobile::oauth_code as mobile_oauth_code;
+#[cfg(any(target_os = "android", target_os = "ios"))]
+pub(crate) use mobile::sign_in;
 
 #[cfg(any(target_os = "android", target_os = "ios", test))]
 fn mobile_callback(url: &reqwest::Url, challenge: &str) -> Option<Result<String>> {
@@ -755,8 +802,12 @@ mod tests {
             proof.challenge,
             URL_SAFE_NO_PAD.encode(Sha256::digest(proof.verifier.as_bytes()))
         );
-        let url = start_url("http://127.0.0.1:4567/callback", &proof.challenge).unwrap();
+        let url = start_url("http://127.0.0.1:4567/callback", &proof.challenge, false).unwrap();
         assert!(!url.contains(proof.verifier.as_str()));
+        assert!(!url.contains("account_drive"));
+        let unified_url =
+            start_url("http://127.0.0.1:4567/callback", &proof.challenge, true).unwrap();
+        assert!(unified_url.contains("purpose=account_drive"));
         assert_eq!(
             callback_code(
                 &format!("/callback?state={}&code=abc", proof.challenge),

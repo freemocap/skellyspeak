@@ -15,6 +15,7 @@ pub(crate) fn reconcile(tx: &Connection, learner_id: &str, config: &Registry) ->
     recompute_streaks(tx)?;
     reconcile_fading(tx, learner_id)?;
     refund_duplicate_spends(tx, learner_id, config)?;
+    prune_displaced_villagers(tx, learner_id, config)?;
     floor_coins_at_zero(tx, learner_id, config)?;
     crate::world::store::settle_world(tx, config)?;
     if tx.prepare("PRAGMA foreign_key_check")?.exists([])? {
@@ -266,6 +267,37 @@ fn refund_duplicate_spends(tx: &Connection, learner_id: &str, config: &Registry)
         .collect::<rusqlite::Result<Vec<_>>>()?;
     let built = Built::of(&spends);
 
+    // Recover buildings that an older build turned back into empty lots, using the ledger.
+    let mut best_by_plot: BTreeMap<Plot, Building> = BTreeMap::new();
+    for ((plot, _what), building) in &built.most {
+        if !built.lots.contains(plot) {
+            continue;
+        }
+        best_by_plot
+            .entry(plot.clone())
+            .and_modify(|cur| {
+                if building.stays_over(cur) {
+                    *cur = building.clone();
+                }
+            })
+            .or_insert_with(|| building.clone());
+    }
+    for ((village_id, slot_id), best) in best_by_plot {
+        let is_lot: Option<bool> = tx
+            .query_row(
+                "SELECT archetype_id = 'lot' FROM village_buildings WHERE village_id=?1 AND slot_id=?2",
+                params![village_id, slot_id],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if is_lot == Some(true) {
+            tx.execute(
+                "UPDATE village_buildings SET archetype_id=?3, tier=?4, updated_at=?5 WHERE village_id=?1 AND slot_id=?2 AND archetype_id='lot'",
+                params![village_id, slot_id, best.what, best.tier, best.since],
+            )?;
+        }
+    }
+
     let mut paid: BTreeSet<String> = BTreeSet::new();
     for spend in &spends {
         let once = match spend.building() {
@@ -317,6 +349,69 @@ fn spend_dedup_key(source_id: &str) -> Option<String> {
     once.iter()
         .any(|kind| source_id.starts_with(kind))
         .then(|| source_id.to_owned())
+}
+
+/// Removes villagers whose building lost a lot conflict so they do not stay in a town
+/// where another building now stands on that plot. Past conversations remain archived.
+fn prune_displaced_villagers(tx: &Connection, learner_id: &str, config: &Registry) -> Result<()> {
+    let villages: Vec<(String, String)> = tx
+        .prepare("SELECT id, template_id FROM villages WHERE learner_id=?1")?
+        .query_map([learner_id], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?;
+    for (village_id, template_id) in villages {
+        let Some(template) = config.village_templates().template(&template_id) else {
+            continue;
+        };
+        let slot_archetypes: BTreeMap<String, String> = tx
+            .prepare("SELECT slot_id, archetype_id FROM village_buildings WHERE village_id=?1")?
+            .query_map([&village_id], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<rusqlite::Result<_>>()?;
+        let npcs: Vec<(String, String, String, Option<String>)> = tx
+            .prepare(
+                "SELECT id, slot_id, template_npc_id, contact_id
+                 FROM village_npcs
+                 WHERE village_id=?1 AND role <> 'guest'",
+            )?
+            .query_map([&village_id], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+        for (npc_id, slot_id, template_npc_id, contact_id) in npcs {
+            let Some(expected_arch) = template
+                .starter_npcs
+                .iter()
+                .find(|s| s.id == template_npc_id)
+                .and_then(|s| {
+                    template
+                        .layout_slots
+                        .iter()
+                        .find(|l| l.slot_id == s.slot_id)
+                        .map(|l| l.archetype_id.as_str())
+                })
+            else {
+                continue;
+            };
+            let stands_here = slot_archetypes.get(&slot_id).map(String::as_str);
+            let stands_anywhere = slot_archetypes.values().any(|a| a == expected_arch);
+            if stands_here == Some(expected_arch) || stands_anywhere {
+                continue;
+            }
+            if let Some(cid) = &contact_id {
+                tx.execute("UPDATE contacts SET archived=1 WHERE id=?1", [cid])?;
+            }
+            let has_evidence: bool = tx.query_row(
+                "SELECT EXISTS(SELECT 1 FROM village_dewdrops WHERE npc_id=?1)
+                     OR EXISTS(SELECT 1 FROM village_deeds WHERE npc_id=?1)
+                     OR EXISTS(SELECT 1 FROM village_wishes WHERE npc_id=?1)",
+                [&npc_id],
+                |r| r.get(0),
+            )?;
+            if !has_evidence {
+                tx.execute("DELETE FROM village_npcs WHERE id=?1", [&npc_id])?;
+            }
+        }
+    }
+    Ok(())
 }
 
 /// 4. Ensure total coin balance never drops below zero after joining.

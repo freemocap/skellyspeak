@@ -73,7 +73,7 @@ it('shows errors for refused or newer-format files', async () => {
   expect(await screen.findByText('Update SkellySpeak on this device to open this save.')).toBeInTheDocument()
 })
 
-it('connects Google Drive, offers join or separate for a found save, and switches off', async () => {
+it('connects Google Drive, automatically links a single found save, and switches off', async () => {
   const found: DriveConnectResult = {
     account: 'learner@example.com',
     remoteSaves: [{
@@ -92,9 +92,6 @@ it('connects Google Drive, offers join or separate for a found save, and switche
   render(<I18nProvider locale="english"><SaveSync activeSaveId="save-1" onJoined={onJoined} /></I18nProvider>)
 
   fireEvent.click(await screen.findByRole('button', { name: 'Sync with Google Drive' }))
-  expect(await screen.findByText('PC Save')).toBeInTheDocument()
-
-  fireEvent.click(screen.getByRole('button', { name: 'Join both saves' }))
   await waitFor(() => expect(backend.invoke).toHaveBeenCalledWith('enable_drive_sync', {
     sharedId: 'remote-save-1', mode: 'join', saveName: 'PC Save',
   }))
@@ -103,4 +100,37 @@ it('connects Google Drive, offers join or separate for a found save, and switche
 
   fireEvent.click(screen.getByRole('button', { name: 'Switch off' }))
   await waitFor(() => expect(backend.invoke).toHaveBeenCalledWith('disable_drive_sync', { deleteRemote: false }))
+})
+
+it('lists all remote saves when Google Drive has more than one', async () => {
+  const found: DriveConnectResult = {
+    account: 'learner@example.com',
+    remoteSaves: [
+      {
+        sharedId: 'remote-save-1', saveName: 'PC Save', device: 'dev-pc', kind: 'windows', madeMs: 1_798_500_000_000,
+        summary: { villages: 4, talks: 20, coins: 300, languages: ['spanish'], currentVillage: 'Oaxaca' },
+      },
+      {
+        sharedId: 'remote-save-2', saveName: 'Travel Save', device: 'dev-phone', kind: 'android', madeMs: 1_798_400_000_000,
+        summary: { villages: 2, talks: 5, coins: 80, languages: ['french'], currentVillage: 'Lyon' },
+      },
+    ],
+  }
+  backend.invoke.mockImplementation(async (cmd: string) => {
+    if (cmd === 'get_sync_status') return offStatus
+    if (cmd === 'connect_google_drive') return found
+    if (cmd === 'enable_drive_sync') return onStatus
+    throw new Error(`unexpected ${cmd}`)
+  })
+  render(<I18nProvider locale="english"><SaveSync activeSaveId="save-1" onJoined={vi.fn()} /></I18nProvider>)
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Sync with Google Drive' }))
+  expect(await screen.findByText('PC Save')).toBeInTheDocument()
+  expect(screen.getByText('Travel Save')).toBeInTheDocument()
+
+  const joinButtons = screen.getAllByRole('button', { name: 'Join both saves' })
+  fireEvent.click(joinButtons[1])
+  await waitFor(() => expect(backend.invoke).toHaveBeenCalledWith('enable_drive_sync', {
+    sharedId: 'remote-save-2', mode: 'join', saveName: 'Travel Save',
+  }))
 })

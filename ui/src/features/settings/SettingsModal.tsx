@@ -44,6 +44,8 @@ import { ResponseTimes } from './workspace/ResponseTimes'
 import { StorageUse } from './workspace/StorageUse'
 import { SaveDataCopy } from '../../components/persistence/SaveDataCopy'
 import { SavesDialogButton } from '../../components/persistence/SavesDialogButton'
+import { SaveSync } from '../../components/persistence/SaveSync'
+import { reloadForSave } from '../../platform/ipc/saves'
 
 type SaveState = 'idle' | 'pending' | 'saving' | 'saved' | 'error'
 
@@ -442,6 +444,12 @@ export function SettingsModal({
       section: 'updates', label: tr('About'), kw: 'about source code github free donate gift foundation license',
       node: <Gift />,
     },
+    data_sync: {
+      section: 'data',
+      label: tr('Sync with Google Drive'),
+      kw: 'sync google drive cloud device phone backup automatic',
+      node: <SaveSync variant="panel" showFiles={false} activeSaveId={null} onJoined={reloadForSave} />,
+    },
     data_saves: {
       section: 'data',
       label: tr('Saves'),
@@ -475,7 +483,7 @@ export function SettingsModal({
     }
   }
 
-  const supported = new Set(['conversation_help', 'models', 'appearance', 'app_updates', 'about', 'tts_rate', 'microphone', 'xp_effects', 'fast_mode', 'audio_volume', 'auto_send', 'auto_speak', 'provider_mode', 'target_language', 'target_variety', 'difficulty', 'native_variety', 'interface_locale', 'native_language', 'text_size', 'text_spacing', 'always_romanize', 'always_pronunciation', 'auto_translate', 'data_saves', 'data_copy', 'storage', 'memory', 'response_times', 'data_reset'])
+  const supported = new Set(['conversation_help', 'models', 'appearance', 'app_updates', 'about', 'tts_rate', 'microphone', 'xp_effects', 'fast_mode', 'audio_volume', 'auto_send', 'auto_speak', 'provider_mode', 'target_language', 'target_variety', 'difficulty', 'native_variety', 'interface_locale', 'native_language', 'text_size', 'text_spacing', 'always_romanize', 'always_pronunciation', 'auto_translate', 'data_sync', 'data_saves', 'data_copy', 'storage', 'memory', 'response_times', 'data_reset'])
   for (const [id, row] of Object.entries(rows)) {
     if (!supported.has(id)) row.node = <fieldset disabled title={tr('Coming soon')}>{row.node}</fieldset>
     else if (id !== 'provider_mode' && id !== 'models' && accessBusy) row.node = <fieldset disabled>{row.node}</fieldset>

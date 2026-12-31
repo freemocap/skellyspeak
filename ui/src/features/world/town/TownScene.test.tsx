@@ -11,6 +11,7 @@ import { createWordCards, wordCard } from '../../../../tests/fixtures/word-cards
 import { createWorldStandIn, worldCatalog, type StandInOptions, type WorldStandIn } from '../../../../tests/fixtures/world'
 import { I18nProvider } from '../../../components/localization/i18n'
 import { askingPrice } from '../../../domain/world/economy'
+import { publishSpeechFollow } from '../../../platform/audio/speech-follow'
 import { loadLanguages } from '../../../platform/ipc/tauri'
 import { usePaceStore } from '../../../state/world/pace'
 import { useWorldStore, type Coming } from '../../../state/world/world'
@@ -859,8 +860,12 @@ describe('a conversation held in a window over the village', () => {
     const frames = async () => { asked.mockClear(); await pass(200); return asked.mock.calls.length }
     expect(await frames()).toBeGreaterThan(0)
     hold({ npcId: GUIDE, moment, covered: { left: 0, right: 0, bottom: 0, whole: true } })
+    expect(bubbles()).toEqual([])
+    act(() => publishSpeechFollow({ text: moment.theirs.text, word: { start: 1, end: 5, from: 0, to: 1 } }))
     await pass(50)
     expect(await frames()).toBe(0)
+    expect(document.querySelectorAll('.speech-follow-word')).toHaveLength(0)
+    act(() => publishSpeechFollow(null))
     hold(null)
     expect(await frames()).toBeGreaterThan(0)
   })

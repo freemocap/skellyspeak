@@ -336,6 +336,10 @@ pub(crate) fn fingerprint(db: &Connection, part: &Part) -> Result<String> {
                 "SELECT COUNT(*), COALESCE(SUM(revision),0), COALESCE(GROUP_CONCAT(language_id||':'||COALESCE(focus,'')||':'||excluded,'|'),'') FROM (SELECT language_id,revision,focus,excluded FROM skill_choices ORDER BY language_id)",
             ),
             (
+                "skill_level_events",
+                "SELECT COUNT(*), COALESCE(GROUP_CONCAT(id||':'||claimed,'|'),'') FROM (SELECT id,claimed FROM skill_level_events ORDER BY id)",
+            ),
+            (
                 "pacing_choices",
                 "SELECT COUNT(*), COALESCE(GROUP_CONCAT(language_id||':'||variety_id||':'||level,'|'),'') FROM (SELECT language_id,variety_id,level FROM pacing_choices ORDER BY language_id,variety_id)",
             ),
@@ -508,11 +512,6 @@ pub(crate) fn fingerprint(db: &Connection, part: &Part) -> Result<String> {
                 "",
             ),
             ("effort_awards", &awards, ""),
-            (
-                "skill_level_events",
-                "SELECT id||':'||claimed, '1970-01-05' FROM skill_level_events ORDER BY id",
-                "",
-            ),
             (
                 "pacing_moves",
                 "SELECT source_kind||':'||source_id||':'||side||':'||step, created_at FROM pacing_moves ORDER BY sequence",
@@ -841,9 +840,6 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
         // Ledger, awards, pacing, overland marks, news
         copy_filtered_by_week(src, &tx, "currency_ledger", "created_at", week_filter)?;
         practice::send_awards(src, &tx, week_filter)?;
-        if week_filter.is_none() || week_filter == Some("1970-01-05") {
-            copy_whole_table(src, &tx, "skill_level_events")?;
-        }
         copy_filtered_by_week(src, &tx, "pacing_moves", "created_at", week_filter)?;
         copy_filtered_by_week(src, &tx, "place_marks", "created_at", week_filter)?;
         copy_filtered_by_week(src, &tx, "world_news_ledger", "created_at", week_filter)?;
@@ -885,6 +881,17 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
         copy_filtered_by_set(src, &tx, "board_replies", "id", &reply_ids)?;
         copy_filtered_by_set(src, &tx, "board_reply_links", "reply_id", &reply_ids)?;
         copy_filtered_by_set(src, &tx, "board_reply_votes", "reply_id", &reply_ids)?;
+        needed_villages.extend(named_in(
+            &tx,
+            "SELECT village_id FROM board_threads
+             UNION SELECT lead_village_id FROM board_thread_meta
+             UNION SELECT village_id FROM board_replies",
+        )?);
+        needed_npcs.extend(named_in(
+            &tx,
+            "SELECT author_npc_id FROM board_threads
+             UNION SELECT author_npc_id FROM board_replies",
+        )?);
 
         // Drill sessions (those that are over), visits, transcription_attempts (redacted), drill_attempts (no audio)
         let mut session_ids = BTreeSet::new();
@@ -1137,6 +1144,7 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
             "language_profiles",
             "saved_topics",
             "skill_choices",
+            "skill_level_events",
             "pacing_choices",
             "personas",
             "contacts",

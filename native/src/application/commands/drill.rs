@@ -202,7 +202,9 @@ pub(in crate::application) fn end_drill_session(
     state: tauri::State<'_, Arc<Application>>,
     session_id: String,
 ) -> Result<()> {
-    state.lock()?.end_drill_session(&session_id)
+    state.lock()?.end_drill_session(&session_id)?;
+    state.request_sync();
+    Ok(())
 }
 #[tauri::command(async)]
 pub(in crate::application) fn enter_drill_visit(

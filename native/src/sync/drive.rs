@@ -67,7 +67,7 @@ impl DriveClient {
                 .bearer_auth(access)
                 .send()
                 .await
-                .map_err(|_| network_error())?;
+                .map_err(|cause| network_error(&cause, "drive_list", access))?;
 
             if let Some(date) = response
                 .headers()
@@ -77,7 +77,7 @@ impl DriveClient {
             {
                 server_time = date;
             }
-            let body = check_and_read(response, 4 * 1024 * 1024).await?;
+            let body = check_and_read(response, 4 * 1024 * 1024, "drive_list", access).await?;
             let parsed: ListResponse = serde_json::from_slice(&body).map_err(|_| {
                 AppError::new(
                     ErrorCode::Provider,
@@ -108,8 +108,8 @@ impl DriveClient {
             .bearer_auth(access)
             .send()
             .await
-            .map_err(|_| network_error())?;
-        check_and_read(response, MAX_READ_BYTES).await
+            .map_err(|cause| network_error(&cause, "drive_read", access))?;
+        check_and_read(response, MAX_READ_BYTES, "drive_read", access).await
     }
 
     /// Creates or updates a file in `appDataFolder`. Uses multipart up to 5 MB and
@@ -165,8 +165,9 @@ impl DriveClient {
                 .body(body)
                 .send()
                 .await
-                .map_err(|_| network_error())?;
-            let resp_bytes = check_and_read(response, 64 * 1024).await?;
+                .map_err(|cause| network_error(&cause, "drive_write_multipart", access))?;
+            let resp_bytes =
+                check_and_read(response, 64 * 1024, "drive_write_multipart", access).await?;
             let created: IdResponse = serde_json::from_slice(&resp_bytes).map_err(|_| {
                 AppError::new(
                     ErrorCode::Provider,
@@ -198,9 +199,9 @@ impl DriveClient {
             .body(meta_bytes)
             .send()
             .await
-            .map_err(|_| network_error())?;
+            .map_err(|cause| network_error(&cause, "drive_write_resumable_init", access))?;
         if !init_resp.status().is_success() {
-            return Err(map_status_error(init_resp).await);
+            return Err(map_status_error(init_resp, "drive_write_resumable_init", access).await);
         }
         let upload_uri = init_resp
             .headers()
@@ -220,8 +221,9 @@ impl DriveClient {
             .body(bytes)
             .send()
             .await
-            .map_err(|_| network_error())?;
-        let resp_bytes = check_and_read(put_resp, 64 * 1024).await?;
+            .map_err(|cause| network_error(&cause, "drive_write_resumable_put", access))?;
+        let resp_bytes =
+            check_and_read(put_resp, 64 * 1024, "drive_write_resumable_put", access).await?;
         let created: IdResponse = serde_json::from_slice(&resp_bytes).map_err(|_| {
             AppError::new(
                 ErrorCode::Provider,
@@ -240,12 +242,12 @@ impl DriveClient {
             .bearer_auth(access)
             .send()
             .await
-            .map_err(|_| network_error())?;
+            .map_err(|cause| network_error(&cause, "drive_delete", access))?;
         if response.status().as_u16() == 404 {
             return Ok(());
         }
         if !response.status().is_success() {
-            return Err(map_status_error(response).await);
+            return Err(map_status_error(response, "drive_delete", access).await);
         }
         Ok(())
     }
@@ -272,19 +274,35 @@ struct IdResponse {
     id: String,
 }
 
-fn network_error() -> AppError {
-    AppError::new(ErrorCode::Provider, "Google Drive cannot be reached.")
+fn network_error(cause: &reqwest::Error, stage: &str, access: &str) -> AppError {
+    let mut err = crate::diagnostics::response::network_context(
+        cause,
+        stage,
+        AppError::new(ErrorCode::Provider, "Google Drive cannot be reached."),
+    );
+    if let Some(diag) = &mut err.diagnostics {
+        *diag = serde_json::json!({
+            "stage": stage,
+            "cause": crate::diagnostics::response::scrub(&diag.to_string(), &[access]),
+        });
+    }
+    err
 }
 
-async fn check_and_read(mut response: reqwest::Response, limit: usize) -> Result<Vec<u8>> {
+async fn check_and_read(
+    mut response: reqwest::Response,
+    limit: usize,
+    stage: &str,
+    access: &str,
+) -> Result<Vec<u8>> {
     if !response.status().is_success() {
-        return Err(map_status_error(response).await);
+        return Err(map_status_error(response, stage, access).await);
     }
     let mut out = Vec::new();
     while let Some(chunk) = response
         .chunk()
         .await
-        .map_err(|_| AppError::new(ErrorCode::Provider, "Google Drive cannot be reached."))?
+        .map_err(|cause| network_error(&cause, stage, access))?
     {
         if out.len() + chunk.len() > limit {
             return Err(AppError::new(
@@ -297,19 +315,49 @@ async fn check_and_read(mut response: reqwest::Response, limit: usize) -> Result
     Ok(out)
 }
 
-async fn map_status_error(response: reqwest::Response) -> AppError {
+async fn map_status_error(response: reqwest::Response, stage: &str, access: &str) -> AppError {
     let status = response.status().as_u16();
     let text = response.text().await.unwrap_or_default();
+    let parsed: Option<serde_json::Value> = serde_json::from_str(&text).ok();
+    let reason = parsed
+        .as_ref()
+        .and_then(|v| {
+            v.pointer("/error/errors/0/reason")
+                .or_else(|| v.pointer("/error/status"))
+                .and_then(serde_json::Value::as_str)
+        })
+        .unwrap_or("");
+    let scrubbed_reason = crate::diagnostics::response::scrub(reason, &[access]);
+    log::warn!(
+        "drive_http_failed stage={} status={} reason={}",
+        stage,
+        status,
+        scrubbed_reason
+    );
+    let diag = serde_json::json!({
+        "stage": stage,
+        "status": status,
+        "reason": scrubbed_reason,
+    });
     if status == 401 {
-        return AppError::new(ErrorCode::Credential, "Connect Google Drive again.");
+        return AppError::new(ErrorCode::Credential, "Connect Google Drive again.")
+            .with_diagnostics(diag);
     }
     if status == 507
         || (status == 403 && text.to_ascii_lowercase().contains("storagequotaexceeded"))
     {
-        return AppError::new(ErrorCode::Provider, "Google Drive is full.");
+        return AppError::new(ErrorCode::Provider, "Google Drive is full.").with_diagnostics(diag);
     }
     if status == 403 {
-        return AppError::new(ErrorCode::Credential, "Connect Google Drive again.");
+        if reason.eq_ignore_ascii_case("accessNotConfigured") {
+            return AppError::new(
+                ErrorCode::Provider,
+                "Google Drive API is not enabled for this server.",
+            )
+            .with_diagnostics(diag);
+        }
+        return AppError::new(ErrorCode::Credential, "Connect Google Drive again.")
+            .with_diagnostics(diag);
     }
-    AppError::new(ErrorCode::Provider, "Google Drive cannot be reached.")
+    AppError::new(ErrorCode::Provider, "Google Drive cannot be reached.").with_diagnostics(diag)
 }

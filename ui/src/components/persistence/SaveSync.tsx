@@ -21,8 +21,9 @@ import { ErrorNotice } from '../feedback/ErrorNotice'
 import { useI18n } from '../localization/i18n'
 
 /** File-based save export/join and opt-in encrypted Google Drive sync controls. */
-export function SaveSync({ variant = 'panel', activeSaveId, onJoined }: {
+export function SaveSync({ variant = 'panel', showFiles = true, activeSaveId, onJoined }: {
   variant?: 'world' | 'panel'
+  showFiles?: boolean
   activeSaveId: string | null
   onJoined: () => void
 }) {
@@ -108,6 +109,12 @@ export function SaveSync({ variant = 'panel', activeSaveId, onJoined }: {
       if (result.remoteSaves.length === 0) {
         const updated = await enableDriveSync(null, 'fresh', null)
         setStatus(updated)
+      } else if (result.remoteSaves.length === 1) {
+        // One save in Drive: link and join automatically without an extra confirmation step.
+        const remote = result.remoteSaves[0]
+        const updated = await enableDriveSync(remote.sharedId, 'join', remote.saveName)
+        setStatus(updated)
+        onJoined()
       } else {
         setDriveConnect(result)
       }
@@ -171,32 +178,34 @@ export function SaveSync({ variant = 'panel', activeSaveId, onJoined }: {
   const displayError = error ?? status?.lastError ?? null
 
   return <div className="save-sync">
-    <div className="save-sync-row">
-      <button
-        type="button"
-        className={buttonClass}
-        disabled={busy !== null}
-        onClick={() => void handleSaveToFile()}
-      >
-        {busy === 'export' ? tr('Saving…') : tr('Save to a file')}
-      </button>
-      <button
-        type="button"
-        className={buttonClass}
-        disabled={busy !== null}
-        onClick={() => fileInput.current?.click()}
-      >
-        {busy === 'inspect' ? tr('Reading…') : tr('Add from a file')}
-      </button>
-      <input
-        ref={fileInput}
-        type="file"
-        accept=".skelly,application/gzip"
-        className="sr-only"
-        aria-label={tr('Add from a file')}
-        onChange={event => void handleFilePicked(event)}
-      />
-    </div>
+    {showFiles && (
+      <div className="save-sync-row">
+        <button
+          type="button"
+          className={buttonClass}
+          disabled={busy !== null}
+          onClick={() => void handleSaveToFile()}
+        >
+          {busy === 'export' ? tr('Saving…') : tr('Save to a file')}
+        </button>
+        <button
+          type="button"
+          className={buttonClass}
+          disabled={busy !== null}
+          onClick={() => fileInput.current?.click()}
+        >
+          {busy === 'inspect' ? tr('Reading…') : tr('Add from a file')}
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept=".skelly,application/gzip"
+          className="sr-only"
+          aria-label={tr('Add from a file')}
+          onChange={event => void handleFilePicked(event)}
+        />
+      </div>
+    )}
 
     {savedFile && (
       <p role="status" className="save-slots-status">
@@ -332,51 +341,55 @@ export function SaveSync({ variant = 'panel', activeSaveId, onJoined }: {
       )}
 
       {driveConnect && driveConnect.remoteSaves.length > 0 && (
-        <div className="save-sync-card">
-          <div className="save-slot-title">
-            <strong>{driveConnect.remoteSaves[0].saveName}</strong>
-            <span className="save-slot-meta">{driveConnect.account}</span>
-          </div>
-          <div className="save-slot-meta">
-            <span>{tr('{count} villages', { count: driveConnect.remoteSaves[0].summary.villages })}</span>
-            <span>{tr('{count} talks', { count: driveConnect.remoteSaves[0].summary.talks })}</span>
-            <span>{tr.number(driveConnect.remoteSaves[0].summary.coins)} {tr('Coins')}</span>
-          </div>
-          <div className="save-slot-actions">
-            <button
-              type="button"
-              className={primaryClass}
-              disabled={busy !== null}
-              onClick={() => void handleChooseDriveSave(
-                driveConnect.remoteSaves[0].sharedId,
-                driveConnect.remoteSaves[0].saveName,
-                'join',
-              )}
-            >
-              {busy === 'drive:join' ? tr('Joining…') : tr('Join both saves')}
-            </button>
-            <button
-              type="button"
-              className={buttonClass}
-              disabled={busy !== null}
-              onClick={() => void handleChooseDriveSave(
-                driveConnect.remoteSaves[0].sharedId,
-                driveConnect.remoteSaves[0].saveName,
-                'separate',
-              )}
-            >
-              {tr('Keep separate')}
-            </button>
-            <button
-              type="button"
-              className={buttonClass}
-              disabled={busy !== null}
-              onClick={() => setDriveConnect(null)}
-            >
-              {tr('Cancel')}
-            </button>
-          </div>
-        </div>
+        <>
+          {driveConnect.remoteSaves.map(remote => (
+            <div key={remote.sharedId} className="save-sync-card">
+              <div className="save-slot-title">
+                <strong>{remote.saveName}</strong>
+                <span className="save-slot-meta">{driveConnect.account}</span>
+              </div>
+              <div className="save-slot-meta">
+                <span>{tr('{count} villages', { count: remote.summary.villages })}</span>
+                <span>{tr('{count} talks', { count: remote.summary.talks })}</span>
+                <span>{tr.number(remote.summary.coins)} {tr('Coins')}</span>
+              </div>
+              <div className="save-slot-actions">
+                <button
+                  type="button"
+                  className={primaryClass}
+                  disabled={busy !== null}
+                  onClick={() => void handleChooseDriveSave(
+                    remote.sharedId,
+                    remote.saveName,
+                    'join',
+                  )}
+                >
+                  {busy === 'drive:join' ? tr('Joining…') : tr('Join both saves')}
+                </button>
+                <button
+                  type="button"
+                  className={buttonClass}
+                  disabled={busy !== null}
+                  onClick={() => void handleChooseDriveSave(
+                    remote.sharedId,
+                    remote.saveName,
+                    'separate',
+                  )}
+                >
+                  {tr('Keep separate')}
+                </button>
+                <button
+                  type="button"
+                  className={buttonClass}
+                  disabled={busy !== null}
+                  onClick={() => setDriveConnect(null)}
+                >
+                  {tr('Cancel')}
+                </button>
+              </div>
+            </div>
+          ))}
+        </>
       )}
     </div>
 

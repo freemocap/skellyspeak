@@ -244,10 +244,23 @@ async fn drive_client_handles_crud_and_failure_modes() {
     let full = client.list("tok").await.unwrap_err();
     assert!(full.message.contains("full"));
 
+    // Access not configured (Drive API disabled in GCP)
+    state.lock().unwrap().force_status = Some((
+        403,
+        r#"{"error":{"errors":[{"reason":"accessNotConfigured"}]}}"#.into(),
+    ));
+    let disabled = client.list("tok").await.unwrap_err();
+    assert!(disabled.message.contains("not enabled"));
+    assert_eq!(
+        disabled.diagnostics.as_ref().unwrap()["reason"],
+        "accessNotConfigured"
+    );
+
     // Access revoked (401)
     state.lock().unwrap().force_status = Some((401, "{}".into()));
     let rev = client.list("tok").await.unwrap_err();
     assert!(rev.message.contains("Connect Google Drive again"));
+    assert_eq!(rev.diagnostics.as_ref().unwrap()["status"], 401);
 
     // Truncated answer
     state.lock().unwrap().force_status = None;
@@ -377,6 +390,8 @@ async fn two_apps_and_a_pretended_drive_nothing_sent_twice_and_join_sends_nothin
     .await
     .unwrap();
     assert!(out_a3.downloaded_parts >= 1);
+    // Pulling B's change into A when A has no unsent local edits must not re-upload A's files.
+    assert_eq!(out_a3.uploaded_parts, 0);
     let topics_a: Vec<String> = store_a
         .connection
         .prepare("SELECT text FROM saved_topics ORDER BY text")

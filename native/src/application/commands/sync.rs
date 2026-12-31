@@ -264,12 +264,29 @@ pub(in crate::application) async fn connect_google_drive(
     app: tauri::AppHandle,
     state: tauri::State<'_, Arc<Application>>,
 ) -> Result<DriveConnectResult> {
-    let tokens = sign_in::connect_google_drive(&app).await?;
+    let _permit = state
+        .signing_in
+        .try_lock()
+        .map_err(|_| AppError::new(ErrorCode::Conflict, "Sign-in is already in progress."))?;
+    let epoch = state.auth_epoch.load(std::sync::atomic::Ordering::SeqCst);
+    let authenticate = sign_in::connect_google_drive(&app);
+    tokio::pin!(authenticate);
+    let tokens = loop {
+        tokio::select! {
+            result = &mut authenticate => break result?,
+            _ = tokio::time::sleep(Duration::from_millis(100)) => {
+                if state.auth_epoch.load(std::sync::atomic::Ordering::SeqCst) != epoch {
+                    return Err(AppError::new(ErrorCode::Validation, "Sign-in cancelled."));
+                }
+            }
+        }
+    };
     let (root, save_id, _, save_dir) = active_save_info(&state)?;
     sign_in::save_credentials(&root, &save_id, &tokens.refresh_token, &tokens.key_b64)?;
 
     let mut cfg = SyncConfig::load(&save_dir, &save_id)?;
     cfg.account = Some(tokens.account.clone());
+    cfg.auto_sync_opted_out = false;
     cfg.write(&save_dir)?;
 
     let key = crate::sync::lock::decode_key(&tokens.key_b64)?;
@@ -328,10 +345,65 @@ pub(in crate::application) async fn enable_drive_sync(
         cfg.known_ids.clear();
     }
     cfg.enabled = true;
+    cfg.auto_sync_opted_out = false;
     cfg.last_error = None;
     cfg.write(&save_dir)?;
 
     run_sync_for_active(&state).await
+}
+
+/// Automatically enables Google Drive sync right after unified Google sign-in,
+/// joining the newest existing save in Drive (if any) without extra prompts,
+/// unless the learner explicitly switched Drive sync off on this save.
+pub(in crate::application) async fn auto_connect_drive_from_sign_in(
+    state: &Arc<Application>,
+    tokens: sign_in::DriveTokens,
+) {
+    let Ok((root, save_id, _, save_dir)) = active_save_info(state) else {
+        return;
+    };
+    let Ok(mut cfg) = SyncConfig::load(&save_dir, &save_id) else {
+        return;
+    };
+    if cfg.auto_sync_opted_out {
+        return;
+    }
+    if sign_in::save_credentials(&root, &save_id, &tokens.refresh_token, &tokens.key_b64).is_err() {
+        return;
+    }
+    cfg.account = Some(tokens.account.clone());
+    if !cfg.enabled {
+        let key = match crate::sync::lock::decode_key(&tokens.key_b64) {
+            Ok(k) => k,
+            Err(_) => return,
+        };
+        let config = match state.lock() {
+            Ok(store) => store.config.clone(),
+            Err(_) => return,
+        };
+        if let Ok(drive) = DriveClient::google()
+            && let Ok(remote_saves) = engine::discover_remote_saves(
+                &drive,
+                &tokens.access_token,
+                &key,
+                &cfg.shared_id,
+                &config,
+            )
+            .await
+            && let Some(latest) = remote_saves.first()
+        {
+            cfg.shared_id = latest.shared_id.clone();
+            cfg.sent.clear();
+            cfg.seen.clear();
+            cfg.known_ids.clear();
+        }
+        cfg.enabled = true;
+    }
+    cfg.last_error = None;
+    if cfg.write(&save_dir).is_err() {
+        return;
+    }
+    let _ = run_sync_for_active(state).await;
 }
 
 /// Triggers an immediate sync cycle for the active save.
@@ -348,6 +420,7 @@ pub(in crate::application) async fn disable_drive_sync(
     state: tauri::State<'_, Arc<Application>>,
     delete_remote: bool,
 ) -> Result<SyncStatus> {
+    let _sync_guard = state.syncing.lock().await;
     let (_, save_id, _, save_dir) = active_save_info(&state)?;
     let mut cfg = SyncConfig::load(&save_dir, &save_id)?;
 
@@ -360,16 +433,26 @@ pub(in crate::application) async fn disable_drive_sync(
     }
 
     cfg.enabled = false;
+    cfg.auto_sync_opted_out = true;
     cfg.last_error = None;
     cfg.write(&save_dir)?;
     sign_in::remove_credentials(&save_id);
     Ok(cfg.status())
 }
 
+pub(in crate::application) fn sync_enabled(state: &Arc<Application>) -> bool {
+    state.refusal().is_none()
+        && active_save_info(state)
+            .ok()
+            .and_then(|(_, id, _, dir)| SyncConfig::load(&dir, &id).ok())
+            .is_some_and(|c| c.enabled)
+}
+
 /// Runs one sync cycle for the currently active save if Drive sync is enabled.
 pub(in crate::application) async fn run_sync_for_active(
     state: &Arc<Application>,
 ) -> Result<SyncStatus> {
+    let _sync_guard = state.syncing.lock().await;
     let (root, save_id, save_name, save_dir) = active_save_info(state)?;
     let mut cfg = SyncConfig::load(&save_dir, &save_id)?;
     if !cfg.enabled {
@@ -446,19 +529,29 @@ pub(in crate::application) async fn run_sync_for_active(
     }
 }
 
-/// Periodic background sync loop: checks on startup and every 10 minutes while enabled.
+/// Periodic and event-driven background sync loop: checks on startup, after local
+/// milestones (coalesced over a short quiet window), and every 10 minutes while enabled.
 pub(in crate::application) async fn background_sync_loop(state: Arc<Application>) {
     tokio::time::sleep(std::time::Duration::from_secs(5)).await;
     loop {
-        if state.refusal().is_none() {
-            let enabled = active_save_info(&state)
-                .ok()
-                .and_then(|(_, id, _, dir)| SyncConfig::load(&dir, &id).ok())
-                .is_some_and(|c| c.enabled);
-            if enabled {
-                let _ = run_sync_for_active(&state).await;
+        if sync_enabled(&state) {
+            let _ = run_sync_for_active(&state).await;
+        }
+        tokio::select! {
+            _ = tokio::time::sleep(std::time::Duration::from_secs(600)) => {}
+            _ = state.sync_wake.notified() => {
+                // Coalesce rapid updates (e.g. multi-turn talk or consecutive upgrades)
+                // into a single push after a short quiet period.
+                let deadline = tokio::time::Instant::now() + std::time::Duration::from_secs(30);
+                loop {
+                    let quiet = tokio::time::sleep(std::time::Duration::from_secs(8));
+                    tokio::select! {
+                        _ = quiet => break,
+                        _ = tokio::time::sleep_until(deadline) => break,
+                        _ = state.sync_wake.notified() => {}
+                    }
+                }
             }
         }
-        tokio::time::sleep(std::time::Duration::from_secs(600)).await;
     }
 }

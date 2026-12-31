@@ -50,3 +50,19 @@ it('stays inside a dialog, which cuts off whatever goes over its edges', () => {
   expect([card.style.left, card.style.top]).toEqual(['212px', '114px'])
   expect([card.style.maxWidth, card.style.maxHeight]).toEqual(['320px', '304px'])
 })
+
+it('finds a transformed or contained ancestor as the containing block', () => {
+  const transformed = document.createElement('div')
+  transformed.style.transform = 'translateX(-10px)'
+  const inner = document.createElement('span')
+  transformed.append(inner); document.body.append(transformed)
+  vi.spyOn(transformed, 'getBoundingClientRect').mockReturnValue(new DOMRect(30, 45, 100, 40))
+  expect(readingLayerOrigin(inner)).toEqual({ left: 30, top: 45 })
+
+  const contained = document.createElement('div')
+  contained.style.willChange = 'transform'
+  const child = document.createElement('span')
+  contained.append(child); document.body.append(contained)
+  vi.spyOn(contained, 'getBoundingClientRect').mockReturnValue(new DOMRect(12, 18, 100, 40))
+  expect(readingLayerOrigin(child)).toEqual({ left: 12, top: 18 })
+})

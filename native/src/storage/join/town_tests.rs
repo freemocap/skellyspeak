@@ -272,3 +272,122 @@ fn news_of_a_town_that_both_have_found_by_themselves_are_of_that_town_on_both() 
         .query_row(whose, [], |r| Ok((r.get(0)?, r.get(1)?)));
     assert_eq!(whose.unwrap(), (ours, "guide".to_owned()));
 }
+
+#[test]
+fn level_ups_travel_in_the_now_part() {
+    let dir = tempfile::tempdir().unwrap();
+    let one = open_store(&dir, "one.sqlite3");
+    let mut other = open_store(&dir, "other.sqlite3");
+    one.connection
+        .execute(
+            "INSERT INTO skill_level_events(id,learner_id,language_id,policy_id,kind,skill_id,from_level,to_level,claimed)
+             SELECT 'lvl-1',id,'spanish','p1','language_level','',0,1,0 FROM learner",
+            [],
+        )
+        .unwrap();
+    let bytes = small::write(&one, &Part::Now, &new_device(), "Main").unwrap();
+    let sent = small::open(&bytes, &dir.path().join("now"), &one.config).unwrap();
+    join(&mut other, &sent).unwrap();
+    let count: i64 = other
+        .connection
+        .query_row(
+            "SELECT COUNT(*) FROM skill_level_events WHERE id='lvl-1'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(count, 1);
+}
+
+#[test]
+fn board_posts_of_a_town_found_on_both_remap_village_and_npc_ids() {
+    let dir = tempfile::tempdir().unwrap();
+    let one = open_store(&dir, "one.sqlite3");
+    let mut other = open_store(&dir, "other.sqlite3");
+    let (theirs, ours) = (enter(&one), enter(&other));
+    assert_ne!(theirs, ours);
+    one.connection
+        .execute(
+            "INSERT INTO board_threads(id,learner_id,author_kind,author_npc_id,author_name,village_id,village_name,language_id,variety_id,topic_tag,body,created_day,created_at,archived)
+             SELECT 'thr-1',v.learner_id,'npc',n.id,n.display_name,v.id,v.name,'spanish','spanish-mexico','daily','Hola','20261210','2026-12-10T10:00:00.000Z',0
+             FROM villages v JOIN village_npcs n ON n.village_id=v.id AND n.template_npc_id='guide'",
+            [],
+        )
+        .unwrap();
+    let week = Part::Week("2026-12-07".into());
+    let bytes = small::write(&one, &week, &new_device(), "Main").unwrap();
+    let sent = small::open(&bytes, &dir.path().join("week"), &one.config).unwrap();
+    join(&mut other, &sent).unwrap();
+    let mapped: (Option<String>, String) = other
+        .connection
+        .query_row(
+            "SELECT t.village_id, n.template_npc_id
+             FROM board_threads t
+             JOIN village_npcs n ON n.id=t.author_npc_id AND n.village_id=t.village_id
+             WHERE t.id='thr-1'",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(mapped, (Some(ours), "guide".to_owned()));
+}
+
+#[test]
+fn a_lot_with_a_ledger_build_recovers_its_building_on_join() {
+    let mut both = Devices::new(By::File);
+    both.build(On::Pc, 0, "garden");
+    // Simulate a 5.9.0 save where the lot overwrote the building while the ledger kept the spend.
+    both.pc
+        .connection
+        .execute(
+            "UPDATE village_buildings SET archetype_id='lot', tier=1 WHERE village_id=?1 AND slot_id=?2",
+            rusqlite::params![both.village, both.lots[0]],
+        )
+        .unwrap();
+    let from_pc = both.sent(On::Pc);
+    both.hears(On::Phone, &from_pc);
+    assert_eq!(
+        both.stands(On::Phone).0,
+        vec![
+            "garden 1".to_owned(),
+            "lot 1".to_owned(),
+            "lot 1".to_owned()
+        ]
+    );
+}
+
+#[test]
+fn a_villager_whose_building_lost_a_lot_conflict_leaves_the_town() {
+    let mut both = Devices::new(By::File);
+    // Lot 0: gym (no villager) beats home (home-neighbor must leave).
+    both.build(On::Phone, 0, "gym");
+    both.build(On::Pc, 0, "home");
+    // Lot 1: cafe (barista) beats garden (gardener must leave).
+    both.build(On::Phone, 1, "cafe");
+    both.build(On::Pc, 1, "garden");
+    let from_pc = both.sent(On::Pc);
+    let from_phone = both.sent(On::Phone);
+    both.hears(On::Pc, &from_phone);
+    both.hears(On::Phone, &from_pc);
+    for on in [On::Pc, On::Phone] {
+        let db = &both.device(on).connection;
+        let on_gym_lot: i64 = db
+            .query_row(
+                "SELECT COUNT(*) FROM village_npcs WHERE village_id=?1 AND slot_id=?2 AND role<>'guest'",
+                rusqlite::params![both.village, both.lots[0]],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(on_gym_lot, 0);
+        let on_cafe_lot: Vec<String> = db
+            .prepare(
+                "SELECT template_npc_id FROM village_npcs WHERE village_id=?1 AND slot_id=?2 AND role<>'guest'",
+            )
+            .unwrap()
+            .query_map(rusqlite::params![both.village, both.lots[1]], |r| r.get(0))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap();
+        assert_eq!(on_cafe_lot, vec!["barista".to_owned()]);
+    }
+}
