@@ -514,6 +514,9 @@ export default function WorldPage({ active, talk: held = null, onTalk, clock }: 
     const opened = await talkTo(villageId, npcId, coming)
     if (!opened) return false
     try {
+      if (opened.languageId !== village?.languageId || opened.varietyId !== village?.varietyId) {
+        await practise(opened.languageId, opened.varietyId)
+      }
       await onTalk(opened.conversationId)
       return true
     } catch (reason) {

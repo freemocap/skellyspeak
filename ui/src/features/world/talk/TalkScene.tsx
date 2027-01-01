@@ -13,13 +13,13 @@ export function TalkScene({ whole }: {
   const tr = useI18n()
   const talk = useHeldTalk()
   if (!talk) return null
-  const { village, host, phrases, about, shows } = talk
+  const { languageId, host, phrases, about, shows } = talk
   return <p className="talk-scene">
     {whole && shows.map(id => {
       const word = phrases?.things[id]
       const called = word && [word.text, word.romanized, tr(word.meaning)].filter(Boolean).join(' · ')
       return <span key={id} className="talk-thing" role="img" aria-label={called} title={called}><PixelArt art={propPicture(id)} scale={1} /></span>
     })}
-    <span>{translatedScene(tr.locale, about, { name: calledIn(village.languageId, host, tr.locale) })}</span>
+    <span>{translatedScene(tr.locale, about, { name: calledIn(languageId, host, tr.locale) })}</span>
   </p>
 }

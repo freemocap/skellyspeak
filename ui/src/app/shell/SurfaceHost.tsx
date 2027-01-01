@@ -74,7 +74,10 @@ export function SurfaceHost() {
   const endVisit = useWorldStore(state => state.endVisit)
   const overture = useWorldStore(({ snapshot, visit }) => {
     const host = visit && snapshot?.villages.find(village => village.id === visit.villageId)?.npcs.find(npc => npc.id === visit.npcId)
-    return host ? talkIn(host, visit.inside).firstLine : null
+    if (!host || !visit) return null
+    const spoken = host.spokenLanguages?.find(entry => entry.languageId === visit.languageId)
+    if (spoken) return visit.inside && host.room ? spoken.roomFirstLine : spoken.firstLine
+    return talkIn(host, visit.inside).firstLine
   })
   // After a goodbye the last answer is still said, though its window has closed: the learner is standing right there.
   const parted = useWorldStore(({ snapshot }) => snapshot !== null && partner.conversationId !== null && deedsIn(snapshot, partner.conversationId).at(0)?.kind === 'goodbye')
@@ -102,6 +105,7 @@ export function SurfaceHost() {
     const opened = await talkTo(activeVisit.villageId, activeVisit.npcId, {
       inside: activeVisit.inside,
       errand: activeVisit.errand,
+      languageId: activeVisit.languageId,
       restart: true,
     })
     if (!opened) return

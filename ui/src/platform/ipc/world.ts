@@ -55,6 +55,23 @@ export const buildOnLot = (sessionId: string, input: BuildOnLotInput) =>
   invoke<BuildOnLotResult>('build_on_lot', { sessionId, input })
 
 /** `inside` is whether the learner is in that villager's room, `difficulty` the level they ask to
- * talk at (or null for the one they are at), and `restart` archives any open visit to start fresh. */
-export const openNpcConversation = (sessionId: string, villageId: string, npcId: string, inside: boolean, difficulty: Difficulty | null, restart = false) =>
-  invoke<OpenNpcConversationResult>('open_npc_conversation', { sessionId, villageId, npcId, inside, difficulty, ...(restart ? { restart: true } : {}) })
+ * talk at (or null for the one they are at), `restart` archives any open visit to start fresh,
+ * and `languageId` chooses which of the villager's spoken languages to converse in. */
+export const openNpcConversation = (
+  sessionId: string,
+  villageId: string,
+  npcId: string,
+  inside: boolean,
+  difficulty: Difficulty | null,
+  restart = false,
+  languageId: string | null = null,
+) =>
+  invoke<OpenNpcConversationResult>('open_npc_conversation', {
+    sessionId,
+    villageId,
+    npcId,
+    inside,
+    difficulty,
+    ...(restart ? { restart: true } : {}),
+    ...(languageId ? { languageId } : {}),
+  })

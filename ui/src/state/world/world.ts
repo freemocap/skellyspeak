@@ -36,11 +36,12 @@ export interface Errand { kind: 'ask' | 'give'; item: string }
 /** A conversation being held with a villager, from pressing Talk until the learner
  * walks away, `inside` that villager's place or in front of it. `replies` is how often the
  * villager has answered. */
-export interface Visit { villageId: string; npcId: string; conversationId: string; inside: boolean; errand: Errand | null; replies: number }
+export interface Visit { villageId: string; npcId: string; conversationId: string; languageId: string; varietyId: string; inside: boolean; errand: Errand | null; replies: number }
 
 /** How a talk begins: where the learner is, what for, at which level if not the one they are at,
- * and whether to archive an ongoing visit and start fresh. */
-export interface Coming { inside?: boolean; errand?: Errand | null; difficulty?: Difficulty | null; restart?: boolean }
+ * whether to archive an ongoing visit and start fresh, and which of the villager's spoken languages
+ * to converse in. */
+export interface Coming { inside?: boolean; errand?: Errand | null; difficulty?: Difficulty | null; restart?: boolean; languageId?: string | null }
 
 interface WorldState {
   catalog: WorldCatalog | null
@@ -188,9 +189,9 @@ export const useWorldStore = create<WorldState>((set, get) => {
       return result
     },
 
-    talkTo: async (villageId, npcId, { inside = false, errand = null, difficulty = null, restart = false } = {}) => {
-      const result = await change(session => ipcOpenNpcConversation(session, villageId, npcId, inside, difficulty, restart), opened => opened.snapshot)
-      if (result) set({ visit: { villageId, npcId, conversationId: result.conversationId, inside: result.inside, errand, replies: 0 }, parting: null })
+    talkTo: async (villageId, npcId, { inside = false, errand = null, difficulty = null, restart = false, languageId = null } = {}) => {
+      const result = await change(session => ipcOpenNpcConversation(session, villageId, npcId, inside, difficulty, restart, languageId), opened => opened.snapshot)
+      if (result) set({ visit: { villageId, npcId, conversationId: result.conversationId, languageId: result.languageId, varietyId: result.varietyId, inside: result.inside, errand, replies: 0 }, parting: null })
       return result
     },
 
@@ -211,12 +212,16 @@ export const lastEntry = (snapshot: WorldSnapshot): number => snapshot.recentLed
 export const deedsIn = (snapshot: WorldSnapshot, conversationId: string): DeedView[] =>
   snapshot.recentDeeds.filter(deed => deed.conversationId === conversationId)
 
-/** The villager a conversation partner is, and where they live; null for partners who live nowhere. */
-export function villagerBehind(contactId: string | null, snapshot: WorldSnapshot | null): { village: VillageView; host: VillageNpcView } | null {
+/** The villager a conversation partner is, where they live, and which of their languages this partner speaks;
+ * null for partners who live nowhere. */
+export function villagerBehind(contactId: string | null, snapshot: WorldSnapshot | null): { village: VillageView; host: VillageNpcView; languageId: string; varietyId: string } | null {
   if (!contactId) return null
   for (const village of snapshot?.villages ?? []) {
-    const host = village.npcs.find(entry => entry.contactId === contactId)
-    if (host) return { village, host }
+    for (const host of village.npcs) {
+      const spoken = host.spokenLanguages?.find(entry => entry.contactId === contactId)
+      if (spoken) return { village, host, languageId: spoken.languageId, varietyId: spoken.varietyId }
+      if (host.contactId === contactId) return { village, host, languageId: village.languageId, varietyId: village.varietyId }
+    }
   }
   return null
 }

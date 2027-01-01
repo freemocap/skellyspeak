@@ -541,3 +541,36 @@ describe('the words that did something', () => {
     expect([words('Hola', 'Adiós'), words('Hola', '')]).toEqual([undefined, undefined])
   })
 })
+
+describe('multilingual talk session', () => {
+  it('uses the visit language and variety for phrases instead of the village default', async () => {
+    useLineHelpStore.getState().show({ ideas: true })
+    stand = createWorldStandIn({ villages: ['oaxaca-valley'], tiers: { cafe: 3 } })
+    const guest = stand.snapshot.villages[0].npcs.find(npc => npc.guest && npc.spokenLanguages.length >= 2)!
+    const homeLang = guest.spokenLanguages[1]
+    expect(homeLang.languageId).not.toBe('spanish')
+    answerNative((command, args) => command === 'get_snapshot' ? { languages: bundledLanguages } : stand.answer(command, args))
+    await loadLanguages()
+    await useWorldStore.getState().load()
+    await act(async () => {
+      await useWorldStore.getState().talkTo('village-1', guest.id, { inside: true, languageId: homeLang.languageId })
+    })
+    const activeVisit = useWorldStore.getState().visit!
+    expect(activeVisit.languageId).toBe(homeLang.languageId)
+    expect(activeVisit.varietyId).toBe(homeLang.varietyId)
+
+    const onWrite = vi.fn<TakeLine>()
+    render(
+      <I18nProvider locale="english">
+        <TalkStage replies={0} said={null}>
+          <TalkHead replies={0} moment={QUIET} tools={null} whole={false} expanded={false} onExpand={vi.fn()} onLeave={vi.fn()} />
+          <TalkLines moment={{ ...QUIET, theirs: { turn: 0, text: 'Hello' } }} onWrite={onWrite} />
+        </TalkStage>
+      </I18nProvider>,
+    )
+    const homePhrases = phrasesFor(phrasebook, homeLang.languageId, homeLang.varietyId)!
+    const lost = homePhrases.phrase('dont-understand')!
+    expect(screen.getByRole('list', { name: 'You could say' }).textContent).toContain(lost.text)
+    expect(screen.getByRole('list', { name: 'You could say' }).textContent).not.toContain(phrases.phrase('dont-understand')!.text)
+  })
+})

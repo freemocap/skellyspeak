@@ -31,10 +31,10 @@ export function VisitStrip({ contactId, replies, active, onWrite }: {
   const snapshot = useWorldStore(state => state.snapshot)
   const met = villagerBehind(contactId, snapshot)
   if (!active || !catalog || !snapshot || !met) return null
-  return <Visit key={met.host.id} catalog={catalog} village={met.village} host={met.host} replies={replies} onWrite={onWrite} />
+  return <Visit key={met.host.id} catalog={catalog} village={met.village} host={met.host} languageId={met.languageId} varietyId={met.varietyId} replies={replies} onWrite={onWrite} />
 }
 
-function Visit({ catalog, village, host, replies, onWrite }: { catalog: WorldCatalog; village: VillageView; host: VillageNpcView; replies: number; onWrite: TakeLine }) {
+function Visit({ catalog, village, host, languageId, varietyId, replies, onWrite }: { catalog: WorldCatalog; village: VillageView; host: VillageNpcView; languageId: string; varietyId: string; replies: number; onWrite: TakeLine }) {
   const tr = useI18n()
   const { visit, refresh, headTo, heard, endVisit } = useWorldStore()
   const effort = useVisibleEffort().value
@@ -42,10 +42,10 @@ function Visit({ catalog, village, host, replies, onWrite }: { catalog: WorldCat
   useEffect(() => { void refresh() }, [refresh, replies, effort?.partnerUnderstood, effort?.revisionsSent])
   const here = visit?.npcId === host.id ? visit : null
   useEffect(() => { if (here) heard(replies) }, [here, heard, replies])
-  const name = calledIn(village.languageId, host, tr.locale)
+  const name = calledIn(languageId, host, tr.locale)
   const [helping, setHelping] = useState(false)
-  const language = languageFor(village.languageId, village.varietyId)
-  const phrases = phrasesFor(catalog.phrasebook, village.languageId, village.varietyId)
+  const language = languageFor(languageId, varietyId)
+  const phrases = phrasesFor(catalog.phrasebook, languageId, varietyId)
   const back = tr('Back to {village}', { village: village.name })
   const inside = here?.inside ?? false
   const going = talkIn(host, inside)
@@ -65,7 +65,7 @@ function Visit({ catalog, village, host, replies, onWrite }: { catalog: WorldCat
     </aside>
     {helping && phrases && language && <div className="visit-drop">
       <ScenePanel label={tr('First words')} stays onClose={() => setHelping(false)} heading={<h2 className="world-heading">{tr('First words')}</h2>}>
-        <FirstWords phrases={phrases} language={language} varietyId={village.varietyId} onWrite={({ text, romanized, meaning }) => onWrite(text, !hasGap(text), { romanized, meaning: tr(meaning) })} />
+        <FirstWords phrases={phrases} language={language} varietyId={varietyId} onWrite={({ text, romanized, meaning }) => onWrite(text, !hasGap(text), { romanized, meaning: tr(meaning) })} />
       </ScenePanel>
     </div>}
   </>

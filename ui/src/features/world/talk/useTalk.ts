@@ -52,13 +52,13 @@ const cameTrue = (village: VillageView, deeds: readonly DeedView[]): { key: stri
 ]
 
 /** What somebody came to say, as people here say it, until it has been done. */
-function errandOf({ kind, item: id }: Errand, catalog: WorldCatalog, village: VillageView, deeds: readonly DeedView[]): { kind: Errand['kind']; item: ShopItemArchetype; sentence: PhrasebookLine | null } | null {
+function errandOf({ kind, item: id }: Errand, catalog: WorldCatalog, languageId: string, varietyId: string, deeds: readonly DeedView[]): { kind: Errand['kind']; item: ShopItemArchetype; sentence: PhrasebookLine | null } | null {
   const item = catalog.templates.shop_items.find(entry => entry.id === id)
   if (!item || deeds.some(deed => deed.itemId === id && deed.kind === (kind === 'give' ? 'gift' : 'purchase'))) return null
   // Asked for already, it is a yes that is wanted.
   if (kind === 'ask' && deeds.at(0)?.kind === 'request' && deeds[0].itemId === id) return null
   const say = kind === 'give' ? offering : asking
-  return { kind, item, sentence: say(catalog.phrasebook, village.languageId, village.varietyId, id) }
+  return { kind, item, sentence: say(catalog.phrasebook, languageId, varietyId, id) }
 }
 
 /** Something the learner can ask for or hand over here, with the sentence that does it. */
@@ -84,19 +84,33 @@ export function useTalk(replies: number, said: number | null = null) {
     const deeds = deedsIn(snapshot, visit.conversationId)
     if (begun.current?.conversation !== visit.conversationId) begun.current = begunWith(visit.conversationId, village, host, visit.inside, deeds)
     const start = begun.current
-    const going = talkIn(host, visit.inside)
+    const languageId = visit.languageId
+    const varietyId = visit.varietyId
+    const spoken = host.spokenLanguages?.find(entry => entry.languageId === languageId)
+    const baseGoing = talkIn(host, visit.inside)
+    const going = spoken
+      ? {
+          ...baseGoing,
+          open: visit.inside && host.room ? spoken.roomOpen : spoken.open,
+          level: (visit.inside && spoken.roomLevel) ? spoken.roomLevel : spoken.level,
+          asks: (visit.inside && spoken.roomAsks) ? spoken.roomAsks : spoken.asks,
+          firstLine: visit.inside && host.room ? spoken.roomFirstLine : spoken.firstLine,
+        }
+      : baseGoing
+    const pace = spoken?.pace ?? village.pace
+    const difficulty = going.level
     const added = cameTrue(village, deeds).filter(({ key }) => !start.known.has(key))
     for (const { key } of added) start.known.add(key)
     // One message can bring about several things.
     if (added.length > 0) start.news = { what: [...(start.news?.said === said ? start.news.what : []), ...added.map(({ what }) => what).reverse()], said }
-    const phrases: LocalPhrases | null = phrasesFor(catalog.phrasebook, village.languageId, village.varietyId)
+    const phrases: LocalPhrases | null = phrasesFor(catalog.phrasebook, languageId, varietyId)
     const news = start.news?.said === said ? start.news.what : []
     const goodbye = news.map(goodbyeOf).find(deed => deed !== null)
     const leave = deeds.filter(({ kind }) => kind === 'goodbye').length
     const { economy_rewards: pays, visits } = catalog.behavioralShaping
     const goods = (ids: readonly { id: string; price: number | null }[], say: typeof asking) => ids.flatMap(({ id, price }): Sayable[] => {
       const item = catalog.templates.shop_items.find(entry => entry.id === id)
-      const sentence = item && say(catalog.phrasebook, village.languageId, village.varietyId, id)
+      const sentence = item && say(catalog.phrasebook, languageId, varietyId, id)
       return item && sentence ? [{ item, sentence, price }] : []
     })
     // Track total patches loosened across the whole village during this talk, including spillover
@@ -146,11 +160,15 @@ export function useTalk(replies: number, said: number | null = null) {
       left: goodbye ? { ...goodbye, coins: leave === 1 && replies > visits.goodbye_after ? pays.coins_per_goodbye : 0 } : null,
       /** What saying goodbye would bring. */
       parting: leave === 0 ? pays.coins_per_goodbye : null,
-      language: languageFor(village.languageId, village.varietyId),
+      languageId,
+      varietyId,
+      pace,
+      difficulty,
+      language: languageFor(languageId, varietyId),
       phrases,
       /** Their story has been told, and the visit is a whole one. It goes on until the learner takes leave. */
       over: leave > 0 || (going.replies !== null && replies >= going.replies),
-      errand: visit.errand && errandOf(visit.errand, catalog, village, deeds),
+      errand: visit.errand && errandOf(visit.errand, catalog, languageId, varietyId, deeds),
       /** What can be asked for here at this moment, one sentence for each. */
       shelf: going.asksForWares ? goods(going.wares.filter(ware => !ware.served), asking) : [],
       /** What each thing costs that they serve. */

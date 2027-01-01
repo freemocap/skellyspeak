@@ -14,12 +14,12 @@ export function TalkNews() {
   const tr = useI18n()
   const talk = useHeldTalk()
   if (!talk) return null
-  const { catalog, village, host, going, deeds, replies, freed, charge, news } = talk
+  const { catalog, languageId, host, going, deeds, replies, freed, charge, news } = talk
   const place = charge && tr(tierOf(archetypeOf(catalog, charge.building.archetypeId), 1).name)
   const lines = [
     charge?.now && place && <p key={`charge ${charge.gained}`} className="talk-news talk-charge" data-ready={charge.ready || undefined}><Glyph name="bloom" />
       <strong>{charge.ready ? tr('{place} is ready to open.', { place }) : tr('{place}: {gone} of {all} brambles gone', { place, gone: charge.gone, all: charge.all })}</strong></p>,
-    freed && replies === going.replies && <p key="freed" className="talk-news"><Glyph name="bloom" /><strong>{tr('The brambles let go of {name}.', { name: calledIn(village.languageId, host, tr.locale) })}</strong></p>,
+    freed && replies === going.replies && <p key="freed" className="talk-news"><Glyph name="bloom" /><strong>{tr('The brambles let go of {name}.', { name: calledIn(languageId, host, tr.locale) })}</strong></p>,
     ...news.map(one => <NewsLine key={one.kind === 'wish' ? one.id : one.deed.sequence} news={one} talk={talk} />),
   ].filter(Boolean)
   return <><SaidWords deeds={deeds} />{lines.length > 0 && <div className="talk-done" role="status">{lines}</div>}</>

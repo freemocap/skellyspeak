@@ -130,7 +130,7 @@ describe('visiting somebody', () => {
   it('remembers who, where and what for', async () => {
     const errand = { kind: 'ask', item: 'warm-loaf' } as const
     const opened = await world().talkTo('village-1', KEEPER, { inside: true, errand })
-    expect(world().visit).toEqual({ villageId: 'village-1', npcId: KEEPER, conversationId: opened!.conversationId, inside: true, errand, replies: 0 })
+    expect(world().visit).toEqual({ villageId: 'village-1', npcId: KEEPER, conversationId: opened!.conversationId, languageId: 'spanish', varietyId: 'spanish-mexico', inside: true, errand, replies: 0 })
     expect(native.asked('open_npc_conversation')).toEqual([{ sessionId: 'fixture-session', villageId: 'village-1', npcId: KEEPER, inside: true, difficulty: null }])
   })
 

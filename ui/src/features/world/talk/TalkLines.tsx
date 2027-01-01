@@ -28,7 +28,7 @@ function sayable(talk: ReturnType<typeof useHeldTalk>, moment: TalkMoment) {
   // Until there is something to answer, there is nothing to say either.
   if (!talk || talk.left || (overhead(moment).theirs === null && !talk.over)) return null
   const { going, replies, language, phrases, over, freed, errand, shelf, bag } = talk
-  const beginning = ['absolute_zero', 'beginner'].includes(talk.village.difficulty)
+  const beginning = ['absolute_zero', 'beginner'].includes(talk.difficulty)
   // Whoever picks or builds has answers in front of them already, made for this very moment.
   const answered = moment.way === 'picked' || moment.way === 'built'
   const known = (id: string) => phrases?.phrase(id) ?? null
@@ -79,7 +79,7 @@ export function TalkLines({ moment, written = null, onWrite }: {
   const talk = useHeldTalk(), could = sayable(talk, moment)
   if (!talk || talk.left) return null
   if (!could || (!unfolded && !could.errand)) return written
-  const { village, going, language, phrases, parting, prices } = talk, { bag, book } = could
+  const { going, language, varietyId, phrases, parting, prices } = talk, { bag, book } = could
 
   const write = ({ text, romanized }: PhrasebookLine, meaning: string) => { onWrite(text, !hasGap(text), { romanized, meaning }); setOpen(null) }
   const use = LINE_USES[moment.way]
@@ -115,7 +115,7 @@ export function TalkLines({ moment, written = null, onWrite }: {
     </ul>
     {open === 'words' && book && phrases && language && <TalkSheet>
       <ScenePanel label={tr('First words')} stays onClose={() => setOpen(null)} heading={<h2 className="world-heading">{tr('First words')}</h2>}>
-        <FirstWords phrases={phrases} language={language} varietyId={village.varietyId} use={use} onWrite={phrase => write(phrase, tr(phrase.meaning))} />
+        <FirstWords phrases={phrases} language={language} varietyId={varietyId} use={use} onWrite={phrase => write(phrase, tr(phrase.meaning))} />
       </ScenePanel>
     </TalkSheet>}
     {open === 'bag' && <TalkSheet>

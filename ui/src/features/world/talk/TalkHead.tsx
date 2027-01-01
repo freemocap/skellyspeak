@@ -46,15 +46,15 @@ export function TalkHead({ replies, moment, tools, whole, expanded, onExpand, on
     charged.current.gained = gained
   }, [conversationId, gained])
   if (!talk) return null
-  const { catalog, village, host, going, language, charge } = talk
-  const name = calledIn(village.languageId, host, tr.locale)
+  const { catalog, village, host, going, language, languageId, pace, charge } = talk
+  const name = calledIn(languageId, host, tr.locale)
   return <header className="talk-top one-row">
     <span className="talk-face"><Portrait look={host.look} id={host.id} speaking={moment.doing === 'speaking'} close scale={1} />
       {moment.doing === 'puzzled' && <span className="talk-puzzled" data-turned={language?.direction === 'rtl' || undefined}><Glyph name="puzzled" /></span>}</span>
     <strong className="talk-name"><OwnName lang={language?.languageTag} dir={language?.direction ?? 'auto'}>{host.displayName}</OwnName>{host.romanizedName && <small>{host.romanizedName}</small>}</strong>
     {charge && <ThornsLeft village={village} npc={host} place={charge.building} name={name} catalog={catalog} hedge />}
     <div className="talk-tools">
-      <PaceGauge pace={village.pace} talk={going} quick />
+      <PaceGauge pace={pace} talk={going} quick />
       {tools}
       {!whole && <button type="button" className="world-button icon talk-expand" aria-pressed={expanded} aria-label={tr('Expand the conversation')} title={expanded ? tr('Make it smaller') : tr('Make it larger')} onClick={onExpand}><Glyph name={expanded ? 'shrink' : 'grow'} /></button>}
       <button type="button" className="world-button icon talk-leave" aria-label={tr('Back to {village}', { village: village.name })} title={tr('Back to {village}', { village: village.name })} onClick={onLeave}><Glyph name="cross" /></button>

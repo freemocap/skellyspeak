@@ -9,7 +9,7 @@ import policySource from '../../../content/policies/behavioral-shaping.yaml?raw'
 import placesSource from '../../../content/world/places.yaml?raw'
 import citiesSource from '../../../content/world/cities.yaml?raw'
 import type {
-  AnswerWay, BehavioralShapingPolicy, BuildOnLotInput, BuildOnLotResult, CurrencyLedgerEntry, DeedKind, DeedView, EnterPlaceInput, EnterPlaceResult, HeldLand, OpenNpcConversationResult, OverlandPlaceView, OverlandSnapshot, OverlandTold, PersonLook,
+  AnswerWay, BehavioralShapingPolicy, BuildOnLotInput, BuildOnLotResult, CurrencyLedgerEntry, DeedKind, DeedView, EnterPlaceInput, EnterPlaceResult, HeldLand, NpcLanguageView, OpenNpcConversationResult, OverlandPlaceView, OverlandSnapshot, OverlandTold, PersonLook,
   Difficulty, Phrasebook, PhrasebookLanguage, PhrasebookLine, PhrasebookVariety, PurchaseShopItemInput, PurchaseShopItemResult, Resident, SceneProp, TalkView, SteerPaceInput, UpgradeBuildingInput, UpgradeBuildingResult, VillageNpcView, VillageTemplates, VillageView, Ware,
   WorldCatalog, WorldPlace, WorldRegion, WorldRegions, WorldSnapshot,
 } from '../../src/generated/contracts'
@@ -290,7 +290,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     return [...from(true).slice(0, guestBook.neighbors), ...from(false)].slice(0, chairs).map(({ region, person }, seat) => known[seat] ?? {
       id: `${village.id}:guest:${region.id}:${person.villager}`, slotId: cafe!.slotId, templateNpcId: `guest:${region.id}:${person.villager}`, role: 'guest', guest: { seat, regionId: region.id },
       displayName: person.name, romanizedName: person.romanized_name, look: person.look, personalitySeed: '', contactId: null, friendshipXp: 0, hearts: 0, storyHooks: [], lastVisitedAt: null,
-      free: true, asks: false, clears: null, visits: 0, room: null, talk: SILENCE,
+      free: true, asks: false, clears: null, visits: 0, spokenLanguages: [], lastLanguageId: null, room: null, talk: SILENCE,
     })
   }
   const wares = (village: VillageView, npc: Pick<VillageNpcView, 'role' | 'slotId'>): Ware[] => {
@@ -371,8 +371,47 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
         }
       }
       const room = view(true)
+      const talk = view(false) ?? room!
+      const visitCount = all.filter(visit => visit.replies > 0).length
+      const spokenLanguages: NpcLanguageView[] = [{
+        languageId: village.languageId,
+        varietyId: village.varietyId,
+        contactId: npc.contactId,
+        open: talk.open,
+        roomOpen: room?.open ?? false,
+        level: talk.level,
+        asks: talk.asks,
+        roomLevel: room?.level ?? null,
+        roomAsks: room?.asks ?? null,
+        firstLine: talk.firstLine,
+        roomFirstLine: room?.firstLine ?? null,
+        pace: village.pace,
+        visits: visitCount,
+      }]
+      if (npc.guest) {
+        const home = worldCatalog.regions.regions.find(r => r.id === npc.guest!.regionId)
+        if (home && home.default_language !== village.languageId && worldCatalog.regions.open_languages.includes(home.default_language)) {
+          const homePace = pace.view({ languageId: home.default_language, varietyId: home.default_variety })
+          const homeNow = pace.now({ languageId: home.default_language, varietyId: home.default_variety })
+          spokenLanguages.push({
+            languageId: home.default_language,
+            varietyId: home.default_variety,
+            contactId: null,
+            open: false,
+            roomOpen: false,
+            level: homeNow.level,
+            asks: homeNow.asks,
+            roomLevel: homeNow.level,
+            roomAsks: homeNow.asks,
+            firstLine: null,
+            roomFirstLine: null,
+            pace: homePace,
+            visits: 0,
+          })
+        }
+      }
       return {
-        ...npc, free, talk: view(false) ?? room!, room, visits: all.filter(visit => visit.replies > 0).length,
+        ...npc, free, talk, room, visits: visitCount, spokenLanguages,
         asks: free && undecided, clears: npc.guest ? null : (free ? closed.find(({ thorns, cleared }) => thorns - cleared > policy.thorns.left_for_their_own_talk) : place)?.slotId ?? null,
       }
     }) }
@@ -422,7 +461,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
         id: `${village.id}:${entry.id}`, slotId: entry.slot_id, templateNpcId: entry.id, role, guest: null,
         displayName: person.name, romanizedName: person.romanized_name, look: person.look, personalitySeed: entry.personality_seed,
         contactId: null, friendshipXp: 0, hearts: 0, storyHooks: [], lastVisitedAt: null,
-        free: false, asks: false, clears: null, visits: 0, room: null, talk: SILENCE,
+        free: false, asks: false, clears: null, visits: 0, spokenLanguages: [], lastLanguageId: null, room: null, talk: SILENCE,
       }
     })
   }
@@ -565,10 +604,13 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     return { snapshot: state, slotId: input.slotId, archetypeId: input.archetypeId, coinsSpent: cost }
   }
 
-  function talk(villageId: string, npcId: string, wanted: boolean, difficulty: Difficulty | null, restart = false): OpenNpcConversationResult {
+  function talk(villageId: string, npcId: string, wanted: boolean, difficulty: Difficulty | null, restart = false, languageId: string | null = null): OpenNpcConversationResult {
     const village = villageOf(villageId)
-    if (difficulty) { pace.steer({ languageId: village.languageId, varietyId: village.varietyId, steer: { kind: 'stay', level: difficulty } }); practise(village.languageId, 0) }
     const npc = village.npcs.find(entry => entry.id === npcId) ?? refuse('That villager could not be found.')
+    const chosen = languageId ? npc.spokenLanguages.find(s => s.languageId === languageId) : null
+    const langId = chosen?.languageId ?? village.languageId
+    const varId = chosen?.varietyId ?? village.varietyId
+    if (difficulty) { pace.steer({ languageId: langId, varietyId: varId, steer: { kind: 'stay', level: difficulty } }); practise(langId, 0) }
     if (restart) {
       const prior = visits.get(npcId) ?? []
       for (const entry of prior) entry.left = true
@@ -578,11 +620,13 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
     // One that nobody has said anything in yet is not going on, only ready.
     const had = (visits.get(npcId) ?? []).filter(visit => visit.replies > 0 || (restart && visit.left))
     const nth = had.length + 1
-    const visit: Held = !restart && going ? going : { conversationId: `conversation-${npcId}${nth > 1 ? `-${nth}` : ''}`, scene, inside, replies: 0, beat: 0, rescued: null, left: false, waits: null }
+    const suffix = langId !== village.languageId ? `-${langId}` : ''
+    const visit: Held = !restart && going && langId === village.languageId ? going : { conversationId: `conversation-${npcId}${suffix}${nth > 1 ? `-${nth}` : ''}`, scene, inside, replies: 0, beat: 0, rescued: null, left: false, waits: null }
     visits.set(npcId, [...had.filter(entry => entry !== visit), visit])
-    if (visit !== going) pace.begin(village, visit.conversationId)
-    change(villageId, current => ({ ...current, npcs: current.npcs.map(entry => entry.id === npcId ? { ...entry, contactId: `contact-${npcId}` } : entry) }))
-    return { snapshot: state, conversationId: visit.conversationId, contactId: `contact-${npcId}`, npcId, languageId: village.languageId, varietyId: village.varietyId, inside, started: !restart && going !== null }
+    if (visit !== going) pace.begin({ languageId: langId, varietyId: varId }, visit.conversationId)
+    const contactId = `contact-${npcId}${suffix}`
+    change(villageId, current => ({ ...current, npcs: current.npcs.map(entry => entry.id === npcId ? { ...entry, contactId: langId === village.languageId ? contactId : (entry.contactId ?? contactId), lastLanguageId: langId } : entry) }))
+    return { snapshot: state, conversationId: visit.conversationId, contactId, npcId, languageId: langId, varietyId: varId, inside, started: !restart && going !== null && langId === village.languageId }
   }
   const board = () => ({
     sessionId: 'fixture-session',
@@ -705,7 +749,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
       change(village.id, current => ({ ...current, wishes: [...current.wishes, { id: wish.id, option }] }))
     },
     answer(command, args) {
-      const { input, villageId, npcId, inside = false, difficulty = null, restart = false } = (args ?? {}) as { input: never; villageId: string; npcId: string; inside?: boolean; difficulty?: Difficulty | null; restart?: boolean }
+      const { input, villageId, npcId, inside = false, difficulty = null, restart = false, languageId = null } = (args ?? {}) as { input: never; villageId: string; npcId: string; inside?: boolean; difficulty?: Difficulty | null; restart?: boolean; languageId?: string | null }
       switch (command) {
         case 'get_world_catalog': return worldCatalog
         case 'get_world_snapshot': return state
@@ -714,7 +758,7 @@ export function createWorldStandIn(options: StandInOptions = {}): WorldStandIn {
         case 'purchase_shop_item': return buy(input)
         case 'upgrade_building': return build(input)
         case 'build_on_lot': return buildLot(input)
-        case 'open_npc_conversation': return talk(villageId, npcId, inside, difficulty, restart)
+        case 'open_npc_conversation': return talk(villageId, npcId, inside, difficulty, restart, languageId)
         case 'get_held_land': return heldLand()
         case 'get_pace': return pace.report(args as { languageId: string; varietyId: string })
         case 'get_atlas_snapshot': return { sessionId: 'fixture-session', discoveries: [], leads: [] }

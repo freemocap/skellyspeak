@@ -173,6 +173,8 @@
 .room-said > small, .room-said > .spoken-line > [aria-hidden] { margin-inline-start: calc(1.75rem + var(--space-2)); }
 @media (pointer: coarse) { .room-said > small, .room-said > .spoken-line > [aria-hidden] { margin-inline-start: calc(2rem + var(--space-2)); } }
 /* Talking is what they are there for, and everything else stands beside it. */
+.dialogue-language { justify-content: flex-start; }
+.dialogue-language-select { min-width: 0; max-width: 100%; font-size: var(--type-ui); }
 .dialogue-choices { display: flex; gap: var(--space-6); margin-top: auto; padding-bottom: var(--space-1); }
 .dialogue-choices > .world-button { flex: 1 1 auto; min-width: 0; padding-inline: var(--space-5); }
 .dialogue-choices > .primary { flex-grow: 3; }

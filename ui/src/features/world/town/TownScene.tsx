@@ -122,7 +122,7 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
 }) {
   const tr = useI18n()
   const still = useReducedMotion()
-  const { busy, buyItem, upgradeBuilding, buildOnLot, parting, parted, refresh } = useWorldStore()
+  const { busy, buyItem, upgradeBuilding, buildOnLot, visit: activeVisit, parting, parted, refresh } = useWorldStore()
   const talking = held?.npcId ?? null
   const scene = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -152,7 +152,7 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
   const [near, setNear] = useState<Target | null>(null)
   const [open, setOpen] = useState<Target | 'purse' | null>(null)
   const [greeting, setGreeting] = useState<string | null>(null)
-  const [farewell, setFarewell] = useState<string | null>(null)
+  const [farewell, setFarewell] = useState<{ npcId: string; languageId: string; varietyId: string } | null>(null)
   const [walked, setWalked] = useState(() => localStorage.getItem(WALKED) !== null)
   const [notices, setNotices] = useState<{ id: number; text: string }[]>([])
   const [calling, setCalling] = useState(false)
@@ -463,9 +463,10 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
     parted()
     engine?.hearts(parting.npcId)
     if (deedsIn(snapshot, parting.conversationId).at(0)?.kind === 'goodbye') return
-    setFarewell(parting.npcId)
+    setFarewell({ npcId: parting.npcId, languageId: parting.languageId, varietyId: parting.varietyId })
     const host = village.npcs.find(npc => npc.id === parting.npcId)
-    if (host && phrases) murmur(pitchOf(catalog, village, host), phrases.farewell.text)
+    const byePhrases = phrasesFor(catalog.phrasebook, parting.languageId, parting.varietyId) ?? phrases
+    if (host && byePhrases) murmur(pitchOf(catalog, village, host), byePhrases.farewell.text)
   }, [active, drawn, engine, parting, parted, snapshot, village, catalog, phrases])
   useEffect(() => {
     if (farewell === null) return
@@ -554,7 +555,7 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
     if (item) tell(tr('In your bag: {item}', { item: tr(item.label) }))
   }
 
-  const talk = async (npcId: string, errand: Errand | null = null) => {
+  const talk = async (npcId: string, errand: Errand | null = null, languageId?: string) => {
     payer.current = { kind: 'villager', id: npcId }
     setCalling(true)
     const host = village.npcs.find(npc => npc.id === npcId)
@@ -565,7 +566,7 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
       if (errand?.kind === 'ask' && host.room && roomAt(host.slotId)) { await go(host.slotId); within = true } else if (inside !== null) await go(null)
     }
     // Coming back then shows the village, with the coins flying in from whoever paid them.
-    if (await onTalk(npcId, { inside: within, errand })) setOpen(null)
+    if (await onTalk(npcId, { inside: within, errand, ...(languageId ? { languageId } : {}) })) setOpen(null)
     setCalling(false)
   }
   const ask = (itemId: string) => {
@@ -583,6 +584,8 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
   const labelOf = (target: Target) => target.kind === 'villager' ? tr('Talk to {name}', { name: nameOf(target) })
     : target.id === DOORWAY ? tr('Go out') : target.id === ROAD ? (village.kind === 'village' ? tr('Leave {village}', { village: village.name }) : tr('World map')) : roomAt(target.id) || gameAt(target.id) ? tr('Enter {name}', { name: nameOf(target) }) : tr('Look at: {place}', { place: nameOf(target) })
   const { varietyId } = village
+  const talkLanguage = (talking !== null && activeVisit?.npcId === talking ? languageFor(activeVisit.languageId, activeVisit.varietyId) : null) ?? language
+  const talkVarietyId = talking !== null && activeVisit?.npcId === talking ? activeVisit.varietyId : varietyId
   /** The card of a word is open in something that was said here. */
   const [looked, setLooked] = useState(false)
   const lookingUp = useMemo((): LookingUp => ({ word: nothing, translation: nothing, allWords: nothing, units: nothing, reads: setLooked }), [])
@@ -678,13 +681,17 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
           {heard && <Said key={heard.nth} line={heard.phrase} meaning={tr(heard.phrase.meaning)} language={language} varietyId={varietyId} />}
           {inside === null && talking === null && !open && blocked && blocked.thorns > 0 && <BrambleBar gone={blocked.cleared} all={blocked.thorns} />}
           {muddled && <span className="speech muddle" style={{ '--label-turn': stuck.indexOf(npc) } as CSSProperties} aria-hidden="true"><PixelArt art={muddle(stuck.indexOf(npc) * 7 + 3)} /></span>}
-          {talking !== null ? !unseen && talking === npc.id && (doing === 'puzzled' ? <span className="speech"><Glyph name="puzzled" scale={3} /></span> : said?.theirs ? <Said key={moment!.theirs!.turn} talk line={{ text: said.theirs, romanized: null }} language={language} varietyId={varietyId} /> : doing === 'thinking' && <span className="speech"><Pondering /></span>)
-            : takesLeave === npc.id && phrases ? !open && <Said line={phrases.farewell} language={language} varietyId={varietyId} />
+          {talking !== null ? !unseen && talking === npc.id && (doing === 'puzzled' ? <span className="speech"><Glyph name="puzzled" scale={3} /></span> : said?.theirs ? <Said key={moment!.theirs!.turn} talk line={{ text: said.theirs, romanized: null }} language={talkLanguage} varietyId={talkVarietyId} /> : doing === 'thinking' && <span className="speech"><Pondering /></span>)
+            : takesLeave?.npcId === npc.id ? (() => {
+                const byeLang = languageFor(takesLeave.languageId, takesLeave.varietyId) ?? language
+                const byePhrases = phrasesFor(catalog.phrasebook, takesLeave.languageId, takesLeave.varietyId) ?? phrases
+                return !open && byePhrases ? <Said line={byePhrases.farewell} language={byeLang} varietyId={takesLeave.varietyId} /> : null
+              })()
             : greets === npc.id && !open && <Said line={language.greeting} language={language} varietyId={varietyId} />}
         </div>
       })}
       {engine && held && <div className="town-pin person hero" ref={engine.pinHero}>
-        {!unseen && (doing === 'recording' ? <span className="speech"><Glyph name="voice" /></span> : said?.mine && <Said key={moment!.mine!.turn} talk line={{ text: said.mine, romanized: null }} language={language} varietyId={varietyId} />)}
+        {!unseen && (doing === 'recording' ? <span className="speech"><Glyph name="voice" /></span> : said?.mine && <Said key={moment!.mine!.turn} talk line={{ text: said.mine, romanized: null }} language={talkLanguage} varietyId={talkVarietyId} />)}
       </div>}
     </div></div></LookingUpContext></Grounds>
     <TownHud village={village} catalog={catalog} now={now} timeZone={village.timeZone} night={darkness(sun) > 0.6} coins={coins} counterRef={counter}
@@ -702,7 +709,7 @@ export function TownScene({ catalog, snapshot, village, active, now, talk: held,
         : !walked && <p className="scene-caption"><span className="by-pointer">{tr('Click to walk, or use the arrow keys.')}</span><span className="by-touch">{tr('Tap where you want to walk.')}</span></p>}
     </div>}
     {host && <Dialogue key={host.id} npc={host} inside={inside === host.slotId} village={village} now={now} language={language} welcome={host.role === 'guide' && host.visits === 0 && !talkIn(host, inside === host.slotId).open ? phrases?.welcome : undefined} catalog={catalog} bag={snapshot.inventory} busy={busy || calling}
-      onTalk={() => void talk(host.id)} onOffer={item => void talk(host.id, { kind: 'give', item })} onShelves={host.role === 'shopkeeper' ? () => setOpen({ kind: 'building', id: host.slotId }) : undefined}
+      onTalk={langId => void talk(host.id, null, langId)} onOffer={(item, langId) => void talk(host.id, { kind: 'give', item }, langId)} onShelves={host.role === 'shopkeeper' ? () => setOpen({ kind: 'building', id: host.slotId }) : undefined}
       onWords={host.role === 'guide' ? () => setOpen({ kind: 'building', id: host.slotId }) : undefined}
       onClose={close} onCover={setCovered} />}
     {place && (archetypeOf(catalog, place.archetypeId).role === 'welcome' && place.tier > 0

@@ -19,7 +19,7 @@ const nothing = () => {}
  * nothing is pressed the talk ends by itself, once whoever they talked with has finished speaking. */
 export function Leaving({ doing, onLeave }: { doing: TalkMoment['doing']; onLeave: () => void }) {
   const talk = useHeldTalk()
-  return talk?.left ? <Goodbye key={talk.left.sequence} left={talk.left} language={talk.language} varietyId={talk.village.varietyId} doing={doing} onLeave={onLeave} /> : null
+  return talk?.left ? <Goodbye key={talk.left.sequence} left={talk.left} language={talk.language} varietyId={talk.varietyId} doing={doing} onLeave={onLeave} /> : null
 }
 
 function Goodbye({ left: { words, coins }, doing, language, varietyId, onLeave }: { left: NonNullable<Talk['left']>; doing: TalkMoment['doing']; language: Talk['language']; varietyId: string; onLeave: () => void }) {
