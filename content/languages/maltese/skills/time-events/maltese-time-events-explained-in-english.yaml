@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: maltese-teaching-english-2026-12-28
+language: maltese
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: To show that an action is happening right now rather than as a daily habit, Maltese
+      places `qed` directly before the imperfect verb. `Qed` stays the same for every person.
+    examples:
+      - text: Issa qed nirranġa l-għodda.
+        meaning: "“Right now I'm tidying the tools.” `Issa` is now, `qed` marks ongoing action,
+          `nirranġa` is I arrange/tidy, and `l-għodda` is the tools."
+        note: >-
+          **Compare.** `Kull jum nirranġa l-għodda` drops `qed` to describe a routine you do every
+          day.
+
+
+          **Try it.** Say we are tidying the tools right now, changing `nirranġa` to `nirranġaw`.
+          Answer: `Issa qed nirranġaw l-għodda.`.
+  - subskill_id: past_events
+    explanation: For a finished past event, Maltese uses the perfect tense, where the person is
+      shown by a suffix at the end of the verb (`-t` for I or you singular).
+    examples:
+      - text: Ilbieraħ xtrajt żewġ pniezel mill-ħanut.
+        meaning: "“Yesterday I bought two brushes from the shop.” `Ilbieraħ` is yesterday, `xtrajt`
+          is I bought, `żewġ pniezel` is two brushes, and `mill-ħanut` is from the shop."
+        note: >-
+          **Compare.** `Ilbieraħ kont qed nixtri` uses `kont qed` for something that was in
+          progress in the past. Notice that `xtrajt` works for both men and women speaking.
+
+
+          **Try it.** Say we bought two brushes yesterday, changing `xtrajt` to `xtrajna`. Answer:
+          `Ilbieraħ xtrajna żewġ pniezel mill-ħanut.`.
+  - subskill_id: future_events
+    explanation: Putting `se` (or `ser`) before the imperfect verb refers clearly to the future.
+      Like `qed`, `se` never changes form for person or number.
+    examples:
+      - text: Għada se nixtri ż-żebgħa filgħodu.
+        meaning: "“Tomorrow I'm going to buy the paint in the morning.” `Għada` is tomorrow, `se
+          nixtri` is I will buy, `iż-żebgħa` is the paint, and `filgħodu` is in the morning."
+        note: >-
+          **Compare.** For fixed timetables, Maltese can also use a plain imperfect with a time
+          word: `Għada l-kors jibda fid-disgħa` (Tomorrow the course starts at nine).
+
+
+          **Try it.** Say we will buy the paint tomorrow morning, changing `nixtri` to `nixtru`.
+          Answer: `Għada se nixtru ż-żebgħa filgħodu.`.
+  - subskill_id: duration_frequency
+    explanation: For something that started earlier and is still going on now, Maltese uses the
+      special verb `il-` with a person ending (`ilni` for I, `ilna` for we) plus the time span and
+      the imperfect verb.
+    examples:
+      - text: Ilni sitt xhur naħdem hawn.
+        meaning: "“I've been working here for six months.” `Ilni` means it has been ... for me, `sitt
+          xhur` is six months, `naħdem` is I work, and `hawn` is here."
+        note: >-
+          **Compare.** `Ħdimt hawn għal sitt xhur` uses the perfect and describes six months that
+          are finished. For frequency, use `kull` (every): `Naħdem hawn kull Ġimgħa` (I work here
+          every Friday).
+
+
+          **Try it.** Say you have been working here for two years, `sentejn`. Answer: `Ilni
+          sentejn naħdem hawn.`.
+  - subskill_id: event_sequence
+    explanation: Ordering steps clearly uses `l-ewwel` (first) and `imbagħad` (then). Neither word
+      claims that the first step caused the second; they only place them in order.
+    examples:
+      - text: L-ewwel inħejju l-mejda, imbagħad inpoġġu l-platti.
+        meaning: "“First we get the table ready, then we set out the plates.” `L-ewwel` is first,
+          `inħejju` is we prepare, `il-mejda` is the table, `imbagħad` is then, and `inpoġġu
+          l-platti` is we place the plates."
+        note: >-
+          **Compare.** Using `allura` (so) instead of `imbagħad` would turn the second step into a
+          consequence rather than the next step in a sequence.
+
+
+          **Try it.** Put out the glasses, `it-tazzi`, second. Answer: `L-ewwel inħejju l-mejda,
+          imbagħad inpoġġu t-tazzi.`.
+  - subskill_id: event_phase
+    explanation: Saying whether something is done or still underway keeps shared work clear.
+      `Lestejt` (I finished) marks completion, while `għadni` (I am still) shows the action is
+      continuing.
+    examples:
+      - text: Lestejt niżbogħ il-bieb.
+        meaning: "“I've finished painting the door.” `Lestejt` is I finished, `niżbogħ` is I paint,
+          and `il-bieb` is the door."
+        note: >-
+          **Compare.** `Waqqaft niżbogħ` means I stopped painting, which leaves open whether the
+          door is done.
+
+
+          **Try it.** Say you finished painting the window, `it-tieqa`. Answer: `Lestejt niżbogħ
+          it-tieqa.`.
+      - text: Għadni qed niżbogħ il-bieb.
+        meaning: "“I'm still painting the door.” `Għadni` is I still, `qed niżbogħ` is am painting,
+          and `il-bieb` is the door."
+        note: >-
+          **Adapt it.** For “we are still painting”, switch `għadni` to `għadna` and `niżbogħ` to
+          `niżbgħu`: `Għadna qed niżbgħu l-bieb.`.
+
+
+          **Try it.** Say she is still painting the door, using `għadha qed tiżbogħ`. Answer:
+          `Għadha qed tiżbogħ il-bieb.`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

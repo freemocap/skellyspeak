@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: marathi-teaching-cantonese-2026-12-28
+language: marathi
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: >-
+      間房開始凍，禮貌咁請求人幫手做件事，聽落唔會太生硬。`कृपया` 係唔該，`बंद कराल` 係禮貌嘅將來式「會閂」，句尾加 `का` 就變成柔和嘅問句。
+    examples:
+      - text: कृपया खिडकी बंद कराल का?
+        meaning: >-
+          意思係「唔該，可唔可以幫手閂窗？」`कृपया` 係唔該，`खिडकी` 係窗，`बंद कराल का` 禮貌咁問對方會唔會閂。
+        note: >-
+          **改一改。** `कृपया खिडकी बंद करा.` 用禮貌祈使式，直接少少。對熟朋友可以講 `खिडकी बंद करशील का?`。
+
+
+          **試吓。** 禮貌咁請人開門，用 `दरवाजा` 同 `उघडाल`。答案：`कृपया दरवाजा उघडाल का?`。只係換物件同動詞。
+  - subskill_id: offers_invitations
+    explanation: >-
+      主動提出幫忙係畀對方決定接受定拒絕。`करू का?` 問「使唔使我做？」，`तुमची मदत` 係禮貌咁講「幫你手」。
+    examples:
+      - text: मी तुमची मदत करू का?
+        meaning: >-
+          意思係「使唔使我幫你手？」`मी` 係我，`तुमची मदत` 係對你嘅幫助，`करू का` 問應該唔應該做。
+        note: >-
+          **比較。** `तुम्ही माझी मदत करा` 係請對方幫你，方向相反。`मी मदत करतो` 淨係陳述自己會做，冇問過對方。
+
+
+          **試吓。** 主動問使唔使拎茶，用 `चहा आणू का`。答案：`मी चहा आणू का?`。保留 `मी` 同句尾 `का?`。
+  - subskill_id: suggestions
+    explanation: >-
+      馬拉地文有包含聽者嘅「我哋」`आपण`。配埋動詞字尾 `-ऊ या`，就變成親切嘅共同提議，好似廣東話嘅「不如我哋」。
+    examples:
+      - text: आपण थोडा वेळ बागेत बसू या.
+        meaning: >-
+          意思係「不如我哋喺花園坐一陣」。`आपण` 包括對方，`थोडा वेळ` 係一陣，`बागेत` 係喺花園，`बसू या` 係不如坐低。
+        note: >-
+          **比較。** `आम्ही बागेत बसतो` 用排除對方嘅 `आम्ही`，只係講習慣。`आपल्याला बसावे लागेल` 就係話一定要坐。
+
+
+          **試吓。** 提議飲茶，用 `चहा पिऊ या`。答案：`आपण चहा पिऊ या.`。保留 `आपण` 同 `-ऊ या`。
+  - subskill_id: commitments
+    explanation: >-
+      大家分工嗰陣，講明自己同用第一身將來式字尾 `-ईन`，就代表你承擔咗呢份工作。
+    examples:
+      - text: मी सगळ्यांसाठी तिकिटे आणीन.
+        meaning: >-
+          意思係「我會帶大家嘅飛」。`मी` 係我，`सगळ्यांसाठी` 係畀所有人，`तिकिटे` 係飛，`आणीन` 係我會帶。
+        note: >-
+          **比較。** `मी रोज तिकिटे आणतो` 只係講平時習慣，冇承諾新事。`कदाचित तिकिटे मिळतील` 只係估會唔會有飛。
+
+
+          **試吓。** 負責帶水，用 `पाणी`。答案：`मी सगळ्यांसाठी पाणी आणीन.`。換走物件，承諾句型一樣。
+  - subskill_id: accepting_declining
+    explanation: >-
+      禮貌拒絕邀請嗰陣，用 `माफ करा` 放輕語氣，再加個簡短理由，唔使解釋太長。
+    examples:
+      - text: माफ करा, उद्या मला वेळ नाही.
+        meaning: >-
+          意思係「唔好意思，聽日我冇時間」。`माफ करा` 係唔好意思，`उद्या` 係聽日，`मला` 係對我嚟講，`वेळ नाही` 係冇時間。
+        note: >-
+          **比較。** `हो, नक्की येईन!` 係爽快答應。`मला यायचे नाही` 係話我唔想嚟，聽落太直接。
+
+
+          **試吓。** 推掉今日，用 `आज`。答案：`माफ करा, आज मला वेळ नाही.`。只換日子。
+  - subskill_id: negotiating_plans
+    explanation: >-
+      對方提出嘅日子唔方便，先用 `जमणार नाही` 婉轉講唔得，再即刻用 `भेटू या का?` 提出另一個日子。
+    examples:
+      - text: मंगळवारी जमणार नाही. बुधवारी भेटू या का?
+        meaning: >-
+          意思係「星期二唔得。不如星期三見？」`मंगळवारी` 係星期二，`जमणार नाही` 係唔可行，`बुधवारी भेटू या का` 提議星期三見面。
+        note: >-
+          **比較。** `आपण बुधवारी भेटतो` 只係講平時習慣。淨係講 `जमणार नाही` 就冇畀到替代方案。
+
+
+          **試吓。** 改為提議星期四，用 `गुरुवारी`。答案：`मंगळवारी जमणार नाही. गुरुवारी भेटू या का?`。只換新日子。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

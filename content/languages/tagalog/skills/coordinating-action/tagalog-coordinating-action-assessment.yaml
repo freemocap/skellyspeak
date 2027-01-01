@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: tagalog-skills-2026-12-28
+language: tagalog
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, commitments, acceptance or
+  refusal, and revisions of shared plans. Puwede mo bang isara ang bintana? or Pakisara ang
+  bintana requests an action politely; paki- softens imperatives without needing puwede. Gusto mo
+  bang sumama sa amin? invites, and Tara, magpahinga muna tayo or Magpahinga muna tayo suggests a
+  shared step. Ako na ang magdadala ng mga pinsel undertakes a task when work is divided, while
+  Uulan bukas only predicts. Salamat, pero hindi ako makakapunta bukas declines clearly; salamat
+  alone merely thanks. Puwede ba nating ilipat ang pulong sa Sabado? negotiates a change once
+  another day is ruled out. Distinguish inclusive tayo from exclusive kami when judging who is
+  included, and accept polite po or peer-level forms without po according to context.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

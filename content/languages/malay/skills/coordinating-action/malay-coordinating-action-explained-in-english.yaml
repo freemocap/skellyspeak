@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: malay-teaching-english-2026-12-28
+language: malay
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: When a room feels cold, `boleh tolong` asks someone politely to do something
+      rather than testing ability. Malay verbs do not change for person, so the same verb `tutup`
+      works for any listener.
+    examples:
+      - text: Boleh tolong tutup tingkap itu?
+        meaning: “Could you please close that window?” `Boleh` means can, `tolong` means please
+          help, `tutup` is close, and `tingkap itu` is that window.
+        note: >-
+          **Adapt it.** `Tolong tutup tingkap itu` drops `boleh` and sounds a little more direct.
+          Adding `awak` before `boleh` names the listener explicitly.
+
+
+          **Try it.** Ask someone to open the door, using `buka` and `pintu itu`. Answer: `Boleh
+          tolong buka pintu itu?`. Keep `boleh tolong` and replace the verb and object.
+  - subskill_id: offers_invitations
+    explanation: An invitation leaves the choice with the other person. `Awak nak` asks what the
+      listener wants in everyday Malaysian Malay, and `kami` means us excluding the listener,
+      because you are inviting them to join your group.
+    examples:
+      - text: Awak nak ikut kami ke pasar malam?
+        meaning: “Do you want to come with us to the night market?” `Awak` is you, `nak` is want
+          (short for `hendak`), `ikut` is join or follow, `kami` is us, and `ke pasar malam` is to
+          the night market.
+        note: >-
+          **Compare.** `Awak mesti ikut kami` says you must come and is not an invitation. In more
+          formal speech, `hendak` replaces `nak`.
+
+
+          **Try it.** Invite a friend to the café, `kafe itu`. Answer: `Awak nak ikut kami ke kafe
+          itu?`. Swap only the destination.
+  - subskill_id: suggestions
+    explanation: During shared work, `mari kita` proposes a joint next step, like let’s in English.
+      `Kita` includes the listener, making it clear that everyone in the group is invited to take
+      part.
+    examples:
+      - text: Mari kita berehat sekejap di taman.
+        meaning: “Let’s take a short break in the park.” `Mari kita` is let’s, `berehat` is rest,
+          `sekejap` is a short while, and `di taman` is in the park.
+        note: >-
+          **Compare.** `Jom berehat sekejap di taman` is the lively casual Malaysian equivalent of
+          `mari kita`. `Kita mesti berehat` states an obligation rather than a suggestion.
+
+
+          **Try it.** Suggest drinking tea together, using `minum teh`. Answer: `Mari kita minum
+          teh`. Keep `mari kita` and plug in the new action.
+  - subskill_id: commitments
+    explanation: When a group splits up tasks, `akan` before the verb marks a future undertaking.
+      Malay verbs do not inflect for tense, so `akan` carries the future promise while `saya` makes
+      clear who owns the task.
+    examples:
+      - text: Saya akan bawa berus untuk semua orang.
+        meaning: “I will bring the brushes for everyone.” `Saya` is I, `akan` marks future, `bawa`
+          is bring, `berus` is brushes, and `untuk semua orang` is for everyone.
+        note: >-
+          **Compare.** `Saya bawa berus setiap minggu` describes a habit rather than a fresh
+          commitment. `Saya janji akan bawa berus` makes the promise explicit.
+
+
+          **Try it.** Commit to bringing the paint, `cat`. Answer: `Saya akan bawa cat untuk semua
+          orang`. Only the item changes.
+  - subskill_id: accepting_declining
+    explanation: A polite refusal thanks the inviter first, then gives a clear limit. `Tapi` is
+      but, and `tidak boleh` states that you cannot, without needing a long excuse.
+    examples:
+      - text: Terima kasih, tapi esok saya tidak boleh datang.
+        meaning: “Thank you, but I can’t come tomorrow.” `Terima kasih` is thank you, `tapi` is
+          but, `esok` is tomorrow, `tidak boleh` is cannot, and `datang` is come.
+        note: >-
+          **Compare.** `Ya, boleh! Terima kasih.` accepts warmly. In casual speech, `tak boleh` is
+          often heard in place of `tidak boleh`.
+
+
+          **Try it.** Decline for Friday, `hari Jumaat`. Answer: `Terima kasih, tapi hari Jumaat
+          saya tidak boleh datang`. Replace only the day.
+  - subskill_id: negotiating_plans
+    explanation: When one day is blocked, stating the conflict first and proposing a new time keeps
+      the plan moving. `Boleh kita` asks whether the group can make the change together.
+    examples:
+      - text: Hari Jumaat saya tidak boleh. Boleh kita tukar mesyuarat ke hari Sabtu?
+        meaning: “I can’t on Friday. Can we move the meeting to Saturday?” `Tukar` is change or
+          move, `mesyuarat` is meeting, and `ke hari Sabtu` is to Saturday.
+        note: >-
+          **Compare.** `Mesyuarat pada hari Sabtu` states the schedule without negotiating. Saying
+          only `saya tidak boleh` leaves no alternative on the table.
+
+
+          **Try it.** Propose moving the meeting to Sunday, `hari Ahad`. Answer: `Hari Jumaat saya
+          tidak boleh. Boleh kita tukar mesyuarat ke hari Ahad?`. Only the new day changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

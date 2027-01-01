@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: maltese-teaching-cantonese-2026-12-28
+language: maltese
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 馬耳他文現在式唔需要「係」動詞。介紹人或者物件時，將 `dan`（呢個，陽性）或 `din`（呢個，陰性）配 `hu` 或 `hi`，再放名或者身份。
+    examples:
+      - text: Din hi oħti Maria; hi għalliema.
+        meaning: 意思係「呢位係我妹妹 Maria；佢係老師。」`Din` 係呢位（陰性），`hi` 係佢／係，`oħti` 係我姊妹（字尾 `-i` 係我嘅），`għalliema`
+          係女老師。
+        note: >-
+          **改一改。** 介紹男士就轉陽性：`Dan hu ħija Pawlu; hu għalliem.`（`ħija` 係我兄弟，`għalliem` 係男老師）。
+
+
+          **試吓。** 介紹你阿媽（`ommi`），佢係醫生（`tabiba`）。答案：`Din hi ommi; hi tabiba.`。
+  - subskill_id: qualities_states
+    explanation: 形容詞放喺名詞後面，陰陽性同單複數都要一致。陰性單數形容詞多數以 `-a` 結尾，配合陰性名詞例如 `kamra`（房）。
+    examples:
+      - text: Il-kamra hi kbira u mdawla, imma ftit kiesħa.
+        meaning: 意思係「間房又大又光猛，不過有少少凍。」`Il-kamra` 係間房，`kbira` 係大，`mdawla` 係光猛，`imma` 係不過，`ftit kiesħa`
+          係有少少凍。
+        note: >-
+          **比較。** 如果名詞係陽性，好似 `il-ħanut`（舖頭），形容詞就去掉陰性字尾：`Il-ħanut hu kbir u mdawwal, imma ftit
+          kiesaħ.`。
+
+
+          **試吓。** 形容間屋（`id-dar`，陰性）細（`żgħira`）又靜（`kwieta`）。答案：`Id-dar hi żgħira u kwieta.`。
+  - subskill_id: location_movement
+    explanation: 馬耳他文介詞會同定冠詞 `il-` 融合：`fi` 加 `il-` 變成 `fil-`，遇到太陽輔音仲會同化，例如 `fi` 加 `is-suq` 變
+      `fis-suq`。講行緊過去常用 `sejjer` / `sejra` 配方向。
+    examples:
+      - text: Il-forn qiegħed ħdejn il-pjazza; issa sejjer hemm.
+        meaning: 意思係「間麵包舖喺廣場隔離；我而家去緊嗰度。」`Qiegħed`（陰性 `qiegħda`）表示位置喺邊，`ħdejn` 係隔離，`sejjer`（陰性
+          `sejra`）係去緊。
+        note: >-
+          **改一改。** 女士講 `issa sejra hemm`。直接講目的地可以話 `Sejjer sal-port`（我去緊港口）。
+
+
+          **試吓。** 講藥房（`l-ispiżerija`，陰性，用 `qiegħda`）喺銀行（`il-bank`）隔離。答案：`L-ispiżerija qiegħda ħdejn
+          il-bank.`。
+  - subskill_id: possession_relations
+    explanation: 馬耳他文表達「有」係用 `għand-` 加人稱字尾：`għandi`（我有）、`għandek`（你有）、`għandu`（佢有，男）、`għandha`（佢有，女）。否定係
+      `ma għandix` 或者 `m'għandix`。
+    examples:
+      - text: Għandi żewġt iħbieb li joqogħdu l-Belt.
+        meaning: 意思係「我有兩個朋友住喺華列達。」`Għandi` 係我有，`żewġt iħbieb` 係兩個朋友，`li joqogħdu` 係住喺……嘅，`l-Belt`（字面係「個城」）係日常稱呼首都華列達。
+        note: >-
+          **比較。** `M'għandix karozza` 係我冇車。名詞所屬關係用 `ta'`：`id-dar ta' oħti`（我姊妹間屋）。
+
+
+          **試吓。** 講你有單車（`rota`），但冇車（`karozza`）。答案：`Għandi rota, imma m'għandix karozza.`。
+  - subskill_id: quantity_comparison
+    explanation: 比較兩樣嘢嗰陣，馬耳他文可以用固有比較級形容詞好似 `akbar`（大啲），或者用 `aktar` / `iktar`（更）配一般形容詞，後面加 `minn`（比）。
+    examples:
+      - text: Din it-triq hi itwal minn dik, imma aktar kwieta.
+        meaning: 意思係「呢條路長過嗰條，但係靜啲。」`It-triq`（路）係陰性，所以配 `din`（呢條）、`dik`（嗰條）同 `kwieta`（靜）。`Itwal`
+          係長啲（由 `twil` 變來），`minn dik` 係比嗰條，`aktar kwieta` 係靜啲。
+        note: >-
+          **比較。** `Itwal`（長啲）、`akbar`（大啲）呢類固有比較級陰陽性同形，而 `aktar` / `iktar` 配形容詞就會照常做陰陽性配合。`Ħafna`
+          係好多，`ftit` 係少少。
+
+
+          **試吓。** 用 `akbar minn`（大過）比較兩個袋：`Din il-borża hi akbar minn dik.`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

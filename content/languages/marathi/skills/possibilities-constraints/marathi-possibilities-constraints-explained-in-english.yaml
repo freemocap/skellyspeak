@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: marathi-teaching-english-2026-12-28
+language: marathi
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: >-
+      To say what someone can do, Marathi pairs the `-ऊ` form of the main verb with `शकतो / शकते /
+      शकतात` (“can”), which agrees with the subject.
+    examples:
+      - text: मी मराठी थोडेफार वाचू शकतो.
+        meaning: >-
+          “I can read Marathi a little.” `मी` is I, `थोडेफार` is a little, `वाचू` is the stem of
+          reading, and `शकतो` is can (male speaker).
+        note: >-
+          **Adapt it.** A female speaker says `शकते`. To say you cannot, use `शकत नाही`: `मी ते
+          वाचू शकत नाही.`.
+
+
+          **Try it.** Say as a female speaker that you can swim, using `पोहू` and `शकते`. Answer:
+          `मी पोहू शकते.`.
+  - subskill_id: permission
+    explanation: >-
+      To ask whether something is allowed, `मी ... का?` with the `-ऊ` verb form or `इथे ... चालेल
+      का?` asks clearly for permission.
+    examples:
+      - text: मी इथे थोडा वेळ बसू का?
+        meaning: >-
+          “May I sit here for a little while?” `मी इथे` is I here, `थोडा वेळ` is a little while,
+          and `बसू का` asks politely if it is alright to sit.
+        note: >-
+          **Compare.** `इथे बसण्याची परवानगी नाही` states explicitly that sitting here is not
+          permitted. `मी इथे बसू शकतो` states ability rather than asking permission.
+
+
+          **Try it.** Ask permission to come in, using `आत येऊ का`. Answer: `मी आत येऊ का?`.
+  - subskill_id: obligation
+    explanation: >-
+      When something is necessary, Marathi puts the person in the dative (`मला`, “to me”) and pairs
+      the verb in `-आवे` with `लागते` (“is required”) or future `लागेल` (“will have to”).
+    examples:
+      - text: मला उद्या सकाळी लवकर निघावे लागेल.
+        meaning: >-
+          “I will have to leave early tomorrow morning.” `मला` is to me, `उद्या सकाळी लवकर` is
+          early tomorrow morning, and `निघावे लागेल` expresses future necessity.
+        note: >-
+          **Compare.** `मला लवकर निघायचे आहे` expresses a personal wish or plan, whereas `निघावे
+          लागेल` expresses an obligation or constraint.
+
+
+          **Try it.** Say you have to finish work today, using `आज काम पूर्ण करावे लागेल`. Answer:
+          `मला आज काम पूर्ण करावे लागेल.`.
+  - subskill_id: possibility
+    explanation: >-
+      `कदाचित` (“maybe / perhaps”) with a `-ऊ शकतो / शकते` verb marks an outcome as possible
+      without claiming it is certain.
+    examples:
+      - text: आज संध्याकाळी कदाचित पाऊस पडू शकतो.
+        meaning: >-
+          “It might rain this evening.” `आज संध्याकाळी` is this evening, `कदाचित` is perhaps, and
+          `पाऊस पडू शकतो` means rain may fall.
+        note: >-
+          **Compare.** `आज पाऊस पडत आहे` reports rain happening right now. `पाऊस नक्की पडेल`
+          expresses certainty rather than possibility.
+
+
+          **Try it.** Say the train might be late, using `गाडीला उशीर होऊ शकतो`. Answer: `कदाचित
+          गाडीला उशीर होऊ शकतो.`.
+  - subskill_id: certainty
+    explanation: >-
+      `मला खात्री आहे की` (“I am certain that”) and `नक्कीच` (“certainly”) signal strong
+      confidence in an outcome.
+    examples:
+      - text: मला खात्री आहे की ती वेळेवर पोहोचेल.
+        meaning: >-
+          “I am sure that she will arrive on time.” `मला खात्री आहे` is I have certainty, `की`
+          links the clause, and `ती वेळेवर पोहोचेल` is she will arrive on time.
+        note: >-
+          **Compare.** `ती वेळेवर पोहोचू शकते` only leaves the possibility open. Adding `खात्री आहे`
+          commits to strong confidence.
+
+
+          **Try it.** Say you are sure he will come, using `तो नक्की येईल`. Answer: `मला खात्री आहे
+          की तो नक्की येईल.`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

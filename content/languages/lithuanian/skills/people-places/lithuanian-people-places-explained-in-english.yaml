@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: lithuanian-teaching-english-2026-12-28
+language: lithuanian
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: To introduce someone, `tai` points to the person and the verb `yra`, is, can be left
+      out. `Mano`, my, never changes for gender or case, while `kolegė` marks a woman colleague.
+    examples:
+      - text: Tai mano kolegė Rasa.
+        meaning: “This is my colleague Rasa.” `Tai` is this, `mano kolegė` is my colleague (a woman),
+          and the name comes last. With `yra` you can also say `Rasa yra mano kolegė`.
+        note: >-
+          **Adapt it.** `Tai mano kolega Tomas` introduces a man, using `kolega` in place of
+          `kolegė`. `Mano` stays the same for both.
+
+
+          **Try it.** Introduce your female colleague Eglė. Answer: `Tai mano kolegė Eglė.`. Only
+          the name changes.
+  - subskill_id: qualities_states
+    explanation: Before leaving a room, you check whether the windows are open. `Yra` is the same
+      for singular and plural, while the describing word changes its ending to match the noun’s
+      gender and number.
+    examples:
+      - text: Langai yra atidaryti.
+        meaning: “The windows are open.” `Langai` is the masculine plural of `langas`, window, `yra`
+          is are, and `atidaryti` carries the masculine plural ending `-i`.
+        note: >-
+          **Adapt it.** `Langas yra atidarytas` is one window. `Langai yra uždaryti` says they are
+          closed. For feminine plural `durys`, door, the ending is `-os`: `Durys yra atidarytos`.
+
+
+          **Try it.** Say that the shop, `parduotuvė`, is open, using feminine `atidaryta`. Answer:
+          `Parduotuvė yra atidaryta.`. The describing word matches the feminine noun.
+  - subskill_id: location_movement
+    explanation: When someone asks for the pharmacy, place it beside a landmark they already know.
+      `Šalia` means next to, and the noun after it takes the genitive ending.
+    examples:
+      - text: Vaistinė yra šalia stoties.
+        meaning: “The pharmacy is next to the station.” `Vaistinė` is the pharmacy and `yra` says
+          where it is. `Stoties` is the genitive of `stotis`, station, required after `šalia`.
+        note: >-
+          **Compare.** `Einu į stotį` says you are going to the station (`į` plus accusative),
+          while `Esu stotyje` says you are there, using the locative ending `-yje` with no
+          preposition.
+
+
+          **Try it.** Put the pharmacy next to the museum, genitive `muziejaus`. Answer: `Vaistinė
+          yra šalia muziejaus.`. Replace only the landmark.
+  - subskill_id: possession_relations
+    explanation: You need to borrow something and mention who owns it. `Turi` means has, and the
+      thing owned takes the accusative ending.
+    examples:
+      - text: Mano sesuo turi siuvimo mašiną.
+        meaning: “My sister has a sewing machine.” `Mano sesuo` is my sister, `turi` is has, and
+          `siuvimo mašiną` is sewing machine in the accusative (`-ą` from `mašina`).
+        note: >-
+          **Compare.** `Mano sesuo neturi siuvimo mašinos` says she does not have one: negation
+          switches `mašiną` to genitive `mašinos`. `Tai mano sesers mašina` states whose it is.
+
+
+          **Try it.** Say that your brother, `mano brolis`, has a sewing machine. Answer: `Mano
+          brolis turi siuvimo mašiną.`. `Turi` stays the same.
+  - subskill_id: quantity_comparison
+    explanation: Numbers from two to nine match the noun’s gender and plural case, while ten and
+      above take the genitive plural. To compare two things, add `-esnis` or `-esnė` and link them
+      with `už` plus accusative.
+    examples:
+      - text: Turime keturias kėdes. Ši kėdė yra lengvesnė už tas.
+        meaning: “We have four chairs. This chair is lighter than those.” `Keturias kėdes` is four
+          chairs as the object. `Lengvesnė` is lighter (feminine for `kėdė`), and `už tas` is than
+          those.
+        note: >-
+          **Adapt it.** `Turime dešimt kėdžių` is ten chairs, using the genitive plural `kėdžių`.
+          `Lengvesnė negu tos` says the same thing with `negu` and the nominative `tos`.
+
+
+          **Try it.** Say that this chair is heavier than those, with `sunkesnė`. Answer: `Ši kėdė
+          yra sunkesnė už tas.`. Only the comparative adjective changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

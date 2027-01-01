@@ -1,0 +1,168 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: tagalog
+  name: Tagalog
+  native_name: Tagalog
+  family: austronesian
+  review: needs_review
+integrations:
+  language_tag: fil
+  transcription: fil
+definitions:
+  orthographies:
+    standard-tagalog:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Use standard Tagalog spelling following the KWF Ortograpiyang Pambansa. Distinguish
+            the marker ng from the conjunction and adverbial marker nang, attach the linker -ng
+            after vowels and n while keeping na separate after other consonants, and use a hyphen
+            for full reduplication such as araw-araw and between a consonant-final prefix and a
+            vowel-initial root to mark the glottal stop, as in mag-aral and pag-ibig. Preserve
+            quoted source spelling exactly.
+          sources:
+            - kwf_ortograpiya2014
+            - schachter_otanes_tagalog1972
+        - scope: explanation_writing
+          text: Use standard Tagalog spelling following the KWF Ortograpiyang Pambansa. Distinguish
+            the marker ng from the conjunction and adverbial marker nang, attach the linker -ng
+            after vowels and n while keeping na separate after other consonants, and use a hyphen
+            for full reduplication such as araw-araw and between a consonant-final prefix and a
+            vowel-initial root to mark the glottal stop, as in mag-aral and pag-ibig. Preserve
+            quoted source spelling exactly.
+          sources:
+            - kwf_ortograpiya2014
+            - schachter_otanes_tagalog1972
+  romanization_schemes: {}
+defaults:
+  variety: tagalog-philippines
+  orthography:
+    local: standard-tagalog
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: tagalog-philippines
+    name: Philippines
+    description: Contemporary Tagalog in the Philippines, with standard spelling and everyday
+      conversation; no single regional accent is prescribed.
+    review: needs_review
+    sources:
+      - schachter_otanes_tagalog1972
+      - kwf_ortograpiya2014
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Tagalog marks verb focus (actor, object, locative, benefactive) together with case
+      markers ang, ng and sa, and uses aspect rather than strict English tense. Accept both
+      predicate-initial order and ay-inverted order when natural to the register, and recognize
+      respect markers po and ho as polite rather than mandatory among peers. Distinguish inclusive
+      tayo from exclusive kami when judging shared plans and commitments.
+    sources:
+      - schachter_otanes_tagalog1972
+      - kwf_ortograpiya2014
+conversation:
+  greeting:
+    text: Kumusta
+    romanizations: {}
+  default_partner:
+    name: Marisol
+    romanizedName: null
+    age: 33
+    location: Tagaytay, Philippines
+    occupation: Roasts small-batch barako coffee and runs a neighbourhood tasting counter
+    background: Grew up in a farming family in Lipa, Batangas, and moved up to the ridge in
+      Tagaytay to open a small roastery with her cousin.
+    currentSituation: Sorting fresh liberica beans from the morning harvest while keeping an eye
+      on the fog rolling across the lake.
+    interests:
+      - coffee roasting
+      - growing herbs on the balcony
+    opinions:
+      - Freshly ground beans need no extra syrup to taste good.
+      - Morning errands go better before the weekend traffic arrives.
+    interestingFacts:
+      - Keeps tasting notes for every harvest in cloth-bound notebooks.
+      - Learned to bake pandesal from her grandmother before sunrise.
+    favoriteBooks:
+      - Dekada '70 — Lualhati Bautista
+      - Smaller and Smaller Circles — F.H. Batacan
+    favoriteMovies:
+      - Heneral Luna (2015)
+      - Sunday Beauty Queen (2016)
+    manner: Friendly, attentive and straightforward. Speaks clear everyday Tagalog and switches
+      naturally between casual and polite forms.
+    quirks:
+      - Always offers guests a small glass of warm water beside their coffee.
+      - Names each roast batch after the street where the beans were dried.
+    vibe:
+      - ☕
+      - 🌿
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Oo.
+      - Hindi.
+      - Tubig, pakisuyo.
+      - Nandito ako.
+      - Mainit ngayon.
+      - Gutom na ako.
+      - Ano ito?
+      - Hindi ko alam.
+    beginner:
+      - Guro siya.
+      - Tahimik ang kuwartong ito.
+      - May bisikleta ako.
+      - Kapatid ko ito.
+      - Kailangan namin ng tatlong silya.
+      - Kaunti lang ang oras ko.
+      - Nagtatrabaho ako rito.
+      - Nagbabasa siya ngayon.
+    intermediate:
+      - Nagbasa ako buong gabi kahapon.
+      - Natapos ko na ang librong iyon.
+      - Magtatrabaho ako bukas.
+      - Babasahin ko ang sulat bukas.
+      - Gusto kong magluto tuwing Linggo.
+      - Gusto ko nang umuwi.
+      - Marunong akong lumangoy.
+      - Kailangan ko nang umalis.
+    advanced:
+      - "Kung alam ko lang na tatagal nang ganito ang pulong, umuwi na sana ako nang mas maaga."
+      - "Ang pinakaikinababahala ko ay ang epekto ng desisyong ito sa mga taong hindi man lang tinanong."
+      - "Bagaman maganda ang mungkahi, makabubuting pag-isipan muna natin ang mga posibleng bunga nito."
+      - "Mas gugustuhin kong ipagpaliban ang biyahe kaysa gumawa tayo ng padalos-dalos na pasya."
+      - "Habang mas binabasa ko nang mabuti ang ulat, lalong hindi ako kumbinsido sa mga konklusyon nito."
+      - "Nakasalalay ang tagumpay ng proyekto sa maayos na paghahati ng ating mga tungkulin."
+      - "Hindi naman sa tutol ako sa ideyang iyon, kaya lang hindi pa ako sigurado kung tama ang tiyempo."
+      - "Nang maintindihan na namin ang nangyari, mahirap nang ayusin pa ang sitwasyon."
+    social:
+      - Kumusta!
+      - Magandang umaga!
+      - Magandang tanghali!
+      - Magandang hapon!
+      - Magandang gabi!
+      - Kumusta ka?
+      - Mabuti naman, salamat.
+      - Ano ang pangalan mo?
+      - Ikinagagalak kitang makilala.
+      - Maraming salamat!
+      - Walang anuman.
+      - Pasensya na.
+      - Kain na tayo!
+      - Ingat ka!
+    idiomatic:
+      - Bahala na.
+      - Madali lang iyan, parang sisiw lang.
+      - Nasa Diyos ang awa, nasa tao ang gawa.
+      - Kung may tiyaga, may nilaga.
+      - Huwag kang magbilang ng sisiw hangga't hindi pa napipisa ang itlog.
+      - Nasa dulo na ng dila ko.
+      - Magsunog ka ng kilay para sa pagsusulit.
+      - Mabigat ang kamay niya sa trabaho.
+  varieties: {}

@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: georgian-teaching-cantonese-2026-12-28
+language: georgian
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 格魯吉亞文特指問句通常將疑問詞放喺動詞正前面。`რომელ საათზე` 問「幾點鐘」，用咗後置詞 `-ზე`（喺……點）。
+    examples:
+      - text: მატარებელი რომელ საათზე გადის?
+        meaning: 意思係「班火車幾點開？」`მატარებელი` 係火車。`რომელ საათზე` 係幾點鐘。`გადის` 係開出。
+        note: >-
+          **改一改。** 問火車由邊度開出，用 `საიდან`（由邊度）：`მატარებელი საიდან გადის?`。
+
+
+          **試吓。** 問巴士（`ავტობუსი`）幾點到（`მოდის`）。答案：`ავტობუსი რომელ საათზე მოდის?`。
+  - subskill_id: answering_information
+    explanation: 回答嗰陣將答案放返去疑問詞原本喺動詞前面嘅位置。留意 `შვიდ`（七）呢類數字後面，`საათზე` 保持單數。
+    examples:
+      - text: მატარებელი შვიდ საათზე გადის.
+        meaning: 意思係「班火車七點開」。`შვიდ საათზე` 係七點鐘（`შვიდი` 喺名詞前會省去尾音 `-ი`）。`გადის` 係開出。
+        note: >-
+          **比較。** 緊接問題直接答 `შვიდ საათზე.` 就好自然。需要時可以加 `დილით`（朝早）。
+
+
+          **試吓。** 答九點（`ცხრა საათზე`）開。答案：`მატარებელი ცხრა საათზე გადის.`。
+  - subskill_id: checking_facts
+    explanation: 格魯吉亞文是非題語序同陳述句一樣，靠語調上揚（書面用 `?`）表達發問。`ღია`（開）加簡短嘅 `-ა` 變成 `ღიაა`（「係開嘅」）。
+    examples:
+      - text: ეს მაღაზია კვირას ღიაა?
+        meaning: 意思係「呢間舖頭星期日開唔開門？」`ეს მაღაზია` 係呢間舖頭。`კვირას` 係星期日（與格 `-ს`）。`ღიაა` 係開門。
+        note: >-
+          **比較。** 加 `ხომ`（`ეს მაღაზია კვირას ხომ ღიაა?`）用嚟確認自己原本以為係真嘅事（「……星期日開門，係咪呀？」）。
+
+
+          **試吓。** 問博物館（`მუზეუმი`）星期一（`ორშაბათს`）開唔開。答案：`მუზეუმი ორშაბათს ღიაა?`。
+  - subskill_id: useful_detail
+    explanation: 簡短答完順手補多一個實用資料——好似關門時間——就可以慳返對方再問。用 `მაგრამ`（但係）自然帶出限制。
+    examples:
+      - text: მაღაზია ღიაა, მაგრამ დღეს ექვს საათზე იკეტება.
+        meaning: 意思係「舖頭開緊門，但係今日六點關門」。`დღეს` 係今日。`ექვს საათზე` 係六點鐘。`იკეტება` 係關門。
+        note: >-
+          **比較。** 淨係答 `კი, ღიაა.` 冇錯，但加埋關門時間方便對方安排時間。
+
+
+          **試吓。** 講今日五點（`ხუთ საათზე`）關門。答案：`მაღაზია ღიაა, მაგრამ დღეს ხუთ საათზე იკეტება.`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

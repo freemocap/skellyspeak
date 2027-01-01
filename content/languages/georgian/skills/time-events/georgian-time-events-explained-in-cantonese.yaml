@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: georgian-teaching-cantonese-2026-12-28
+language: georgian
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: 格魯吉亞文現在式同時表達依家做緊嘅事同日常習慣，通常唔加方向前綴（`ვწერ` 我寫／寫緊）。加 `ახლა`（依家）可以講明係進行緊。
+    examples:
+      - text: ახლა მეგობარს წერილს ვწერ.
+        meaning: 意思係「我依家寫緊信畀朋友」。`ახლა` 係依家。`მეგობარს` 係畀朋友（與格 `-ს`）。`წერილს` 係封信（現在式系列直接賓語用與格）。`ვწერ`
+          係我寫緊（`ვ-` 代表「我」）。
+        note: >-
+          **比較。** 講習慣用同一個動詞，只換時間詞：`ყოველ კვირას წერილს ვწერ.`（我每個禮拜都寫信）。
+
+
+          **試吓。** 講你依家睇緊書（`წიგნს ვკითხულობ`）。答案：`ახლა წიგნს ვკითხულობ.`。
+  - subskill_id: past_events
+    explanation: 已經完成嘅過去動作會用不定過去式加前綴（好似 `წავედი` 嘅 `წა-`，我去咗）。留意及物動詞嘅不定過去式，主語要加施事格 `-მა/-მ`（例如 `ნინომ წერილი
+      დაწერა`，妮諾寫咗封信）。
+    examples:
+      - text: გუშინ საღამოს ბიბლიოთეკაში წავედი.
+        meaning: 意思係「尋晚我去咗圖書館」。`გუშინ საღამოს` 係尋日夜晚。`ბიბლიოთეკაში` 係去圖書館。`წავედი` 係我去咗。
+        note: >-
+          **比較。** `ბიბლიოთეკაში მივდიოდი.` 用未完成過去式，意思係「我當時去緊圖書館」。
+
+
+          **試吓。** 用 `ბაზარში` 同 `წავედით` 講「我哋尋日去咗街市」。答案：`გუშინ ბაზარში წავედით.`。
+  - subskill_id: future_events
+    explanation: 大多數格魯吉亞文動詞只要喺現在式詞幹前面加前綴（好似 `და-`、`გა-` 或者 `წა-`）就變成將來式——例如 `ვწერ`（我寫）加 `და-` 變成 `დავწერ`（我會寫）。
+    examples:
+      - text: ხვალ დილით თბილისში გავფრინდები.
+        meaning: 意思係「聽朝我會飛去第比利斯」。`ხვალ დილით` 係聽日朝早。`თბილისში` 係去第比利斯。`გავფრინდები` 係我會飛（前綴 `გა-` 標示將來式）。
+        note: >-
+          **比較。** 安排好嘅短期出發亦可以用現在式配時間詞：`ხვალ მივემგზავრები.`（我聽日起程）。
+
+
+          **試吓。** 講你星期一會返嚟（`ორშაბათს დავბრუნდები`）。答案：`ორშაბათს დავბრუნდები.`。
+  - subskill_id: duration_frequency
+    explanation: 講持續到而家幾耐，常用時間段加 `-ა`（`სამი წელია`，已經三年）配現在式。頻率副詞如 `ხშირად`（經常）或者 `ყოველდღე`（每日）放喺動詞前面。
+    examples:
+      - text: სამი წელია ამ ქალაქში ვცხოვრობ და მთაში ხშირად დავდივარ.
+        meaning: 意思係「我喺呢個城市住咗三年，仲成日去行山」。`სამი წელია` 係已經三年。`ვცხოვრობ` 係我住。`ხშირად` 係經常。
+        note: >-
+          **比較。** `სამი წლის წინ` 係三年前（過去時間點），而 `სამი წელია` 表示一直持續到依家。
+
+
+          **試吓。** 講你每日（`ყოველდღე`）讀書兩個鐘（`ორი საათი ვსწავლობ`）。答案：`ყოველდღე ორი საათი ვსწავლობ.`。
+  - subskill_id: event_sequence
+    explanation: 用 `ჯერ`（首先）、`შემდეგ` 或者 `მერე`（之後）同 `ბოლოს`（最後）清楚排列先後步驟。
+    examples:
+      - text: ჯერ ჩაის დავლევთ, შემდეგ სასეირნოდ გავალთ.
+        meaning: 意思係「我哋先飲茶，跟住出去散步」。`ჯერ` 係首先。`დავლევთ` 係我哋會飲。`შემდეგ` 係之後。`სასეირნოდ გავალთ` 係我哋出去散步。
+        note: >-
+          **比較。** 口語好常用 `მერე` 代替 `შემდეგ`，意思一樣。
+
+
+          **試吓。** 講你先休息（`დავისვენებ`），之後做嘢（`ვიმუშავებ`）。答案：`ჯერ დავისვენებ, შემდეგ ვიმუშავებ.`。
+  - subskill_id: event_phase
+    explanation: 標示事情階段可以用 `დაწყება`（開始）、`გაგრძელება`（繼續）同 `დასრულება`（完成），配搭 `ჯერ კიდევ`（仲）同 `ახლახან`（啱啱）。
+    examples:
+      - text: პროექტი გუშინ დავიწყეთ და დღეს ჯერ კიდევ ვმუშაობთ მასზე.
+        meaning: 意思係「我哋尋日開始個項目，今日仲做緊」。`პროექტი` 係個項目。`დავიწყეთ` 係我哋開始咗。`ჯერ კიდევ` 係仲。`ვმუშაობთ მასზე`
+          係我哋仲處理緊。
+        note: >-
+          **比較。** 做完可以轉講 `პროექტი ახლახან დავასრულეთ.`（「我哋啱啱完成個項目」）。
+
+
+          **試吓。** 講你今日（`დღეს`）睇完本書（`წიგნი დავასრულე`）。答案：`დღეს წიგნი დავასრულე.`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

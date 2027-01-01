@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: lithuanian-teaching-cantonese-2026-12-28
+language: lithuanian
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 介紹人嗰陣，用 `tai` 指向對方，動詞 `yra`（係）可以省去。`Mano`（我嘅）唔論男女同格都唔變，`kolegė` 係女同事。
+    examples:
+      - text: Tai mano kolegė Rasa.
+        meaning: 意思係「呢位係我同事 Rasa」。`Tai` 係呢位，`mano kolegė` 係我嘅女同事，個名放最後。加 `yra` 亦可以講 `Rasa yra
+          mano kolegė`。
+        note: >-
+          **改一改。** 介紹男同事講 `Tai mano kolega Tomas`，用 `kolega` 代替 `kolegė`。`Mano` 兩邊都唔變。
+
+
+          **試吓。** 介紹女同事 Eglė。答案：`Tai mano kolegė Eglė.`。只換個名。
+  - subskill_id: qualities_states
+    explanation: 出門前睇吓啲窗有冇開。`Yra` 單數同複數用同一個字，但形容詞詞尾要配合名詞嘅陰陽性同單複數。
+    examples:
+      - text: Langai yra atidaryti.
+        meaning: 意思係「啲窗開咗」。`Langai` 係 `langas`（窗）嘅陽性複數，`yra` 係係，`atidaryti` 帶陽性複數詞尾 `-i`。
+        note: >-
+          **改一改。** 一隻窗係 `Langas yra atidarytas`。閂咗係 `Langai yra uždaryti`。陰性複數 `durys`（門）詞尾係
+          `-os`：`Durys yra atidarytos`。
+
+
+          **試吓。** 講舖頭 `parduotuvė` 開咗門，用陰性 `atidaryta`。答案：`Parduotuvė yra atidaryta.`。形容詞要配合陰性名詞。
+  - subskill_id: location_movement
+    explanation: 有人搵藥房，用佢識嘅地標講位置。`Šalia` 係隔離，後面嘅名詞要轉做屬格。
+    examples:
+      - text: Vaistinė yra šalia stoties.
+        meaning: 意思係「藥房喺車站隔離」。`Vaistinė` 係藥房，`yra` 講佢喺邊。`Stoties` 係 `stotis`（車站）嘅屬格，跟喺 `šalia`
+          後面用。
+        note: >-
+          **比較。** `Einu į stotį` 係去緊車站（`į` 加賓格），`Esu stotyje` 係已經喺車站，靠地點格詞尾 `-yje`，唔使加介詞。
+
+
+          **試吓。** 講藥房喺博物館隔離，用屬格 `muziejaus`。答案：`Vaistinė yra šalia muziejaus.`。只換地標。
+  - subskill_id: possession_relations
+    explanation: 想借嘢嗰陣，講明邊個有。`Turi` 係有，擁有嘅物件要用賓格詞尾。
+    examples:
+      - text: Mano sesuo turi siuvimo mašiną.
+        meaning: 意思係「我姊妹有一部衣車」。`Mano sesuo` 係我姊妹，`turi` 係有，`siuvimo mašiną` 係衣車嘅賓格（由 `mašina` 變成
+          `-ą`）。
+        note: >-
+          **比較。** `Mano sesuo neturi siuvimo mašinos` 話佢冇：否定句要將 `mašiną` 轉成屬格 `mašinos`。`Tai mano
+          sesers mašina` 講部衣車係邊個嘅。
+
+
+          **試吓。** 講你兄弟 `mano brolis` 有一部衣車。答案：`Mano brolis turi siuvimo mašiną.`。`Turi` 唔變。
+  - subskill_id: quantity_comparison
+    explanation: 數字二至九要配合名詞嘅陰陽性同複數格，十以上就配複數屬格。比較兩樣嘢時，形容詞加 `-esnis` 或 `-esnė`，再用 `už` 加賓格連接。
+    examples:
+      - text: Turime keturias kėdes. Ši kėdė yra lengvesnė už tas.
+        meaning: 意思係「我哋有四張櫈。呢張櫈輕過嗰啲」。`Keturias kėdes` 係做受詞嘅四張櫈。`Lengvesnė` 係輕啲（陰性配 `kėdė`），`už
+          tas` 係過嗰啲。
+        note: >-
+          **改一改。** 十張櫈係 `Turime dešimt kėdžių`，用複數屬格 `kėdžių`。`Lengvesnė negu tos` 意思一樣，用 `negu`
+          配主格 `tos`。
+
+
+          **試吓。** 講呢張櫈重過嗰啲，用 `sunkesnė`。答案：`Ši kėdė yra sunkesnė už tas.`。只換比較級形容詞。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

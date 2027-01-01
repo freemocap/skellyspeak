@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swahili-teaching-english-2026-12-28
+language: swahili
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: Swahili usually places question words like `lini` (when) and `wapi` (where) at
+      the end of the question, right where the answer will sit. The subject prefix on the verb
+      matches the noun class of `basi` (`li-`).
+    examples:
+      - text: Basi lijalo litaondoka lini?
+        meaning: “When does the next bus leave?” `Basi lijalo` is the next bus, `litaondoka` is it
+          will leave (`li-` + `-ta-` + `ondoka`), and `lini` is when.
+        note: >-
+          **Adapt it.** `Je, basi lijalo litaondoka lini?` adds the optional question signal `Je`
+          at the start, which alerts listeners right away that a question is coming.
+
+
+          **Try it.** Ask when the boat (`boti`, also `li-` class here) leaves. Answer: `Boti
+          lijalo litaondoka lini?`. Replace only the noun.
+  - subskill_id: answering_information
+    explanation: Mirror the question and replace `lini` with the exact time. In East African
+      Swahili clock time, the day starts at sunrise (6:00 a.m.), so 9:00 a.m. is `saa tatu
+      asubuhi` (hour three of the morning).
+    examples:
+      - text: Basi lijalo litaondoka saa tatu asubuhi.
+        meaning: “The next bus leaves at nine in the morning.” `Saa tatu asubuhi` is nine in the
+          morning (three hours after sunrise).
+        note: >-
+          **Compare.** Adding `asubuhi` (morning), `mchana` (afternoon), or `jioni` (evening)
+          prevents any confusion on the 12-hour sunrise clock. In quick replies, `Saa tatu
+          asubuhi` alone is enough.
+
+
+          **Try it.** Answer that it leaves at three in the afternoon (`saa tisa mchana`). Answer:
+          `Basi lijalo litaondoka saa tisa mchana`.
+  - subskill_id: checking_facts
+    explanation: Placing `sivyo?` (“isn’t it so?”) at the end of a statement asks the listener to
+      confirm what you expect to be true. `Huwa` marks a regular schedule.
+    examples:
+      - text: Ofisi hii huwa wazi Jumamosi, sivyo?
+        meaning: “This office is usually open on Saturday, right?” `Ofisi hii` is this office,
+          `huwa wazi` is is habitually open, `Jumamosi` is Saturday, and `sivyo?` asks for
+          confirmation.
+        note: >-
+          **Compare.** `Je, ofisi hii huwa wazi Jumamosi?` asks a neutral yes-no question without
+          assuming the answer is yes.
+
+
+          **Try it.** Check whether this café (`mkahawa huu`) is open on Sunday (`Jumapili`).
+          Answer: `Mkahawa huu huwa wazi Jumapili, sivyo?`.
+  - subskill_id: useful_detail
+    explanation: Swahili attaches descriptions after the noun and links them with noun-class
+      agreement. Because `gari` (car) belongs to class 5 (`li-`), the connector is `la` (“of”),
+      the relative verb takes `li-...-lo-`, and “mine” is `langu`.
+    examples:
+      - text: Gari la buluu lililoegeshwa karibu na posta ni langu.
+        meaning: “The blue car parked near the post office is mine.” `Gari la buluu` is blue car,
+          `lililoegeshwa` is which is parked, `karibu na posta` is near the post office, and `ni
+          langu` is is mine.
+        note: >-
+          **Adapt it.** Notice how every modifier agrees with `gari`: `la` (of), `lililo-`
+          (which was), and `langu` (my/mine).
+
+
+          **Try it.** Specify the black car (`gari jeusi`) parked near the market (`karibu na
+          soko`). Answer: `Gari jeusi lililoegeshwa karibu na soko ni langu`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

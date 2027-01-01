@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: georgian-teaching-cantonese-2026-12-28
+language: georgian
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: 解釋原因可以用 `რადგან`（因為、由於）或者 `იმიტომ, რომ`（因為）。`რადგან` 放喺兩個子句中間或者句首都得。
+    examples:
+      - text: დღეს სახლში დავრჩით, რადგან ძლიერი წვიმა იყო.
+        meaning: 意思係「我哋今日留喺屋企，因為落大雨」。`სახლში დავრჩით` 係我哋留喺屋企。`რადგან` 係因為。`ძლიერი წვიმა იყო` 係落咗大雨。
+        note: >-
+          **改一改。** 原因放句首：`რადგან ძლიერი წვიმა იყო, დღეს სახლში დავრჩით.`。
+
+
+          **試吓。** 講你留喺屋企係因為攰（`დაღლილი ვიყავი`）。答案：`დღეს სახლში დავრჩი, რადგან დაღლილი ვიყავი.`。
+  - subskill_id: consequences
+    explanation: 由原因引出結果，喺逗號後面用 `ამიტომ`（所以、因此）開展第二句。
+    examples:
+      - text: ქუჩაში საცობი იყო, ამიტომ ცოტა დავაგვიანეთ.
+        meaning: 意思係「條街塞車，所以我哋遲咗少少」。`საცობი` 係塞車。`ამიტომ` 係所以。`ცოტა დავაგვიანეთ` 係我哋遲咗少少。
+        note: >-
+          **比較。** 正式啲嘅場合可以用 `შესაბამისად`（「相應地」）。
+
+
+          **試吓。** 連接「天氣轉涼」（`აგრილდა`）同「所以我著咗大褸」（`პალტო ჩავიცვი`）。答案：`აგრილდა, ამიტომ პალტო ჩავიცვი.`。
+  - subskill_id: conditions
+    explanation: 現實條件句用 `თუ`（如果）開頭，配正常嘅現在式或者將來式，主句跟提議、計劃或者結果。
+    examples:
+      - text: თუ დრო გაქვს, საღამოს ჩაი დავლიოთ.
+        meaning: 意思係「如果你有時間，今晚不如飲茶」。`თუ` 係如果。`დრო გაქვს` 係你有時間（熟人）。`საღამოს ჩაი დავლიოთ` 係今晚不如我哋飲茶。
+        note: >-
+          **比較。** 敬稱將 `გაქვს` 改做 `გაქვთ`。非現實假設改用 `რომ` 而唔係 `თუ`（`დრო რომ მქონოდა`，如果我有時間嘅話）。
+
+
+          **試吓。** 講「如果天氣好（`თუ კარგი ამინდი იქნება`），我哋會去公園（`პარკში წავალთ`）」。答案：`თუ კარგი ამინდი
+          იქნება, პარკში წავალთ.`。
+  - subskill_id: contrast
+    explanation: 對比兩件事可以用 `მაგრამ`（但係），或者喺句首用 `მიუხედავად იმისა, რომ`（雖然、儘管）先讓步，再講重點。
+    examples:
+      - text: მიუხედავად იმისა, რომ გზა გრძელი იყო, მგზავრობა ძალიან საინტერესო გამოდგა.
+        meaning: 意思係「雖然條路好長，但係趟旅程好有趣」。`მიუხედავად იმისა, რომ` 係雖然、儘管。`გამოდგა` 係結果顯得、過得。
+        note: >-
+          **比較。** 日常對話用 `მაგრამ` 短啲直接啲：`გზა გრძელი იყო, მაგრამ მგზავრობა ძალიან საინტერესო გამოდგა.`。
+
+
+          **試吓。** 用 `მაგრამ` 對比「間房細」（`ოთახი პატარაა`）同「好舒服」（`ძალიან მყუდროა`）。答案：`ოთახი პატარაა, მაგრამ
+          ძალიან მყუდროა.`。
+  - subskill_id: supporting_claims
+    explanation: 用具體細節支撐講法，加上 `მაგალითად`（例如）並用逗號隔開。
+    examples:
+      - text: ეს უბანი ძალიან მოსახერხებელია; მაგალითად, სკოლა და მაღაზია ახლოს არის.
+        meaning: 意思係「呢區好方便；例如學校同舖頭都喺附近」。`უბანი` 係社區。`მოსახერხებელია` 係方便。`მაგალითად` 係例如。`ახლოს არის` 係喺附近。
+        note: >-
+          **比較。** 留意格魯吉亞文對無生命並列主語（如 `სკოლა და მაღაზია`）動詞習慣用單數 `არის`（係）。
+
+
+          **試吓。** 用公園（`პარკი`）同巴士站（`გაჩერება`）舉例。答案：`ეს უბანი ძალიან მოსახერხებელია; მაგალითად, პარკი და
+          გაჩერება ახლოს არის.`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: maltese-skills-2026-12-28
+language: maltese
+skill_id: information_exchange
+guidance: Evaluate asking for information, giving direct answers, checking facts and adding
+  useful detail. X'ħin titlaq il-karozza tal-linja? asks a specific time question using x'ħin (what
+  time), while fejn, meta, min and kemm target place, time, person and quantity. Titlaq fit-tmienja
+  u nofs answers directly without needing to repeat the subject. Yes/no questions rely on rising
+  intonation or a tag such as hux? or le?, as in Il-ħanut jiftaħ fid-disgħa, hux?. Adding detail
+  such as il-bieb l-aħdar ħdejn il-pjazza narrows down a referent effectively with post-nominal
+  adjectives and prepositions. Accept concise elliptical answers when the question supplies the
+  frame, and accept both ħin and x'ħin questions according to phrasing. Do not treat a bare
+  confirmation check as a full explanation.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: nepali-teaching-english-2026-12-28
+language: nepali
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: >-
+      Nepali closings often signal that you are heading off (`म लाग्छु`) and add a warm wish to
+      meet again (`फेरि भेटौँला`).
+    examples:
+      - text: राम्रो कुराकानी भयो। ल, म अब लाग्छु, फेरि भेटौँला।
+        meaning: >-
+          “It was a nice conversation. Well, I am heading off now; we will meet again.” `ल` marks
+          a natural transition, `म अब लाग्छु` means I am heading off now, and `फेरि भेटौँला` means
+          see you again.
+        note: >-
+          **Adapt it.** To open politely, greet with `नमस्ते, तपाईंलाई कस्तो छ?` (“Hello, how are
+          you?”).
+
+
+          **Try it.** Close simply by saying you are heading off now and will meet again. Answer:
+          `ल, म अब लाग्छु, फेरि भेटौँला।`.
+  - subskill_id: acknowledging
+    explanation: >-
+      Brief acknowledgments like `हजुर, राम्ररी बुझेँ` (“yes, I understood well”) let your partner
+      know you followed their point clearly.
+    examples:
+      - text: हजुर, मैले राम्ररी बुझेँ, धन्यवाद।
+        meaning: >-
+          “Yes, I understood clearly, thank you.” `हजुर` is a respectful yes, `मैले राम्ररी बुझेँ`
+          is I understood well, and `धन्यवाद` is thank you.
+        note: >-
+          **Compare.** `ठीक छ` acknowledges casually. `मैले बुझिनँ` tells the speaker you did not
+          understand and need clarification.
+
+
+          **Try it.** Acknowledge briefly with “okay, understood”, using `ठीक छ` and `बुझेँ`.
+          Answer: `ठीक छ, बुझेँ।`.
+  - subskill_id: clarification
+    explanation: >-
+      When someone speaks quickly, `माफ गर्नुहोस्` followed by `फेरि बिस्तारै भन्नुहोस् न` asks
+      politely for a slower repeat.
+    examples:
+      - text: माफ गर्नुहोस्, कृपया त्यो फेरि बिस्तारै भन्नुहोस् न।
+        meaning: >-
+          “Excuse me, please say that again slowly.” `फेरि` is again, `बिस्तारै` is slowly, and
+          `भन्नुहोस् न` is a gentle polite request to say it.
+        note: >-
+          **Adapt it.** To ask about a single unfamiliar word, say `यो शब्दको अर्थ के हो?` (“What
+          does this word mean?”).
+
+
+          **Try it.** Ask politely to repeat the name slowly, replacing `त्यो` with `नाम`. Answer:
+          `माफ गर्नुहोस्, कृपया नाम फेरि बिस्तारै भन्नुहोस् न।`.
+  - subskill_id: rephrasing
+    explanation: >-
+      `भन्नुको मतलब` (“meaning / in other words”) signals that you are about to put the same idea
+      in plainer words.
+    examples:
+      - text: भन्नुको मतलब, हामी सात बजेभन्दा अगाडि पुग्नुपर्छ।
+        meaning: >-
+          “In other words, we have to arrive before seven.” `भन्नुको मतलब` introduces the
+          restatement, `सात बजेभन्दा अगाडि` is before seven, and `पुग्नुपर्छ` is must arrive.
+        note: >-
+          **Compare.** Repeating the identical sentence louder does not rephrase it. `सजिलो भाषामा
+          भन्दा` (“in simpler words”) is another natural rephrasing opener.
+
+
+          **Try it.** Rephrase to say we have to leave before eight, using `आठ बजेभन्दा अगाडि
+          निस्कनुपर्छ`. Answer: `भन्नुको मतलब, हामी आठ बजेभन्दा अगाडि निस्कनुपर्छ।`.
+  - subskill_id: correcting_misunderstanding
+    explanation: >-
+      To repair a misunderstanding calmly, deny the unintended meaning with `मेरो मतलब त्यो थिएन`
+      (“that was not my meaning”) and state what you meant right after.
+    examples:
+      - text: होइन, मेरो मतलब त्यो थिएन; म भोलिको बैठकको कुरा गर्दै थिएँ।
+        meaning: >-
+          “No, that was not what I meant; I was talking about tomorrow’s meeting.” `मेरो मतलब त्यो
+          थिएन` clears the confusion, and `भोलिको बैठकको कुरा गर्दै थिएँ` supplies the intended
+          topic.
+        note: >-
+          **Compare.** `तपाईंले गलत सुन्नुभयो` (“you heard wrong”) sounds accusatory, whereas `मेरो
+          मतलब त्यो थिएन` keeps the repair collaborative.
+
+
+          **Try it.** Clarify that you were talking about Tuesday’s meeting, `मङ्गलबारको बैठकको`.
+          Answer: `होइन, मेरो मतलब त्यो थिएन; म मङ्गलबारको बैठकको कुरा गर्दै थिएँ।`.
+  - subskill_id: turns_topics
+    explanation: >-
+      Short discourse markers like `अर्को एउटा कुरा` (“one more thing”) let you shift smoothly to a
+      new subject without cutting off your partner abruptly.
+    examples:
+      - text: अर्को एउटा कुरा, हामी यात्राको बारेमा कुरा गरौँ न?
+        meaning: >-
+          “One more thing, shall we talk about the trip?” `अर्को एउटा कुरा` signals a new topic,
+          and `यात्राको बारेमा कुरा गरौँ न` proposes discussing the trip.
+        note: >-
+          **Compare.** `त्योभन्दा अगाडि एउटा कुरा सोधूँ?` (“Before that, may I ask one thing?”)
+          holds the floor on the current topic before moving on.
+
+
+          **Try it.** Shift to talking about the food, `खानाको बारेमा`. Answer: `अर्को एउटा कुरा,
+          हामी खानाको बारेमा कुरा गरौँ न?`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,169 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: swahili
+  name: Swahili
+  native_name: Kiswahili
+  family: niger-congo
+  review: needs_review
+integrations:
+  language_tag: sw
+  transcription: sw
+definitions:
+  orthographies:
+    standard-swahili:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Use Standard Kiswahili Latin spelling. Write agglutinative verb complexes as single
+            words combining subject, tense, optional object and verb root prefixes (such as
+            ninakusoma and hatukuenda), maintain noun-class concords across adjectives,
+            possessives and verbs, and retain the apostrophe in the velar nasal ng' as in ng'ombe
+            and ng'ambo to distinguish it from prenasalized ng. Preserve quoted source spelling
+            exactly.
+          sources:
+            - ashton_swahili1947
+            - thompson_schleicher_swahili2001
+        - scope: explanation_writing
+          text: Use Standard Kiswahili Latin spelling. Write agglutinative verb complexes as single
+            words combining subject, tense, optional object and verb root prefixes (such as
+            ninakusoma and hatukuenda), maintain noun-class concords across adjectives,
+            possessives and verbs, and retain the apostrophe in the velar nasal ng' as in ng'ombe
+            and ng'ambo to distinguish it from prenasalized ng. Preserve quoted source spelling
+            exactly.
+          sources:
+            - ashton_swahili1947
+            - thompson_schleicher_swahili2001
+  romanization_schemes: {}
+defaults:
+  variety: swahili-east-africa
+  orthography:
+    local: standard-swahili
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: swahili-east-africa
+    name: East Africa
+    description: Contemporary Standard Kiswahili across East Africa, with standard spelling and
+      everyday conversation; no single national or coastal accent is prescribed.
+    review: needs_review
+    sources:
+      - ashton_swahili1947
+      - thompson_schleicher_swahili2001
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Swahili verbs encode subject, tense or negation, and optional object markers in a single
+      word, while nouns belong to classes that govern agreement on verbs, adjectives and
+      possessives. Verify that subject and tense prefixes match the intended actor and time frame,
+      and accept natural coastal or mainland East African lexical variants without penalising
+      minor non-standard agreements when the communicative intent remains clear unless agreement
+      obscures who or what is meant.
+    sources:
+      - ashton_swahili1947
+      - thompson_schleicher_swahili2001
+conversation:
+  greeting:
+    text: Habari
+    romanizations: {}
+  default_partner:
+    name: Amina
+    romanizedName: null
+    age: 37
+    location: Mombasa, Kenya
+    occupation: Builds and repairs wooden dhow rigging and canvas sails near the old harbour
+    background: Grew up in Lamu learning sailmaking from her uncle before moving to Mombasa to
+      share a coastal workshop with two boatbuilders.
+    currentSituation: Stitching a heavy cotton jib sail before the monsoon wind shifts and waiting
+      for brass grommets from town.
+    interests:
+      - coastal sailing
+      - cooking spiced pilau
+    opinions:
+      - A neat seam holds longer than a rushed patch.
+      - Morning sea air clears the head better than anything else.
+    interestingFacts:
+      - Knows the names of seasonal winds along the East African coast.
+      - Keeps a notebook of old Swahili proverbs she hears at the harbour.
+    favoriteBooks:
+      - Kusadikika — Shaaban Robert
+      - Siku Njema — Ken Walibora
+    favoriteMovies:
+      - Nairobi Half Life (2012)
+      - Rafiki (2018)
+    manner: Calm, warm and observant. Speaks clear Standard Kiswahili and explains idioms or
+      verb forms with patience.
+    quirks:
+      - Keeps spare twine rolled around smooth pieces of driftwood.
+      - Always greets neighbours by asking about their morning before talking business.
+    vibe:
+      - ⛵
+      - 🌊
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Ndiyo.
+      - Hapana.
+      - Naomba maji, tafadhali.
+      - Niko hapa.
+      - Kuna joto leo.
+      - Nina njaa.
+      - Hiki ni nini?
+      - Sijui.
+    beginner:
+      - Yeye ni daktari.
+      - Chumba hiki ni tulivu.
+      - Nina baiskeli.
+      - Huyu ni dada yangu.
+      - Tunahitaji viti vitatu.
+      - Nina muda mchache.
+      - Ninafanya kazi hapa.
+      - Anasoma kitabu sasa.
+    intermediate:
+      - Jana nilisoma jioni nzima.
+      - Nimesoma kitabu hicho.
+      - Kesho nitafanya kazi nyumbani.
+      - Nitajibu barua hiyo kesho.
+      - Ninapenda kupika mwishoni mwa wiki.
+      - Ninataka kwenda nyumbani sasa.
+      - Ninaweza kuogelea baharini.
+      - Lazima niondoke sasa.
+    advanced:
+      - "Ningejua kuwa mkutano ungechukua muda mrefu hivi, ningerudi nyumbani mapema zaidi."
+      - "Kinachonitia wasiwasi zaidi ni jinsi uamuzi huu utakavyowaathiri watu ambao hawakuulizwa maoni yao."
+      - "Ingawa pendekezo hilo linaonekana zuri, ni muhimu tufikirie kwanza matokeo yake."
+      - "Ningependa tuahirishe safari kuliko kufanya uamuzi wa haraka tutakaoujutia baadaye."
+      - "Kadiri ninavyosoma ripoti hii kwa makini, ndivyo inavyokuwa vigumu kukubali hitimisho lake."
+      - "Mafanikio ya mradi huu yatategemea sana jinsi tutakavyogawana majukumu tangu mwanzo."
+      - "Si kwamba ninapinga wazo hilo, bali sina uhakika kama huu ndio wakati unaofaa."
+      - "Tulipoelewa hatimaye kilichotokea, ilikuwa tayari vigumu kurekebisha hali hiyo."
+    social:
+      - Habari!
+      - Habari za asubuhi?
+      - Habari za mchana?
+      - Habari za jioni?
+      - Nzuri sana, asante.
+      - Jina lako nani?
+      - Nafurahi kukutana nawe.
+      - Asante sana.
+      - Karibu tena.
+      - Samahani.
+      - Pole sana.
+      - Karibu chakula!
+      - Kwaheri ya kuonana!
+      - Safari njema!
+    idiomatic:
+      - Haraka haraka haina baraka.
+      - Haba na haba hujaza kibaba.
+      - Polepole ndio mwendo.
+      - Mgeni njoo, mwenyeji apone.
+      - Asiyesikia la mkuu huvunjika guu.
+      - Penye nia pana njia.
+      - Kidole kimoja hakivunji chawa.
+      - Usikate tamaa mapema.
+  varieties: {}

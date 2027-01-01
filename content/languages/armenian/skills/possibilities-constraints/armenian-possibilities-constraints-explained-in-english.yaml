@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: armenian-teaching-english-2026-12-28
+language: armenian
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: To state personal ability, pair `կարող եմ` (I can) with an infinitive ending in
+      `-ել` or `-ալ`. Only the auxiliary (`եմ`, `ես`, `է`, `ենք`, `եք`, `են`) changes for person,
+      and negation moves `չեմ` in front (`չեմ կարող`).
+    examples:
+      - text: Ես կարող եմ ազատ հայերեն խոսել։
+        meaning: “I can speak Armenian fluently.” `Կարող եմ` is I can. `Ազատ` means freely /
+          fluently. `Հայերեն խոսել` is to speak Armenian.
+        note: >-
+          **Compare.** `Ես չեմ կարող խոսել։` means I cannot speak, while `Ես չեմ խոսում։` means I
+          do not speak.
+
+
+          **Try it.** Say you can swim (`լողալ`). Answer: `Ես կարող եմ լողալ։`.
+  - subskill_id: permission
+    explanation: Eastern Armenian uses a separate impersonal phrase `կարելի է` (it is allowed) for
+      permission, distinct from personal ability `կարող եմ`. In a question, place `՞` on the final
+      vowel of `կարելի`.
+    examples:
+      - text: Այստեղ լուսանկարել կարելի՞ է։
+        meaning: “Is it allowed to take photos here?” `Այստեղ` is here. `Լուսանկարել` is to
+          photograph. `Կարելի՞ է` asks whether it is permitted.
+        note: >-
+          **Compare.** `Այո՛, կարելի է։` grants permission, while `Չի կարելի։` says it is not
+          allowed.
+
+
+          **Try it.** Ask if sitting here (`նստել`) is allowed. Answer: `Այստեղ նստել կարելի՞ է։`.
+  - subskill_id: obligation
+    explanation: Necessity and obligation use `պետք է` (must / need to) followed by a conjugated
+      subjunctive verb that shows who has to act—here `արթնանամ` (that I wake up).
+    examples:
+      - text: Վաղը առավոտյան պետք է շուտ արթնանամ։
+        meaning: “Tomorrow morning I have to wake up early.” `Վաղը առավոտյան` is tomorrow morning.
+          `Պետք է` means must. `Շուտ` is early. `Արթնանամ` is the I-form subjunctive of wake up.
+        note: >-
+          **Compare.** `Չպետք է արթնանամ` means I must not wake up, whereas `պետք չէ` means there
+          is no need.
+
+
+          **Try it.** Say you must finish work today, using `այսօր գործը ավարտեմ`. Answer: `Այսօր
+          պետք է գործը ավարտեմ։`.
+  - subskill_id: possibility
+    explanation: To say something might happen, use impersonal `կարող է` (may / might) with a
+      verb, or `հնարավոր է, որ` (it is possible that) followed by the subjunctive.
+    examples:
+      - text: Երեկոյան հնարավոր է, որ անձրև գա։
+        meaning: “In the evening it is possible that it will rain.” `Երեկոյան` is in the evening.
+          `Հնարավոր է, որ` means it is possible that. `Անձրև գա` is rain comes (subjunctive).
+        note: >-
+          **Compare.** `Երեկոյան անձրև է գալու։` states rain as a definite forecast without hedging.
+
+
+          **Try it.** Say the train (`գնացքը`) might be late (`ուշանա`). Answer: `Հնարավոր է, որ
+          գնացքը ուշանա։`.
+  - subskill_id: certainty
+    explanation: State how sure you are with `վստահ եմ, որ` (I am sure that) or adverbs like
+      `անպայման` (definitely) and `իհարկե` (of course).
+    examples:
+      - text: Վստահ եմ, որ նա ժամանակին կգա։
+        meaning: “I am sure that he/she will arrive on time.” `Վստահ եմ` is I am certain. `Որ` is
+          that. `Ժամանակին` means on time. `Կգա` is will come.
+        note: >-
+          **Compare.** `Վստահ չեմ, որ նա կգա։` switches the stance to doubt ("I am not sure he/she
+          will come").
+
+
+          **Try it.** Say you are sure she will help (`կօգնի`). Answer: `Վստահ եմ, որ նա կօգնի։`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

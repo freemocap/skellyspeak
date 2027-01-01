@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: latvian-teaching-cantonese-2026-12-28
+language: latvian
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 拉脫維亞文會區分「識得做」同「當下做到」。`Protu` 嚟自 `prast`，專講學返嚟嘅技能，後面直接跟 `-t` 原形動詞。
+    examples:
+      - text: Es protu labot velosipēdus.
+        meaning: 意思係「我識整單車」。`Es protu` 係我識得，`labot` 係修理，`velosipēdus` 係做複數受詞嘅單車。
+        note: >-
+          **比較。** `Es varu salabot tavu velosipēdu` 用 `varēt`，話你而家有條件幫佢整，唔淨係講技能。`Es neprotu
+          peldēt` 否定技能。
+
+
+          **試吓。** 講你識焗麵包，用 `cept maizi`。答案：`Es protu cept maizi.`。換後面嘅動詞同物件。
+  - subskill_id: permission
+    explanation: 喺公共地方想問准唔准做一件事，可以用 `vai ... drīkst`（可唔可以／准唔准）。無人稱嘅 `drīkst` 對任何人都唔使變位。
+    examples:
+      - text: Vai šeit drīkst atstāt velosipēdu?
+        meaning: 意思係「呢度可唔可以放低架單車？」`Vai` 標示問句，`šeit` 係呢度，`drīkst` 係准唔准，`atstāt` 係放低，`velosipēdu`
+          係單車。
+        note: >-
+          **比較。** `Šeit nedrīkst atstāt velosipēdu` 黐上 `ne-` 表示唔准。`Vai es drīkstu šeit atstāt
+          velosipēdu?` 就係特別問自己可唔可以。
+
+
+          **試吓。** 問呢度可唔可以放低個袋，用 `atstāt somu`。答案：`Vai šeit drīkst atstāt somu?`。只換受詞。
+  - subskill_id: obligation
+    explanation: 拉脫維亞文有專用嘅必須式：喺第三人稱現在式前面加 `jā-`，人稱轉與格（`man`），而 `jā-` 動詞後面嘅名詞受詞會保持主格。
+    examples:
+      - text: Man jāpabeidz šis darbs līdz piektdienai.
+        meaning: 意思係「我一定要喺星期五之前做完呢份工」。`Man` 係對我（與格），`jāpabeidz` 係必須完成，`šis darbs` 係呢份工（主格），`līdz
+          piektdienai` 係星期五之前（`līdz` 加與格）。
+        note: >-
+          **比較。** `Man vajag pabeigt šo darbu` 用 `vajag`（需要）配原形動詞。`Man nav jāsteidzas` 用 `nav`
+          否定必須式，意思係我唔使急。
+
+
+          **試吓。** 將死線改去星期一，用 `līdz pirmdienai`。答案：`Man jāpabeidz šis darbs līdz
+          pirmdienai.`。只換日子。
+  - subskill_id: possibility
+    explanation: 天氣未定，用 `var`（可能會）留低空間。逗號後面嘅 `tāpēc`（所以）連住相應嘅實際準備。
+    examples:
+      - text: Rīt var līt, tāpēc paņem lietussargu.
+        meaning: 意思係「聽日可能會落雨，所以帶把遮」。`Rīt` 係聽日，`var līt` 係可能落雨，`tāpēc` 係所以，`paņem` 係帶埋，`lietussargu`
+          係遮。
+        note: >-
+          **比較。** `Varbūt rīt līs` 用副詞 `varbūt`（可能）配將來式 `līs`。`Rīt noteikti līs` 就冇疑問，講實聽日一定落雨。
+
+
+          **試吓。** 建議帶件褸，用 `jaku`。答案：`Rīt var līt, tāpēc paņem jaku.`。只換最後一個字。
+  - subskill_id: certainty
+    explanation: 對一件事好有把握，可以用 `esmu pārliecināts` 或 `esmu pārliecināta` 講明確定，然後加逗號同 `ka`（話）。
+    examples:
+      - text: Es esmu pārliecināts, ka atslēgas palika uz galda.
+        meaning: 意思係「我肯定啲鎖匙留咗喺枱面」。`Es esmu pārliecināts` 係我肯定（男士講），`atslēgas` 係鎖匙，`palika` 係留低咗，`uz
+          galda` 係喺枱面。
+        note: >-
+          **改一改。** 女士講 `Es esmu pārliecināta, ka atslēgas palika uz galda`。講唔肯定就改用 `Es neesmu
+          pārliecināts, vai atslēgas palika uz galda`，用 `vai`（係咪）。
+
+
+          **試吓。** 講你肯定啲鎖匙留咗喺門邊，用 `pie durvīm`。答案：`Es esmu pārliecināts, ka atslēgas palika
+          pie durvīm.`。只換位置短語。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: armenian-teaching-cantonese-2026-12-28
+language: armenian
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 東亞美尼亞文特指問句會將問號 `՞` 放喺疑問詞嘅重音元音後面，而助動詞（`է`、`ես`、`են`）會緊貼疑問詞，唔係留喺分詞後面。
+    examples:
+      - text: Ժամը քանիսի՞ն է գնացքը մեկնում։
+        meaning: 意思係「班火車幾點開？」`Ժամը քանիսի՞ն` 問幾點鐘。`Է`（係）緊跟疑問詞。`Գնացքը` 係班火車，`մեկնում` 係開出。
+        note: >-
+          **改一改。** 問火車由邊度開出，用 `որտեղի՞ց`（由邊度）：`Որտեղի՞ց է գնացքը մեկնում։`。
+
+
+          **試吓。** 問巴士（`ավտոբուսը`）幾點到站（`հասնում`）。答案：`Ժամը քանիսի՞ն է ավտոբուսը հասնում։`。
+  - subskill_id: answering_information
+    explanation: 回答嗰陣將新資料放喺動詞後面或者助動詞前面。大家都清楚講緊乜嗰陣，可以省去主語。
+    examples:
+      - text: Գնացքը մեկնում է ժամը յոթին։
+        meaning: 意思係「班火車七點開」。`Մեկնում է` 係開出。`Ժամը յոթին` 係七點鐘（`յոթ` 加與格定指字尾 `-ին`）。
+        note: >-
+          **比較。** 緊接問題直接答 `Ժամը յոթին։` 好自然。加 `առավոտյան`（朝早）可以避免混淆。
+
+
+          **試吓。** 答九點（`ինին`）開。答案：`Գնացքը մեկնում է ժամը ինին։`。
+  - subskill_id: checking_facts
+    explanation: 亞美尼亞文是非題唔使加疑問助詞，只要將問號 `՞` 放喺你想確認嗰個字嘅重音元音後面——呢句係 `բաց`（開門）——講嗰陣喺嗰個字提高聲調。
+    examples:
+      - text: Այս խանութը կիրակի օրը բա՞ց է։
+        meaning: 意思係「呢間舖頭星期日開唔開門？」`Այս խանութը` 係呢間舖頭。`Կիրակի օրը` 係星期日。`Բա՞ց է` 問係咪開門。
+        note: >-
+          **比較。** 將 `՞` 移去 `կիրակի՞` 就變咗問「係咪星期日開（而唔係另一日）？」。
+
+
+          **試吓。** 問博物館（`թանգարանը`）星期一（`երկուշաբթի օրը`）開唔開。答案：`Թանգարանը երկուշաբթի օրը բա՞ց է։`。
+  - subskill_id: useful_detail
+    explanation: 順手加多一個實用資料——好似關門時間或者入口——可以幫對方好多。用 `բայց`（但係）自然帶出限制條件。
+    examples:
+      - text: Խանութը բաց է, բայց այսօր ժամը վեցին փակվում է։
+        meaning: 意思係「舖頭開緊門，但係今日六點關門」。`Բաց է` 係開門。`Այսօր` 係今日。`Ժամը վեցին` 係六點。`Փակվում է` 係關門。
+        note: >-
+          **比較。** 淨係答 `Այո՛, բաց է։` 冇錯，但講埋關門時間可以免得對方白行一趟。
+
+
+          **試吓。** 講今日五點（`հինգին`）關門。答案：`Խանութը բաց է, բայց այսօր ժամը հինգին փակվում է։`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

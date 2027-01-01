@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: malay-teaching-english-2026-12-28
+language: malay
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: Malay does not need a word like is or are to link a person to their name or role.
+      Placing the subject next to the noun phrase is complete and natural, and `seorang` acts as
+      the classifier for one person.
+    examples:
+      - text: Ini kakak saya; dia seorang arkitek.
+        meaning: “This is my older sister; she is an architect.” `Ini` is this, `kakak saya` is my
+          older sister, `dia` is she or he, and `seorang arkitek` is an architect.
+        note: >-
+          **Adapt it.** `Ialah` can appear before a noun phrase in formal writing (`Kakak saya
+          ialah seorang arkitek`), but everyday speech usually leaves it out.
+
+
+          **Try it.** Introduce your younger sibling (`adik saya`) as a teacher (`seorang guru`).
+          Answer: `Ini adik saya; dia seorang guru`. Keep the exact frame without adding is.
+  - subskill_id: qualities_states
+    explanation: Adjectives follow the noun they describe (`rumah lama`, old house) and can also
+      stand directly as the predicate without any linking verb.
+    examples:
+      - text: Bilik ini sangat luas dan tenang.
+        meaning: “This room is very spacious and quiet.” `Bilik ini` is this room, `sangat` is
+          very, `luas` is spacious, `dan` is and, and `tenang` is calm or quiet.
+        note: >-
+          **Compare.** `Bilik luas ini` means this spacious room (a noun phrase), whereas `Bilik
+          ini luas` is a full sentence meaning this room is spacious.
+
+
+          **Try it.** Describe this café (`kafe ini`) as small (`kecil`) and comfortable
+          (`selesa`). Answer: `Kafe ini kecil dan selesa`. Place the qualities right after the
+          noun phrase.
+  - subskill_id: location_movement
+    explanation: Malay keeps three location prepositions strictly apart. `Di` marks where someone
+      is, `ke` marks movement toward a place, and `dari` marks movement away from a place.
+    examples:
+      - text: Kami berjalan dari stesen ke pejabat pos di hujung jalan.
+        meaning: “We walked from the station to the post office at the end of the road.” `Dari` is
+          from, `ke` is to, and `di hujung jalan` is at the end of the road.
+        note: >-
+          **Compare.** Keep the preposition `di` separate from nouns (`di rumah`, at home), unlike
+          the passive verb prefix `di-` (`dibuka`, opened), which attaches directly to the verb.
+
+
+          **Try it.** Say you drove (`memandu`) from Melaka (`dari Melaka`) to Penang (`ke Pulau
+          Pinang`). Answer: `Kami memandu dari Melaka ke Pulau Pinang`. Keep `dari` for origin and
+          `ke` for destination.
+  - subskill_id: possession_relations
+    explanation: To say you own or have something, use `ada` after the subject. To show who owns a
+      noun, place the owner right after the noun with no possessive word in between.
+    examples:
+      - text: Saya ada dua buah basikal, dan ini basikal adik saya.
+        meaning: “I have two bicycles, and this is my younger sibling’s bicycle.” `Ada` is have,
+          `dua buah` is two (with the classifier `buah` for vehicles and large objects), and
+          `basikal adik saya` is my younger sibling’s bicycle.
+        note: >-
+          **Compare.** Notice the order: `basikal adik saya` moves outward from the object
+          (`basikal`) to the owner (`adik`) to `saya`.
+
+
+          **Try it.** Say you have three books (`tiga buah buku`) and this is your friend’s book
+          (`buku kawan saya`). Answer: `Saya ada tiga buah buku, dan ini buku kawan saya`.
+  - subskill_id: quantity_comparison
+    explanation: >-
+      `Lebih` before an adjective means more, and `daripada` introduces the thing you
+      are comparing against. Malay adjectives do not change form for comparison.
+    examples:
+      - text: Kereta api lebih cepat daripada bas pada waktu pagi.
+        meaning: “The train is faster than the bus in the morning.” `Lebih cepat` is faster,
+          `daripada` is than, and `pada waktu pagi` is in the morning.
+        note: >-
+          **Compare.** To say equally fast, use `sama cepat dengan`. To name the fastest of all,
+          use `paling cepat`.
+
+
+          **Try it.** Say that cycling (`berbasikal`) is cheaper (`lebih murah`) than driving
+          (`memandu kereta`). Answer: `Berbasikal lebih murah daripada memandu kereta`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

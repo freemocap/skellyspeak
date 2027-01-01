@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: kazakh-teaching-english-2026-12-28
+language: kazakh
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: Kazakh gives reasons in two common ways. You can put `өйткені` or `себебі`
+      (because) after the result, or put the reason first using the participial suffix
+      `-ғандықтан/-гендіктен` (since / because of).
+    examples:
+      - text: Бүгін үйде қалдық, өйткені қатты жаңбыр жауды.
+        meaning: “We stayed home today because it rained heavily.” `Үйде қалдық` is we stayed at
+          home. `Өйткені` is because. `Қатты жаңбыр жауды` means heavy rain fell.
+        note: >-
+          **Adapt it.** With the reason first: `Қатты жаңбыр жауғандықтан, бүгін үйде қалдық`. Both
+          versions are natural.
+
+
+          **Try it.** Explain you stayed home because you were tired (`шаршадым`). Answer: `Бүгін
+          үйде қалдым, өйткені шаршадым`.
+  - subskill_id: consequences
+    explanation: To lead from a situation to its result, place `сондықтан` (therefore / so) at the
+      start of the second clause after a comma.
+    examples:
+      - text: Көшеде кептеліс көп болды, сондықтан сәл кешігіп келдік.
+        meaning: “There was heavy traffic on the street, so we arrived a bit late.” `Кептеліс` is
+          traffic jam. `Сондықтан` is therefore / so. `Сәл кешігіп келдік` means we arrived slightly
+          late.
+        note: >-
+          **Compare.** `Сол себепті` ("for that reason") works in the same slot with a slightly
+          more formal tone.
+
+
+          **Try it.** Connect "it got cold" (`күн суытты`) with "so I put on a coat" (`пальто кидім`).
+          Answer: `Күн суытты, сондықтан пальто кидім`.
+  - subskill_id: conditions
+    explanation: Conditions use the suffix `-са/-се` plus a personal ending (`-м, -ң, -ңыз, -, -қ/-к`)
+      on the verb of the if-clause. `Егер` (if) can open the sentence for clarity, though `-са/-се`
+      alone already carries the conditional meaning.
+    examples:
+      - text: Егер уақытың болса, кешке шай ішейік.
+        meaning: “If you have time, let’s have tea in the evening.” `Уақытың болса` means if your
+          time exists (`бол-` + `-са`). `Кешке шай ішейік` is let's drink tea in the evening.
+        note: >-
+          **Compare.** For a polite partner, change `уақытың` to `уақытыңыз`. For an unreal
+          condition, add `еді` to the main verb.
+
+
+          **Try it.** Say "if the weather is good (`ауа райы жақсы болса`), we will go to the park
+          (`саябаққа барамыз`)". Answer: `Егер ауа райы жақсы болса, саябаққа барамыз`.
+  - subskill_id: contrast
+    explanation: To contrast two facts, join clauses with `бірақ` (but) or attach `-(ғ)анымен/-(г)енімен`
+      (although / even though) to the first verb so the concession leads into the main point.
+    examples:
+      - text: Жол ұзақ болғанымен, сапар өте қызықты өтті.
+        meaning: “Although the road was long, the trip went very interestingly.” `Болғанымен`
+          combines `бол-` (be) + `-ған` + `-ы` + `-мен` (although it was). `Өтті` means passed /
+          went.
+        note: >-
+          **Compare.** Using two coordinate clauses gives the same contrast more simply: `Жол ұзақ
+          болды, бірақ сапар өте қызықты өтті`.
+
+
+          **Try it.** Contrast "the room is small" (`бөлме кішкентай болғанымен`) with "it is very
+          comfortable" (`өте жайлы`). Answer: `Бөлме кішкентай болғанымен, өте жайлы`.
+  - subskill_id: supporting_claims
+    explanation: A claim is easier to evaluate when backed by a concrete example. `Мысалы` (for
+      example) sits near the start of the supporting sentence, set off with commas.
+    examples:
+      - text: Бұл аудан өте қолайлы; мысалы, мектеп пен дүкен жақын орналасқан.
+        meaning: “This neighborhood is very convenient; for example, a school and a shop are located
+          nearby.” `Қолайлы` is convenient. `Мысалы` is for example. `Жақын орналасқан` means
+          located nearby.
+        note: >-
+          **Compare.** `Айталық` ("say / suppose") introduces a hypothetical illustration rather
+          than an actual example.
+
+
+          **Try it.** Support the claim with the park (`саябақ`) and bus stop (`аялдама`). Answer:
+          `Бұл аудан өте қолайлы; мысалы, саябақ пен аялдама жақын орналасқан`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

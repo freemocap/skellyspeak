@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: armenian-teaching-cantonese-2026-12-28
+language: armenian
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: 講完結果再補原因，喺逗號後面用 `որովհետև`（因為）。如果想將原因擺喺句首，用 `քանի որ`（由於）開頭好順暢。
+    examples:
+      - text: Այսօր տանը մնացինք, որովհետև ուժեղ անձրև էր գալիս։
+        meaning: 意思係「我哋今日留喺屋企，因為落緊大雨」。`Տանը մնացինք` 係我哋留喺屋企。`Որովհետև` 係因為。`Ուժեղ անձրև էր գալիս` 係落緊大雨。
+        note: >-
+          **改一改。** 原因擺先：`Քանի որ ուժեղ անձրև էր գալիս, այսօր տանը մնացինք։`。
+
+
+          **試吓。** 講你留喺屋企係因為攰（`հոգնած էի`）。答案：`Այսօր տանը մնացի, որովհետև հոգնած էի։`。
+  - subskill_id: consequences
+    explanation: 由原因帶出結果，第二句用 `այդ պատճառով`（因此、所以）或者 `դրա համար`（所以）連接。
+    examples:
+      - text: Փողոցում խցանում էր, այդ պատճառով մի քիչ ուշացանք։
+        meaning: 意思係「條街塞車，所以我哋遲咗少少」。`Խցանում` 係塞車。`Այդ պատճառով` 係因為咁。`Մի քիչ ուշացանք` 係我哋遲咗少少。
+        note: >-
+          **比較。** `Ուստի`（「故此」）放喺同一位置，書面語氣更重。
+
+
+          **試吓。** 連接「天氣轉凍」（`ցրտեց`）同「所以我著咗大褸」（`վերարկու հագա`）。答案：`Ցրտեց, այդ պատճառով վերարկու հագա։`。
+  - subskill_id: conditions
+    explanation: 條件句用 `եթե`（如果）開頭。現實條件嘅如果子句用陳述式或者虛擬式，主句跟計劃、提議或者 `կ-` 將來式。
+    examples:
+      - text: Եթե ժամանակ ունես, երեկոյան թեյ խմենք։
+        meaning: 意思係「如果你有時間，今晚不如飲茶」。`Եթե` 係如果。`Ժամանակ ունես` 係你有時間。`Երեկոյան թեյ խմենք` 係今晚不如我哋飲茶。
+        note: >-
+          **比較。** 敬稱將 `ունես` 改做 `ունեք`。非現實假設用過去虛擬式（`եթե ժամանակ ունենայի`，如果我有時間嘅話）。
+
+
+          **試吓。** 講「如果天氣好（`եղանակը լավ լինի`），我哋會去公園（`այգի կգնանք`）」。答案：`Եթե եղանակը լավ լինի, այգի կգնանք։`。
+  - subskill_id: contrast
+    explanation: 對比兩件事可以用 `բայց`（但係），或者喺句首用 `թեև`（雖然）先讓步，再帶出重點。
+    examples:
+      - text: Թեև ճանապարհը երկար էր, ուղևորությունը շատ հետաքրքիր անցավ։
+        meaning: 意思係「雖然路途遙遠，但係旅程過得好有趣」。`Թեև` 係雖然。`Ճանապարհը երկար էր` 係條路好長。`Անցավ` 係度過。
+        note: >-
+          **比較。** 用 `բայց` 連接兩個句子更日常：`Ճանապարհը երկար էր, բայց ուղևորությունը շատ հետաքրքիր անցավ։`。
+
+
+          **試吓。** 對比「間房細」（`սենյակը փոքր է`）同「好舒服」（`շատ հարմարավետ է`）。答案：`Թեև սենյակը փոքր է, շատ հարմարավետ է։`。
+  - subskill_id: supporting_claims
+    explanation: 用具體例子支撐講法，喺 `օրինակ՝`（例如）後面加停頓符號 `՝`，再舉例說明。
+    examples:
+      - text: Այս թաղամասը շատ հարմար է. օրինակ՝ դպրոցն ու խանութը մոտ են գտնվում։
+        meaning: 意思係「呢區好方便；例如學校同舖頭都喺附近」。`Թաղամասը` 係呢個社區。`Օրինակ` 係例如。`Մոտ են գտնվում` 係位於附近。
+        note: >-
+          **比較。** 留意 `օրինակ՝` 前面嘅單點（`.`）喺亞美尼亞文相當於分號，句尾先用雙點句號 `։`。
+
+
+          **試吓。** 用公園（`այգին`）同巴士站（`կանգառը`）做例子。答案：`Այս թաղամասը շատ հարմար է. օրինակ՝ այգին ու կանգառը մոտ են
+          գտնվում։`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: georgian-skills-2026-12-28
+language: georgian
+skill_id: possibilities_constraints
+guidance: Identify expressions of ability, permission, obligation or necessity, possibility, and
+  certainty or doubt. ქართულად თავისუფლად საუბარი შემიძლია expresses ability with შემიძლია (or
+  direct inability negation ვერ ვსაუბრობ / არ შემიძლია). აქ სურათის გადაღება შეიძლება? asks
+  permission with impersonal შეიძლება, and არ შეიძლება prohibits. ხვალ დილით ადრე უნდა ავდგე
+  expresses obligation with invariant უნდა + optative. საღამოს შეიძლება იწვიმოს expresses
+  possibility with შეიძლება + optative, while დარწმუნებული ვარ, რომ ... marks certainty. Check that
+  personal შემიძლია (ability) is distinguished from impersonal შეიძლება (permission or possibility)
+  and that the verb after უნდა carries the right person in the optative.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

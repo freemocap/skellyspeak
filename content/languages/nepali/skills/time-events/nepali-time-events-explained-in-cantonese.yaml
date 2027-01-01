@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: nepali-teaching-cantonese-2026-12-28
+language: nepali
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: >-
+      講而家做緊嘅事，尼泊爾文用 `-दै` 分詞配 `छु / छ / हुनुहुन्छ`，同平時習慣（`-छु`）清楚分開。
+    examples:
+      - text: म अहिले बेलुकाको खाना पकाउँदै छु।
+        meaning: >-
+          意思係「我而家煮緊晚飯」。`अहिले` 係而家，`बेलुकाको खाना` 係晚飯，`पकाउँदै छु` 表示煮緊。
+        note: >-
+          **比較。** `म सधैँ खाना पकाउँछु` 係講平時習慣（「我成日煮飯」），而 `पकाउँदै छु` 指眼前呢一刻。
+
+
+          **試吓。** 講你而家睇緊書，用 `किताब पढ्दै छु`。答案：`म अहिले किताब पढ्दै छु।`。
+  - subskill_id: past_events
+    explanation: >-
+      過去式及物句會喺主語加 `-ले`（例如 `उहाँले`「佢」），而且動詞仍然跟主語變化（敬語 `उहाँ` 配 `लेख्नुभयो`）。
+    examples:
+      - text: उहाँले हिजो हजुरआमालाई चिठी लेख्नुभयो।
+        meaning: >-
+          意思係「佢尋日寫咗封信畀嫲嫲／婆婆」。`उहाँले` 標示施事者，`हिजो` 係尋日，`चिठी` 係信，`लेख्नुभयो` 係敬語過去式。
+        note: >-
+          **比較。** 用 `म`（「我」）嗰陣會變成 `मैले` 同 `-एँ`：`मैले हिजो चिठी लेखेँ।`（「我尋日寫咗封信」）。
+
+
+          **試吓。** 講你尋日睇咗本書，用 `मैले`、`किताब` 同 `पढेँ`。答案：`मैले हिजो किताब पढेँ।`。
+  - subskill_id: future_events
+    explanation: >-
+      尼泊爾文常用未來時間詞好似 `अर्को महिना`（「下個月」）配非過去式（`जान्छौँ`），正式場合亦會用 `-नेछौँ`。
+    examples:
+      - text: हामी अर्को महिना ललितपुर जान्छौँ।
+        meaning: >-
+          意思係「我哋下個月會去拉利特布爾」。`हामी` 係我哋，`अर्को महिना` 係下個月，`जान्छौँ` 表示計劃好嘅將來行程。
+        note: >-
+          **改一改。** 正式書面或者強調將來時，都可以寫 `हामी अर्को महिना ललितपुर जानेछौँ।`。
+
+
+          **試吓。** 講我哋聽日去博克拉，用 `भोलि` 同 `पोखरा`。答案：`हामी भोलि पोखरा जान्छौँ।`。
+  - subskill_id: duration_frequency
+    explanation: >-
+      講持續時間用 `-देखि`（「由……起」）同時長 `दुई घण्टा`（「兩個鐘」）；講頻率用 `सधैँ`（「成日」）或 `कहिलेकाहीँ`（「有時」）。
+    examples:
+      - text: म बिहान छ बजेदेखि दुई घण्टा पढ्छु।
+        meaning: >-
+          意思係「我朝早六點開始溫習兩個鐘」。`छ बजेदेखि` 係由六點起，`दुई घण्टा` 係兩個鐘，`पढ्छु` 係我溫習。
+        note: >-
+          **比較。** `म कहिलेकाहीँ पढ्छु` 係講頻率（「有時」），而 `दुई घण्टा` 係量度時間長短。
+
+
+          **試吓。** 講你每日朝早行路一個鐘，用 `हरेक बिहान एक घण्टा हिँड्छु`。答案：`म हरेक बिहान एक घण्टा हिँड्छु।`。
+  - subskill_id: event_sequence
+    explanation: >-
+      喺第一個動詞加 `-एर`（「做完……之後」），就可以順暢串起先後兩個動作，唔使特登加「然後」。
+    examples:
+      - text: खाना खाएर हामी घुम्न गयौँ।
+        meaning: >-
+          意思係「食完飯之後，我哋去咗行街散步」。`खाना खाएर` 係食完飯，`हामी घुम्न गयौँ` 係跟住做嘅事。
+        note: >-
+          **改一改。** 亦可以用 `पहिले`（「首先」）同 `त्यसपछि`（「之後」）分開講：`पहिले खाना खायौँ, त्यसपछि घुम्न गयौँ।`。
+
+
+          **試吓。** 講飲完茶（`चिया पिएर`）之後我哋出發咗（`हामी निस्कियौँ`）。答案：`चिया पिएर हामी निस्कियौँ।`。
+  - subskill_id: event_phase
+    explanation: >-
+      尼泊爾文用 `सुरु गरेँ`（「開始咗」）、`अझै`（「仲未／仲喺度」）同 `सकिएको छैन`（「未完成」）講明事情去到邊個階段。
+    examples:
+      - text: मैले काम सुरु गरेको छु, तर अझै सकिएको छैन।
+        meaning: >-
+          意思係「我開始咗份工，但係仲未完成」。`सुरु गरेको छु` 標示開始，`अझै` 係仲未，`सकिएको छैन` 表示未完。
+        note: >-
+          **比較。** `काम सकियो` 報告已經完成，`काम अझै चलिरहेको छ` 係話仲進行緊。
+
+
+          **試吓。** 講個會開始咗（`बैठक सुरु भएको छ`）但仲未完（`तर अझै सकिएको छैन`）。答案：`बैठक सुरु भएको छ, तर अझै सकिएको छैन।`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: georgian-teaching-cantonese-2026-12-28
+language: georgian
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 個人能力用感受類動詞 `შემიძლია`（我可以、`შეგიძლია` 你可以、`შეუძლია` 佢可以）配動名詞（好似 `საუბარი`，講話）或者願望式動詞。格魯吉亞文亦可以直接喺動詞前加 `ვერ`
+      講「做唔到」。
+    examples:
+      - text: ქართულად თავისუფლად საუბარი შემიძლია.
+        meaning: 意思係「我可以流利咁講格魯吉亞文」。`ქართულად` 係用格魯吉亞文。`თავისუფლად` 係自如、流利。`საუბარი` 係講話。`შემიძლია` 係我可以。
+        note: >-
+          **比較。** `ვერ ვსაუბრობ`（「我講唔到」）用 `ვერ`，而 `არ ვსაუბრობ` 係「我唔講」。
+
+
+          **試吓。** 講你識游水（`ცურვა`）。答案：`ცურვა შემიძლია.`。
+  - subskill_id: permission
+    explanation: 無人稱嘅 `შეიძლება`（准許、可以）用嚟問或者批準許可，唔會隨人稱變形。否定講 `არ შეიძლება` 就係唔准。
+    examples:
+      - text: აქ სურათის გადაღება შეიძლება?
+        meaning: 意思係「呢度可唔可以影相？」`აქ` 係呢度。`სურათის გადაღება` 係影相。`შეიძლება` 問准唔准。
+        note: >-
+          **比較。** `კი, შეიძლება.` 係批准，`აქ არ შეიძლება.` 係呢度唔准。
+
+
+          **試吓。** 問呢度可唔可以坐（`აქ დაჯდომა`）。答案：`აქ დაჯდომა შეიძლება?`。
+  - subskill_id: obligation
+    explanation: 表示必須要做用唔變形嘅 `უნდა`（必須），後面跟變咗位嘅願望式動詞顯示邊個要做——呢句 `ავდგე` 係「我起身」。
+    examples:
+      - text: ხვალ დილით ადრე უნდა ავდგე.
+        meaning: 意思係「聽朝我要早啲起身」。`ხვალ დილით` 係聽日朝早。`ადრე` 係早。`უნდა ავდგე` 係我一定要起身。
+        note: >-
+          **比較。** `არ უნდა ავდგე` 係一定唔可以起身，而 `არ მჭირდება ადგომა` 係唔需要起身。
+
+
+          **試吓。** 講你今日要完成工作，用 `დღეს საქმე დავასრულო`。答案：`დღეს საქმე უნდა დავასრულო.`。
+  - subskill_id: possibility
+    explanation: 無人稱嘅 `შეიძლება` 配願望式動詞可以表達「可能、或者」。加 `ალბათ`（大概）可以微調把握程度。
+    examples:
+      - text: საღამოს შეიძლება წვიმა მოვიდეს.
+        meaning: 意思係「今晚可能會落雨」。`საღამოს` 係今晚。`შეიძლება` 係可能。`წვიმა მოვიდეს` 字面係雨可能會嚟（願望式）。
+        note: >-
+          **比較。** `საღამოს იწვიმებს.` 係直接預報會落雨，唔帶推測。
+
+
+          **試吓。** 講班火車（`მატარებელმა`）可能會遲到（`დააგვიანოს`）。答案：`შეიძლება მატარებელმა დააგვიანოს.`。
+  - subskill_id: certainty
+    explanation: 用 `დარწმუნებული ვარ, რომ`（我肯定……）或者 `აუცილებლად`（一定）、`რა თქმა უნდა`（當然）表達確定。
+    examples:
+      - text: დარწმუნებული ვარ, რომ ის დროულად მოვა.
+        meaning: 意思係「我肯定佢會準時嚟」。`დარწმუნებული ვარ` 係我肯定。`რომ` 係話。`დროულად` 係準時。`მოვა` 係會嚟。
+        note: >-
+          **比較。** 喺 `ვარ` 前面加 `არ` 就轉做唔確定：`დარწმუნებული არ ვარ, რომ მოვა.`。
+
+
+          **試吓。** 講你肯定佢會幫我哋（`დაგვეხმარება`）。答案：`დარწმუნებული ვარ, რომ ის დაგვეხმარება.`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: maltese-teaching-cantonese-2026-12-28
+language: maltese
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房開始凍，請朋友閂窗就係清楚咁請人幫手。馬耳他文冇不定式，所以 `tista'`（你可以）同 `tagħlaq`（你閂）兩個動詞都要對應返「你」。句尾加 `jekk
+      jogħġbok` 即係唔該。
+    examples:
+      - text: Tista' tagħlaq it-tieqa, jekk jogħġbok?
+        meaning: 意思係「唔該，你可唔可以閂窗？」`Tista'` 係你可以，`tagħlaq` 係你閂，`it-tieqa` 係隻窗（定冠詞 `il-` 喺 `t` 前面同化做
+          `it-`）。`Jekk jogħġbok` 係唔該。
+        note: >-
+          **改一改。** `Tistgħu tagħlqu t-tieqa, jekk jogħġbok?` 係對多過一個人講，兩個動詞都要轉複數。`Agħlaq
+          it-tieqa, jekk jogħġbok` 用命令式，直接啲。
+
+
+          **試吓。** 用 `tiftaħ` 同 `il-bieb` 請朋友開門。答案：`Tista' tiftaħ il-bieb, jekk jogħġbok?`。句型唔變，只換動詞同物件。
+  - subskill_id: offers_invitations
+    explanation: 邀請係畀對方揀去定唔去。`Trid` 問你想唔想做一件事，後面直接跟住用同一人稱嘅第二個動詞。`Magħna` 係同我哋一齊。
+    examples:
+      - text: Trid tiġi magħna fil-ħanut?
+        meaning: 意思係「你想唔想同我哋去工作坊？」`Trid` 係你想，`tiġi` 係你嚟，`magħna` 係同我哋，`fil-ħanut` 由 `fi`（喺）同
+          `il-ħanut`（舖頭／工作坊）合埋。
+        note: >-
+          **比較。** `Trid tiġi` 用降調亦可以解做「你一定要嚟」，所以升調疑問語氣同場合好關鍵。`Se tiġi magħna?` 就直接問你嚟唔嚟。
+
+
+          **試吓。** 請朋友去花園，用 `fil-ġnien`。答案：`Trid tiġi magħna fil-ġnien?`。換地方，其他唔變。
+  - subskill_id: suggestions
+    explanation: 一齊做嘢嗰陣，提議唞一陣可以幫大家保持節奏。`Ejja` 後面加「我哋」形式嘅動詞，就好似「不如我哋」，邀請對方一齊做。
+    examples:
+      - text: Ejja nieħdu waqfa fil-ġnien.
+        meaning: 意思係「不如我哋去花園唞吓。」`Ejja` 帶起提議，`nieħdu` 係我哋拎／唞，`waqfa` 係休息，`fil-ġnien` 係喺花園。
+        note: >-
+          **比較。** `Għandna nieħdu waqfa` 話我哋應該唞吓。`Nistgħu nieħdu waqfa` 就講做一個可以揀嘅選項。
+
+
+          **試吓。** 用 `nixorbu kafè` 提議飲咖啡。答案：`Ejja nixorbu kafè.`。保留 `ejja`，換新動詞嘅我哋形式。
+  - subskill_id: commitments
+    explanation: 大家分工嗰陣，講明自己會帶啲乜，件事就由你承擔。未完成式動詞前面加 `se` 就表示將來，`se` 本身唔變。加多個 `jien`（我）強調係你負責。
+    examples:
+      - text: Jien se nġib il-pniezel għal kulħadd.
+        meaning: 意思係「我會幫大家帶畫筆。」`Se nġib` 係我會帶，`il-pniezel` 係啲畫筆，`għal kulħadd` 係畀所有人。
+        note: >-
+          **比較。** `Inġib il-pniezel kull ġimgħa` 講緊每個禮拜嘅習慣，唔係新承諾。`Inwiegħed li nġib il-pniezel`
+          就明確講明承諾。
+
+
+          **試吓。** 負責帶顏料，用 `iż-żebgħa`。答案：`Jien se nġib iż-żebgħa għal kulħadd.`。只換物件。
+  - subskill_id: accepting_declining
+    explanation: 邀請你嘅人需要清楚答覆。`Grazzi` 係多謝，`imma` 係但係，`ma nistax` 用前後夾住動詞嘅 `ma ...-x` 表示我唔可以。講出日子就夠交代，唔使長篇解釋。
+    examples:
+      - text: Grazzi, imma għada ma nistax niġi.
+        meaning: 意思係「多謝，但係我聽日嚟唔到。」`Għada` 係聽日，`ma nistax` 係我唔可以，`niġi` 係我嚟。
+        note: >-
+          **比較。** `Iva, bil-qalb kollha!` 係好樂意答應。`Ma rridx niġi` 係話我唔想嚟，意思好唔同。
+
+
+          **試吓。** 推掉星期五，用 `il-Ġimgħa`。答案：`Grazzi, imma l-Ġimgħa ma nistax niġi.`。只換日子。
+  - subskill_id: negotiating_plans
+    explanation: 星期五唔得嗰陣，提出另一日就可以保住個計劃。第一句講明邊日唔得，跟住用 `nistgħu`（我哋可唔可以）一齊商量新日子。
+    examples:
+      - text: Il-Ġimgħa ma nistax. Nistgħu nimxu l-laqgħa għas-Sibt?
+        meaning: 意思係「星期五我唔得。我哋可唔可以改去星期六開會？」`Il-Ġimgħa` 係星期五，`nimxu` 係我哋移／改期，`l-laqgħa` 係會議，`għas-Sibt`
+          由 `għal`（去／畀）同 `is-Sibt`（星期六）合埋。
+        note: >-
+          **比較。** `Il-laqgħa hi s-Sibt` 係單方面宣布，冇問人。淨係講 `ma nistax` 就冇提出替代方案。
+
+
+          **試吓。** 改提議星期日，用 `għall-Ħadd`。答案：`Il-Ġimgħa ma nistax. Nistgħu nimxu l-laqgħa
+          għall-Ħadd?`。只換新日子。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

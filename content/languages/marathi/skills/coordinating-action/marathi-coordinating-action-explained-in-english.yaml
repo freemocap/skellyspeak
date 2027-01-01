@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: marathi-teaching-english-2026-12-28
+language: marathi
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: >-
+      When a room gets chilly, a clear polite request tells someone what to do without sounding
+      abrupt. `कृपया` adds politeness, `बंद कराल` is the polite future form of closing, and `का`
+      at the end turns the sentence into a gentle question.
+    examples:
+      - text: कृपया खिडकी बंद कराल का?
+        meaning: >-
+          “Could you please close the window?” `कृपया` means please, `खिडकी` is the window, and
+          `बंद कराल का` asks politely whether you will close it.
+        note: >-
+          **Adapt it.** `कृपया खिडकी बंद करा.` uses the polite imperative and is slightly more
+          direct. With a close friend you can say `खिडकी बंद करशील का?`.
+
+
+          **Try it.** Ask politely to open the door, using `दरवाजा` and `उघडाल`. Answer: `कृपया
+          दरवाजा उघडाल का?`. Only the object and verb change.
+  - subskill_id: offers_invitations
+    explanation: >-
+      An offer puts your own action on the table so the other person can accept or decline.
+      `करू का?` asks “shall I do?”, and `तुमची मदत` names help for the listener politely.
+    examples:
+      - text: मी तुमची मदत करू का?
+        meaning: >-
+          “Shall I help you?” `मी` is I, `तुमची मदत` is your help, and `करू का` asks whether I
+          should do it.
+        note: >-
+          **Compare.** `तुम्ही माझी मदत करा` asks the other person to help you instead. `मी मदत
+          करतो` states what you do without asking first.
+
+
+          **Try it.** Offer to bring tea, using `चहा आणू का`. Answer: `मी चहा आणू का?`. Keep `मी`
+          and the question ending `का?`.
+  - subskill_id: suggestions
+    explanation: >-
+      Marathi has an inclusive pronoun `आपण` (“we, including you”). Pairing it with a verb ending
+      in `-ऊ या` makes a warm shared suggestion like “let’s”.
+    examples:
+      - text: आपण थोडा वेळ बागेत बसू या.
+        meaning: >-
+          “Let’s sit in the garden for a little while.” `आपण` includes the listener, `थोडा वेळ` is
+          a little while, `बागेत` is in the garden, and `बसू या` means let’s sit.
+        note: >-
+          **Compare.** `आम्ही बागेत बसतो` uses exclusive `आम्ही` and describes a habit without
+          inviting the listener. `आपल्याला बसावे लागेल` says we must sit.
+
+
+          **Try it.** Suggest drinking tea, using `चहा पिऊ या`. Answer: `आपण चहा पिऊ या.`. Keep
+          `आपण` and the `-ऊ या` ending.
+  - subskill_id: commitments
+    explanation: >-
+      When a group divides tasks, naming yourself and using the future ending `-ईन` takes
+      responsibility for a part of the plan.
+    examples:
+      - text: मी सगळ्यांसाठी तिकिटे आणीन.
+        meaning: >-
+          “I will bring the tickets for everyone.” `मी` is I, `सगळ्यांसाठी` is for everyone,
+          `तिकिटे` is tickets, and `आणीन` is I will bring.
+        note: >-
+          **Compare.** `मी रोज तिकिटे आणतो` reports a routine and promises nothing new. `कदाचित
+          तिकिटे मिळतील` only guesses what may happen.
+
+
+          **Try it.** Take responsibility for water, `पाणी`. Answer: `मी सगळ्यांसाठी पाणी आणीन.`.
+          Replace the item and keep the promise frame.
+  - subskill_id: accepting_declining
+    explanation: >-
+      To decline an invitation politely, `माफ करा` softens the reply and a short reason explains
+      the obstacle without turning it into a long apology.
+    examples:
+      - text: माफ करा, उद्या मला वेळ नाही.
+        meaning: >-
+          “Sorry, I do not have time tomorrow.” `माफ करा` is sorry, `उद्या` is tomorrow, `मला` is
+          to me, and `वेळ नाही` means there is no time.
+        note: >-
+          **Compare.** `हो, नक्की येईन!` accepts warmly. `मला यायचे नाही` says you do not want to
+          come, which sounds blunt.
+
+
+          **Try it.** Decline for today, `आज`. Answer: `माफ करा, आज मला वेळ नाही.`. Only the day
+          changes.
+  - subskill_id: negotiating_plans
+    explanation: >-
+      When a proposed day does not work, reject it gently with `जमणार नाही` (“won’t work”) and
+      immediately offer an alternative with `भेटू या का?`.
+    examples:
+      - text: मंगळवारी जमणार नाही. बुधवारी भेटू या का?
+        meaning: >-
+          “Tuesday won’t work. Shall we meet on Wednesday?” `मंगळवारी` is on Tuesday, `जमणार नाही`
+          means it will not be possible, and `बुधवारी भेटू या का` proposes meeting on Wednesday.
+        note: >-
+          **Compare.** `आपण बुधवारी भेटतो` reports a regular habit. Saying only `जमणार नाही`
+          leaves the plan stuck without a new option.
+
+
+          **Try it.** Propose Thursday, `गुरुवारी`, instead. Answer: `मंगळवारी जमणार नाही. गुरुवारी
+          भेटू या का?`. Swap only the replacement day.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,108 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: tagalog-teaching-english-2026-12-28
+language: tagalog
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: >-
+      `Dahil` (because) links an outcome cleanly to its reason in both speech and
+      writing. In relaxed conversation, `kasi` works in the same spot.
+    examples:
+      - text: Nahuli kami dahil matindi ang trapiko sa daan.
+        meaning: “We were late because traffic on the road was heavy.” `Nahuli kami` is we were
+          late, `dahil` is because, `matindi` is intense or heavy, and `ang trapiko sa daan` is
+          the traffic on the road.
+        note: >-
+          **Adapt it.** `Nahuli kami kasi matindi ang trapiko` sounds warmer and more casual.
+          Before a noun phrase alone, use `dahil sa`: `Nahuli kami dahil sa ulan` (“because of
+          the rain”).
+
+
+          **Try it.** Explain that you stayed home (`nanatili kami sa bahay`) because the rain was
+          heavy (`malakas ang ulan`). Answer: `Nanatili kami sa bahay dahil malakas ang ulan`.
+  - subskill_id: consequences
+    explanation: >-
+      `Kaya` (so, therefore) puts the cause first and introduces the resulting action
+      right after a comma.
+    examples:
+      - text: Malakas ang ulan, kaya naghintay kami sa loob ng tindahan.
+        meaning: “The rain was heavy, so we waited inside the shop.” `Malakas ang ulan` is the
+          rain is/was heavy, `kaya` is so, and `naghintay kami sa loob ng tindahan` is we waited
+          inside the shop.
+        note: >-
+          **Compare.** Notice the opposite direction from `dahil`: `dahil` points backward to a
+          cause, while `kaya` points forward to a result.
+
+
+          **Try it.** Say the bus was full (`puno na ang bus`), so we rode the train (`sumakay
+          kami sa tren`). Answer: `Puno na ang bus, kaya sumakay kami sa tren`.
+  - subskill_id: conditions
+    explanation: >-
+      `Kung` (if) opens a conditional clause, and the outcome follows after a comma.
+    examples:
+      - text: Kung maganda ang panahon bukas, puwede tayong pumunta sa dagat.
+        meaning: “If the weather is nice tomorrow, we can go to the beach.” `Kung` is if,
+          `maganda ang panahon` is the weather is nice, `bukas` is tomorrow, and `puwede tayong
+          pumunta sa dagat` is we can go to the sea/beach.
+        note: >-
+          **Adapt it.** You can also put the result first without a comma: `Puwede tayong pumunta
+          sa dagat kung maganda ang panahon bukas`.
+
+
+          **Try it.** Say that if you have time (`may oras ka`), we can eat together (`puwede
+          tayong kumain nang sabay`). Answer: `Kung may oras ka, puwede tayong kumain nang sabay`.
+  - subskill_id: contrast
+    explanation: >-
+      `Kahit` (even though, although) introduces a surprising fact up front so the
+      second half lands with contrast.
+    examples:
+      - text: Kahit maliit ang tindahan, napakasarap ng pagkain doon.
+        meaning: “Even though the shop is small, the food there is very delicious.” `Kahit` is
+          even though, `maliit ang tindahan` is the shop is small, and `napakasarap ng pagkain
+          doon` is the food there is super delicious.
+        note: >-
+          **Compare.** You can also join two balanced halves with `pero` (everyday but) or
+          `ngunit` (formal but): `Maliit ang tindahan, pero masarap ang pagkain doon`.
+
+
+          **Try it.** Contrast a long trip (`malayo ang biyahe`) with it being enjoyable (`masaya
+          naman`). Answer: `Kahit malayo ang biyahe, masaya naman`.
+  - subskill_id: supporting_claims
+    explanation: >-
+      `Halimbawa` (for example) connects a general judgment to a concrete, observable
+      detail that backs it up.
+    examples:
+      - text: Magandang maglakad sa lugar na ito; halimbawa, malawak at malilim ang bangketa.
+        meaning: “It’s pleasant to walk in this area; for example, the sidewalks are wide and
+          shaded.” `Magandang maglakad` is pleasant to walk, `sa lugar na ito` is in this place,
+          `halimbawa` is for example, and `malawak at malilim ang bangketa` is the sidewalk is
+          wide and shaded.
+        note: >-
+          **Adapt it.** `Tulad ng` (“such as”) introduces a short list of examples directly inside
+          a noun phrase.
+
+
+          **Try it.** Support the claim that the library is useful (`kapaki-pakinabang ang
+          aklatan`) by adding for example, it stays open until nine (`halimbawa, bukas ito
+          hanggang alas-nuwebe`). Answer: `Kapaki-pakinabang ang aklatan; halimbawa, bukas ito
+          hanggang alas-nuwebe`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

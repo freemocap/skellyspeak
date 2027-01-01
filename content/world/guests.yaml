@@ -87,6 +87,19 @@ homes:
   - { region: rose-valley, near: the mountains, likes: mountains, eat: cheese and bread }
   - { region: ohrid-lakeside, near: the mountains, likes: mountains, eat: fish }
   - { region: braslaw-lakes, near: a forest, likes: forests, eat: hot soup }
+  - { region: konkan-hills, near: the mountains, likes: mountains, eat: rice and fruit }
+  - { region: melaka-straits, near: the sea, likes: the sea, eat: fish and rice }
+  - { region: shiraz-gardens, near: the mountains, likes: mountains, eat: rice and fruit }
+  - { region: taal-shores, near: the mountains, likes: mountains, eat: fish and rice }
+  - { region: pokhara-lakeside, near: the mountains, likes: mountains, eat: rice }
+  - { region: lamu-harbor, near: the sea, likes: the sea, eat: fish and rice }
+  - { region: alatau-foothills, near: the mountains, likes: mountains, eat: meat and bread }
+  - { region: sevan-shore, near: the mountains, likes: mountains, eat: bread and cheese }
+  - { region: curonian-spit, near: the sea, likes: the sea, eat: fish and bread }
+  - { region: kakheti-vineyards, near: the mountains, likes: mountains, eat: bread and cheese }
+  - { region: gauja-valley, near: a forest, likes: forests, eat: soup and bread }
+  - { region: gozo-bay, near: the sea, likes: the sea, eat: bread and tomatoes }
+  - { region: westfjords-cove, near: the sea, likes: the sea, eat: fish soup }
 scenes:
   - id: guest-first-day
     title: '{name} is here for the first time.'

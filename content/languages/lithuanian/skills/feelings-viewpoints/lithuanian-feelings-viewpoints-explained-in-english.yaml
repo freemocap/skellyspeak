@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: lithuanian-teaching-english-2026-12-28
+language: lithuanian
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: When you talk about a goal, `noriu` means I want, and the verbs after it stay in
+      their `-ti` base form. The ending `-u` already shows that you are speaking about yourself.
+    examples:
+      - text: Noriu išmokti kepti duoną.
+        meaning: “I want to learn to bake bread.” `Noriu` is I want, `išmokti` is to learn, `kepti` is
+          to bake, and `duoną` is bread as the object, from `duona`.
+        note: >-
+          **Compare.** `Norėčiau išmokti kepti duoną` uses the conditional to sound softer.
+          `Planuoju kepti duoną` states a concrete plan rather than a wish.
+
+
+          **Try it.** Say that you want to learn to swim, with `plaukti`. Answer: `Noriu išmokti
+          plaukti.`. Keep the first two verbs and swap the action.
+  - subskill_id: preferences
+    explanation: To say that you prefer one thing over another, Lithuanian uses `man patinka`, it
+      pleases me, with `labiau`, more. `Nei` introduces the second option.
+    examples:
+      - text: Man labiau patinka arbata nei kava.
+        meaning: “I prefer tea to coffee.” `Man` is to me, `labiau` is more, and `patinka` is pleases.
+          `Arbata` and `kava` both stay in their base nominative forms around `nei`.
+        note: >-
+          **Compare.** `Mėgstu arbatą` says that you like tea without comparing it. `Geriau gersiu
+          arbatą` states a choice for right now.
+
+
+          **Try it.** Say that you prefer water, `vanduo`, to juice, `sultys`. Answer: `Man labiau
+          patinka vanduo nei sultys.`. Both nouns stay in their dictionary form.
+  - subskill_id: emotions
+    explanation: You tell a friend how happy you are to see them. `Džiaugiuosi` means I am glad, and
+      the ending `-si` belongs to this verb. A comma stands before `kad`, that.
+    examples:
+      - text: Labai džiaugiuosi, kad atėjai.
+        meaning: “I am very glad that you came.” `Labai` is very, `džiaugiuosi` is I am glad, `kad` is
+          that, and `atėjai` is you came, past tense for one friend.
+        note: >-
+          **Adapt it.** `Labai džiaugiuosi, kad atėjote` speaks to several people or politely to one
+          adult. For tiredness, adjectives show gender: `Esu pavargusi` for a woman, `Esu pavargęs`
+          for a man.
+
+
+          **Try it.** Say that you are very glad that they called, with `paskambinai`. Answer:
+          `Labai džiaugiuosi, kad paskambinai.`. Replace only the last verb.
+  - subskill_id: opinions
+    explanation: Framing a view as your own leaves room for disagreement. `Mano nuomone` means in my
+      opinion, and the describing word matches the noun’s gender.
+    examples:
+      - text: Mano nuomone, ši knyga yra per ilga.
+        meaning: “In my opinion, this book is too long.” `Mano nuomone` sets the frame, `ši knyga` is
+          this book, and `per ilga` is too long, ending in `-a` to match feminine `knyga`.
+        note: >-
+          **Compare.** `Manau, kad ši knyga yra per ilga` uses the verb I think, with a comma before
+          `kad`. `Ši knyga yra ilga` states a description without framing it as a view.
+
+
+          **Try it.** Say the same about a film, `šis filmas`, using masculine `per ilgas`. Answer:
+          `Mano nuomone, šis filmas yra per ilgas.`. Both `šis` and `ilgas` match the masculine
+          noun.
+  - subskill_id: agreement_disagreement
+    explanation: You can agree with a point and still add a practical limit. `Sutinku` is I agree,
+      `su tavimi` is with you, and `bet` introduces the catch after a comma.
+    examples:
+      - text: Sutinku su tavimi, bet turime paskubėti.
+        meaning: “I agree with you, but we have to hurry.” `Sutinku` is I agree, `su tavimi` is with
+          you, `turime` is we have to, and `paskubėti` is to hurry.
+        note: >-
+          **Compare.** `Visiškai sutinku` agrees without reservation. `Nesutinku, nes laiko dar yra`
+          disagrees and gives a reason, with `ne-` attached to `sutinku`.
+
+
+          **Try it.** Agree, but say that we have to wait, with `palaukti`. Answer: `Sutinku su
+          tavimi, bet turime palaukti.`. Replace only the last verb.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

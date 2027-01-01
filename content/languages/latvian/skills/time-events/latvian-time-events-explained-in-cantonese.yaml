@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: latvian-teaching-cantonese-2026-12-28
+language: latvian
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: 有人問你而家做緊乜。拉脫維亞文「我執」同「我執緊」用同一個現在式，所以加 `tagad`（而家）講明係呢一刻。
+    examples:
+      - text: Tagad es kārtoju instrumentus.
+        meaning: 意思係「我而家執緊啲工具」。`Tagad` 係而家，`es kārtoju` 係我執或者我執緊，`instrumentus` 係做複數受詞嘅工具。
+        note: >-
+          **比較。** `Katru dienu es kārtoju instrumentus` 用完全相同嘅動詞講日日做嘅習慣，只係換咗時間短語。
+
+
+          **試吓。** 講我哋而家執緊啲工具，用 `mēs kārtojam`。答案：`Tagad mēs kārtojam instrumentus.`。只換代詞同動詞詞尾。
+  - subskill_id: past_events
+    explanation: 你交代為個計劃買咗乜。`nopirku` 嘅前綴 `no-` 標示買完件事，而且簡單過去式動詞唔分男女。
+    examples:
+      - text: Vakar es nopirku divas otas.
+        meaning: 意思係「尋日我買咗兩支畫筆」。`Vakar` 係尋日，`es nopirku` 係我買咗（完成），`divas otas` 係兩支畫筆（陰性複數受詞）。
+        note: >-
+          **比較。** 冇 `no-` 嘅 `Vakar es pirku otas` 講買畫筆嘅過程，冇強調完成。
+
+
+          **試吓。** 講尋日買咗一支畫筆 `vienu otu`。答案：`Vakar es nopirku vienu otu.`。動詞唔變。
+  - subskill_id: future_events
+    explanation: 固定時間表可以用現在式講聽日。`Rīt`（聽日）交代時間仲未到，而自己打算做嘅事就會用 `-s-` 或 `-š-` 將來式。
+    examples:
+      - text: Rīt kurss sākas deviņos.
+        meaning: 意思係「聽日課程九點開始」。`Rīt` 係聽日，`kurss sākas` 係課程開始，`deviņos` 係九點鐘。
+        note: >-
+          **比較。** `Rīt es nopirkšu krāsas`（聽日我會買顏料）同 `Rīt es krāsošu durvis`（聽日我會油門）都用明確嘅將來式。
+
+
+          **試吓。** 將時間改到十點，用 `desmitos`。答案：`Rīt kurss sākas desmitos.`。只換鐘點。
+  - subskill_id: duration_frequency
+    explanation: 一件事由之前做到而家仲做緊，拉脫維亞文會用現在式配 `jau`（已經），時間長度用賓格。
+    examples:
+      - text: Es šeit mācos jau sešus mēnešus.
+        meaning: 意思係「我喺度讀咗六個月（仲讀緊）」。`Šeit` 係呢度，`mācos` 係我學習（現在式），`jau` 係已經，`sešus mēnešus`
+          係六個月。
+        note: >-
+          **比較。** `Es šeit mācījos sešus mēnešus` 用過去式 `mācījos`，講一段完咗嘅時間。`Es šeit mācos katru
+          piektdienu` 講重複頻率：逢星期五。
+
+
+          **試吓。** 將時間改成兩個月 `divus mēnešus`。答案：`Es šeit mācos jau divus mēnešus.`。現在式保留。
+  - subskill_id: event_sequence
+    explanation: 開飯之前有兩步要按次序做。`Vispirms`（首先）講第一步，`pēc tam`（然後）接下一步。
+    examples:
+      - text: Vispirms mēs sagatavosim galdu, pēc tam noliksim šķīvjus.
+        meaning: 意思係「首先我哋整理好張枱，然後擺碟」。`Sagatavosim` 同 `noliksim` 都係我哋嘅將來式（`-sim`），`galdu`
+          係張枱，`šķīvjus` 係碟。
+        note: >-
+          **比較。** `Vispirms mēs noliksim šķīvjus, pēc tam sagatavosim galdu` 將次序倒轉。如果用
+          `tāpēc`，就會變成講結果而唔係講次序。
+
+
+          **試吓。** 整好張枱之後擺杯，用 `glāzes`。答案：`Vispirms mēs sagatavosim galdu, pēc tam noliksim
+          glāzes.`。只換最後一個字。
+  - subskill_id: event_phase
+    explanation: 有人問你油成點。油完同仲油緊係兩個階段：`pabeigt`（完成）後面直接配 `-t` 原形動詞。
+    examples:
+      - text: Es pabeidzu krāsot durvis.
+        meaning: 意思係「我油完道門」。`Es pabeidzu` 係我完成咗，`krāsot` 係油，`durvis` 係門（拉脫維亞文用複數）。
+        note: >-
+          **比較。** `Es pārstāju krāsot` 淨係話你停咗手，道門可能仲未油完。
+
+
+          **試吓。** 講你油完隻窗 `logu`。答案：`Es pabeidzu krāsot logu.`。只換受詞。
+      - text: Es vēl krāsoju durvis.
+        meaning: 意思係「我仲油緊道門」。`Vēl` 係仲，`krāsoju` 係我油緊，工夫仲未完。
+        note: >-
+          **改一改。** `Mēs vēl krāsojam durvis` 轉成我哋。
+
+
+          **試吓。** 講佢（女）仲油緊道門，用第三人稱 `krāso`。答案：`Viņa vēl krāso durvis.`。只換代詞同動詞詞尾。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

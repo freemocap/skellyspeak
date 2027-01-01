@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: lithuanian-teaching-cantonese-2026-12-28
+language: lithuanian
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: 有人問你而家做緊乜。立陶宛文「我執」同「我執緊」用同一個現在式，所以加 `dabar`（而家）講明係呢一刻。
+    examples:
+      - text: Dabar tvarkau įrankius.
+        meaning: 意思係「我而家執緊啲工具」。`Dabar` 係而家，`tvarkau` 係我執或者我執緊，`įrankius` 係做複數受詞嘅工具。
+        note: >-
+          **比較。** `Kasdien tvarkau įrankius` 用完全相同嘅動詞講日日做嘅習慣，只係換咗時間詞。
+
+
+          **試吓。** 講我哋而家執緊啲工具，用 `tvarkome`。答案：`Dabar tvarkome įrankius.`。只換動詞詞尾。
+  - subskill_id: past_events
+    explanation: 你交代為個計劃買咗乜。簡單過去式詞尾會顯示係邊個做，同形容詞唔同，過去式動詞唔分男女。
+    examples:
+      - text: Vakar nusipirkau du teptukus.
+        meaning: 意思係「尋日我買咗兩支畫筆」。`Vakar` 係尋日，`nusipirkau` 係我（為自己）買咗，`du teptukus` 係兩支畫筆。
+        note: >-
+          **比較。** 講以前成日做嘅習慣，立陶宛文有專用嘅 `-dav-` 過去習慣式：`Anksčiau čia pirkdavau dažus`（以前我成日喺度買顏料）。
+
+
+          **試吓。** 講尋日買咗一支畫筆 `vieną teptuką`。答案：`Vakar nusipirkau vieną teptuką.`。動詞唔變。
+  - subskill_id: future_events
+    explanation: 固定時間表可以用現在式講聽日。`Rytoj`（聽日）交代時間仲未到，而自己打算做嘅事就會用 `-s-` 將來式。
+    examples:
+      - text: Rytoj kursas prasideda devintą valandą.
+        meaning: 意思係「聽日課程九點開始」。`Rytoj` 係聽日，`kursas prasideda` 係課程開始，`devintą valandą` 係九點鐘。
+        note: >-
+          **比較。** `Rytoj nupirksiu dažų`（聽日我會買顏料）同 `Rytoj dažysiu duris`（聽日我會油門）都用明確嘅 `-s-` 將來式。
+
+
+          **試吓。** 將時間改到十點，用 `dešimtą valandą`。答案：`Rytoj kursas prasideda dešimtą valandą.`。只換鐘點。
+  - subskill_id: duration_frequency
+    explanation: 一件事由之前做到而家仲做緊，立陶宛文會用現在式配 `jau`（已經），時間長度用賓格。
+    examples:
+      - text: Čia dirbu jau šešis mėnesius.
+        meaning: 意思係「我喺度做咗六個月（仲做緊）」。`Čia` 係呢度，`dirbu` 係我做嘢（現在式），`jau` 係已經，`šešis mėnesius`
+          係六個月。
+        note: >-
+          **比較。** `Čia dirbau šešis mėnesius` 用過去式，講一段完咗嘅時間。`Čia dirbu kiekvieną penktadienį`
+          講重複頻率：逢星期五。
+
+
+          **試吓。** 將時間改成兩個月 `du mėnesius`。答案：`Čia dirbu jau du mėnesius.`。現在式保留。
+  - subskill_id: event_sequence
+    explanation: 開飯之前有兩步要按次序做。`Pirmiausia`（首先）講第一步，`o paskui`（然後）接下一步。
+    examples:
+      - text: Pirmiausia paruošime stalą, o paskui padėsime lėkštes.
+        meaning: 意思係「首先我哋整理好張枱，然後擺碟」。`Paruošime` 同 `padėsime` 都係我哋嘅將來式（`-sime`），`stalą`
+          係張枱，`lėkštes` 係碟。
+        note: >-
+          **比較。** `Pirmiausia padėsime lėkštes, o paskui paruošime stalą` 將次序倒轉。如果用
+          `todėl`，就會變成講結果而唔係講次序。
+
+
+          **試吓。** 整好張枱之後擺杯，用 `stiklines`。答案：`Pirmiausia paruošime stalą, o paskui padėsime
+          stiklines.`。只換最後一個字。
+  - subskill_id: event_phase
+    explanation: 有人問你油成點。油完同仲油緊係兩個階段：`baigti`（完成）後面直接配 `-ti` 原形動詞。
+    examples:
+      - text: Baigiau dažyti duris.
+        meaning: 意思係「我油完道門」。`Baigiau` 係我完成咗，`dažyti` 係油，`duris` 係門（立陶宛文用複數）。
+        note: >-
+          **比較。** `Nustojau dažyti` 淨係話你停咗手，道門可能仲未油完。
+
+
+          **試吓。** 講你油完隻窗 `langą`。答案：`Baigiau dažyti langą.`。只換受詞。
+      - text: Dar dažau duris.
+        meaning: 意思係「我仲油緊道門」。`Dar` 係仲，`dažau` 係我油緊，工夫仲未完。
+        note: >-
+          **改一改。** `Dar dažome duris` 轉成我哋。
+
+
+          **試吓。** 講佢（女）仲油緊道門，用第三人稱 `dažo`。答案：`Ji dar dažo duris.`。只換代詞同動詞詞尾。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: latvian-skills-2026-12-28
+language: latvian
+skill_id: reasons_connections
+guidance: Evaluate causes or reasons, consequences, conditions, contrast, and claims backed by
+  evidence or examples. Mēs palikām mājās, jo visu vakaru lija links a cause with jo, and lietus dēļ
+  gives a nominal reason with postposition dēļ after the genitive. Vilciens kavējās, tāpēc mēs
+  ieradāmies vēlāk expresses a result; do not confuse a time connector such as pēc tam with a
+  consequence. Ja rīt būs saulains laiks, mēs brauksim pie jūras uses future tense in both clauses
+  for an open future condition, while ja man būtu laiks, es brauktu uses the invariant -tu
+  conditional for a hypothetical one. Lai gan ceļš bija garš, mēs nenogurām and bet both express
+  contrast; a missing comma before jo, tāpēc or bet is a punctuation slip and does not erase a clear
+  logical link. Šī vieta ir klusa, piemēram, šeit gandrīz nav mašīnu supports a claim with an
+  example. Two unmarked sentences side by side do not demonstrate an explicit connector unless
+  context makes the relation clear.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

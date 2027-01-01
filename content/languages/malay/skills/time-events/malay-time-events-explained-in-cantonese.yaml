@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: malay-teaching-cantonese-2026-12-28
+language: malay
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: 馬來文動詞唔會跟時態變形。喺動詞前面加 `sedang`，就表示動作而家正喺度做緊。
+    examples:
+      - text: Dia sedang membaca surat khabar di beranda.
+        meaning: 意思係「佢而家喺露台睇緊報紙」。`Sedang` 標示進行緊，`membaca` 係睇、讀，`surat khabar` 係報紙，`di
+          beranda` 係喺露台。
+        note: >-
+          **改一改。** 日常馬來西亞口語成日用 `tengah` 代替 `sedang`：`Dia tengah baca surat khabar`。
+
+
+          **試吓。** 講佢喺廚房（`di dapur`）煮緊晚飯（`memasak makan malam`）。答案：`Dia sedang memasak
+          makan malam di dapur`。將 `sedang` 放喺動詞前面。
+  - subskill_id: past_events
+    explanation: 講過去嘅事，只要用過去時間詞（好似 `semalam`，尋日）或者喺動詞前面加完成標記 `sudah`（已經），動詞本身完全唔變。
+    examples:
+      - text: Semalam kami pergi ke muzium di pusat bandar.
+        meaning: 意思係「尋日我哋去咗市中心間博物館」。`Semalam` 係尋日，`pergi` 係去，`ke muzium` 係去博物館，`di
+          pusat bandar` 係喺市中心。
+        note: >-
+          **比較。** `Saya sudah makan` 係「我已經食咗」，重點係完成，唔一定指明幾時。相反詞係 `belum`（未）：`Saya
+          belum makan`。
+
+
+          **試吓。** 講你上個禮拜（`minggu lepas`）探咗（`melawat`）阿姨（`mak cik saya`）。答案：`Minggu
+          lepas saya melawat mak cik saya`。
+  - subskill_id: future_events
+    explanation: 動詞前面加 `akan` 標示將來，再配埋 `esok`（聽日）或者 `minggu depan`（下個禮拜）就講明幾時發生。
+    examples:
+      - text: Minggu depan saya akan ke Melaka untuk kerja.
+        meaning: 意思係「下個禮拜我會去馬六甲做嘢」。`Minggu depan` 係下個禮拜，`akan` 標示將來，`ke Melaka`
+          係去馬六甲，`untuk kerja` 係為咗工作。
+        note: >-
+          **比較。** 句子已經有將來時間詞嗰陣，日常口語甚至可以省咗 `akan`（`Minggu depan saya ke Melaka`），加 `akan`
+          就會更清楚。
+
+
+          **試吓。** 講你聽日（`esok`）會開始上新堂（`mula kelas baharu`）。答案：`Esok saya akan mula kelas
+          baharu`。
+  - subskill_id: duration_frequency
+    explanation: >-
+      `Selama` 引出持續幾耐，而 `setiap hari`（每日）或者 `selalu`（成日）就講件事發生得幾頻密。
+    examples:
+      - text: Saya tinggal di Pulau Pinang selama tiga tahun.
+        meaning: 意思係「我喺檳城住咗三年」。`Tinggal` 係住，`di Pulau Pinang` 係喺檳城，`selama tiga tahun`
+          係持續三年。
+        note: >-
+          **比較。** 講習慣可以喺動詞前面加頻率詞：`Saya selalu berjalan di taman setiap pagi`（「我成日每日朝早去公園行」）。
+
+
+          **試吓。** 講你喺吉隆坡做咗（`bekerja`）兩個月（`selama dua bulan`）。答案：`Saya bekerja di Kuala
+          Lumpur selama dua bulan`。
+  - subskill_id: event_sequence
+    explanation: 用 `mula-mula`（首先）、`kemudian`（跟住）同 `selepas itu`（之後）就可以清楚排好步驟次序，唔使轉動詞形態。
+    examples:
+      - text: Mula-mula kami beli tiket, kemudian kami naik feri.
+        meaning: 意思係「首先我哋買飛，跟住我哋上渡輪」。`Mula-mula` 係首先，`beli tiket` 係買飛，`kemudian` 係跟住，`naik
+          feri` 係上船。
+        note: >-
+          **改一改。** 留意 `mula-mula` 中間有連字號：馬來文疊字一定會加連字號。`Selepas itu` 可以代替 `kemudian`
+          講「之後」。
+
+
+          **試吓。** 排兩個步驟：首先飲咖啡（`minum kopi`），跟住行去辦公室（`berjalan ke pejabat`）。答案：`Mula-mula
+          kami minum kopi, kemudian kami berjalan ke pejabat`。
+  - subskill_id: event_phase
+    explanation: 動詞前面嘅短字可以標明件事去到邊個階段：`baru` 係啱啱發生，`masih` 係仲喺度持續，`mula` 係開始。
+    examples:
+      - text: Hujan baru berhenti, tetapi jalan masih basah.
+        meaning: 意思係「場雨啱啱停，但條路仲係濕嘅」。`Baru` 係啱啱，`berhenti` 係停，`tetapi` 係但係，`masih basah`
+          係仲濕。
+        note: >-
+          **比較。** `Sudah berhenti` 淨係話雨已經停咗；`baru berhenti` 強調係啱啱先停。
+
+
+          **試吓。** 講堂課啱啱開始（`kelas baru bermula`），學生仲陸續到緊（`pelajar masih tiba`）。答案：`Kelas
+          baru bermula, dan pelajar masih tiba`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

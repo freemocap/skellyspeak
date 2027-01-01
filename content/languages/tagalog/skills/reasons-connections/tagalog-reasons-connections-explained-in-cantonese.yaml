@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: tagalog-teaching-cantonese-2026-12-28
+language: tagalog
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: >-
+      `Dahil`（因為）喺口語同書面語都可以順住連起結果同原因。日常傾偈喺同一個位亦好常用 `kasi`。
+    examples:
+      - text: Nahuli kami dahil matindi ang trapiko sa daan.
+        meaning: 意思係「我哋遲到，因為條路好塞車」。`Nahuli kami` 係我哋遲咗，`dahil` 係因為，`matindi` 係嚴重、好犀利，`ang
+          trapiko sa daan` 係路上交通。
+        note: >-
+          **改一改。** `Nahuli kami kasi matindi ang trapiko` 語氣更輕鬆日常。如果後面淨係跟名詞，要用 `dahil
+          sa`：`Nahuli kami dahil sa ulan`（「因為落雨」）。
+
+
+          **試吓。** 解釋你哋留喺屋企（`nanatili kami sa bahay`），因為落大雨（`malakas ang ulan`）。答案：`Nanatili
+          kami sa bahay dahil malakas ang ulan`。
+  - subskill_id: consequences
+    explanation: >-
+      `Kaya`（所以）將原因放喺前面，逗號後面緊接引出跟住發生嘅結果。
+    examples:
+      - text: Malakas ang ulan, kaya naghintay kami sa loob ng tindahan.
+        meaning: 意思係「落好大雨，所以我哋喺舖頭入面等」。`Malakas ang ulan` 係雨好大，`kaya` 係所以，`naghintay kami
+          sa loob ng tindahan` 係我哋喺舖頭入面等。
+        note: >-
+          **比較。** 留意方向同 `dahil` 相反：`dahil` 引出原因，`kaya` 引出結果。
+
+
+          **試吓。** 講架巴士滿咗（`puno na ang bus`），所以我哋搭火車（`sumakay kami sa tren`）。答案：`Puno na
+          ang bus, kaya sumakay kami sa tren`。
+  - subskill_id: conditions
+    explanation: >-
+      `Kung`（如果）放喺句首帶出條件，逗號後面講結果。
+    examples:
+      - text: Kung maganda ang panahon bukas, puwede tayong pumunta sa dagat.
+        meaning: 意思係「如果聽日天氣好，我哋可以去海邊」。`Kung` 係如果，`maganda ang panahon` 係天氣好，`bukas`
+          係聽日，`puwede tayong pumunta sa dagat` 係我哋可以去海邊。
+        note: >-
+          **改一改。** 亦可以將結果放前面，唔使加逗號：`Puwede tayong pumunta sa dagat kung maganda ang panahon
+          bukas`。
+
+
+          **試吓。** 講如果你有時間（`may oras ka`），我哋可以一齊食飯（`puwede tayong kumain nang
+          sabay`）。答案：`Kung may oras ka, puwede tayong kumain nang sabay`。
+  - subskill_id: contrast
+    explanation: >-
+      `Kahit`（就算、雖然）放喺句首帶出出人意表嘅前提，後半句自然形成對比。
+    examples:
+      - text: Kahit maliit ang tindahan, napakasarap ng pagkain doon.
+        meaning: 意思係「雖然間舖細細間，但嗰度啲嘢食好好味」。`Kahit` 係雖然，`maliit ang tindahan` 係間舖細，`napakasarap
+          ng pagkain doon` 係嗰度啲食物超級好味。
+        note: >-
+          **比較。** 亦可以用 `pero`（日常「但係」）或者 `ngunit`（正式「然而」）連住兩半：`Maliit ang tindahan, pero
+          masarap ang pagkain doon`。
+
+
+          **試吓。** 對比路途遠（`malayo ang biyahe`）同好開心（`masaya naman`）。答案：`Kahit malayo ang
+          biyahe, masaya naman`。
+  - subskill_id: supporting_claims
+    explanation: >-
+      `Halimbawa`（例如）將概括評價連去具體睇得到嘅細節，令論點更有說服力。
+    examples:
+      - text: Magandang maglakad sa lugar na ito; halimbawa, malawak at malilim ang bangketa.
+        meaning: 意思係「呢區好好行；例如，行人路又闊又有遮陰」。`Magandang maglakad` 係好行，`sa lugar na ito`
+          係呢個地方，`halimbawa` 係例如，`malawak at malilim ang bangketa` 係行人路闊又有遮陰。
+        note: >-
+          **改一改。** 喺名詞短語入面列舉例子可以用 `tulad ng`（「好似……」）。
+
+
+          **試吓。** 支持圖書館好有用（`kapaki-pakinabang ang aklatan`），加例子話佢開到九點（`halimbawa, bukas
+          ito hanggang alas-nuwebe`）。答案：`Kapaki-pakinabang ang aklatan; halimbawa, bukas ito
+          hanggang alas-nuwebe`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

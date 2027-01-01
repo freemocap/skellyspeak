@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: georgian-teaching-english-2026-12-28
+language: georgian
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: In Georgian, "want" is an experiencer verb whose prefix changes for the person who
+      wants (`მინდა` I want, `გინდა` you want, `უნდა` he/she wants). The following action stands in
+      the optative (`ვისწავლო`, that I learn).
+    examples:
+      - text: წელს მინდა ქართული უკეთ ვისწავლო.
+        meaning: “This year I want to learn Georgian better.” `წელს` is this year. `მინდა` is I
+          want. `ქართული` is Georgian. `უკეთ` is better. `ვისწავლო` is that I learn.
+        note: >-
+          **Compare.** `ვაპირებ ზაფხულში მთაში წავიდე.` ("I intend to go to the mountains in
+          summer") states a firmer plan.
+
+
+          **Try it.** Say you want to read a book (`წიგნი წავიკითხო`). Answer: `მინდა წიგნი
+          წავიკითხო.`.
+  - subskill_id: preferences
+    explanation: Georgian has a dedicated verb for preferring—`მირჩევნია` (I prefer, literally "is
+      preferred to me"). Put the thing you like less in the dative (`-ს`) and the thing you prefer
+      in the nominative.
+    examples:
+      - text: ყავას ჩაი მირჩევნია.
+        meaning: “I prefer tea to coffee.” `ყავას` is to/over coffee (dative `-ს`). `ჩაი` is tea
+          (the preferred choice). `მირჩევნია` means I prefer.
+        note: >-
+          **Compare.** `ჩაის ვსვამ` only says you drink tea without expressing a preference.
+          `ჩაი ძალიან მიყვარს` means I love tea.
+
+
+          **Try it.** Say you prefer winter (`ზამთარი`) to summer (`ზაფხულს`). Answer: `ზაფხულს
+          ზამთარი მირჩევნია.`.
+  - subskill_id: emotions
+    explanation: >-
+      Many Georgian emotion verbs are experiencer verbs with `მ-` for "I": `მიხარია`
+      (I am glad), `მწყინს` (I am upset), `მეშინია` (I am afraid). Follow with `რომ` (that) to name
+      the reason.
+    examples:
+      - text: ძალიან მიხარია, რომ ისევ შევხვდით.
+        meaning: “I am very glad that we met again.” `ძალიან` is very. `მიხარია` is I am glad.
+          `რომ` is that. `ისევ შევხვდით` means we met again.
+        note: >-
+          **Compare.** For state adjectives like tired, use `ვარ` (I am): `დაღლილი ვარ` (I am
+          tired).
+
+
+          **Try it.** Say you are glad to see your friend (`შენი ნახვა მიხარია`). Answer: `ძალიან
+          მიხარია შენი ნახვა.`.
+  - subskill_id: opinions
+    explanation: Framing a view with `ჩემი აზრით` (in my opinion) or `ვფიქრობ, რომ` (I think that)
+      marks the statement as your judgment rather than an undisputed fact.
+    examples:
+      - text: ჩემი აზრით, ეს ძალიან კარგი გადაწყვეტილებაა.
+        meaning: “In my opinion, this is a very good decision.” `ჩემი აზრით` is by my opinion
+          (instrumental `-ით`). `გადაწყვეტილებაა` attaches the short `-ა` ("is") right to the noun.
+        note: >-
+          **Compare.** Dropping `ჩემი აზრით` states it directly: `ეს ძალიან კარგი გადაწყვეტილებაა`.
+          Ask someone else with `შენი აზრით?` (In your opinion?).
+
+
+          **Try it.** Frame the view that this film is interesting (`ეს ფილმი საინტერესოა`). Answer:
+          `ჩემი აზრით, ეს ფილმი საინტერესოა.`.
+  - subskill_id: agreement_disagreement
+    explanation: >-
+      Georgian folds "you" directly into the verb of agreement: `გეთანხმები` means "I
+      agree with you" (informal), and adding `-თ` (`გეთანხმებით`) makes it polite or plural. Put
+      `არ` in front to disagree.
+    examples:
+      - text: სრულიად გეთანხმები, მაგრამ არ უნდა ვიჩქაროთ.
+        meaning: “I completely agree with you, but we shouldn’t rush.” `სრულიად` is completely.
+          `გეთანხმები` is I agree with you. `არ უნდა ვიჩქაროთ` means we must not hurry.
+        note: >-
+          **Compare.** `არ გეთანხმები` disagrees directly, while `ამ აზრს ბოლომდე ვერ ვეთანხმები`
+          ("I can’t fully agree with this view") softens the contrast.
+
+
+          **Try it.** Agree politely by adding `-თ`. Answer: `სრულიად გეთანხმებით.`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

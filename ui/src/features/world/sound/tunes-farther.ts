@@ -195,10 +195,91 @@ const VINES: Tune = {
   chords: [G, C, C, G, Am, G, D7, G], picking: WALTZ, drums: 'D.s.s.',
 }
 
+/** Konkan Hills: a monsoon raga melody over a steady drone, seven steps to the bar. */
+const MONSOON: Tune = {
+  steps: 7, pace: 280, lead: 'reed', answer: 'oud', backing: 'nylon', loud: 0.8,
+  melody: ['D5:2 F#5:2 A5:3', 'G5:2 F#5:2 E5:3', 'F#5:2 E5:2 D5:3', 'E5:4 r:3', 'A5:2 B5:2 A5:3', 'G5:2 F#5:2 E5:3', 'D5:2 E5:2 F#5:1 E5:2', 'D5:5 r:2'],
+  chords: [onD, onG, onD, onA, onD, onG, onA, onD], picking: [[0, 0, 1], [3, 1, 0.55], [5, 2, 0.55]], drums: 'D.T.Ds.',
+}
+/** Melaka Straits: a swaying joget in six, bright and unhurried by the harbor. */
+const JOGET: Tune = {
+  steps: 6, pace: 320, lead: 'marimba', answer: 'reed', backing: 'nylon', loud: 0.78,
+  melody: ['E5:2 G5:1 A5:2 G5:1', 'E5:2 D5:1 C5:3', 'D5:2 E5:1 G5:2 E5:1', 'D5:4 r:2', 'A5:2 G5:1 E5:2 D5:1', 'E5:2 G5:1 A5:3', 'G5:2 E5:1 D5:2 B4:1', 'C5:4 r:2'],
+  chords: [C, C, G, G, Am, C, G, C], picking: JIG, drums: 'D.sT.s',
+}
+/** Shiraz Gardens: a Persian lute in six, ornamenting a minor mode over a long pedal. */
+const CYPRESS: Tune = {
+  steps: 6, pace: 240, lead: 'oud', answer: 'reed', backing: 'oud', loud: 0.84,
+  melody: ['A4:2 Bb4:1 C#5:2 D5:1', 'E5:2 D5:1 C#5:3', 'D5:2 C#5:1 Bb4:2 A4:1', 'G4:4 r:2', 'F5:2 E5:1 D5:2 C#5:1', 'D5:2 Bb4:1 A4:3', 'Bb4:1 A4:1 G4:1 F4:2 E4:1', 'D4:4 r:2'],
+  chords: [onD, onA, Dm, onG, Dm, onA, onG, onD], picking: [[0, 0, 1], [2, 1, 0.65], [4, 2, 0.6], [5, 1, 0.45]], drums: 'D.Ts.T',
+}
+/** Taal Shores: a warm serenade in three, guitars strumming beside the lake. */
+const HARANA: Tune = {
+  steps: 6, pace: 248, lead: 'nylon', answer: 'nylon', backing: 'nylon', loud: 0.84, thirds: ['C', 'D', 'E', 'F', 'G', 'A', 'B'],
+  melody: ['E5:3 F5:1 G5:2', 'A5:3 G5:1 E5:2', 'D5:3 E5:1 F5:2', 'E5:4 r:2', 'G5:3 A5:1 G5:2', 'F5:2 E5:2 D5:2', 'E5:2 D5:2 B4:2', 'C5:4 r:2'],
+  chords: [C, C, G, C, C, F, G, C], picking: WALTZ, drums: 's.s.s.',
+}
+/** Pokhara Lakeside: a bright mountain flute on five notes over a crisp hand drum. */
+const HIMALAYA: Tune = {
+  steps: 8, pace: 310, lead: 'reed', answer: 'bell', backing: 'nylon', loud: 0.78,
+  melody: ['G4:2 A4:1 B4:1 D5:2 E5:2', 'D5:2 B4:1 A4:1 G4:4', 'D5:2 E5:1 G5:1 E5:2 D5:2', 'B4:4 A4:2 r:2', 'G5:2 E5:1 D5:1 B4:2 A4:2', 'B4:2 D5:1 E5:1 D5:4', 'B4:1 A4:1 G4:2 A4:2 B4:2', 'G4:6 r:2'],
+  chords: [onG, G, onD, onA, G, onD, Em, onG], picking: PLUCKED, drums: 'D.TsD.s.',
+}
+/** Lamu Harbor: coastal taarab on an oud and wooden bars, light and rhythmic. */
+const DHOW: Tune = {
+  steps: 8, pace: 290, lead: 'oud', answer: 'marimba', backing: 'nylon', loud: 0.82,
+  melody: ['G4:2 B4:1 D5:1 E5:2 D5:2', 'C5:2 B4:1 A4:1 B4:4', 'D5:2 E5:1 F#5:1 G5:2 E5:2', 'D5:4 r:4', 'G5:2 F#5:1 E5:1 D5:2 B4:2', 'C5:2 D5:1 E5:1 D5:4', 'B4:1 C5:1 D5:2 B4:2 A4:2', 'G4:6 r:2'],
+  chords: [G, Am, D7, G, G, C, D7, G], picking: POLKA, drums: 'D.T.sDT.',
+}
+/** Alatau Foothills: a galloping steppe dombra rhythm, bright and driving. */
+const STEPPE: Tune = {
+  steps: 8, pace: 380, lead: 'oud', answer: 'oud', backing: 'nylon', loud: 0.8,
+  melody: ['D5:1 D5:1 E5:1 F5:1 A5:2 G5:2', 'F5:1 E5:1 D5:1 C5:1 D5:4', 'A4:1 C5:1 D5:1 F5:1 G5:2 F5:2', 'E5:2 C5:2 D5:2 r:2', 'A5:1 A5:1 G5:1 F5:1 E5:2 D5:2', 'F5:1 G5:1 F5:1 E5:1 D5:4', 'C5:1 D5:1 E5:1 F5:1 E5:2 C5:2', 'D5:4 r:4'],
+  chords: [onD, Dm, onC, onA, Dm, onG, onC, onD], picking: POLKA, drums: 'DsTsDsTs',
+}
+/** Sevan Shore: a warm reed song over a low drone, unhurried by the mountain lake. */
+const DUDUK: Tune = {
+  steps: 6, pace: 186, lead: 'reed', answer: 'oud', backing: 'nylon', loud: 0.86,
+  melody: ['A4:3 Bb4:1 A4:2', 'G4:2 F4:2 E4:2', 'A4:2 C5:2 Bb4:2', 'A4:4 r:2', 'D5:3 C5:1 Bb4:2', 'A4:2 G4:2 F4:2', 'G4:2 F4:2 E4:2', 'D4:4 r:2'],
+  chords: [onA, onG, Dm, onA, Dm, onA, onG, onD], picking: [[0, 0, 0.9], [3, 1, 0.5], [5, 2, 0.45]], drums: 'D...s.',
+}
+/** Curonian Spit: a woven Baltic folk song in three over the dunes. */
+const AMBER: Tune = {
+  steps: 6, pace: 244, lead: 'bell', answer: 'reed', backing: 'nylon', loud: 0.8,
+  melody: ['D5:2 F5:2 E5:2', 'D5:2 C5:2 A4:2', 'C5:2 D5:2 F5:2', 'E5:4 r:2', 'G5:2 F5:2 E5:2', 'D5:2 E5:2 C5:2', 'D5:2 C5:2 A4:2', 'D5:4 r:2'],
+  chords: [Dm, onC, F, onA, Gm, Dm, onC, Dm], picking: WALTZ, drums: 's..s..',
+}
+/** Kakheti Vineyards: polyphonic voices rising and falling in six over wine cellars. */
+const POLYPHONY: Tune = {
+  steps: 6, pace: 228, lead: 'reed', answer: 'reed', backing: 'nylon', loud: 0.82, thirds: ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
+  melody: ['E5:2 G5:2 F5:2', 'E5:2 D5:2 C5:2', 'D5:2 E5:2 G5:2', 'E5:4 r:2', 'A5:2 G5:2 F5:2', 'E5:2 D5:2 E5:2', 'D5:2 C5:2 B4:2', 'A4:4 r:2'],
+  chords: [Am, onG, Dm, Am, F, Am, onG, Am], picking: WALTZ, drums: 'D.s.s.',
+}
+/** Gauja Valley: a gentle kokle harp melody by a woodland river. */
+const KOKLE: Tune = {
+  steps: 8, pace: 242, lead: 'bell', answer: 'nylon', backing: 'nylon', loud: 0.8,
+  melody: ['G4:2 B4:2 D5:2 B4:2', 'C5:2 A4:2 B4:4', 'D5:2 E5:2 D5:2 B4:2', 'A4:4 r:4', 'G5:2 E5:2 D5:2 B4:2', 'C5:2 B4:2 A4:4', 'B4:2 A4:2 G4:2 F#4:2', 'G4:6 r:2'],
+  chords: [G, Am, G, D7, C, Am, D7, G], picking: PLUCKED, drums: 's...s...',
+}
+/** Gozo Bay: a sunlit Mediterranean guitar tune by the limestone harbor. */
+const GHANA: Tune = {
+  steps: 8, pace: 296, lead: 'nylon', answer: 'oud', backing: 'nylon', loud: 0.82,
+  melody: ['E5:2 F5:1 E5:1 D5:2 C5:2', 'B4:2 C5:1 D5:1 E5:4', 'A5:2 G5:1 F5:1 E5:2 D5:2', 'C5:4 B4:2 r:2', 'G5:2 F5:1 E5:1 D5:2 C5:2', 'D5:2 E5:1 F5:1 E5:4', 'D5:1 C5:1 B4:2 C5:2 B4:2', 'A4:6 r:2'],
+  chords: [Am, E, Dm, E, C, Dm, E, Am], picking: PLUCKED, drums: 'D.s.T.s.',
+}
+/** Westfjords Cove: a brisk northern fjord ballad with open fifths and clear bells. */
+const WESTFJORDS: Tune = {
+  steps: 6, pace: 256, lead: 'bell', answer: 'reed', backing: 'nylon', loud: 0.8,
+  melody: ['E5:2 G5:2 F#5:2', 'E5:2 D5:2 B4:2', 'D5:2 E5:2 G5:2', 'F#5:4 r:2', 'B5:2 A5:2 G5:2', 'F#5:2 E5:2 D5:2', 'E5:2 D5:2 B4:2', 'E5:4 r:2'],
+  chords: [onE, onG, onD, Bm, Em, onD, onG, onE], picking: WALTZ, drums: 'D..s..',
+}
+
 /** By the place that each was written for. */
 export const TUNES_FARTHER: Readonly<Record<string, Tune>> = {
   'tuscany-hills': RIDGE, 'kyoto-lanes': LANES, 'busan-cove': OARS, 'hong-kong-harbor': FERRIES, 'aegean-island': ISLANDERS, 'kerala-backwaters': LONGBOAT, 'chiang-mai-old-town': MOAT,
   'cappadocia-terrace': SUNSTONE, 'hoi-an-lanterns': PAPER, 'carpathian-meadow': SHEPHERDS, 'masurian-lakes': LAKES, 'bohemian-paradise': INN, 'tatra-foothills': FOOTHILLS, 'dalmatian-coast': QUAY,
   'zagorje-hills': VINES, 'sumadija-orchards': PLUMS, 'pliva-watermills': MILLS, 'kinderdijk-polder': ORGAN, 'siljan-shore': FIDDLER, 'hardanger-fjord': FJORD, 'skagen-dunes': DUNES, 'danube-delta': REEDS, 'costa-brava-cove': RING,
   'rias-baixas': MILLER, 'balaton-uplands': UPLANDS, 'saimaa-shore': KANTELE, 'saaremaa-island': JUNIPER, 'rose-valley': ROSES, 'ohrid-lakeside': PROMENADE, 'braslaw-lakes': CRADLE,
+  'konkan-hills': MONSOON, 'melaka-straits': JOGET, 'shiraz-gardens': CYPRESS, 'taal-shores': HARANA, 'pokhara-lakeside': HIMALAYA, 'lamu-harbor': DHOW, 'alatau-foothills': STEPPE,
+  'sevan-shore': DUDUK, 'curonian-spit': AMBER, 'kakheti-vineyards': POLYPHONY, 'gauja-valley': KOKLE, 'gozo-bay': GHANA, 'westfjords-cove': WESTFJORDS,
 }

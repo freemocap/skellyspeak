@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: maltese-teaching-english-2026-12-28
+language: maltese
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: Saying what you want or plan gives a partner a clear sense of your direction.
+      `Irrid` (I want) connects straight to another I-form verb without any linking word.
+    examples:
+      - text: Irrid nitgħallem insajjar il-ħut.
+        meaning: "“I want to learn to cook fish.” `Irrid` is I want, `nitgħallem` is I learn, `insajjar`
+          is I cook, and `il-ħut` is fish (generic nouns often take the definite article in
+          Maltese)."
+        note: >-
+          **Compare.** `Biħsiebni nsajjar il-ħut illejla` states a concrete intention for tonight,
+          not just a general wish. `Ma rridx insajjar` wraps `irrid` in `ma ...-x` to negate it.
+
+
+          **Try it.** Say you want to learn Maltese, `il-Malti`. Answer: `Irrid nitgħallem
+          il-Malti.`. Drop the third verb and put the noun directly after `nitgħallem`.
+  - subskill_id: preferences
+    explanation: When someone offers two drinks, `nippreferi` (I prefer) names your choice and
+      `milli` (rather than) introduces the option you pass over.
+    examples:
+      - text: Nippreferi t-te milli l-kafè filgħaxija.
+        meaning: "“I prefer tea to coffee in the evening.” `Nippreferi` is I prefer, `it-te` is tea,
+          `milli` is over or rather than, `il-kafè` is coffee, and `filgħaxija` is in the evening."
+        note: >-
+          **Compare.** `Inħobb it-te` says you like tea without comparing it to anything else.
+          `Nippreferi li noqogħdu barra` uses `li` before a verb clause.
+
+
+          **Try it.** Say you prefer water, `l-ilma`, to juice, `il-meraq`, in the morning,
+          `filgħodu`. Answer: `Nippreferi l-ilma milli l-meraq filgħodu.`.
+  - subskill_id: emotions
+    explanation: To say how you feel right now, Maltese often puts the subject pronoun or `ninsab`
+      (I find myself / I am) right before an adjective. Adjectives agree in gender with the speaker.
+    examples:
+      - text: Ninsab kuntenta ħafna bir-riżultat.
+        meaning: "“I am very happy with the result.” `Ninsab` is I am / I feel, `kuntenta` is happy
+          (feminine; a man says `kuntent`), `ħafna` is very, and `bir-riżultat` combines `bi`
+          (with) and `ir-riżultat` (the result)."
+        note: >-
+          **Adapt it.** A man says `Ninsab kuntent ħafna bir-riżultat.`. For tired, use `għajjien`
+          (masculine) or `għajjiena` (feminine).
+
+
+          **Try it.** Say you are worried (feminine `inkwetata`, masculine `inkwetat`) about the
+          weather, `bit-temp`. Answer: `Ninsab inkwetata bit-temp.` (or `inkwetat`).
+  - subskill_id: opinions
+    explanation: Framing a view with `naħseb li` (I think that) signals personal judgment rather than
+      settled fact and invites the other person to respond.
+    examples:
+      - text: Naħseb li din l-idea hi tajba ħafna.
+        meaning: "“I think this idea is very good.” `Naħseb li` is I think that, `din` is this
+          (feminine), `l-idea` is the idea, `hi` is is, and `tajba ħafna` is very good."
+        note: >-
+          **Compare.** `Fl-opinjoni tiegħi, din l-idea hi tajba` sounds slightly more formal. `Ma
+          naħsibx li hi tajba` moves negation onto `naħseb` to soften disagreement.
+
+
+          **Try it.** Say you think this book, `dan il-ktieb` (masculine, `hu tajjeb`), is very
+          good. Answer: `Naħseb li dan il-ktieb hu tajjeb ħafna.`.
+  - subskill_id: agreement_disagreement
+    explanation: A clear response shows whether you stand with someone's point or see it another way.
+      `Naqbel miegħek` agrees, and `ma naqbilx` negates the same verb cleanly.
+    examples:
+      - text: Naqbel miegħek fuq dak il-punt, imma għandi dubju żgħir.
+        meaning: "“I agree with you on that point, but I have a small doubt.” `Naqbel` is I agree,
+          `miegħek` is with you, `fuq dak il-punt` is on that point, `imma` is but, and `għandi
+          dubju żgħir` is I have a small doubt."
+        note: >-
+          **Compare.** `Għandek raġun` means you are right. `Ma naqbilx miegħek` states direct
+          disagreement without needing harsh wording.
+
+
+          **Try it.** State simple agreement with a friend. Answer: `Naqbel miegħek.`. Add `ħafna`
+          for strong agreement: `Naqbel miegħek ħafna.`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: nepali-skills-2026-12-28
+language: nepali
+skill_id: coordinating_action
+guidance: >-
+  Identify requests, offers or invitations, suggestions, commitments, acceptance or refusal, and
+  negotiation of shared plans in Nepali. Polite requests use -नुहोस् (कृपया झ्याल बन्द गर्नुहोस्)
+  or the polite question -इदिनुहुन्छ? (झ्याल बन्द गरिदिनुहुन्छ?); mixing तपाईं with low-grade
+  imperatives clashes, and a bare fact like झ्याल बन्द छ makes no request. म तपाईंलाई मद्दत गरूँ?
+  offers the speaker's action using the first-person optative -ऊँ, and हामीसँग आउनुहुन्छ? invites
+  the listener. हामी बगैँचामा बसौँ proposes a shared action with first-person plural -औँ. म सबैका
+  लागि टिकट ल्याउँछु commits to a task during group planning, whereas भोलि पानी पर्छ only predicts.
+  माफ गर्नुहोस्, भोलि मेरो समय छैन declines an invitation, while धन्यवाद alone may only thank.
+  मङ्गलबार मिल्दैन, बुधबार भेटौँ न? negotiates an alternative day. Accept तपाईं or तिमी forms
+  matched to the setting and minor nasalization spelling variations when the action move is clear.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

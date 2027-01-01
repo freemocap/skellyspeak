@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: armenian-skills-2026-12-28
+language: armenian
+skill_id: people_places
+guidance: >-
+  Identify descriptions of people, places and things: naming and identification, qualities
+  and states, locations and movement, possession and relationships, and quantity or comparison. Սա
+  իմ ընկեր Արամն է, նա ճարտարապետ է։ identifies a person using the definite suffix -ն before the
+  copula է. Այս սենյակը շատ լուսավոր ու հանգիստ է։ describes qualities; adjectives do not inflect
+  for gender or number. Գրադարանը կայարանի կողքին է։ locates a place with genitive + postposition.
+  Ես երկու եղբայր ունեմ։ expresses possession with ունենալ, and negative չունեմ marks absence.
+  Երևանը ձմռանը Գյումրիից ավելի տաք է։ compares using ablative -ից and ավելի. Check definite
+  article alternation (-ը after consonants, -ն after vowels or before vowels/auxiliaries) and
+  locative/ablative case endings (-ում, -ից).
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

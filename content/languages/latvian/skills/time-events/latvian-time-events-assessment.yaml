@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: latvian-skills-2026-12-28
+language: latvian
+skill_id: time_events
+guidance: Evaluate current or habitual events, past and future reference, duration or recurrence,
+  sequence, and event phase. Tagad es kārtoju instrumentus presents an activity in progress; the
+  same present form also expresses habits, so rely on adverbs and context. Vakar es nopirku divas
+  otas reports a completed past event, while vakar pirkt leaves the verb unconjugated and fails as
+  a past report alone. Prefixed verbs such as nopirkt mark completion, whereas unprefixed pirkt
+  leaves completion open; judge whether the aspect fits the meaning. Rīt kurss sākas deviņos
+  schedules with the present, while rīt es krāsošu durvis uses the explicit -s-/-š- future. Es šeit
+  mācos jau sešus mēnešus measures an ongoing span with the present tense and accusative duration;
+  es šeit mācījos sešus mēnešus refers to a finished span. Katru piektdienu marks recurrence.
+  Vispirms and pēc tam order steps without claiming cause. Es pabeidzu krāsot durvis marks
+  completion, while es pārstāju krāsot only marks stopping, and es vēl krāsoju shows an ongoing
+  phase. After Kad tu zvanīji?, Vakar vakarā answers past timing contextually.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

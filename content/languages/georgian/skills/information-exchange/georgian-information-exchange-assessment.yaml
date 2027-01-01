@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: georgian-skills-2026-12-28
+language: georgian
+skill_id: information_exchange
+guidance: Identify questions seeking information, direct answers, fact checks, and helpful added
+  detail. მატარებელი რომელ საათზე გადის? asks for a specific time with the question phrase right
+  before the verb. მატარებელი შვიდ საათზე გადის answers directly. ეს მაღაზია კვირას ღიაა? checks a
+  fact via rising question intonation, and ხომ (as in კვირას ღიაა, ხომ?) seeks confirmation of an
+  assumption. მაღაზია ღიაა, მაგრამ დღეს ექვს საათზე იკეტება adds useful practical detail. Accept
+  natural concise answers when prior context establishes the subject, and distinguish bare კი/არა
+  replies from answers that add helpful identifying or scheduling details.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

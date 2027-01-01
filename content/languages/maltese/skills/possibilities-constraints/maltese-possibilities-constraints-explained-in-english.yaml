@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: maltese-teaching-english-2026-12-28
+language: maltese
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: Maltese separates knowing how to do a skill (`naf`, I know) from being able right
+      now (`nista'`, I can). Both link directly to an imperfect verb in the same person.
+    examples:
+      - text: Naf insuq, imma llum ma nistax nieħu l-karozza.
+        meaning: "“I know how to drive, but today I can't take the car.” `Naf insuq` is I know how to
+          drive, `imma` is but, `llum` is today, `ma nistax` is I cannot, and `nieħu l-karozza` is
+          I take the car."
+        note: >-
+          **Compare.** `Ma nafx ngħum` says you do not know how to swim. `Ma nistax ngħum` means
+          you cannot swim right now, for instance because the sea is rough.
+
+
+          **Try it.** Say you know how to cook, `insajjar`, but today you can't, `llum ma nistax`.
+          Answer: `Naf insajjar, imma llum ma nistax.`.
+  - subskill_id: permission
+    explanation: "`Nista'` (may I / can I) asks whether something is allowed, and `ma tistax` (you
+      may not / cannot) states a rule or restriction clearly."
+    examples:
+      - text: Nista' nħalli l-borża hawn għal ftit minuti?
+        meaning: "“May I leave the bag here for a few minutes?” `Nista'` is may I, `nħalli` is I leave,
+          `l-borża` is the bag, `hawn` is here, and `għal ftit minuti` is for a few minutes."
+        note: >-
+          **Compare.** `Iva, tista'` grants permission. `Hawn ma tistax tipparkja` states that
+          parking is not allowed here.
+
+
+          **Try it.** Ask if you may sit here, `noqgħod bilqiegħda hawn`. Answer: `Nista' noqgħod
+          bilqiegħda hawn?`.
+  - subskill_id: obligation
+    explanation: When something must get done, `għandi` + verb (I have to) or `irrid` + verb (I must
+      / need to) puts the obligation directly before the action.
+    examples:
+      - text: Għandi nlesti dan ix-xogħol qabel nofsinhar.
+        meaning: "“I have to finish this work before noon.” `Għandi` is I have to, `nlesti` is I finish,
+          `dan ix-xogħol` is this work, and `qabel nofsinhar` is before noon."
+        note: >-
+          **Compare.** `M'għandix għalfejn immur` says I don't need to go (lack of obligation),
+          whereas `ma nistax immur` says I am not able or not allowed to go.
+
+
+          **Try it.** Say we have to leave now, `għandna nitilqu issa`. Answer: `Għandna nitilqu
+          issa.`.
+  - subskill_id: possibility
+    explanation: To talk about what might happen without claiming it will, use `jista' jkun li` (it
+      could be that) or the short adverb `forsi` (maybe).
+    examples:
+      - text: Jista' jkun li tagħmel ix-xita wara nofsinhar.
+        meaning: "“It might rain in the afternoon.” `Jista' jkun li` is it could be that, `tagħmel
+          ix-xita` is it rains (literally makes the rain), and `wara nofsinhar` is afternoon."
+        note: >-
+          **Compare.** `Forsi tagħmel ix-xita` is shorter and equally natural in conversation. `Se
+          tagħmel ix-xita` states a firmer expectation.
+
+
+          **Try it.** Say maybe he is at home, `forsi qiegħed id-dar`. Answer: `Forsi qiegħed
+          id-dar.`.
+  - subskill_id: certainty
+    explanation: "`Żgur` (surely / certainly) and `jien ċert` / `ċerta` (I am sure) mark high
+      confidence; wrapping the pronoun negation `m'iniex` before `ċert` / `ċerta` expresses doubt."
+    examples:
+      - text: Jien ċerta li għalaqt il-bieb, imma m'iniex ċerta fejn huma ċ-ċwievet.
+        meaning: "“I'm sure I closed the door, but I'm not sure where the keys are.” `Ċerta` is sure
+          (feminine; a man says `ċert`), `għalaqt` is I closed, `m'iniex` is I am not, and
+          `iċ-ċwievet` is the keys."
+        note: >-
+          **Adapt it.** A man says `Jien ċert ... imma m'iniex ċert`. `Żgur li għalaqt il-bieb`
+          uses the invariable adverb `żgur`.
+
+
+          **Try it.** Say you are sure the shop is open, `il-ħanut miftuħ`. Answer: `Jien ċerta li
+          l-ħanut miftuħ.` (or `ċert`).
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

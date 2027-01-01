@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: georgian-teaching-english-2026-12-28
+language: georgian
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: In everyday Georgian, the third-person verb `არის` (is) often shortens to `-ა`
+      attached straight onto the noun (`გიორგია`, is Giorgi; `არქიტექტორია`, is an architect).
+      Georgian has no grammatical gender, so `ის` means both he and she.
+    examples:
+      - text: ეს ჩემი მეგობარი გიორგია, ის არქიტექტორია.
+        meaning: “This is my friend Giorgi; he is an architect.” `ეს` is this. `ჩემი მეგობარი` is
+          my friend. `გიორგია` is Giorgi + `-ა` (is). `არქიტექტორია` is is an architect.
+        note: >-
+          **Adapt it.** To introduce yourself, use `ვარ` (I am): `მე არქიტექტორი ვარ.`. To negate,
+          use `არ არის`: `ის ექიმი არ არის.`.
+
+
+          **Try it.** Introduce your sister (`ჩემი დაა`) who is a teacher (`მასწავლებელია`).
+          Answer: `ეს ჩემი დაა, ის მასწავლებელია.`.
+  - subskill_id: qualities_states
+    explanation: Adjectives precede nouns without changing for gender, and join smoothly with `და`
+      (and). When the final quality ends the sentence, attach `-ა` ("is") or follow with `არის`.
+    examples:
+      - text: ეს ოთახი ძალიან ნათელი და წყნარია.
+        meaning: “This room is very bright and quiet.” `ეს ოთახი` is this room. `ძალიან ნათელი` is
+          very bright. `წყნარია` combines `წყნარი` (quiet) with `-ა` (is).
+        note: >-
+          **Compare.** Before a noun, the order is adjective first: `ნათელი ოთახი` (a bright room).
+
+
+          **Try it.** Describe a warm (`თბილი`) and clean (`სუფთა`) house (`სახლი`). Answer: `ეს
+          სახლი ძალიან თბილი და სუფთაა.`.
+  - subskill_id: location_movement
+    explanation: Georgian marks location and movement with attached postpositions—`-ში` (in/into),
+      `-ზე` (on), `-დან` (from)—and spatial words like `გვერდით` (next to) following a genitive
+      noun (`-ის`).
+    examples:
+      - text: ბიბლიოთეკა სადგურის გვერდით არის, იქ ფეხით მივდივართ.
+        meaning: “The library is next to the station; we are going there on foot.” `სადგურის
+          გვერდით` is next to the station. `იქ` is there. `ფეხით` means on foot (instrumental
+          `-ით`). `მივდივართ` is we go.
+        note: >-
+          **Compare.** `სადგურიდან მოვდივართ.` uses `-დან` to show movement away ("we are coming
+          from the station").
+
+
+          **Try it.** Say the cafe (`კაფე`) is next to the park (`პარკის გვერდით`). Answer: `კაფე
+          პარკის გვერდით არის.`.
+  - subskill_id: possession_relations
+    explanation: >-
+      Georgian uses two different verbs for "to have": `მაქვს` for inanimate objects
+      (like a book or bicycle) and `მყავს` for living beings such as family members and animals
+      (and also vehicles). Nouns stay singular after numbers like `ორი` (two).
+    examples:
+      - text: ორი ძმა და ერთი პატარა ძაღლი მყავს.
+        meaning: “I have two brothers and one small dog.” `ორი ძმა` is two brothers (singular noun
+          after a number). `ერთი პატარა ძაღლი` is one small dog. `მყავს` is I have (for animate
+          beings).
+        note: >-
+          **Compare.** For inanimate items, switch to `მაქვს`: `ორი წიგნი მაქვს.` (I have two
+          books).
+
+
+          **Try it.** Say you have one sister (`ერთი და`) and one cat (`ერთი კატა`). Answer: `ერთი
+          და და ერთი კატა მყავს.`.
+  - subskill_id: quantity_comparison
+    explanation: To compare two items, attach `-ზე` ("than") to the item you are comparing against
+      and place `უფრო` (more) before the adjective.
+    examples:
+      - text: ზამთარში ბათუმი თბილისზე უფრო თბილია.
+        meaning: “In winter Batumi is warmer than Tbilisi.” `ზამთარში` is in winter. `თბილისზე`
+          means than Tbilisi (`-ზე`). `უფრო თბილია` is is warmer.
+        note: >-
+          **Compare.** For the superlative ("the warmest"), put `ყველაზე` (of all) before the
+          adjective: `ყველაზე თბილი ქალაქი`.
+
+
+          **Try it.** Say this street (`ეს ქუჩა`) is wider (`უფრო ფართოა`) than that street (`იმ
+          ქუჩაზე`). Answer: `ეს ქუჩა იმ ქუჩაზე უფრო ფართოა.`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

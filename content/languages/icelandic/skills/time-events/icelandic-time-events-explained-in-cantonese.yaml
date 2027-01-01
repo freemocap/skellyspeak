@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: icelandic-teaching-cantonese-2026-12-28
+language: icelandic
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: 想講明動作係呢一刻做緊，冰島文會用 `vera`（係）配 `að` 加不定式：`ég er að taka til`（我執緊嘢）。唔加 `er að`
+      嘅普通現在式就用來講習慣或者一般事實。
+    examples:
+      - text: Ég er einmitt að taka til verkfærin núna.
+        meaning: 意思係「我而家啱啱執緊啲工具。」`Ég er ... að taka til` 係我執緊，`einmitt` 係啱啱／正好，`verkfærin`
+          係啲工具（中性複數定指），`núna` 係而家。
+        note: >-
+          **比較。** `Ég tek til verkfærin á hverjum degi` 唔加 `er að`，講每日習慣。
+
+
+          **試吓。** 講我哋而家執緊啲工具，將 `Ég er` 轉做 `Við erum`。答案：`Við erum einmitt að taka til
+          verkfærin núna.`。
+  - subskill_id: past_events
+    explanation: 講過去某個時間做完嘅事，用簡單過去式。將 `Í gær`（尋日）放去句首，過去式動詞（`keypti`）要即刻放第二位，喺 `ég` 前面（V2）。
+    examples:
+      - text: Í gær keypti ég tvo pensla í búðinni.
+        meaning: 意思係「尋日我喺舖頭買咗兩支畫筆。」`Í gær` 係尋日，`keypti ég` 係我買咗（V2 倒裝），`tvo pensla` 係兩支畫筆（陽性賓格），`í
+          búðinni` 係喺舖頭（與格）。
+        note: >-
+          **比較。** `Ég keypti tvo pensla í gær` 將 `Ég` 放第一位，唔使倒裝。留意 `keypti` 唔會隨講嘢嘅人嘅男女而變。
+
+
+          **試吓。** 講我哋尋日買咗兩支畫筆，將 `keypti ég` 轉做 `keyptum við`。答案：`Í gær keyptum við tvo pensla
+          í búðinni.`。
+  - subskill_id: future_events
+    explanation: 冰島文冇專用將來式動詞字尾。講打算做乜用 `ætla að` 加不定式；講固定時間表可以直接用現在式配時間詞。
+    examples:
+      - text: Á morgun ætla ég að kaupa málningu um morguninn.
+        meaning: 意思係「聽日朝早我打算去買油漆。」`Á morgun` 係聽日，`ætla ég að kaupa` 係我打算買（V2），`málningu`
+          係油漆（賓格），`um morguninn` 係朝早。
+        note: >-
+          **比較。** 講時間表用普通現在式：`Á morgun byrjar námskeiðið klukkan níu`（聽日個課程九點開始）。預測可以用 `mun`
+          加唔帶 `að` 嘅不定式。
+
+
+          **試吓。** 講我哋聽日朝早打算買油漆，將 `ætla ég` 轉做 `ætlum við`。答案：`Á morgun ætlum við að kaupa
+          málningu um morguninn.`。
+  - subskill_id: duration_frequency
+    explanation: 講由以前開始一路持續到而家嘅時間，冰島文用 `hafa` 加目的分詞（`ég hef unnið`，我做咗……），再配 `í` 加賓格表示時間長度。
+    examples:
+      - text: Ég hef unnið hér í sex mánuði.
+        meaning: 意思係「我喺度做咗六個月嘢。」`Ég hef unnið` 係我做咗（`unnið` 係 `vinna` 嘅目的分詞），`hér` 係呢度，`í sex
+          mánuði` 係六個月（複數賓格）。
+        note: >-
+          **比較。** `Ég vann hér í sex mánuði` 用簡單過去式，意思傾向嗰六個月已經過咗。講頻率用 `á hverjum`：`Ég vinn
+          hér á hverjum föstudegi`（我每個星期五喺度返工）。
+
+
+          **試吓。** 講你喺度做咗兩年（`í tvö ár`）。答案：`Ég hef unnið hér í tvö ár.`。
+  - subskill_id: event_sequence
+    explanation: "`Fyrst`（首先）同 `síðan`（跟住）清楚排出步驟先後，唔涉及因果。兩個詞放喺子句開頭都要做 V2 倒裝。"
+    examples:
+      - text: Fyrst leggjum við á borðið, síðan setjum við diskana á.
+        meaning: 意思係「首先我哋執枱，跟住放啲碟上去。」`Fyrst` 係首先，`leggjum við á borðið` 係我哋執枱（V2），`síðan`
+          係跟住，`setjum við diskana á` 係我哋放啲碟上去（V2）。
+        note: >-
+          **比較。** 如果將 `síðan` 換做 `þess vegna`（所以），第二步就會變成結果而唔止係下一步。
+
+
+          **試吓。** 第二步改做放啲杯（`glösin`）。答案：`Fyrst leggjum við á borðið, síðan setjum við glösin
+          á.`。
+  - subskill_id: event_phase
+    explanation: 講已經做完一件事，冰島文用 `vera búinn/búin að` 加不定式，其中 `búinn`（陽性）同 `búin`（陰性）跟講嘢嘅人變化。`Ennþá`（仲）表示仲做緊。
+    examples:
+      - text: Ég er búin að mála hurðina.
+        meaning: 意思係「我油完道門喇。」`Ég er búin að` 係我做完咗（陰性；男士講 `búinn`），`mála` 係油油，`hurðina`
+          係道門（定指賓格）。
+        note: >-
+          **比較。** `Ég hætti að mála` 係我停咗唔油，道門可能仲未油完。
+
+
+          **試吓。** 男士講佢油完隻窗（`gluggann`）。答案：`Ég er búinn að mála gluggann.`。
+      - text: Ég er ennþá að mála hurðina.
+        meaning: 意思係「我仲油緊道門。」`Ennþá` 係仲，`er ... að mála` 保持進行式結構。
+        note: >-
+          **改一改。** 講「我哋仲油緊」，將 `Ég er` 轉做 `Við erum`：`Við erum ennþá að mála hurðina.`。
+
+
+          **試吓。** 講佢（女）仲油緊道門，用 `Hún er`。答案：`Hún er ennþá að mála hurðina.`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

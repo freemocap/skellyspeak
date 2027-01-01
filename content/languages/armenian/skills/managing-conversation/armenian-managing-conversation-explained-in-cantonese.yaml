@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: armenian-teaching-cantonese-2026-12-28
+language: armenian
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: "`Բարև` 啱對朋友隨意打招呼，加埋 `ձեզ`（`Բարև ձեզ`）就係對陌生人、長輩或者一班人有禮貌咁問好。常用道別有 `ցտեսություն`（再見）同 `մինչ
+      հանդիպում`（下次見）。"
+    examples:
+      - text: Բարև ձեզ։ Եթե ժամանակ ունեք, մի հարց կարո՞ղ եմ տալ։
+        meaning: 意思係「你好。如果你有時間，我可唔可以問個問題？」`Բարև ձեզ` 係禮貌問好。`Եթե ժամանակ ունեք` 係如果你有時間。`Մի հարց կարո՞ղ եմ
+          տալ` 問可唔可以發問。
+        note: >-
+          **改一改。** 禮貌道別可以講 `Շատ շնորհակալություն, ցտեսություն։`。對熟朋友講 `Բարև՛, ինչպե՞ս ես։` 就好親切。
+
+
+          **試吓。** 同朋友打招呼並問佢近排點。答案：`Բարև՛, ինչպե՞ս ես։`。
+  - subskill_id: acknowledging
+    explanation: 確認自己明白，對話先會暢順。`Հասկացա`（我明喇）係 `հասկանալ` 嘅過去式，`ամեն ինչ պարզ է`（全部都清楚）表示冇疑問。
+    examples:
+      - text: Հասկացա, շնորհակալություն։ Ամեն ինչ պարզ է։
+        meaning: 意思係「明白喇，多謝。全部都好清楚」。`Հասկացա` 係我明白咗。`Ամեն ինչ` 係全部，`պարզ է` 係清楚。
+        note: >-
+          **比較。** `Այո՛, լսում եմ։`（「係，我聽緊」）喺對方仲講緊嗰陣表示你有留心聽。
+
+
+          **試吓。** 用 `լավ`（好呀）簡短回應。答案：`Լավ, հասկացա։`。
+  - subskill_id: clarification
+    explanation: 請人重複或者講慢啲好過自己估。`Ներողություն`（唔好意思）可以緩和打斷嘅語氣，`ավելի դանդաղ` 係慢啲。
+    examples:
+      - text: Ներողություն, կարո՞ղ եք մի քիչ ավելի դանդաղ կրկնել։
+        meaning: 意思係「唔好意思，你可唔可以講慢少少重複一次？」`Կարո՞ղ եք` 係敬稱「你可以嗎？」。`Մի քիչ ավելի դանդաղ` 係慢少少。`Կրկնել` 係重複。
+        note: >-
+          **比較。** 問某個字乜意思可以講 `Ի՞նչ է նշանակում այս բառը։`。
+
+
+          **試吓。** 對朋友講，將 `եք` 改做 `ես`。答案：`Ներողություն, կարո՞ղ ես մի քիչ ավելի դանդաղ կրկնել։`。
+  - subskill_id: rephrasing
+    explanation: 講明自己換個方法重講，可以幫對方重新理解。`Այլ կերպ ասած՝`（換句話講）後面加停頓符號 `՝`，再講清楚啲嘅版本。
+    examples:
+      - text: Այլ կերպ ասած՝ մեզ մեկ լրացուցիչ օր է պետք։
+        meaning: 意思係「換句話講，我哋需要多一日」。`Այլ կերպ ասած` 係用另一種講法。`Մեզ ... է պետք` 係我哋需要。`Մեկ լրացուցիչ օր` 係多一日。
+        note: >-
+          **比較。** `Ավելի պարզ ասած՝`（「講簡單啲」）好啱簡化複雜解釋。
+
+
+          **試吓。** 換個講法話需要大啲嘅房（`ավելի մեծ սենյակ`）。答案：`Այլ կերպ ասած՝ մեզ ավելի մեծ սենյակ է պետք։`。
+  - subskill_id: correcting_misunderstanding
+    explanation: 直接澄清誤會，用 `ոչ թե ... այլ ...`（唔係……而係……）清楚對比講錯同真正意思。
+    examples:
+      - text: Ո՛չ, ես նկատի ունեի ոչ թե երկուշաբթին, այլ երեքշաբթին։
+        meaning: 意思係「唔係，我講嘅唔係星期一，係星期二」。`Նկատի ունեի` 係我嘅意思係。`Ոչ թե ... այլ ...` 係唔係……而係……。
+        note: >-
+          **比較。** 加句 `կներեք, ճիշտ չբացատրեցի`（「唔好意思，我冇講清楚」）令更正聽落溫和啲。
+
+
+          **試吓。** 將五（`հինգը`）更正做六（`վեցը`）。答案：`Ո՛չ, ես նկատի ունեի ոչ թե հինգը, այլ վեցը։`。
+  - subskill_id: turns_topics
+    explanation: "`Ի դեպ՝`（講起上嚟、順便講句）自然轉話題，書寫時後面加停頓符號 `՝`，話畀對方知你轉去新內容。"
+    examples:
+      - text: Ի դեպ՝ արի խոսենք շաբաթ օրվա հանդիպման մասին։
+        meaning: 意思係「講起上嚟，不如傾吓星期六個會面」。`Ի դեպ` 係順便提吓。`Արի խոսենք` 係不如我哋傾吓。`Շաբաթ օրվա հանդիպման մասին` 係關於星期六嘅會面。
+        note: >-
+          **比較。** 想保住發言權可以講 `Մի րոպե, ավարտեմ միտքս։`（等一分鐘，畀我講完呢句先）。
+
+
+          **試吓。** 轉傾旅程（`ուղևորության մասին`）。答案：`Ի դեպ՝ արի խոսենք ուղևորության մասին։`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: malay-skills-2026-12-28
+language: malay
+skill_id: reasons_connections
+guidance: Identify causes and reasons, consequences, conditions, contrast or concession, and
+  evidence supporting claims. Kami lewat kerana jalan sesak or Saya balik awal sebab hujan lebat
+  links cause with kerana or everyday sebab. Hujan turun dengan lebat, jadi kami tunggu di dalam
+  expresses consequence using jadi or oleh itu. Kalau awak ada masa, singgahlah ke rumah or Jika
+  hujan berhenti, kita akan keluar states a condition with kalau or formal jika. Walaupun kedai
+  itu kecil, makanannya sangat sedap or Tempat itu jauh, tetapi tenang expresses concession or
+  contrast. Jalan ini lebih selamat; contohnya, lampu jalannya terang supports a claim with an
+  example or concrete evidence. Accept both colloquial sebab, kalau, tapi and standard kerana,
+  jika, tetapi according to register.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

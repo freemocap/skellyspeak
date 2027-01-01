@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: marathi-skills-2026-12-28
+language: marathi
+skill_id: feelings_viewpoints
+guidance: >-
+  Identify expressions of wants and intentions, preferences, emotions, opinions, and agreement or
+  disagreement in Marathi. Marathi frequently uses the dative experiencer (मला, तुम्हाला) with
+  हवे आहे or वाटते: मला कॉफी हवी आहे and मला घरी जायचे आहे state a want or intention, while
+  मला कॉफीपेक्षा चहा जास्त आवडतो expresses a preference by comparing two options with -पेक्षा.
+  मला खूप आनंद झाला and आज मला थोडी काळजी वाटते report emotions; notice gender-number agreement on
+  हवे/हवी/हवा and आवडतो/आवडते/आवडतात with the liked or wanted thing. माझ्या मते हा मार्ग सोपा आहे
+  marks a personal viewpoint rather than an unhedged fact. तुमचे म्हणणे बरोबर आहे agrees and मला
+  तसे वाटत नाही disagrees politely. A bare fact like चहा गरम आहे expresses neither preference nor
+  opinion. Accept minor gender-agreement slips when the speaker's stance is still clear, but do not
+  credit a bare हो or नाही as reasoned disagreement without stance cues.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

@@ -809,6 +809,16 @@ fn tongue_code_to_language(code: &str) -> Option<&'static str> {
         "mk" => Some("macedonian"),
         "be" => Some("belarusian"),
         "kn" => Some("kannada"),
+        "mr" => Some("marathi"),
+        "fa" => Some("persian"),
+        "fil" => Some("tagalog"),
+        "ne" => Some("nepali"),
+        "sw" => Some("swahili"),
+        "kk" => Some("kazakh"),
+        "hy" => Some("armenian"),
+        "lt" => Some("lithuanian"),
+        "ka" => Some("georgian"),
+        "mt" => Some("maltese"),
         _ => None,
     }
 }

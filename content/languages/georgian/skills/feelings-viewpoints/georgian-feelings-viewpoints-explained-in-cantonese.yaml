@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: georgian-teaching-cantonese-2026-12-28
+language: georgian
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 格魯吉亞文嘅「想」係感受類動詞，前綴會隨主語變化（`მინდა` 我想、`გინდა` 你想、`უნდა` 佢想）。後面嘅動作要用願望式（`ვისწავლო`，我學）。
+    examples:
+      - text: წელს მინდა ქართული უკეთ ვისწავლო.
+        meaning: 意思係「今年我想將格魯吉亞文學得好啲」。`წელს` 係今年。`მინდა` 係我想。`ქართული` 係格魯吉亞文。`უკეთ` 係更好。`ვისწავლო` 係我學。
+        note: >-
+          **比較。** `ვაპირებ ზაფხულში მთაში წავიდე.`（「我打算夏天去行山」）表達更確定嘅計劃。
+
+
+          **試吓。** 講你想睇書（`წიგნი წავიკითხო`）。答案：`მინდა წიგნი წავიკითხო.`。
+  - subskill_id: preferences
+    explanation: 格魯吉亞文有專用動詞表達偏好——`მირჩევნია`（我較鍾意）。冇咁鍾意嗰樣放喺與格（`-ს`），鍾意啲嗰樣用主格。
+    examples:
+      - text: ყავას ჩაი მირჩევნია.
+        meaning: 意思係「比起咖啡，我較鍾意飲茶」。`ყავას` 係比起咖啡（與格 `-ს`）。`ჩაი` 係茶（較鍾意嗰樣）。`მირჩევნია` 係我偏好。
+        note: >-
+          **比較。** `ჩაის ვსვამ` 只講飲茶，冇比較喜好。`ჩაი ძალიან მიყვარს` 係好鍾意茶。
+
+
+          **試吓。** 講你較鍾意冬天（`ზამთარი`）多過夏天（`ზაფხულს`）。答案：`ზაფხულს ზამთარი მირჩევნია.`。
+  - subskill_id: emotions
+    explanation: 好多情感動詞都用 `მ-` 代表「我」：`მიხარია`（我好開心）、`მწყინს`（我唔開心）、`მეშინია`（我驚）。後面用 `რომ` 帶出原因。
+    examples:
+      - text: ძალიან მიხარია, რომ ისევ შევხვდით.
+        meaning: 意思係「好開心我哋又再見面」。`ძალიან` 係好。`მიხარია` 係我開心。`რომ` 係因為。`ისევ შევხვდით` 係我哋再見面。
+        note: >-
+          **比較。** 形容狀態可以用形容詞配 `ვარ`（我係）：`დაღლილი ვარ`（我好攰）。
+
+
+          **試吓。** 講好高興見到你（`შენი ნახვა მიხარია`）。答案：`ძალიან მიხარია შენი ნახვა.`。
+  - subskill_id: opinions
+    explanation: 用 `ჩემი აზრით`（依我睇）或者 `ვფიქრობ, რომ`（我覺得）起頭，清楚標示係個人觀點而唔係既定事實。
+    examples:
+      - text: ჩემი აზრით, ეს ძალიან კარგი გადაწყვეტილებაა.
+        meaning: 意思係「依我睇，呢個係好好嘅決定」。`ჩემი აზრით` 係以我嘅意見（工具格 `-ით`）。`გადაწყვეტილებაა` 喺名詞尾直接黐咗簡短嘅 `-ა`（「係」）。
+        note: >-
+          **比較。** 省去 `ჩემი აზრით` 就變成直接論斷：`ეს ძალიან კარგი გადაწყვეტილებაა`。問對方意見用 `შენი აზრით?`（你點睇？）。
+
+
+          **試吓。** 講你認為套戲好睇（`ეს ფილმი საინტერესოა`）。答案：`ჩემი აზრით, ეს ფილმი საინტერესოა.`。
+  - subskill_id: agreement_disagreement
+    explanation: 格魯吉亞文將「你」直接融合入動詞：`გეთანხმები` 係「我同意你」（熟人），加 `-თ`（`გეთანხმებით`）就係敬稱或者複數。前面加 `არ` 變成反對。
+    examples:
+      - text: სრულიად გეთანხმები, მაგრამ არ უნდა ვიჩქაროთ.
+        meaning: 意思係「我完全同意你，但係我哋唔好急」。`სრულიად` 係完全。`გეთანხმები` 係我同意你。`არ უნდა ვიჩქაროთ` 係我哋唔應該趕急。
+        note: >-
+          **比較。** `არ გეთანხმები` 係直接反對，`ამ აზრს ბოლომდე ვერ ვეთანხმები`（「我唔能夠完全同意呢個觀點」）語氣會柔和啲。
+
+
+          **試吓。** 加 `-თ` 變做敬稱表示完全同意。答案：`სრულიად გეთანხმებით.`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

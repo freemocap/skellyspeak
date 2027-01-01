@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: maltese-teaching-cantonese-2026-12-28
+language: maltese
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: 解釋點解會發生一件事，就要將結果同原因連起嚟。`Għax`（因為）駁帶動詞嘅完整子句，而 `minħabba`（因為……）直接放喺名詞前面。
+    examples:
+      - text: Bqajna ġewwa għax ir-riħ kien qawwi ħafna.
+        meaning: 意思係「我哋留咗喺室內，因為陣風好大。」`Bqajna` 係我哋留低，`ġewwa` 係室內，`għax` 係因為，`ir-riħ` 係風，`kien
+          qawwi ħafna` 係非常大。
+        note: >-
+          **比較。** `Bqajna ġewwa minħabba r-riħ` 用 `minħabba` 加名詞片語，唔使第二個動詞。
+
+
+          **試吓。** 換個原因：因為當時落緊雨（`għax kienet qed tagħmel ix-xita`）。答案：`Bqajna ġewwa għax
+          kienet qed tagħmel ix-xita.`。
+  - subskill_id: consequences
+    explanation: 一件事直接引致另一件事嗰陣，用 `allura` 或者 `għalhekk`（所以／因此）清楚帶出結果，唔使重複原因。
+    examples:
+      - text: Il-lanċa kienet imwaqqfa, allura ħadna l-karozza tal-linja.
+        meaning: 意思係「渡輪停航咗，所以我哋搭巴士。」`Il-lanċa` 係渡輪，`kienet imwaqqfa` 係停咗，`allura` 係所以，`ħadna`
+          係我哋搭咗／拎咗。
+        note: >-
+          **比較。** `Għalhekk` 比 `allura` 正式少少，口語書面都合用。`Imbagħad`（跟住）只係講時間先後，唔代表因果。
+
+
+          **試吓。** 講我哋遲咗（`konna tard`），所以行得好快（`allura mxejna malajr`）。答案：`Konna tard, allura
+          mxejna malajr.`。
+  - subskill_id: conditions
+    explanation: 講一件要睇情況先會發生嘅事，用 `jekk`（如果）帶出條件，再用 `se` 或者未完成式講之後會點。
+    examples:
+      - text: Jekk it-temp ikun tajjeb, immorru ngħumu.
+        meaning: 意思係「如果天氣好，我哋就去游水。」`Jekk` 係如果，`it-temp` 係天氣，`ikun tajjeb` 係好（將來／條件式），`immorru
+          ngħumu` 係我哋去游水。
+        note: >-
+          **比較。** 講假設或者同過去事實相反嘅情況，馬耳他文會由 `jekk` 轉用 `kieku`：`Kieku t-temp kien tajjeb, konna
+          mmorru ngħumu`（如果當時天氣好，我哋就會去咗游水）。
+
+
+          **試吓。** 講如果你有時間（`jekk ikollok ħin`），打畀我（`ċempilli`）。答案：`Jekk ikollok ħin,
+          ċempilli.`。
+  - subskill_id: contrast
+    explanation: 想一句過講兩件相反嘅事，用 `għalkemm`（雖然）帶出不利一面，主句講結果照樣點。
+    examples:
+      - text: Għalkemm il-vjaġġ kien twil, ħadna gost ħafna.
+        meaning: 意思係「雖然程車／旅程好長，但我哋玩得好開心。」`Għalkemm` 係雖然，`il-vjaġġ kien twil` 係旅程長，`ħadna gost
+          ħafna` 係我哋好開心。
+        note: >-
+          **比較。** `Il-vjaġġ kien twil, imma ħadna gost ħafna` 用 `imma`（但係）連接兩個平行子句。同一句入面唔好同時用
+          `għalkemm` 同 `imma`。
+
+
+          **試吓。** 換成間舖頭細（`il-ħanut kien żgħir`），但乜都有（`kellu kollox`）。答案：`Għalkemm il-ħanut
+          kien żgħir, kellu kollox.`。
+  - subskill_id: supporting_claims
+    explanation: 有具體例子撐住，論點就會有說服力好多。`Pereżempju`（例如）用來引出實例，證明前面講嘅嘢。
+    examples:
+      - text: Il-ħanut għandu prodotti lokali; pereżempju, ibigħ ġbejniet u għasel ta' Għawdex.
+        meaning: 意思係「間舖頭賣本地貨；例如有哥佐島芝士仔同蜜糖。」`Prodotti lokali` 係本地貨，`pereżempju` 係例如，`ibigħ`
+          係賣，`ġbejniet` 係馬耳他傳統羊奶芝士，`għasel ta' Għawdex` 係哥佐島蜜糖。
+        note: >-
+          **比較。** `Fil-fatt`（其實／事實上）係用確實事實加強論點，唔止係舉其中一個例子。
+
+
+          **試吓。** 支持「間舖頭有新鮮蔬菜（`ħaxix frisk`）」嘅講法，舉番茄同橄欖（`tadam u żebbuġ`）為例。答案：`Il-ħanut
+          għandu ħaxix frisk; pereżempju, ibigħ tadam u żebbuġ.`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

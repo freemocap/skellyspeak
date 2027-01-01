@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: latvian-teaching-cantonese-2026-12-28
+language: latvian
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 拉脫維亞文用一個字 `cikos` 問「幾點鐘」。將佢放喺句首，對方就知道你想知鐘點，唔係問邊一日。
+    examples:
+      - text: Cikos atveras bibliotēka?
+        meaning: 意思係「圖書館幾點開門？」`Cikos` 係幾點鐘，`atveras` 係開門，`bibliotēka` 係圖書館。
+        note: >-
+          **改一改。** `Kur ir bibliotēka?` 問佢喺邊度，`Kad atveras bibliotēka?` 就廣泛啲問幾時開。
+
+
+          **試吓。** 問舖頭 `veikals` 幾點開門。答案：`Cikos atveras veikals?`。只換地方。
+  - subskill_id: answering_information
+    explanation: 拉脫維亞文講幾點鐘會用複數地點格詞尾 `-os`，同 `cikos` 呼應。`Deviņos` 係九點，`no rīta` 補充係朝早。
+    examples:
+      - text: Bibliotēka atveras deviņos no rīta.
+        meaning: 意思係「圖書館朝早九點開門」。`Deviņos` 係九點（嚟自 `deviņi`），`no rīta` 係朝早。
+        note: >-
+          **比較。** 剛問完時間，淨係答 `Deviņos` 都得。`Bibliotēka šodien ir slēgta` 就答今日閂門。
+
+
+          **試吓。** 講朝早十點開門，用 `desmitos`。答案：`Bibliotēka atveras desmitos no rīta.`。只換鐘點。
+  - subskill_id: checking_facts
+    explanation: 上火車之前核實一個具體事實，唔係問開放問題。`Vai` 將陳述句變成是非問句，語序唔使調。
+    examples:
+      - text: Vai šis vilciens brauc uz Siguldu?
+        meaning: 意思係「呢架火車去唔去錫古爾達？」`Vai` 標示是非問句，`šis vilciens` 係呢架火車，`brauc` 係行駛，`uz Siguldu`
+          係去錫古爾達（`Sigulda` 喺 `uz` 後面變 `Siguldu`）。
+        note: >-
+          **比較。** `Šis vilciens brauc uz Siguldu, vai ne?` 先講自己嘅理解，再用 `vai ne?`（係咪？）核實。`Uz
+          kurieni brauc šis vilciens?` 係開放式問題。
+
+
+          **試吓。** 核實架火車去唔去里加，用 `uz Rīgu`。答案：`Vai šis vilciens brauc uz Rīgu?`。只換目的地。
+  - subskill_id: useful_detail
+    explanation: 齋講方向有時會令對方搵唔到。用 `blakus`（隔離）加個顯眼地標就會清楚得多；`blakus` 後面要配與格。
+    examples:
+      - text: Ieeja ir no pagalma puses, blakus zilajām durvīm.
+        meaning: 意思係「入口喺中庭嗰邊，藍色門隔離」。`Ieeja` 係入口，`no pagalma puses` 係中庭嗰邊，`blakus zilajām
+          durvīm` 係藍色門隔離；拉脫維亞文嘅 `durvis`（門）永遠係複數。
+        note: >-
+          **比較。** `Ieeja ir no pagalma puses` 淨係講喺邊一邊，冇提地標。
+
+
+          **試吓。** 講入口喺綠色門隔離，用 `zaļajām durvīm`。答案：`Ieeja ir no pagalma puses, blakus zaļajām
+          durvīm.`。只換顏色詞。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

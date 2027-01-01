@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: nepali-skills-2026-12-28
+language: nepali
+skill_id: time_events
+guidance: >-
+  Identify present, past and future time reference, duration and frequency, event sequence, and
+  event phase in Nepali. Ongoing present uses -दै छु/-दै छ (म अहिले खाना पकाउँदै छु), while
+  simple non-past -छु/-छौँ covers both habits and scheduled future (म रोज पढ्छु; हामी अर्को महिना
+  पोखरा जान्छौँ) alongside explicit future -नेछु. Past transitive verbs mark the subject with
+  ergative -ले yet the verb still agrees with the subject (उहाँले हिजो चिठी लेख्नुभयो; मैले किताब
+  पढेँ). Duration uses -देखि (since) or दुई घण्टा (for two hours) and frequency uses सधैँ, प्रायः,
+  कहिलेकाहीँ. Sequence uses the conjunctive participle -एर (खाना खाएर हामी घुम्न गयौँ) or पहिले ...
+  त्यसपछि. Phase uses सुरु गरेँ (started), अझै ... हुँदै छ (still ongoing) and सकियो / पूरा भयो
+  (finished). Accept either simple non-past with a future time adverb or -नेछु for future events.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

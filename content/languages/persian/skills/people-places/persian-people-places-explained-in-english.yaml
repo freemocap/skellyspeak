@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: persian-teaching-english-2026-12-28
+language: persian
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: >-
+      Persian has no grammatical gender, so `این` (“this”) and `است` (“is”) stay the same for any
+      person or object. The linking sound `-e` (ezafe, usually unwritten) connects `دوست` and `من`
+      in speech.
+    examples:
+      - text: "این دوست من سارا است."
+        meaning: >-
+          “This is my friend Sara.” `این` is this, `دوست من` is my friend, `سارا` is Sara, and
+          `است` is is.
+        note: >-
+          **Adapt it.** You can also attach `-م` directly for “my”: `این دوستم سارا است.`. For
+          respectful reference to an elder, use `ایشان` and plural `هستند`.
+
+
+          **Try it.** Introduce your sister, `خواهر من`. Answer: `این خواهر من است.`.
+  - subskill_id: qualities_states
+    explanation: >-
+      Adjectives do not change for gender or number in Persian. Place them before `است` (“is”) and
+      join two qualities with `و` (“and”).
+    examples:
+      - text: "این اتاق بزرگ و آرام است."
+        meaning: >-
+          “This room is big and quiet.” `این اتاق` is this room, `بزرگ و آرام` is big and quiet,
+          and `است` is is.
+        note: >-
+          **Compare.** `اتاق بزرگ است` is a complete sentence (“The room is big”), while `اتاق
+          بزرگ` with ezafe is a noun phrase (“the big room”).
+
+
+          **Try it.** Describe a small quiet room using `کوچک`. Answer: `این اتاق کوچک و آرام
+          است.`.
+  - subskill_id: location_movement
+    explanation: >-
+      Persian uses prepositions before nouns—such as `روی` (“on”), `در` (“in”), `به` (“to”) and
+      `از` (“from”)—with `هست / هستند` for location.
+    examples:
+      - text: "کلیدها روی میز هستند و من الان به بازار می‌روم."
+        meaning: >-
+          “The keys are on the table and I am going to the market now.” `کلیدها` is the keys, `روی
+          میز` is on the table, `هستند` is are, and `به بازار می‌روم` is I am going to the market.
+        note: >-
+          **Compare.** `از بازار` means from the market, while `به بازار` marks movement toward
+          the market.
+
+
+          **Try it.** Say the book is on the table, using singular `کتاب` and `است`. Answer: `کتاب
+          روی میز است.`.
+  - subskill_id: possession_relations
+    explanation: >-
+      Persian expresses possession directly with the verb `دارم` (“I have”). Notice that after any
+      number larger than one, the noun stays singular (`دو کتاب`, never plural `کتاب‌ها`).
+    examples:
+      - text: "من دو کتاب فارسی دارم."
+        meaning: >-
+          “I have two Persian books.” `دو` is two, `کتاب فارسی` stays singular after the number,
+          and `دارم` is I have.
+        note: >-
+          **Compare.** `دو برادر دارم` (“I have two brothers”) follows the exact same rule, keeping
+          `برادر` singular after `دو`.
+
+
+          **Try it.** Say you have a bicycle, `یک دوچرخه`. Answer: `من یک دوچرخه دارم.`.
+  - subskill_id: quantity_comparison
+    explanation: >-
+      To compare two things, put `از` (“than”) before the item you compare against, and attach
+      `-تر` (“-er”) to the adjective.
+    examples:
+      - text: "این ساختمان از آن ساختمان بلندتر است."
+        meaning: >-
+          “This building is taller than that building.” `این ساختمان` is this building, `از آن
+          ساختمان` is than that building, and `بلندتر است` is taller.
+        note: >-
+          **Compare.** `این ساختمان خیلی بلند است` says it is very tall without comparing it to
+          another building.
+
+
+          **Try it.** Say this street (`این خیابان`) is wider (`پهن‌تر`) than that street (`از آن
+          خیابان`). Answer: `این خیابان از آن خیابان پهن‌تر است.`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

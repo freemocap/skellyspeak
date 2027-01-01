@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: malay-teaching-cantonese-2026-12-28
+language: malay
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 喺馬來西亞馬來文入面，動詞前面加 `boleh` 表示做得到，而 `pandai` 強調學返嚟嘅技能（好似煮飯、游水）。兩個字都唔會跟人稱變形。
+    examples:
+      - text: Saya boleh membaiki basikal sendiri.
+        meaning: 意思係「我可以自己整返好架單車」。`Boleh` 係可以，`membaiki` 係修理，`basikal` 係單車，`sendiri` 係自己。
+        note: >-
+          **比較。** `Saya pandai memasak` 係「我識煮飯」。否定能力就喺 `boleh` 前面加 `tidak`（口語 `tak`）：`Saya
+          tidak boleh berenang`。
+
+
+          **試吓。** 講你識講馬來文（`bercakap bahasa Melayu`）。答案：`Saya boleh bercakap bahasa
+          Melayu`。保留 `saya boleh`，換動詞短語。
+  - subskill_id: permission
+    explanation: >-
+      `Boleh` 喺馬來西亞馬來文亦用嚟問准許同畀准許。用 `boleh saya` 開頭係有禮貌咁問「我可唔可以」，`tidak boleh`
+      或者 `jangan` 就係唔准。
+    examples:
+      - text: Boleh saya letak beg di kerusi ini?
+        meaning: 意思係「我可唔可以放個袋喺呢張凳度？」`Boleh saya` 係我可唔可以，`letak` 係放，`beg` 係袋，`di kerusi ini`
+          係喺呢張凳。
+        note: >-
+          **比較。** `Awak boleh duduk di sini` 係准許（「你可以坐呢度」）。`Jangan letak beg di sini`
+          係禁止（「唔好放袋喺呢度」）。
+
+
+          **試吓。** 問可唔可以開呢隻窗（`buka tingkap ini`）。答案：`Boleh saya buka tingkap ini?`。只換動作。
+  - subskill_id: obligation
+    explanation: >-
+      `Mesti` 表達明確規定或者「一定要」，`perlu` 表達實際需要（「需要」）。否定 `perlu` 變做 `tidak
+      perlu`（「唔使」），係解除責任。
+    examples:
+      - text: Kita mesti sampai di stesen sebelum pukul lapan.
+        meaning: 意思係「我哋一定要八點前去到車站」。`Kita` 係我哋（包括你），`mesti` 係一定要，`sampai` 係到達，`sebelum
+          pukul lapan` 係八點之前。
+        note: >-
+          **比較。** `Awak tidak perlu bawa payung` 係「你唔使帶遮」，而 `Awak tidak boleh bawa payung`
+          係「你唔准帶遮」，意思唔同。
+
+
+          **試吓。** 講我哋今日（`hari ini`）一定要做完呢份工（`siapkan kerja ini`）。答案：`Kita mesti siapkan
+          kerja ini hari ini`。
+  - subskill_id: possibility
+    explanation: >-
+      `Mungkin`（「可能」、「或者」）表示件事有機會發生，但未肯定。可以放喺句首，或者直接放喺動詞前面。
+    examples:
+      - text: Petang ini mungkin hujan lebat.
+        meaning: 意思係「今日下晝可能會落大雨」。`Petang ini` 係今日下晝，`mungkin` 係可能，`hujan lebat` 係大雨。
+        note: >-
+          **改一改。** `Mungkin dia terlambat sedikit` 將 `mungkin` 放最前，意思係「佢可能遲少少」。
+
+
+          **試吓。** 講嗰間舖（`kedai itu`）可能已經關門（`sudah tutup`）。答案：`Kedai itu mungkin sudah
+          tutup`。將 `mungkin` 放喺 `sudah tutup` 前面。
+  - subskill_id: certainty
+    explanation: >-
+      `Pasti` 同 `tentu` 表示好肯定。否定 `pasti` 講 `tidak pasti`，就係老實講自己唔肯定。
+    examples:
+      - text: Saya pasti kedai itu buka sampai malam.
+        meaning: 意思係「我肯定嗰間舖開到夜晚」。`Saya pasti` 係我肯定，`kedai itu` 係嗰間舖，`buka sampai malam`
+          係開到夜晚。
+        note: >-
+          **比較。** `Saya tidak pasti sama ada kedai itu buka` 係「我唔肯定嗰間舖有冇開」，用 `sama ada`
+          引出「係咪」。
+
+
+          **試吓。** 講你肯定佢（`dia`）已經到咗（`sudah sampai`）。答案：`Saya pasti dia sudah sampai`。留住開頭
+          `saya pasti`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

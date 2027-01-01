@@ -1,0 +1,117 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swahili-teaching-english-2026-12-28
+language: swahili
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: >-
+      `Unaweza` combines `u-` (you), `-na-` (present), and `weza` (can) into one word,
+      followed by a `ku-` infinitive verb to make a polite request. Adding `tafadhali` (please)
+      softens it further.
+    examples:
+      - text: Unaweza kufunga dirisha, tafadhali?
+        meaning: “Could you close the window, please?” `Unaweza` is you can, `kufunga` is to
+          close, `dirisha` is window, and `tafadhali` is please.
+        note: >-
+          **Adapt it.** `Mnaweza kufunga dirisha, tafadhali?` switches `u-` to `m-` for several
+          people. `Naomba ufunge dirisha` uses the subjunctive `-e` (“I ask that you close the
+          window”) for an even warmer polite request.
+
+
+          **Try it.** Ask someone to open the door, using `kufungua` and `mlango`. Answer:
+          `Unaweza kufungua mlango, tafadhali?`. Keep `Unaweza` and swap the verb and noun.
+  - subskill_id: offers_invitations
+    explanation: >-
+      `Ungependa` (“would you like”, with the conditional marker `-nge-`) invites
+      without pressure. `Nasi` is the compact form of `na sisi` (with us).
+    examples:
+      - text: Ungependa kuja nasi sokoni?
+        meaning: “Would you like to come with us to the market?” `Ungependa` is would you like,
+          `kuja` is to come, `nasi` is with us, and `sokoni` is to the market (`soko` + `-ni`).
+        note: >-
+          **Compare.** `Lazima uje nasi` says you must come with us and is not an invitation.
+          `Utakuja nasi?` asks more directly whether you will come.
+
+
+          **Try it.** Invite a friend to the garden or park, `bustanini`. Answer: `Ungependa kuja
+          nasi bustanini?`. Only the place changes.
+  - subskill_id: suggestions
+    explanation: To say “let’s…”, Swahili drops the tense marker, puts `tu-` (we) on the verb, and
+      changes the final `-a` to `-e` (`kupumzika` → `tupumzike`). Putting `hebu` in front adds a
+      friendly nudge.
+    examples:
+      - text: Hebu tupumzike kidogo bustanini.
+        meaning: “Let’s rest a little in the garden.” `Hebu` is come on / let’s, `tupumzike` is
+          let us rest, `kidogo` is a little, and `bustanini` is in the garden.
+        note: >-
+          **Compare.** `Lazima tupumzike` says we must rest, while `Tunaweza kupumzika` says we
+          can rest and leaves the choice open.
+
+
+          **Try it.** Suggest drinking tea (`kunywa chai` → `tunywe chai`). Answer: `Hebu tunywe
+          chai`. Keep `hebu` and use the `tu-...-e` form.
+  - subskill_id: commitments
+    explanation: The prefix `ni-` (I) plus `-ta-` (future) builds a future verb in one word
+      (`nitaleta`, I will bring). Adding `mimi` (I) in front stresses that you are taking
+      responsibility for that task.
+    examples:
+      - text: Mimi nitaleta brashi kwa wote.
+        meaning: “I will bring the brushes for everyone.” `Mimi` is I (for emphasis), `nitaleta`
+          is I will bring, `brashi` is brushes, and `kwa wote` is for everyone.
+        note: >-
+          **Compare.** `Ninaleta brashi kila wiki` reports a weekly habit rather than a new
+          undertaking. `Ninaahidi kuleta brashi` makes the promise explicit.
+
+
+          **Try it.** Commit to bringing the paint (`rangi`). Answer: `Mimi nitaleta rangi kwa
+          wote`. Only the item changes.
+  - subskill_id: accepting_declining
+    explanation: Start with `asante` (thank you), add `lakini` (but), and use the negative future
+      prefix `si-` + `-ta-` (`sitaweza`, I will not be able to) for a polite, unmistakable refusal.
+    examples:
+      - text: Asante, lakini kesho sitaweza kuja.
+        meaning: “Thank you, but I won’t be able to come tomorrow.” `Asante` is thank you,
+          `lakini` is but, `kesho` is tomorrow, `sitaweza` is I will not be able to, and `kuja` is
+          to come.
+        note: >-
+          **Compare.** `Ndiyo, kwa furaha!` accepts gladly. `Sitaki kuja` means I don’t want to
+          come, which sends a blunter message.
+
+
+          **Try it.** Decline for Friday (`Ijumaa`). Answer: `Asante, lakini Ijumaa sitaweza
+          kuja`. Only the day changes.
+  - subskill_id: negotiating_plans
+    explanation: Name the blocked day first with `siwezi` (I can’t), then use `tunaweza` (can we)
+      to propose moving the plan to a new day.
+    examples:
+      - text: Ijumaa siwezi. Tunaweza kuhamisha mkutano hadi Jumamosi?
+        meaning: “I can’t on Friday. Can we move the meeting to Saturday?” `Siwezi` is I cannot,
+          `tunaweza` is can we, `kuhamisha` is to move, `mkutano` is meeting, and `hadi Jumamosi`
+          is to Saturday.
+        note: >-
+          **Compare.** `Mkutano ni Jumamosi` announces a fixed day without negotiating. Saying
+          only `Siwezi` leaves no alternative plan.
+
+
+          **Try it.** Propose moving the meeting to Sunday (`Jumapili`). Answer: `Ijumaa siwezi.
+          Tunaweza kuhamisha mkutano hadi Jumapili?`. Only the new day changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

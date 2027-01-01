@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: armenian-teaching-cantonese-2026-12-28
+language: armenian
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 講個人能力，用 `կարող եմ`（我可以）配 `-ել` 或者 `-ալ` 結尾嘅不定式。得助動詞（`եմ`、`ես`、`է`、`ենք`、`եք`、`են`）隨人稱變化，否定將 `չեմ`
+      搬去前面（`չեմ կարող`）。
+    examples:
+      - text: Ես կարող եմ ազատ հայերեն խոսել։
+        meaning: 意思係「我可以流利咁講亞美尼亞文」。`Կարող եմ` 係我可以。`Ազատ` 係自如、流利。`Հայերեն խոսել` 係講亞美尼亞文。
+        note: >-
+          **比較。** `Ես չեմ կարող խոսել։` 係我講唔到，而 `Ես չեմ խոսում։` 係我唔講。
+
+
+          **試吓。** 講你識游水（`լողալ`）。答案：`Ես կարող եմ լողալ։`。
+  - subskill_id: permission
+    explanation: 東亞美尼亞文用獨立嘅無人稱講法 `կարելի է`（准許、可以）表示許可，同個人能力 `կարող եմ` 分開。問句將 `՞` 放喺 `կարելի` 最後一個元音後面。
+    examples:
+      - text: Այստեղ լուսանկարել կարելի՞ է։
+        meaning: 意思係「呢度可唔可以影相？」`Այստեղ` 係呢度。`Լուսանկարել` 係影相。`Կարելի՞ է` 問准唔准。
+        note: >-
+          **比較。** `Այո՛, կարելի է։` 係批准，`Չի կարելի։` 係唔准。
+
+
+          **試吓。** 問呢度可唔可以坐（`նստել`）。答案：`Այստեղ նստել կարելի՞ է։`。
+  - subskill_id: obligation
+    explanation: 表示必須要做用 `պետք է`（必須）配變咗位嘅虛擬式動詞嚟顯示邊個要做——呢句嘅 `արթնանամ` 係「我起身」。
+    examples:
+      - text: Վաղը առավոտյան պետք է շուտ արթնանամ։
+        meaning: 意思係「聽朝我要早啲起身」。`Վաղը առավոտյան` 係聽日朝早。`Պետք է` 係必須。`Շուտ` 係早。`Արթնանամ` 係「我起身」嘅虛擬式。
+        note: >-
+          **比較。** `Չպետք է արթնանամ` 係一定唔可以起身，而 `պետք չէ` 係唔需要。
+
+
+          **試吓。** 講你今日要完成工作，用 `այսօր գործը ավարտեմ`。答案：`Այսօր պետք է գործը ավարտեմ։`。
+  - subskill_id: possibility
+    explanation: 講有可能發生嘅事，可以用 `կարող է`（可能會），或者用 `հնարավոր է, որ`（有可能……）配虛擬式動詞。
+    examples:
+      - text: Երեկոյան հնարավոր է, որ անձրև գա։
+        meaning: 意思係「今晚可能會落雨」。`Երեկոյան` 係今晚。`Հնարավոր է, որ` 係有可能。`Անձրև գա` 係落雨（虛擬式）。
+        note: >-
+          **比較。** `Երեկոյան անձրև է գալու։` 係直接預報會落雨，唔帶推測。
+
+
+          **試吓。** 講班火車（`գնացքը`）可能會遲到（`ուշանա`）。答案：`Հնարավոր է, որ գնացքը ուշանա։`。
+  - subskill_id: certainty
+    explanation: 用 `վստահ եմ, որ`（我肯定……）或者 `անպայման`（一定）、`իհարկե`（當然）表達把握程度。
+    examples:
+      - text: Վստահ եմ, որ նա ժամանակին կգա։
+        meaning: 意思係「我肯定佢會準時嚟」。`Վստահ եմ` 係我肯定。`Որ` 係話。`Ժամանակին` 係準時。`Կգա` 係會嚟。
+        note: >-
+          **比較。** `Վստահ չեմ, որ նա կգա։` 轉做唔確定（「我唔肯定佢會唔會嚟」）。
+
+
+          **試吓。** 講你肯定佢會幫手（`կօգնի`）。答案：`Վստահ եմ, որ նա կօգնի։`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

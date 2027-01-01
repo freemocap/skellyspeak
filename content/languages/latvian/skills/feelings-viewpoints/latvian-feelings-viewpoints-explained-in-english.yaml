@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: latvian-teaching-english-2026-12-28
+language: latvian
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: When you talk about a goal, `es gribu` means I want, and the verbs after it stay in
+      their base form. `Maizi` changes from `maize` because it is the object of baking.
+    examples:
+      - text: Es gribu iemācīties cept maizi.
+        meaning: “I want to learn to bake bread.” `Es gribu` is I want, `iemācīties` is to learn,
+          `cept` is to bake, and `maizi` is bread as the object.
+        note: >-
+          **Compare.** `Es gribētu iemācīties cept maizi` uses the `-tu` conditional, which sounds
+          softer and stays the same for every person. `Es plānoju cept maizi` states a concrete
+          plan.
+
+
+          **Try it.** Say that you want to learn to swim, with `peldēt`. Answer: `Es gribu
+          iemācīties peldēt.`. Keep the first two verbs and swap the action.
+  - subskill_id: preferences
+    explanation: For food and drink, Latvian uses `man garšo`, it tastes good to me, with `labāk`,
+      better, and `nekā`, than. For activities and non-food things, use `man patīk` instead.
+    examples:
+      - text: Man labāk garšo tēja nekā kafija.
+        meaning: “I prefer tea to coffee.” `Man` is to me (dative), `labāk` is better, `garšo` is
+          tastes good, and `tēja` and `kafija` both stay in their base form around `nekā`.
+        note: >-
+          **Compare.** `Man garšo tēja` says you like tea without comparing it. For an activity, use
+          `patīk`: `Man labāk patīk braukt ar vilcienu`, I prefer going by train.
+
+
+          **Try it.** Say that you prefer apples, `āboli`, to pears, `bumbieri`. Answer: `Man labāk
+          garšo āboli nekā bumbieri.`. `Garšo` does not change for plural nouns.
+  - subskill_id: emotions
+    explanation: You tell a friend how happy you are to see them. `Priecājos` means I am glad, and a
+      comma always comes before `ka`, that.
+    examples:
+      - text: Es ļoti priecājos, ka tu atnāci.
+        meaning: “I am very glad that you came.” `Ļoti` is very, `priecājos` is I am glad, `ka` is
+          that, and `tu atnāci` is you came, past tense for one friend.
+        note: >-
+          **Adapt it.** `Es ļoti priecājos, ka jūs atnācāt` addresses several people or one adult
+          politely. For tiredness, participles show gender: `Esmu noguris` for a man, `Esmu
+          nogurusi` for a woman.
+
+
+          **Try it.** Say that you are very glad that they called, with `piezvanīji`. Answer: `Es
+          ļoti priecājos, ka tu piezvanīji.`. Replace only the last verb.
+  - subskill_id: opinions
+    explanation: Framing a view as your own leaves room for disagreement. `Manuprāt` means in my
+      opinion, and the describing word matches the noun’s gender.
+    examples:
+      - text: Manuprāt, šī grāmata ir pārāk gara.
+        meaning: “In my opinion, this book is too long.” `Manuprāt` sets the frame, `šī grāmata` is
+          this book, and `pārāk gara` is too long, ending in `-a` to match feminine `grāmata`.
+        note: >-
+          **Compare.** `Es domāju, ka šī grāmata ir pārāk gara` uses the verb I think, with a comma
+          before `ka`. `Šī grāmata ir gara` states a description without framing it as a view.
+
+
+          **Try it.** Say the same about a story, `šis stāsts`, using masculine `pārāk garš`.
+          Answer: `Manuprāt, šis stāsts ir pārāk garš.`. Both `šis` and `garš` match the masculine
+          noun.
+  - subskill_id: agreement_disagreement
+    explanation: You can agree with someone and still add a practical limit. `Piekrītu` takes the
+      dative `tev`, to you, and `bet` introduces the catch after a comma.
+    examples:
+      - text: Es piekrītu tev, bet mums jāsteidzas.
+        meaning: “I agree with you, but we have to hurry.” `Es piekrītu tev` is I agree with you,
+          `mums` is to us (dative), and `jāsteidzas` is have to hurry (debitive `jā-`).
+        note: >-
+          **Compare.** `Es pilnībā piekrītu` agrees without reservation. `Es nepiekrītu, jo laika
+          vēl ir` disagrees and gives a reason, with `ne-` attached to `piekrītu`.
+
+
+          **Try it.** Agree, but say that we have to wait, with `jāpagaida`. Answer: `Es piekrītu
+          tev, bet mums jāpagaida.`. Replace only the last word.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: icelandic-skills-2026-12-28
+language: icelandic
+skill_id: feelings_viewpoints
+guidance: "Evaluate expressions of wants or intentions, preferences, emotions, opinions, and
+  agreement or disagreement. Icelandic frequently uses oblique-subject verbs for desires and
+  opinions: mig langar að læra íslensku (accusative mig + 3rd-sg langar) states a wish, while ég
+  ætla að fara norður expresses a formed intention, and ég vil + bare infinitive states a direct
+  want. Preferences use frekar ... en (Ég vil frekar te en kaffi) or mér finnst ... betra en.
+  Emotions use vera + adjective agreeing in gender and number with the subject (Ég er mjög
+  ánægður/ánægð með árangurinn) or dative experiencers such as mér líður vel. Opinions commonly use
+  mér finnst (dative mér + 3rd-sg finnst) or ég held að; do not treat oblique subjects as missing
+  subjects. Agreement uses ég er sammála þér (dative þér) and disagreement uses ég er ósammála þér
+  or ég er ekki alveg sammála. Do not mark masculine or feminine adjective forms wrong unless the
+  exchange fixes the speaker's gender."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

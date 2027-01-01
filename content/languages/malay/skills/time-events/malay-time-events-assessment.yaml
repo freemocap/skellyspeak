@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: malay-skills-2026-12-28
+language: malay
+skill_id: time_events
+guidance: Identify present or ongoing events, past events, future events, duration and frequency,
+  event sequence, and event phases. Malay does not conjugate verbs for tense; time and aspect rely
+  on time adverbs and markers such as sedang or spoken tengah (in progress), sudah or dah or telah
+  (completed), belum (not yet), akan (future), masih (still), baru (just), and mula or selesai
+  (beginning or finishing). Dia sedang memasak sekarang marks a present ongoing action. Semalam
+  kami pergi ke muzium or Saya sudah makan locates events in the past. Minggu depan saya akan ke
+  Ipoh locates a future event. Saya tinggal di sini selama tiga tahun or Dia selalu berlari pada
+  waktu pagi expresses duration and frequency. Mula-mula kami beli tiket, kemudian kami naik feri
+  orders events in sequence. Hujan baru berhenti or Dia masih belajar marks event phase cleanly.
+  Accept everyday spoken markers (tengah, dah) alongside standard sedang and sudah.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

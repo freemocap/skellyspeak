@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: georgian-skills-2026-12-28
+language: georgian
+skill_id: reasons_connections
+guidance: Identify causes and reasons, consequences, conditions, contrast, and claims supported by
+  examples or evidence. დღეს სახლში დავრჩით, რადგან ძლიერი წვიმა იყო gives a reason with რადგან or
+  იმიტომ, რომ. ქუჩაში საცობი იყო, ამიტომ ცოტა დავაგვიანეთ links cause to result with ამიტომ. თუ
+  დრო გაქვს, საღამოს ჩაი დავლიოთ expresses a real condition with თუ (while unreal conditions use
+  რომ + pluperfect/conditional). მიუხედავად იმისა, რომ გზა გრძელი იყო, მგზავრობა ძალიან
+  საინტერესო გამოდგა expresses concession (or მაგრამ for coordinate contrast). მაგალითად introduces
+  a concrete example supporting a claim. Ensure two clauses joined only by და are not credited as
+  causal or contrastive links without an explicit connector.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

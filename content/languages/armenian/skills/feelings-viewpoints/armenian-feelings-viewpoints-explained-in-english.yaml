@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: armenian-teaching-english-2026-12-28
+language: armenian
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: To say what you want to do, Eastern Armenian pairs `ուզում եմ` (I want) with the
+      infinitive ending in `-ել` or `-ալ`. When you negate it, the negative `չեմ` moves in front of
+      `ուզում` (`չեմ ուզում`).
+    examples:
+      - text: Այս տարի ուզում եմ ավելի լավ հայերեն սովորել։
+        meaning: “This year I want to learn Armenian better.” `Այս տարի` is this year. `Ուզում եմ`
+          is I want. `Ավելի լավ` is better. `Հայերեն սովորել` means to learn Armenian.
+        note: >-
+          **Compare.** `Պատրաստվում եմ ամռանը սարեր գնալ։` ("I plan to go to the mountains in
+          summer") expresses a firmer intention.
+
+
+          **Try it.** Say you want to read a book (`գիրք կարդալ`). Answer: `Ուզում եմ գիրք
+          կարդալ։`.
+  - subskill_id: preferences
+    explanation: To express a preference, use `նախընտրում եմ` (I prefer) or `ավելի շատ եմ սիրում`
+      (I like more), putting the less preferred option in the ablative case with `-ից` (than/from).
+    examples:
+      - text: Ես սուրճից ավելի շատ թեյ եմ սիրում։
+        meaning: “I like tea more than coffee.” `Սուրճից` is than coffee (ablative `-ից`). `Ավելի
+          շատ` is more. `Թեյ եմ սիրում` means I like tea, with `եմ` sitting right after the focused
+          noun `թեյ`.
+        note: >-
+          **Compare.** `Թեյ եմ խմում։` states what you drink without comparing choices.
+
+
+          **Try it.** Say you like winter (`ձմեռ`) more than summer (`ամռանից`). Answer: `Ես
+          ամռանից ավելի շատ ձմեռ եմ սիրում։`.
+  - subskill_id: emotions
+    explanation: Emotions are commonly expressed with an adjective plus the present auxiliary `եմ`
+      (am). Put `շատ` (very) right before the adjective, and attach the cause with an infinitive
+      or `որ` (that) clause.
+    examples:
+      - text: Շատ ուրախ եմ, որ նորից հանդիպեցինք։
+        meaning: “I am very happy that we met again.” `Շատ ուրախ եմ` is I am very happy. `Որ` is
+          that. `Նորից` is again. `Հանդիպեցինք` is we met.
+        note: >-
+          **Compare.** `Հոգնած եմ։` (I am tired) and `մտահոգված եմ։` (I am worried) follow the
+          exact same adjective + `եմ` pattern.
+
+
+          **Try it.** Say you are glad (`ուրախ եմ`) to see your friend (`քեզ տեսնելու համար`).
+          Answer: `Շատ ուրախ եմ քեզ տեսնելու համար։`.
+  - subskill_id: opinions
+    explanation: Introducing a view with `Իմ կարծիքով՝` (In my opinion) signals personal judgment.
+      In Armenian writing, the bout (`՝`) marks the short pause right after the framing phrase.
+    examples:
+      - text: Իմ կարծիքով՝ սա շատ արդյունավետ որոշում է։
+        meaning: “In my opinion, this is a very effective decision.” `Իմ կարծիքով` means by my
+          opinion (`-ով` instrumental). `Սա` is this. `Արդյունավետ` is effective, and `որոշում` is
+          decision.
+        note: >-
+          **Compare.** `Կարծում եմ, որ...` ("I think that...") uses the verb `կարծել` instead of
+          the noun phrase `իմ կարծիքով`.
+
+
+          **Try it.** Frame the opinion that this book is interesting (`այս գիրքը հետաքրքիր է`).
+          Answer: `Իմ կարծիքով՝ այս գիրքը հետաքրքիր է։`.
+  - subskill_id: agreement_disagreement
+    explanation: "`Համաձայն եմ` (I agree) and `համաձայն չեմ` (I disagree) pair with `քեզ հետ` (with
+      you, informal) or `ձեզ հետ` (with you, polite). Adding `բայց` (but) lets you qualify agreement
+      smoothly."
+    examples:
+      - text: Լիովին համաձայն եմ քեզ հետ, բայց չպետք է շտապենք։
+        meaning: “I completely agree with you, but we shouldn’t rush.” `Լիովին` is completely.
+          `Համաձայն եմ քեզ հետ` is I agree with you. `Չպետք է շտապենք` means we must not hurry.
+        note: >-
+          **Compare.** `Համաձայն չեմ այս մտքի հետ։` ("I disagree with this idea") states clear
+          disagreement calmly.
+
+
+          **Try it.** Agree politely with `ձեզ հետ`. Answer: `Լիովին համաձայն եմ ձեզ հետ։`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

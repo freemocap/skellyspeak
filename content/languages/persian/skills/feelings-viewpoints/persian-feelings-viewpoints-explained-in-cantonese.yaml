@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: persian-teaching-cantonese-2026-12-28
+language: persian
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: >-
+      講自己想做乜，波斯文用 `می‌خواهم`（「我想」）配 `بـ-` 虛擬式動詞，而且第二個動詞都要加 `-م`（「我」）。
+    examples:
+      - text: "امروز می‌خواهم زود به خانه بروم."
+        meaning: >-
+          意思係「我今日想早啲返屋企」。`امروز` 係今日，`می‌خواهم` 係我想，`زود` 係早啲，`به خانه` 係返屋企，`بروم` 係我去（虛擬式）。
+        note: >-
+          **改一改。** 想要物件嗰陣唔使加第二個動詞：`کمی آب می‌خواهم.`（「我想要少少水」）。
+
+
+          **試吓。** 講你想睇書，用 `کتاب بخوانم`。答案：`می‌خواهم کتاب بخوانم.`。
+  - subskill_id: preferences
+    explanation: >-
+      `ترجیح می‌دهم`（「我寧願／偏好」）或者 `بیشتر دوست دارم`（「我鍾意多啲」）配 `به` 或 `از`，用嚟比較兩個選擇。
+    examples:
+      - text: "من چای را به قهوه ترجیح می‌دهم."
+        meaning: >-
+          意思係「比起咖啡，我鍾意茶多啲」。`چای را` 標示揀咗茶，`به قهوه` 係比咖啡，`ترجیح می‌دهم` 係我偏好。
+        note: >-
+          **比較。** `چای دوست دارم` 只係講鍾意茶，冇比較兩樣嘢。`چای داغ است` 只係形容杯茶熱。
+
+
+          **試吓。** 講你偏好咖啡多過茶，調換做 `قهوه را` 同 `به چای`。答案：`من قهوه را به چای ترجیح می‌دهم.`。
+  - subskill_id: emotions
+    explanation: >-
+      波斯文用情緒形容詞配 `هستم`（「係」）或者 `شدم`（「變得／覺得」）嚟講感受，例如 `خوشحال شدم`（「我好開心」）。
+    examples:
+      - text: "از دیدن شما خیلی خوشحال شدم."
+        meaning: >-
+          意思係「見到你我好開心」。`از دیدن شما` 係因為見到你，`خیلی` 係好，`خوشحال شدم` 係我開心起來。
+        note: >-
+          **比較。** `امروز کمی نگرانم`（`نگران هستم`）講持續緊嘅擔心。`امروز همدیگر را دیدیم` 只係報告見過面。
+
+
+          **試吓。** 講你今日好攰，用 `امروز خیلی خسته‌ام`。答案：`امروز خیلی خسته‌ام.`。
+  - subskill_id: opinions
+    explanation: >-
+      用 `به نظر من`（「照我睇」）開頭，就清楚表示後面係個人睇法，而唔係既定事實。
+    examples:
+      - text: "به نظر من این راه ساده‌تر است."
+        meaning: >-
+          意思係「照我睇，呢條路簡單啲」。`به نظر من` 係喺我睇嚟，`این راه` 係呢條路，`ساده‌تر است` 係簡單啲（`-تر` 構成比較級）。
+        note: >-
+          **比較。** `این راه ساده است` 直接講成事實，冇標示係個人意見。`فکر می‌کنم که ...`（「我覺得……」）都好常用。
+
+
+          **試吓。** 發表意見話呢本書好，用 `این کتاب خوب است`。答案：`به نظر من این کتاب خوب است.`。
+  - subskill_id: agreement_disagreement
+    explanation: >-
+      `من این‌طور فکر نمی‌کنم`（「我唔係咁覺得」）可以有禮貌咁表達唔同意，再跟住講出你嘅顧慮。
+    examples:
+      - text: "من این‌طور فکر نمی‌کنم؛ این برنامه کمی سخت است."
+        meaning: >-
+          意思係「我唔係咁覺得；呢個計劃有啲難」。`این‌طور` 係咁樣，`فکر نمی‌کنم` 係我唔覺得，後半句交代原因。
+        note: >-
+          **比較。** `حق با شماست`（「你講得啱」）或 `موافقم`（「我同意」）表示贊成。`این اشتباه است` 就直接否定得多。
+
+
+          **試吓。** 表示同意並話個計劃好，用 `موافقم` 同 `خوب`。答案：`موافقم؛ این برنامه خوب است.`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

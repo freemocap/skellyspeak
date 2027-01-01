@@ -31,6 +31,7 @@ const TAUGHT: Readonly<Record<string, string>> = {
   el: 'greek', ga: 'irish', hi: 'hindi', ml: 'malayalam', id: 'indonesian', th: 'thai', tr: 'turkish', vi: 'vietnamese', uk: 'ukrainian', ru: 'russian', bn: 'bengali', ur: 'urdu',
   pl: 'polish', cs: 'czech', sk: 'slovak', hr: 'bosnian-croatian-serbian', nl: 'dutch', sv: 'swedish', no: 'norwegian', da: 'danish', is: 'icelandic', ro: 'romanian', ca: 'catalan', gl: 'galician', ms: 'malay',
   hu: 'hungarian', fi: 'finnish', et: 'estonian', lv: 'latvian', bg: 'bulgarian', mk: 'macedonian', be: 'belarusian', kn: 'kannada',
+  mr: 'marathi', fa: 'persian', fil: 'tagalog', ne: 'nepali', sw: 'swahili', kk: 'kazakh', hy: 'armenian', lt: 'lithuanian', ka: 'georgian', mt: 'maltese',
 }
 const CODES = new Map(Object.entries(TAUGHT).map(([code, language]) => [language, code]))
 

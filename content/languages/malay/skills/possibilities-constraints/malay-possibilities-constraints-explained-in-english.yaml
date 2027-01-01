@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: malay-teaching-english-2026-12-28
+language: malay
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: In Malaysian Malay, `boleh` before a verb states what someone can do, while
+      `pandai` highlights a learned skill like cooking or swimming. Neither word changes for
+      person.
+    examples:
+      - text: Saya boleh membaiki basikal sendiri.
+        meaning: “I can repair a bicycle myself.” `Boleh` is can, `membaiki` is repair, `basikal`
+          is bicycle, and `sendiri` is myself or on my own.
+        note: >-
+          **Compare.** `Saya pandai memasak` means I know how to cook well. To negate ability, put
+          `tidak` (or casual `tak`) right before `boleh`: `Saya tidak boleh berenang`.
+
+
+          **Try it.** Say you can speak Malay (`bercakap bahasa Melayu`). Answer: `Saya boleh
+          bercakap bahasa Melayu`. Keep `saya boleh` and swap the verb phrase.
+  - subskill_id: permission
+    explanation: >-
+      `Boleh` also asks for and grants permission in Malaysian Malay. Putting `boleh
+      saya` at the start turns it into a polite request to do something yourself, and `tidak boleh`
+      or `jangan` refuses or forbids it.
+    examples:
+      - text: Boleh saya letak beg di kerusi ini?
+        meaning: “May I put my bag on this chair?” `Boleh saya` is may I, `letak` is put, `beg` is
+          bag, and `di kerusi ini` is on this chair.
+        note: >-
+          **Compare.** `Awak boleh duduk di sini` grants permission (“You may sit here”). `Jangan
+          letak beg di sini` forbids it (“Don’t put your bag here”).
+
+
+          **Try it.** Ask if you may open the window (`buka tingkap ini`). Answer: `Boleh saya
+          buka tingkap ini?`. Replace only the action.
+  - subskill_id: obligation
+    explanation: >-
+      `Mesti` expresses a strong rule or obligation (must), while `perlu` expresses
+      practical need (need to). Negating `perlu` gives `tidak perlu` (don’t need to), which
+      releases someone from an obligation.
+    examples:
+      - text: Kita mesti sampai di stesen sebelum pukul lapan.
+        meaning: “We must arrive at the station before eight o’clock.” `Kita` is we (including
+          you), `mesti` is must, `sampai` is arrive, and `sebelum pukul lapan` is before eight
+          o’clock.
+        note: >-
+          **Compare.** `Awak tidak perlu bawa payung` means you don’t need to bring an umbrella,
+          whereas `Awak tidak boleh bawa payung` means you are not allowed to bring one.
+
+
+          **Try it.** Say we must finish this work (`siapkan kerja ini`) today (`hari ini`).
+          Answer: `Kita mesti siapkan kerja ini hari ini`.
+  - subskill_id: possibility
+    explanation: >-
+      `Mungkin` (maybe or might) signals that something is possible without promising
+      it. Place it at the start of the clause or right before the verb.
+    examples:
+      - text: Petang ini mungkin hujan lebat.
+        meaning: “It might rain heavily this afternoon.” `Petang ini` is this afternoon, `mungkin`
+          is might or maybe, and `hujan lebat` is heavy rain.
+        note: >-
+          **Adapt it.** `Mungkin dia terlambat sedikit` puts `mungkin` first to mean maybe they
+          are a little late.
+
+
+          **Try it.** Say the shop (`kedai itu`) might already be closed (`sudah tutup`). Answer:
+          `Kedai itu mungkin sudah tutup`. Place `mungkin` before `sudah tutup`.
+  - subskill_id: certainty
+    explanation: >-
+      `Pasti` and `tentu` mark strong confidence about a fact or outcome. Negating
+      `pasti` with `tidak pasti` expresses honest uncertainty.
+    examples:
+      - text: Saya pasti kedai itu buka sampai malam.
+        meaning: “I’m sure that shop stays open until night.” `Saya pasti` is I am sure, `kedai
+          itu` is that shop, and `buka sampai malam` is open until night.
+        note: >-
+          **Compare.** `Saya tidak pasti sama ada kedai itu buka` means I’m not sure whether that
+          shop is open, using `sama ada` (whether) for an open question.
+
+
+          **Try it.** Say you are sure they (`dia`) have already arrived (`sudah sampai`). Answer:
+          `Saya pasti dia sudah sampai`. Keep `saya pasti` at the front.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

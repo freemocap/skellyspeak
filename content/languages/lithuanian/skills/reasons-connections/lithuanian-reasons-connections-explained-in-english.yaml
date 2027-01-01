@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: lithuanian-teaching-english-2026-12-28
+language: lithuanian
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: To explain why something happened, join the result and the cause with `nes`,
+      because. A comma always comes before `nes`.
+    examples:
+      - text: Likome namuose, nes visą vakarą lijo.
+        meaning: “We stayed at home because it rained all evening.” `Likome` is we stayed, `namuose`
+          is at home, `nes` is because, `visą vakarą` is all evening, and `lijo` is it rained.
+        note: >-
+          **Compare.** `Likome namuose dėl lietaus` names the cause with a noun (`dėl` plus genitive
+          `lietaus`) instead of a full clause. After `Kodėl likote namuose?`, `Nes lijo` answers
+          directly.
+
+
+          **Try it.** Give a strong wind as the reason, with `pūtė stiprus vėjas`. Answer: `Likome
+          namuose, nes pūtė stiprus vėjas.`. Keep the first clause and swap the reason.
+  - subskill_id: consequences
+    explanation: When the cause comes first, `todėl`, therefore or so, introduces what followed from
+      it. Place a comma before `todėl`.
+    examples:
+      - text: Traukinys vėlavo, todėl atvykome vėliau.
+        meaning: “The train was late, so we arrived later.” `Traukinys` is the train, `vėlavo` is
+          was late, `todėl` is so, `atvykome` is we arrived, and `vėliau` is later.
+        note: >-
+          **Compare.** `Atvykome vėliau, nes traukinys vėlavo` flips the order so the reason comes
+          second. `Paskui` only tells what came next in time, not what caused it.
+
+
+          **Try it.** Say that we started later, with `pradėjome vėliau`. Answer: `Traukinys vėlavo,
+          todėl pradėjome vėliau.`. Only the consequence changes.
+  - subskill_id: conditions
+    explanation: For a real future condition, `jei`, if, opens the condition and Lithuanian uses the
+      future tense in both halves of the sentence. A comma separates the two clauses.
+    examples:
+      - text: Jei rytoj bus saulėta, važiuosime prie jūros.
+        meaning: “If it is sunny tomorrow, we will go to the sea.” `Jei` is if, `bus saulėta` is it
+          will be sunny, `važiuosime` is we will go by vehicle, and `prie jūros` is to the sea.
+        note: >-
+          **Compare.** For an imaginary condition, use the conditional ending: `Jei turėčiau laiko,
+          važiuočiau prie jūros`, if I had time, I would go to the sea.
+
+
+          **Try it.** Change the destination to the forest, `į mišką`. Answer: `Jei rytoj bus
+          saulėta, važiuosime į mišką.`. Both future verbs stay.
+  - subskill_id: contrast
+    explanation: To admit one fact and then give an unexpected outcome, open with `nors`, although.
+      A comma marks the turn into the main clause.
+    examples:
+      - text: Nors kelias buvo ilgas, mes nepavargome.
+        meaning: “Although the road was long, we did not get tired.” `Nors` is although, `kelias
+          buvo ilgas` is the road was long, and `nepavargome` is we did not get tired.
+        note: >-
+          **Compare.** `Kelias buvo ilgas, bet mes nepavargome` expresses the same contrast with
+          `bet`, but, between the two clauses.
+
+
+          **Try it.** Replace the first clause with `diena buvo šalta`, the day was cold. Answer:
+          `Nors diena buvo šalta, mes nepavargome.`. Keep `nors` and the comma.
+  - subskill_id: supporting_claims
+    explanation: A general claim is easier to trust when you back it with a concrete detail.
+      `Pavyzdžiui`, for example, is set off by commas and introduces the supporting fact.
+    examples:
+      - text: Ši vieta yra rami, pavyzdžiui, čia beveik nėra automobilių.
+        meaning: “This place is quiet; for example, there are almost no cars here.” `Ši vieta yra
+          rami` is this place is quiet, `pavyzdžiui` is for example, `beveik nėra` is there are
+          almost no, and `automobilių` is genitive plural after `nėra`.
+        note: >-
+          **Compare.** `Ši vieta yra rami, nes čia nėra eismo` states a direct cause with `nes`
+          rather than giving an illustration.
+
+
+          **Try it.** Give almost no noise as the example, with genitive `triukšmo`. Answer: `Ši
+          vieta yra rami, pavyzdžiui, čia beveik nėra triukšmo.`. Only the last word changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

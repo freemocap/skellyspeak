@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: icelandic-teaching-english-2026-12-28
+language: icelandic
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: To introduce someone, `Þetta er` (this is) stays neuter regardless of who you point
+      to. Possessive words normally come after the noun (`systir mín`), and family terms take no
+      definite article before them.
+    examples:
+      - text: Þetta er systir mín, Katrín; hún er kennari.
+        meaning: "“This is my sister, Katrín; she is a teacher.” `Þetta er` is this is, `systir mín`
+          is my sister, `hún` is she, and `kennari` is teacher (Icelandic has no indefinite article
+          “a”)."
+        note: >-
+          **Adapt it.** For a brother, switch to masculine: `Þetta er bróðir minn, Jón; hann er
+          kennari.`. With non-family nouns, attach the article first: `bókin mín` (my book).
+
+
+          **Try it.** Introduce your mother, `móðir mín`, who is a doctor, `læknir`. Answer: `Þetta
+          er móðir mín; hún er læknir.`.
+  - subskill_id: qualities_states
+    explanation: Predicate adjectives match the gender and number of the noun they describe. Because
+      `herbergið` (the room) is neuter singular, all three adjectives take neuter `-t` forms.
+    examples:
+      - text: Herbergið er stórt og bjart, en svolítið kalt.
+        meaning: "“The room is large and bright, but a little cold.” `Herbergið` is the room
+          (neuter `-ið`), `stórt` is large, `bjart` is bright, `en` is but, and `svolítið kalt` is
+          a little cold."
+        note: >-
+          **Compare.** With a feminine noun such as `búðin` (the shop), the adjectives take
+          feminine forms: `Búðin er stór og björt, en svolítið köld.`.
+
+
+          **Try it.** Say the house, `húsið` (neuter), is small, `lítið`, and quiet, `rólegt`.
+          Answer: `Húsið er lítið og rólegt.`.
+  - subskill_id: location_movement
+    explanation: Icelandic separates staying in a place from moving towards it. `Þar` means “there”
+      (static location), while `þangað` means “to there” (movement).
+    examples:
+      - text: Bakaríið er við hliðina á torginu; ég er að fara þangað núna.
+        meaning: "“The bakery is next to the square; I'm going there now.” `Bakaríið` is the bakery,
+          `við hliðina á torginu` is next to the square (dative), `ég er að fara` is I am going,
+          and `þangað` is to there."
+        note: >-
+          **Compare.** The same split appears after `í` and `á`: `í garðinum` (dative: in the
+          garden) vs. `í garðinn` (accusative: into the garden).
+
+
+          **Try it.** Say the pharmacy, `Apótekið`, is next to the bank, `bankanum`. Answer:
+          `Apótekið er við hliðina á bankanum.`.
+  - subskill_id: possession_relations
+    explanation: "Icelandic uses `eiga` (present `á`) for ownership, family and friends, rather than
+      one catch-all verb for “have”. Numbers 1 to 4 change for gender and case: `tvo` is masculine
+      accusative for two."
+    examples:
+      - text: Ég á tvo vini sem búa í Reykjavík.
+        meaning: "“I have two friends who live in Reykjavík.” `Ég á` is I have, `tvo vini` is two
+          friends (masculine accusative), `sem búa` is who live, and `í Reykjavík` is in
+          Reykjavík."
+        note: >-
+          **Compare.** Use `hafa` for abstract things like time (`Ég hef lítinn tíma`) and `vera
+          með` for things you have with you (`Ég er með lyklana`).
+
+
+          **Try it.** Say you have a bicycle, `reiðhjól`, and no car, `ekki bíl`. Answer: `Ég á
+          reiðhjól, en ég á ekki bíl.`.
+  - subskill_id: quantity_comparison
+    explanation: Comparative adjectives typically end in `-ri` or `-ari` (and often shift the stem
+      vowel, as `langur` -> `lengri`), followed by `en` (than).
+    examples:
+      - text: Þessi leið er lengri en hin, en hún er rólegri.
+        meaning: "“This route is longer than the other one, but it is quieter.” `Þessi leið` is this
+          route (feminine), `lengri` is longer, `en hin` is than the other one, and `rólegri` is
+          quieter."
+        note: >-
+          **Compare.** `Stór` (big) becomes `stærri` (bigger), and `góður` (good) becomes `betri`
+          (better). For quantity, `margir` / `mikið` express many / much, and `fáir` / `lítið`
+          express few / little.
+
+
+          **Try it.** Compare two bags using `stærri en` (bigger than): `Þessi taska er stærri en
+          hin.`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: maltese-teaching-cantonese-2026-12-28
+language: maltese
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 簡單一句問候就可以打開話匣子，清楚講拜拜就自然收尾。朝早用 `bonġu`，問人近況用 `kif int?`，講再見最常用 `saħħa`。
+    examples:
+      - text: Bonġu, kif int? Narak għada, saħħa!
+        meaning: 意思係「早晨，你好嗎？聽日見，拜拜！」`Bonġu` 係早晨，`kif int?` 係你好嗎，`narak` 係我見你，`għada` 係聽日，`saħħa`
+          係再見（字面係健康）。
+        note: >-
+          **改一改。** 夜晚用 `Bonswa` 或者 `Il-lejla t-tajba`。對幾個人講，用 `kif intom?` 同 `narakom`。
+
+
+          **試吓。** 講星期六（`is-Sibt`）見，再加拜拜。答案：`Narak is-Sibt, saħħa!`。
+  - subskill_id: acknowledging
+    explanation: 話畀對方知你聽明白，對話就會流暢好多。`Fhimt`（我明白咗）係動詞 `fehem`（明白）嘅過去式，成日同 `grazzi` 一齊用。
+    examples:
+      - text: Fhimt, grazzi ħafna tal-ispjegazzjoni.
+        meaning: 意思係「明白喇，唔該晒你解釋。」`Fhimt` 係我明白咗，`grazzi ħafna` 係非常多謝，`tal-ispjegazzjoni` 由 `ta'`（嘅／為）同
+          `l-ispjegazzjoni`（解釋）合埋。
+        note: >-
+          **比較。** `Iva, sewwa`（係呀，啱）表示你有跟住聽，唔會打斷對方。`Fhimt` 就係確認收到重點。
+
+
+          **試吓。** 多謝對方嘅幫手（`tal-għajnuna`）。答案：`Fhimt, grazzi ħafna tal-għajnuna.`。
+  - subskill_id: clarification
+    explanation: 對方講得快或者有隻字聽唔清，直接問清楚就唔怕誤會。`Skużani` 禮貌咁引起注意，`tista' tirrepeti` 請對方再講一次。
+    examples:
+      - text: Skużani, tista' tirrepeti aktar bil-mod?
+        meaning: 意思係「唔好意思，你可唔可以講慢啲再講多次？」`Skużani` 係唔好意思，`tista'` 係你可以，`tirrepeti` 係你重複，`aktar
+          bil-mod` 係再慢啲。
+        note: >-
+          **比較。** `Xi tfisser din il-kelma?` 問某隻字解乜。`Ma fhimtx` 就直接講你唔明白。
+
+
+          **試吓。** 請人再講一次，用 `tista' tgħidha mill-ġdid?`。答案：`Skużani, tista' tgħidha mill-ġdid?`。
+  - subskill_id: rephrasing
+    explanation: 換另一種講法，雙方就可以對清楚意思係咪一樣。`Fi kliem ieħor`（換句話講）或者 `jiġifieri`（即係）都用來帶出重述。
+    examples:
+      - text: Fi kliem ieħor, nibdew fis-sebgħa minflok fis-sitta.
+        meaning: 意思係「換句話講，我哋七點開始而唔係六點。」`Fi kliem ieħor` 係換句話講，`nibdew` 係我哋開始，`fis-sebgħa` 係七點，`minflok
+          fis-sitta` 係而唔係六點。
+        note: >-
+          **比較。** `Jiġifieri nibdew fis-sebgħa?` 將重述變成簡單確認問題。
+
+
+          **試吓。** 重述大家喺港口（`niltaqgħu fil-port`）見面，而唔係廣場（`minflok fil-pjazza`）。答案：`Fi kliem ieħor,
+          niltaqgħu fil-port minflok fil-pjazza.`。
+  - subskill_id: correcting_misunderstanding
+    explanation: 對方聽錯咗你意思嗰陣，平靜咁講返自己原本想講乜，就唔會尷尬。`Ridt ngħid`（我原本係想講）可以好自然咁拉返正題。
+    examples:
+      - text: Skużani, ma kontx qed ngħid hekk; ridt ngħid it-Tlieta.
+        meaning: 意思係「唔好意思，我唔係嗰個意思；我係想講星期二。」`Ma kontx qed ngħid hekk` 係我當時唔係咁講，`ridt ngħid`
+          係我想講，`it-Tlieta` 係星期二。
+        note: >-
+          **比較。** `Le, mhux hekk` 直接更正一個簡單事實。加 `ridt ngħid` 就係解釋自己原本想表達嘅意思。
+
+
+          **試吓。** 澄清你原本想講星期三（`l-Erbgħa`）。答案：`Skużani, ma kontx qed ngħid hekk; ridt ngħid
+          l-Erbgħa.`。
+  - subskill_id: turns_topics
+    explanation: 轉話題前畀個提示，對方就容易跟到，又唔會覺得被截停。`Qabel nispiċċaw`（喺我哋完之前）留低空間問多一條問題或者講多一件事。
+    examples:
+      - text: Qabel nispiċċaw, nixtieq nistaqsik dwar il-vjaġġ.
+        meaning: 意思係「喺我哋完之前，我想問吓你關於個旅行。」`Qabel nispiċċaw` 係我哋完之前，`nixtieq` 係我想，`nistaqsik` 係我問你（字尾 `-k`
+          指你），`dwar il-vjaġġ` 係關於個旅行。
+        note: >-
+          **比較。** `Mument wieħed, jekk jogħġbok` 係請對方等一陣，幫自己拎返發言空間。
+
+
+          **試吓。** 轉去問關於啲鎖匙（`dwar iċ-ċwievet`）。答案：`Qabel nispiċċaw, nixtieq nistaqsik dwar
+          iċ-ċwievet.`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

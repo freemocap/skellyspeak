@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: kazakh-skills-2026-12-28
+language: kazakh
+skill_id: possibilities_constraints
+guidance: Identify expressions of ability, permission, obligation or necessity, possibility, and
+  certainty or doubt. Мен тез жүзе аламын expresses ability with -(а) алу, while мен жүзе алмаймын
+  expresses inability. Мұнда отыруға бола ма? or отырсам бола ма? asks permission, and мұнда темекі
+  шегуге болмайды forbids an action. Маған ертең ерте тұру керек or ерте тұруым керек expresses
+  necessity/obligation with керек or тиіс. Ертең жаңбыр жаууы мүмкін expresses possibility with
+  verbal noun -у + possessive + мүмкін, while ол міндетті түрде келеді or нақты білемін marks
+  certainty. Check that ability (-а алу) is not confused with permission (-уға болады) or
+  obligation (-у керек), and verify vowel harmony in negated modals (алмаймын, болмайды, керек
+  емес).
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: tagalog-teaching-english-2026-12-28
+language: tagalog
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: Tagalog question words like `kailan` (when) and `nasaan` (where is) stand right
+      at the start of the question. Reduplicating the first vowel of `alis` (`aalis`) marks the
+      future event you are asking about.
+    examples:
+      - text: Kailan aalis ang susunod na bus?
+        meaning: “When does the next bus leave?” `Kailan` is when, `aalis` is will leave, and
+          `ang susunod na bus` is the next bus (linked by `na` because `susunod` ends in a
+          consonant).
+        note: >-
+          **Adapt it.** Use `nasaan` to ask where a person or place is (`Nasaan ang istasyon?`),
+          and `saan` to ask where an action happens (`Saan tayo sasakay?`).
+
+
+          **Try it.** Ask when the next boat (`bangka`) leaves. Answer: `Kailan aalis ang susunod
+          na bangka?`. Swap only the noun.
+  - subskill_id: answering_information
+    explanation: Start with the action or the key fact, then add the time with `nang` (not `ng`)
+      before clock times, following KWF spelling rules.
+    examples:
+      - text: Aalis ang susunod na bus nang alas-nuwebe ng umaga.
+        meaning: “The next bus leaves at nine in the morning.” `Nang alas-nuwebe` is at nine
+          o’clock, and `ng umaga` is of the morning.
+        note: >-
+          **Compare.** Notice both spellings in one sentence: `nang` introduces the clock time,
+          while `ng` links `umaga` (morning) to it. In quick conversation, `Alas-nuwebe ng umaga`
+          alone answers the question.
+
+
+          **Try it.** Answer that it leaves at three in the afternoon (`alas-tres ng hapon`).
+          Answer: `Aalis ang susunod na bus nang alas-tres ng hapon`.
+  - subskill_id: checking_facts
+    explanation: Adding `di ba?` (short for `hindi ba?`, “isn’t it?”) to the end of a statement
+      turns an expectation into a natural confirmation check.
+    examples:
+      - text: Bukas ang opisinang ito tuwing Sabado, di ba?
+        meaning: “This office is open every Saturday, right?” `Bukas` is open, `ang opisinang ito`
+          is this office, `tuwing Sabado` is every Saturday, and `di ba?` asks for confirmation.
+        note: >-
+          **Compare.** `Bukas ba ang opisinang ito tuwing Sabado?` puts `ba` right after `bukas`
+          to ask an open yes-no question with no assumption either way.
+
+
+          **Try it.** Check whether this café (`ang kapehang ito`) is open every Sunday (`tuwing
+          Linggo`). Answer: `Bukas ang kapehang ito tuwing Linggo, di ba?`.
+  - subskill_id: useful_detail
+    explanation: >-
+      Tagalog links adjectives and relative descriptions to nouns with the same linker:
+      `-ng` after a vowel or `n`, and `na` after other consonants. That lets you stack concrete
+      details cleanly.
+    examples:
+      - text: Ang asul na kotse na nakaparada sa tabi ng botika ay akin.
+        meaning: “The blue car parked next to the pharmacy is mine.” `Asul na kotse` is blue car,
+          `na nakaparada` is that is parked, `sa tabi ng botika` is next to the pharmacy, and `ay
+          akin` is is mine.
+        note: >-
+          **Adapt it.** `Asul` ends in `l`, so it takes `na`, while `pula` (red) ends in a vowel,
+          so it becomes `pulang kotse`.
+
+
+          **Try it.** Specify the red bag (`ang pulang bag`) placed on the table (`na nakalagay sa
+          mesa`). Answer: `Ang pulang bag na nakalagay sa mesa ay akin`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

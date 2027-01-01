@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: swahili-skills-2026-12-28
+language: swahili
+skill_id: managing_conversation
+guidance: Identify openings and closings, acknowledgements, clarification requests, rephrasing,
+  misunderstanding repair, and topic or turn transitions. Habari za asubuhi? or Shikamoo (to an
+  elder, answered with Marahaba) opens appropriately, and Kwaheri ya kuonana or Safari njema closes
+  warmly. Aha, nimeelewa, asante or Sawa, nimesikia acknowledges new information using the -me-
+  perfect aspect. Samahani, unaweza kusema polepole kidogo? or Tafadhali rudia seeks clarification.
+  Ninamaanisha tukutane mlangoni mwa kituo rephrases cleanly, while Samahani, sikumaanisha hivyo;
+  nilisema Alhamisi, si Jumanne corrects a misunderstanding with negative past si-ku- and copula
+  negator si. Kwa bahati or Tukizungumzia hilo shifts smoothly to a related topic. Accept regional
+  East African greetings such as Mambo / Poa in casual peer exchanges alongside Habari.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

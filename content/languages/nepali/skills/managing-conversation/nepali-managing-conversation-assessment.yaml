@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: nepali-skills-2026-12-28
+language: nepali
+skill_id: managing_conversation
+guidance: >-
+  Identify openings and closings, acknowledgments, clarification requests, rephrasing, repairing
+  misunderstandings, and managing turns or topic shifts in Nepali. नमस्ते opens exchanges and
+  ल, म लाग्छु / फेरि भेटौँला closes them naturally. हजुर, बुझेँ or ठीक छ, धन्यवाद acknowledges what
+  was said. कृपया फेरि बिस्तारै भन्नुहोस् न? or यो शब्दको अर्थ के हो? asks for clarification.
+  भन्नुको मतलब ... introduces a rephrasing, while होइन, मेरो मतलब त्यो थिएन; म ... भन्न खोज्दै थिएँ
+  explicitly repairs a misunderstanding. एकछिन है, अर्को एउटा कुरा or अब अर्को विषयमा कुरा गरौँ
+  manages turns and topic shifts. Do not credit a bare हो as rephrasing or repair without
+  reformulation, and accept polite तपाईं or casual तिमी forms appropriate to the exchange.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

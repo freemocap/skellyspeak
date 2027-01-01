@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: armenian-skills-2026-12-28
+language: armenian
+skill_id: managing_conversation
+guidance: Identify greetings and closings, acknowledgments, clarification requests, rephrasing,
+  corrections of misunderstanding, and turn or topic management. Բարև, ինչպե՞ս ես։ opens an
+  informal exchange, while բարև ձեզ and ցտեսություն frame polite interactions. Հասկացա,
+  շնորհակալություն։ acknowledges receipt clearly. Ներողություն, կարո՞ղ եք մի քիչ ավելի դանդաղ
+  կրկնել։ requests clarification or slower repetition. Այլ կերպ ասած՝ introduces a rephrasing, and
+  ոչ, ես երկուշաբթին չէի նկատի ունեցել, այլ երեքշաբթին։ corrects a misunderstanding explicitly. Ի
+  դեպ՝ shifts topic naturally, and մի րոպե, ավարտեմ միտքս։ holds the turn. Verify informal դու vs
+  polite դուք register matching and Armenian punctuation (՞, ՝, ։).
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

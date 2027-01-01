@@ -1,0 +1,120 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: persian-teaching-english-2026-12-28
+language: persian
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: >-
+      When a room gets chilly, `می‌توانید` (“can you”) followed by a `بـ-` subjunctive verb makes a
+      polite request. Both verbs end in `-ید` for polite `شما`, and `را` marks the specific object
+      `پنجره` (“the window”).
+    examples:
+      - text: "لطفاً می‌توانید پنجره را ببندید؟"
+        meaning: >-
+          “Could you please close the window?” `لطفاً` is please, `می‌توانید` is you can, `پنجره
+          را` is the window (specific object), and `ببندید` is close (subjunctive).
+        note: >-
+          **Adapt it.** `لطفاً پنجره را ببندید.` is a polite imperative and sounds slightly more
+          direct. With a close friend, both verbs switch to `-ی`: `می‌توانی پنجره را ببندی؟`.
+
+
+          **Try it.** Ask politely to open the door, using `در را` and `باز کنید`. Answer: `لطفاً
+          می‌توانید در را باز کنید؟`.
+  - subskill_id: offers_invitations
+    explanation: >-
+      To offer help, Persian puts your own action in the first-person subjunctive (`-م`) as a
+      question, leaving the other person free to say yes or no.
+    examples:
+      - text: "می‌خواهید به شما کمک کنم؟"
+        meaning: >-
+          “Would you like me to help you?” `می‌خواهید` asks politely whether they want it, `به شما`
+          is to you, and `کمک کنم` is subjunctive “that I help”.
+        note: >-
+          **Compare.** `به من کمک کنید` asks the listener to help you instead. A shorter everyday
+          offer is `کمکتان کنم؟` (“Shall I help you?”).
+
+
+          **Try it.** Offer to bring tea, using `برایتان چای بیاورم`. Answer: `می‌خواهید برایتان
+          چای بیاورم؟`.
+  - subskill_id: suggestions
+    explanation: >-
+      `بیایید` (“come / let’s”) followed by a `بـ-` subjunctive verb ending in `-یم` (“we”) opens
+      a friendly shared suggestion.
+    examples:
+      - text: "بیایید کمی در باغ بنشینیم."
+        meaning: >-
+          “Let’s sit in the garden for a little while.” `بیایید` is let’s (polite/group), `کمی` is
+          a little, `در باغ` is in the garden, and `بنشینیم` is that we sit.
+        note: >-
+          **Compare.** `در باغ می‌نشینیم` reports a habit or plan without suggesting it. With one
+          close friend, use `بیا` instead of `بیایید`.
+
+
+          **Try it.** Suggest drinking tea, using `چای بخوریم`. Answer: `بیایید چای بخوریم.`.
+  - subskill_id: commitments
+    explanation: >-
+      In everyday Persian, the present indicative with `می‌-` (`می‌آورم`) states a clear future
+      commitment when a group is dividing tasks.
+    examples:
+      - text: "من بلیت‌ها را برای همه می‌آورم."
+        meaning: >-
+          “I will bring the tickets for everyone.” `من` stresses I, `بلیت‌ها را` is the tickets,
+          `برای همه` is for everyone, and `می‌آورم` undertakes to bring them.
+        note: >-
+          **Compare.** `شاید بلیت پیدا شود` only guesses whether tickets will be available without
+          taking on the task.
+
+
+          **Try it.** Take responsibility for water, `آب را`. Answer: `من آب را برای همه می‌آورم.`.
+  - subskill_id: accepting_declining
+    explanation: >-
+      To decline an invitation politely, `ببخشید` (“excuse me / sorry”) or `ممنون، ولی` (“thanks,
+      but”) softens the refusal before you state your constraint.
+    examples:
+      - text: "ممنون، ولی فردا نمی‌توانم بیایم."
+        meaning: >-
+          “Thank you, but I cannot come tomorrow.” `ممنون` thanks them, `ولی` is but, `فردا` is
+          tomorrow, and `نمی‌توانم بیایم` is I cannot come.
+        note: >-
+          **Compare.** `حتماً، با کمال میل!` accepts gladly. `نمی‌خواهم بیایم` says you do not want
+          to come, which sounds blunt.
+
+
+          **Try it.** Decline for Friday, `جمعه`. Answer: `ممنون، ولی جمعه نمی‌توانم بیایم.`.
+  - subskill_id: negotiating_plans
+    explanation: >-
+      When one day does not work, state the obstacle with `نمی‌توانم` and propose an alternative day
+      right away using a first-person plural subjunctive question (`-یم؟`).
+    examples:
+      - text: "سه‌شنبه نمی‌توانم. چهارشنبه همدیگر را ببینیم؟"
+        meaning: >-
+          “I cannot on Tuesday. Shall we meet on Wednesday?” `سه‌شنبه نمی‌توانم` rules out Tuesday,
+          and `چهارشنبه همدیگر را ببینیم` proposes meeting each other on Wednesday.
+        note: >-
+          **Compare.** `چهارشنبه‌ها همدیگر را می‌بینیم` describes a weekly routine. Saying only
+          `نمی‌توانم` offers no replacement plan.
+
+
+          **Try it.** Propose Thursday, `پنج‌شنبه`, instead. Answer: `سه‌شنبه نمی‌توانم. پنج‌شنبه
+          همدیگر را ببینیم؟`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

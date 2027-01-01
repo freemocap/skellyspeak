@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: kazakh-teaching-english-2026-12-28
+language: kazakh
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: Kazakh separates an action happening right now from a general habit. For right now,
+      pair the `-ып/-іп/-п` form with one of four state helpers (`отыр` sitting, `тұр` standing,
+      `жүр` moving, `жатыр` lying/general).
+    examples:
+      - text: Мен қазір досқа хат жазып отырмын.
+        meaning: “I am writing a letter to a friend right now.” `Қазір` is now. `Досқа` is to a
+          friend. `Жазып отырмын` combines `жазу` (write) with `отырмын` (I am sitting/doing now).
+        note: >-
+          **Compare.** `Мен апта сайын хат жазамын` ("I write a letter every week") uses `-амын` for
+          a routine rather than an action in progress.
+
+
+          **Try it.** Say you are reading a book right now, using `кітап оқып`. Answer: `Мен қазір
+          кітап оқып отырмын`.
+  - subskill_id: past_events
+    explanation: Definite past events use `-ды/-ді/-ты/-ті` plus a short personal ending (`-м` for
+      I, `-ң` for you, `-қ/-к` for we). Voiceless stem endings take `-ты/-ті`; voiced and vowel
+      stems take `-ды/-ді`.
+    examples:
+      - text: Кеше кешке кітапханаға бардым.
+        meaning: “Yesterday evening I went to the library.” `Кеше кешке` is yesterday evening.
+          `Кітапханаға` is to the library. `Бардым` is I went (`бар-` + `-ды` + `-м`).
+        note: >-
+          **Compare.** `Барғанмын` (with `-ған`) often frames a past event as background experience
+          ("I have been there").
+
+
+          **Try it.** Say "we went to the market yesterday", using `базарға` and `бардық`. Answer:
+          `Кеше базарға бардық`.
+  - subskill_id: future_events
+    explanation: The `-а/-е/-й` tense serves as the everyday future for definite plans when paired
+      with a future time word like `ертең` (tomorrow) or `келесі аптада` (next week).
+    examples:
+      - text: Ертең таңертең Алматыға ұшамын.
+        meaning: “Tomorrow morning I am flying to Almaty.” `Ертең таңертең` is tomorrow morning.
+          `Алматыға` is to Almaty. `Ұшамын` is I will fly (`ұш-` + `-а` + `-мын`).
+        note: >-
+          **Compare.** `Ұшармын` (with `-ар/-ер`) adds uncertainty ("I might fly / I'll probably
+          fly").
+
+
+          **Try it.** Say you will return on Monday (`дүйсенбіде қайтамын`). Answer: `Дүйсенбіде
+          қайтамын`.
+  - subskill_id: duration_frequency
+    explanation: Duration phrases often use `бойы` (throughout / for) after a length of time, while
+      frequency adverbs like `жиі` (often), `сирек` (rarely) or `күн сайын` (every day) sit before
+      the verb.
+    examples:
+      - text: Мен бұл қалада үш жыл бойы тұрамын және тауға жиі барамын.
+        meaning: “I have lived in this city for three years and often go to the mountains.” `Үш жыл
+          бойы` means for three years. `Тұрамын` is I live. `Жиі` is often.
+        note: >-
+          **Compare.** `Үш жыл бұрын` means three years ago (a point in time), whereas `үш жыл бойы`
+          measures how long something lasts.
+
+
+          **Try it.** Say you study every day (`күн сайын оқимын`) for two hours (`екі сағат бойы`).
+          Answer: `Мен күн сайын екі сағат бойы оқимын`.
+  - subskill_id: event_sequence
+    explanation: Sequence markers like `алдымен` (first), `содан кейін` (then / after that), and
+      `соңында` (finally) link steps cleanly without complex clause subordination.
+    examples:
+      - text: Алдымен шай ішеміз, содан кейін серуенге шығамыз.
+        meaning: “First we drink tea, then we go out for a walk.” `Алдымен` is first. `Содан кейін`
+          means after that. `Серуенге шығамыз` means we go out for a walk.
+        note: >-
+          **Compare.** You can also link two sequential actions inside one clause with `-(ы)п`:
+          `Шай ішіп, серуенге шығамыз` (Having drunk tea, we go for a walk).
+
+
+          **Try it.** Say first you will rest (`демаламын`), then you will work (`жұмыс істеймін`).
+          Answer: `Алдымен демаламын, содан кейін жұмыс істеймін`.
+  - subskill_id: event_phase
+    explanation: Kazakh marks starting, continuing and finishing directly with verbs like `бастау`
+      (begin), `жалғастыру` (continue) and `аяқтау` (finish), alongside adverbs like `әлі` (still)
+      and `енді ғана` (just now).
+    examples:
+      - text: Жобаны кеше бастадық, бүгін әлі істеп жатырмыз.
+        meaning: “We started the project yesterday, and today we are still working on it.” `Жобаны`
+          is the project (accusative). `Бастадық` is we started. `Әлі` is still. `Істеп жатырмыз` is
+          we are doing it.
+        note: >-
+          **Compare.** When the task is done, switch to `Жобаны енді ғана аяқтадық` ("We just
+          finished the project").
+
+
+          **Try it.** Say you finished the book (`кітапты аяқтадым`) today (`бүгін`). Answer: `Мен
+          кітапты бүгін аяқтадым`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: marathi-skills-2026-12-28
+language: marathi
+skill_id: information_exchange
+guidance: >-
+  Identify information questions, direct answers, fact checks, and helpful added detail in Marathi.
+  Content questions place question words such as कुठे (where), कधी (when), कोण (who), काय (what)
+  and किती (how much/many) directly before the verb, as in स्टेशन कुठे आहे? and गाडी कधी सुटते?.
+  Yes-no checks place का at the end of a statement, as in ही बस पुण्याला जाते का? or तुम्ही
+  तिकडे गेला होता का?, and tag checks use ना? (हे बरोबर आहे ना?). Answers should supply the asked
+  fact cleanly, and useful_detail adds a concrete landmark, time or condition that helps the
+  listener act (उजवीकडे वळल्यावर लगेच समोरच आहे). A bare हो or नाही without confirming or
+  supplying the missing detail does not demonstrate useful_detail. Accept natural Marathi word
+  order variations and polite or casual verb endings when the question or fact is clear.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

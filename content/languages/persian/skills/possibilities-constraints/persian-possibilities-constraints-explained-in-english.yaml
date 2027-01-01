@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: persian-teaching-english-2026-12-28
+language: persian
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: >-
+      `می‌توانم` (“I can”) pairs with a `بـ-` subjunctive verb that also carries the personal
+      ending `-م` (“I”). Negate ability by putting `نـ-` on the first verb: `نمی‌توانم`.
+    examples:
+      - text: "من کمی فارسی می‌توانم بخوانم."
+        meaning: >-
+          “I can read a little Persian.” `کمی` is a little, `می‌توانم` is I can, and `بخوانم` is
+          subjunctive “that I read”.
+        note: >-
+          **Adapt it.** To say you cannot, negate only `می‌توانم`: `من نمی‌توانم آن را بخوانم.`.
+
+
+          **Try it.** Say you can swim, using `شنا کنم`. Answer: `من می‌توانم شنا کنم.`.
+  - subskill_id: permission
+    explanation: >-
+      To ask whether something is allowed, Persian uses `می‌شود ...؟` (“is it possible/allowed?”)
+      or `می‌توانم ...؟` followed by a subjunctive verb.
+    examples:
+      - text: "می‌شود کمی اینجا بنشینم؟"
+        meaning: >-
+          “May I sit here for a little while?” `می‌شود` asks whether it is alright or allowed,
+          `کمی اینجا` is here for a bit, and `بنشینم` is that I sit.
+        note: >-
+          **Compare.** `اینجا اجازهٔ نشستن نیست` explicitly says sitting here is not permitted.
+          `می‌شود` stays invariable no matter who is asking.
+
+
+          **Try it.** Ask permission to come inside, using `داخل بیایم`. Answer: `می‌شود داخل
+          بیایم؟`.
+  - subskill_id: obligation
+    explanation: >-
+      `باید` (“must / have to”) never changes form for person; the subjunctive verb after it shows
+      who must act. Its negative `نباید` means “must not”.
+    examples:
+      - text: "فردا صبح زود باید حرکت کنم."
+        meaning: >-
+          “I have to leave early tomorrow morning.” `فردا صبح زود` is early tomorrow morning,
+          `باید` is must, and `حرکت کنم` is subjunctive “that I depart”.
+        note: >-
+          **Compare.** `می‌خواهم زود حرکت کنم` expresses a personal wish, while `باید` states a
+          requirement or constraint.
+
+
+          **Try it.** Say you must finish the work today, using `امروز کار را تمام کنم`. Answer:
+          `امروز باید کار را تمام کنم.`.
+  - subskill_id: possibility
+    explanation: >-
+      `شاید` (“maybe / perhaps”) takes a subjunctive verb to mark an event as possible without
+      claiming it is certain.
+    examples:
+      - text: "شاید امشب باران بیاید."
+        meaning: >-
+          “It might rain tonight.” `شاید` is maybe, `امشب` is tonight, and `باران بیاید` is
+          subjunctive “that rain come”.
+        note: >-
+          **Compare.** `الان باران می‌آید` reports rain happening right now. `حتماً باران می‌آید`
+          uses indicative `می‌آید` to express certainty.
+
+
+          **Try it.** Say the train might be late, using `قطار دیر برسد`. Answer: `شاید قطار دیر
+          برسد.`.
+  - subskill_id: certainty
+    explanation: >-
+      `مطمئنم که` (“I am sure that”) and `حتماً` (“definitely”) express strong confidence and
+      normally take an indicative `می‌-` verb.
+    examples:
+      - text: "مطمئنم که او حتماً سر وقت می‌رسد."
+        meaning: >-
+          “I am sure that he/she will definitely arrive on time.” `مطمئنم` is I am certain, `که`
+          links the clause, `حتماً` is definitely, and `سر وقت می‌رسد` is arrives on time.
+        note: >-
+          **Compare.** `شاید سر وقت برسد` leaves the outcome uncertain and uses subjunctive
+          `برسد`, whereas `مطمئنم` uses indicative `می‌رسد`.
+
+
+          **Try it.** Say you are sure he/she will come, using `حتماً می‌آید`. Answer: `مطمئنم که
+          او حتماً می‌آید.`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

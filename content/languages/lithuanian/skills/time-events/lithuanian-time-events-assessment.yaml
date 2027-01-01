@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: lithuanian-skills-2026-12-28
+language: lithuanian
+skill_id: time_events
+guidance: Evaluate current or habitual events, past and future reference, duration or recurrence,
+  sequence, and event phase. Dabar tvarkau įrankius presents an activity in progress; the same
+  present form also expresses habits, so rely on adverbs and context. Vakar nusipirkau du teptukus
+  reports a completed past event, while vakar pirkti leaves the verb unconjugated and fails as a
+  past report alone. Frequentative past forms in -dav-, such as pirkdavau, mark past habits and are
+  valid when recurrence is meant. Rytoj kursas prasideda devintą valandą schedules with the present,
+  while rytoj dažysiu duris uses the explicit -s- future. Čia dirbu jau šešis mėnesius measures an
+  ongoing span with the present tense and accusative duration; čia dirbau šešis mėnesius refers to a
+  finished span. Kiekvieną penktadienį marks recurrence. Pirmiausia and o paskui order steps without
+  claiming cause. Baigiau dažyti duris marks completion, while nustojau dažyti only marks stopping,
+  and dar dažau shows an ongoing phase. After Kada skambinai?, Vakar vakare answers past timing
+  contextually.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

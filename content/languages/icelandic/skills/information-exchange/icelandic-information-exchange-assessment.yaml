@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: icelandic-skills-2026-12-28
+language: icelandic
+skill_id: information_exchange
+guidance: "Evaluate asking for information, giving direct answers, checking facts and adding
+  useful detail. Content questions place the question word first and keep the finite verb second
+  (V2), as in Klukkan hvað fer strætó? or Hvar stoppar vagninn?. Direct answers may be full V2
+  clauses (Hann fer klukkan hálf níu frá torginu) or concise phrases when the question supplies the
+  frame (Klukkan hálf níu). Note Icelandic half-hour time reference: hálf níu means 8:30 (halfway
+  to nine), not 9:30. Fact checks use er það ekki? (isn't it?) or ekki satt? tagged onto a
+  statement, or V1 yes/no inversion. Useful detail relies on definite noun endings, prepositional
+  phrases with the right case (við hliðina á bakaríinu), and weak vs. strong adjective agreement
+  (græna hurðin). Do not penalize concise elliptical answers when they directly supply the asked
+  information."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

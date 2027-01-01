@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: lithuanian-skills-2026-12-28
+language: lithuanian
+skill_id: feelings_viewpoints
+guidance: Look for wants or intentions, preferences, emotional states, personal opinions, and
+  agreement or disagreement. Noriu išmokti kepti duoną expresses a want with a finite verb and an
+  infinitive, whereas norėti kepti duoną leaves the verb unconjugated and is unsuccessful alone. Man
+  labiau patinka arbata nei kava marks a preference with dative man and patinka; accept už plus
+  accusative or nei with matching case. Labai džiaugiuosi, kad atėjai states an emotional response;
+  accept gendered state predicates such as pavargęs or pavargusi unless speaker gender is fixed by
+  the exchange. Mano nuomone, ši knyga yra per ilga or manau, kad... frames a viewpoint clearly,
+  while a bare fact statement without stance framing does not show opinion marking on its own.
+  Sutinku su tavimi and nesutinku express alignment or disagreement; accept taip or ne when a clear
+  claim precedes them. A minor case slip after su or nei does not erase an otherwise clear stance.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

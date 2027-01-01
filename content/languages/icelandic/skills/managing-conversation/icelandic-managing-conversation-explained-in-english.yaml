@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: icelandic-teaching-english-2026-12-28
+language: icelandic
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: Everyday Icelandic opens comfortably with `Góðan daginn` (good day, fixed in the
+      accusative case) and `Hvað segirðu gott?` (how are you / what good news do you have?), and
+      closes with `Sjáumst` (see you) and `bless` (bye).
+    examples:
+      - text: Góðan daginn, hvað segirðu gott? Sjáumst á morgun, bless!
+        meaning: "“Good day, how are you? See you tomorrow, bye!” `Góðan daginn` is good day, `hvað
+          segirðu gott?` is how are you doing, `sjáumst` is we see each other (middle voice of
+          `sjá`), `á morgun` is tomorrow, and `bless` is bye."
+        note: >-
+          **Adapt it.** With close friends, `Hæ!` works at any hour. In the evening use `Gott
+          kvöld!`.
+
+
+          **Try it.** Say see you on Saturday, `á laugardaginn`, and bye. Answer: `Sjáumst á
+          laugardaginn, bless!`.
+  - subskill_id: acknowledging
+    explanation: Confirming that you followed an explanation keeps the conversation moving. `Ég
+      skil` (I understand) pairs naturally with `takk fyrir` + accusative.
+    examples:
+      - text: Ég skil, takk kærlega fyrir útskýringuna.
+        meaning: "“I understand, thank you very much for the explanation.” `Ég skil` is I understand,
+          `takk kærlega` is thank you warmly, and `fyrir útskýringuna` is for the explanation
+          (accusative definite)."
+        note: >-
+          **Compare.** `Já, einmitt` (yes, exactly) or `Já, ég skil` works well as a short
+          acknowledgment mid-conversation.
+
+
+          **Try it.** Thank someone for their help, `hjálpina`. Answer: `Ég skil, takk kærlega
+          fyrir hjálpina.`.
+  - subskill_id: clarification
+    explanation: Asking someone to repeat more slowly is straightforward with `Fyrirgefðu` (excuse
+      me / sorry) and `geturðu` + supine (`endurtekið`, repeated).
+    examples:
+      - text: Fyrirgefðu, geturðu endurtekið það aðeins hægar?
+        meaning: "“Sorry, can you repeat that a little more slowly?” `Fyrirgefðu` is sorry/excuse me,
+          `geturðu` is can you, `endurtekið` is repeated, `það` is that, and `aðeins hægar` is a
+          little more slowly."
+        note: >-
+          **Compare.** `Hvað þýðir þetta orð?` asks what a specific word means. `Ég skildi ekki`
+          states plainly that you did not catch it.
+
+
+          **Try it.** Ask someone to speak a little more slowly, using `talað` (spoken). Answer:
+          `Fyrirgefðu, geturðu talað aðeins hægar?`.
+  - subskill_id: rephrasing
+    explanation: Restating a plan in different words confirms that both people heard the same thing.
+      `Með öðrum orðum` (in other words) sits in first position, so the finite verb (`byrjum`)
+      comes immediately after it (V2).
+    examples:
+      - text: Með öðrum orðum byrjum við klukkan sjö í staðinn fyrir sex.
+        meaning: "“In other words, we start at seven instead of six.” `Með öðrum orðum` is in other
+          words (dative plural), `byrjum við` is we start (inverted for V2), `klukkan sjö` is at
+          seven, and `í staðinn fyrir sex` is instead of six."
+        note: >-
+          **Compare.** `Þú meinar þá að við byrjum klukkan sjö?` turns the restatement into a
+          quick check on what the other person meant.
+
+
+          **Try it.** Restate that you meet at the harbour, `hittumst við við höfnina`, instead of
+          the square, `í staðinn fyrir torgið`. Answer: `Með öðrum orðum hittumst við við höfnina í
+          staðinn fyrir torgið.`.
+  - subskill_id: correcting_misunderstanding
+    explanation: When a wire gets crossed, `ég átti ekki við` (I didn't mean, past of `eiga við`)
+      clarifies your intended point calmly.
+    examples:
+      - text: Fyrirgefðu, ég átti ekki við það; ég átti við þriðjudaginn.
+        meaning: "“Sorry, I didn't mean that; I meant Tuesday.” `Átti við` is meant (past tense of
+          `eiga við`), `ekki` negates it, and `þriðjudaginn` is Tuesday (accusative definite)."
+        note: >-
+          **Compare.** `Nei, ekki alveg` gently signals a mismatch before you give the correction.
+
+
+          **Try it.** Clarify that you meant Wednesday, `miðvikudaginn`. Answer: `Fyrirgefðu, ég
+          átti ekki við það; ég átti við miðvikudaginn.`.
+  - subskill_id: turns_topics
+    explanation: Before wrapping up or switching topics, a brief cue lets your partner follow along.
+      `Áður en við hættum` (before we stop) frames a final question neatly.
+    examples:
+      - text: Áður en við hættum, má ég spyrja þig um ferðina?
+        meaning: "“Before we finish, may I ask you about the trip?” `Áður en við hættum` is before we
+          stop, `má ég` is may I, `spyrja þig` is ask you (accusative), and `um ferðina` is about
+          the trip."
+        note: >-
+          **Compare.** `Augnablik, takk` (one moment, please) holds your turn briefly while you
+          check something.
+
+
+          **Try it.** Ask about the keys, `lyklana`, before finishing. Answer: `Áður en við hættum,
+          má ég spyrja þig um lyklana?`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

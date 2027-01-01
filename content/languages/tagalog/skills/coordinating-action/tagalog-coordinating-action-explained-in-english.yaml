@@ -1,0 +1,126 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: tagalog-teaching-english-2026-12-28
+language: tagalog
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: >-
+      `Puwede mo bang` opens a polite request, like “Can you…”. `Ba` marks a yes-no
+      question, and the linker `-ng` attaches to `ba` to join it to the action verb `isara`
+      (close).
+    examples:
+      - text: Puwede mo bang isara ang bintana?
+        meaning: “Could you close the window?” `Puwede` is can, `mo` is you (actor), `bang` is
+          the question marker `ba` plus linker `-ng`, `isara` is close, and `ang bintana` is the
+          window.
+        note: >-
+          **Adapt it.** `Pakisara ang bintana` uses the polite request prefix `paki-` for a short,
+          courteous request. Add `po` (`Puwede po ba ninyong isara ang bintana?`) for elders or
+          strangers.
+
+
+          **Try it.** Ask someone to open the door, using `buksan` and `ang pinto`. Answer:
+          `Puwede mo bang buksan ang pinto?`. Keep `Puwede mo bang` and swap the verb and object.
+  - subskill_id: offers_invitations
+    explanation: >-
+      `Gusto mo bang` asks whether your listener wants to join in, leaving the choice
+      open. `Sa amin` means with us excluding the listener, because you are inviting them into
+      your group.
+    examples:
+      - text: Gusto mo bang sumama sa amin sa palengke?
+        meaning: “Do you want to come with us to the market?” `Gusto mo` is you want, `bang` asks
+          and links, `sumama` is come along, `sa amin` is with us, and `sa palengke` is to the
+          market.
+        note: >-
+          **Compare.** `Kailangan mong sumama` says you have to come along and is not an
+          invitation. `Sasama ka ba sa amin?` asks more directly whether you will come.
+
+
+          **Try it.** Invite a friend to the park, `sa parke`. Answer: `Gusto mo bang sumama sa
+          amin sa parke?`. Only the place changes.
+  - subskill_id: suggestions
+    explanation: >-
+      `Tara` opens an inviting suggestion like “Come on, let’s”, and `tayo` is inclusive
+      we, making clear that the listener is included. Adding `muna` (first, for a moment) keeps
+      the tone relaxed.
+    examples:
+      - text: Tara, magpahinga muna tayo sa hardin.
+        meaning: “Come on, let’s rest for a bit in the garden.” `Tara` is let’s go / come on,
+          `magpahinga` is rest, `muna` is for a bit / first, `tayo` is we (inclusive), and `sa
+          hardin` is in the garden.
+        note: >-
+          **Compare.** `Magpahinga muna tayo` without `tara` works neatly in calmer or more formal
+          settings. `Kailangan nating magpahinga` states a need rather than a suggestion.
+
+
+          **Try it.** Suggest having coffee (`magkape`) at the café (`sa kapehan`). Answer: `Tara,
+          magkape muna tayo sa kapehan`. Swap the verb and the place.
+  - subskill_id: commitments
+    explanation: To step up for a shared task, `Ako na ang` (“I’ll be the one to…”) puts yourself
+      forward clearly. Reduplicating the first syllable of the root (`dala` → `magdadala`) marks
+      a future action.
+    examples:
+      - text: Ako na ang magdadala ng mga pinsel para sa lahat.
+        meaning: “I’ll bring the brushes for everyone.” `Ako na ang` is I’ll be the one who,
+          `magdadala` is will bring, `ng mga pinsel` is the brushes, and `para sa lahat` is for
+          everyone.
+        note: >-
+          **Compare.** `Nagdadala ako ng pinsel tuwing Sabado` describes a routine, not a fresh
+          commitment. `Mga` marks plural before any noun.
+
+
+          **Try it.** Commit to bringing the paint (`pintura`). Answer: `Ako na ang magdadala ng
+          pintura para sa lahat`. Only the item changes.
+  - subskill_id: accepting_declining
+    explanation: Start with `salamat` to acknowledge the invitation, add `pero` (but), and give a
+      clear `hindi` (not) refusal. Notice that `ako` sits right after `hindi` as a second-position
+      pronoun.
+    examples:
+      - text: Salamat, pero hindi ako makakapunta bukas.
+        meaning: “Thank you, but I can’t make it tomorrow.” `Salamat` is thank you, `pero` is
+          but, `hindi ako` is I cannot/do not, `makakapunta` is will be able to go, and `bukas` is
+          tomorrow.
+        note: >-
+          **Compare.** `Oo naman, sasama ako!` accepts warmly. `Ayaw kong pumunta` says you do not
+          want to go, which sounds much blunter.
+
+
+          **Try it.** Decline for Friday (`sa Biyernes`). Answer: `Salamat, pero hindi ako
+          makakapunta sa Biyernes`. Only the day changes.
+  - subskill_id: negotiating_plans
+    explanation: Name the day that does not work first, then use `puwede ba nating` (“can we…”) to
+      propose a new time. `Nating` is inclusive `natin` plus the linker `-ng` joining it to the
+      verb `ilipat` (move).
+    examples:
+      - text: Hindi ako puwede sa Biyernes. Puwede ba nating ilipat ang pulong sa Sabado?
+        meaning: “I’m not free on Friday. Can we move the meeting to Saturday?” `Hindi ako puwede`
+          is I’m not available, `ilipat` is move, `ang pulong` is the meeting, and `sa Sabado` is
+          to Saturday.
+        note: >-
+          **Compare.** `Sa Sabado ang pulong` announces a schedule without asking. Saying only
+          `Hindi ako puwede` leaves no alternative plan.
+
+
+          **Try it.** Propose moving the meeting to Sunday (`sa Linggo`). Answer: `Hindi ako
+          puwede sa Biyernes. Puwede ba nating ilipat ang pulong sa Linggo?`. Only the new day
+          changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

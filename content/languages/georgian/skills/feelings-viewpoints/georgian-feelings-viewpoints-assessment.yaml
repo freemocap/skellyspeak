@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: georgian-skills-2026-12-28
+language: georgian
+skill_id: feelings_viewpoints
+guidance: Identify desires and intentions, preferences, emotions, opinions, and agreement or
+  disagreement. წელს მინდა ქართული უკეთ ვისწავლო expresses a desire with inversion verb მინდა +
+  optative, while ვაპირებ ზაფხულში მთაში წასვლას states a plan. ყავას ჩაი მირჩევნია expresses a
+  preference using inversion verb მირჩევნია (with the less preferred item in dative -ს). ძალიან
+  მიხარია, რომ ისევ შევხვდით names an emotion. ჩემი აზრით, ეს კარგი გადაწყვეტილებაა frames an
+  opinion with ჩემი აზრით or ვფიქრობ, რომ. გეთანხმები agrees and არ გეთანხმები disagrees. Check
+  inversion-verb person markers (მინდა/გინდა/უნდა, მირჩევნია/გირჩევნია) and ensure opinion markers
+  are distinguished from unframed claims.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

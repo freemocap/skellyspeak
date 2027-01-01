@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: nepali-teaching-cantonese-2026-12-28
+language: nepali
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: >-
+      尼泊爾文嘅疑問詞好似 `कहिले`（「幾時」）同 `कहाँ`（「邊度」）都放喺動詞前面，啱啱就係答案要填嘅位置。
+    examples:
+      - text: पोखराको बस कहिले छुट्छ?
+        meaning: >-
+          意思係「去博克拉嘅巴士幾時開？」`पोखराको बस` 係去博克拉嘅巴士，`कहिले` 係幾時，`छुट्छ` 係開出。
+        note: >-
+          **改一改。** 將 `कहिले` 換成 `कहाँबाट`（「喺邊度」）就可以問上車地點：`पोखराको बस कहाँबाट छुट्छ?`。
+
+
+          **試吓。** 問巴士總站在邊度，用 `बसपार्क` 同 `कहाँ छ`。答案：`बसपार्क कहाँ छ?`。
+  - subskill_id: answering_information
+    explanation: >-
+      直接回答嗰陣，用具體時間、地點或者事實換走疑問詞，放返喺動詞前面個位就得。
+    examples:
+      - text: त्यो बस बिहान आठ बजे छुट्छ।
+        meaning: >-
+          意思係「嗰班巴士朝早八點開」。`त्यो बस` 係嗰班巴士，`बिहान आठ बजे` 係朝早八點，`छुट्छ` 係開出。
+        note: >-
+          **比較。** `बस समयमै छुट्छ` 只係話準時開，冇答到對方問嘅確實鐘點。
+
+
+          **試吓。** 答朝早九點開，用 `नौ बजे`。答案：`त्यो बस बिहान नौ बजे छुट्छ।`。
+  - subskill_id: checking_facts
+    explanation: >-
+      尼泊爾文問是非題通常保持陳述句語序再升高尾音，如果想對方確認你本身估係真嘅事，可以喺句尾加 `होइन र?`（「係咪呀？」）。
+    examples:
+      - text: यो बस स्टेशनमा रोकिन्छ?
+        meaning: >-
+          意思係「呢架巴士停唔停車站？」`यो बस` 係呢架巴士，`स्टेशनमा` 係喺車站，`रोकिन्छ` 係停低。
+        note: >-
+          **比較。** `यो बस स्टेशनमा रोकिन्छ, होइन र?` 係核實一件你本身預期係啱嘅事。
+
+
+          **試吓。** 問呢架巴士去唔去街市，用 `बजार जान्छ`。答案：`यो बस बजार जान्छ?`。
+  - subskill_id: useful_detail
+    explanation: >-
+      喺 `हो`（「係」）後面補多一個確實地標或者條件，對方就可以即時照住做，唔會企錯位。
+    examples:
+      - text: हो, तर यो मुख्य ढोकाको बाहिर रोकिन्छ।
+        meaning: >-
+          意思係「係呀，不過佢停喺正門出面」。`हो` 確認事實，`तर` 引出關鍵細節，`मुख्य ढोकाको बाहिर` 講清楚確實位置。
+        note: >-
+          **比較。** 淨係答 `हो` 冇講明喺邊個門口或者邊一邊路等車，對方好易行錯。
+
+
+          **試吓。** 補充話佢停喺郵局附近，用 `हुलाक नजिकै`。答案：`हो, तर यो हुलाक नजिकै रोकिन्छ।`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

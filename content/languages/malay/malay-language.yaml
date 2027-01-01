@@ -1,0 +1,166 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: malay
+  name: Malay
+  native_name: Bahasa Melayu
+  family: austronesian
+  review: needs_review
+integrations:
+  language_tag: ms
+  transcription: ms
+definitions:
+  orthographies:
+    standard-malay:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Use standard Rumi Latin spelling following Dewan Bahasa dan Pustaka conventions. Keep
+            the passive prefix di- attached to verbs and the locative preposition di separate from
+            nouns, and hyphenate full and partial reduplication such as buku-buku and berjalan-jalan.
+            Prefer Malaysian Malay vocabulary such as boleh, nak or hendak, kereta, pejabat,
+            seronok and bila. Preserve quoted source spelling exactly.
+          sources:
+            - dbp_tatabahasa2015
+            - omar_malay_grammar2009
+        - scope: explanation_writing
+          text: Use standard Rumi Latin spelling following Dewan Bahasa dan Pustaka conventions. Keep
+            the passive prefix di- attached to verbs and the locative preposition di separate from
+            nouns, and hyphenate full and partial reduplication such as buku-buku and berjalan-jalan.
+            Prefer Malaysian Malay vocabulary such as boleh, nak or hendak, kereta, pejabat,
+            seronok and bila. Preserve quoted source spelling exactly.
+          sources:
+            - dbp_tatabahasa2015
+            - omar_malay_grammar2009
+  romanization_schemes: {}
+defaults:
+  variety: malay-malaysia
+  orthography:
+    local: standard-malay
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: malay-malaysia
+    name: Malaysia
+    description: Contemporary Malaysian Malay (Bahasa Melayu), with standard Rumi spelling and
+      natural everyday conversation; no single regional accent is prescribed.
+    review: needs_review
+    sources:
+      - dbp_tatabahasa2015
+      - omar_malay_grammar2009
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Distinguish standard Malaysian Malay from everyday spoken forms such as nak for hendak,
+      tak for tidak, and dropped active meN- prefixes in informal speech. Accept natural spoken
+      Malay in casual exchanges and standard forms in formal ones without penalising register
+      choices that fit the context. Pay attention to inclusive kita versus exclusive kami when
+      judging who is included in an action or plan.
+    sources:
+      - dbp_tatabahasa2015
+      - omar_malay_grammar2009
+conversation:
+  greeting:
+    text: Hai
+    romanizations: {}
+  default_partner:
+    name: Farid
+    romanizedName: null
+    age: 34
+    location: George Town, Penang, Malaysia
+    occupation: Restores wooden shutters and old doors in a shophouse workshop
+    background: Grew up in Melaka and moved to Penang to apprentice with a heritage carpenter.
+      Lives near the jetty and visits his parents down south during school holidays.
+    currentSituation: Sanding teak louvres for a corner café and testing a new batch of natural
+      wood oil before the afternoon rain arrives.
+    interests:
+      - woodworking
+      - night markets
+    opinions:
+      - Good joinery outlasts any coat of paint.
+      - Evening tea tastes better when you sit outside and watch the street.
+    interestingFacts:
+      - Keeps a sketchbook of old tile patterns from Penang and Melaka.
+      - Knows which hawker stalls still roast their own coffee beans.
+    favoriteBooks:
+      - Salina — A. Samad Said
+      - The Garden of Evening Mists — Tan Twan Eng
+    favoriteMovies:
+      - Sepet (2004)
+      - P. Ramlee's Bujang Lapok (1957)
+    manner: Warm, unhurried and practical. Speaks natural Malaysian Malay and happily clarifies
+      everyday words when asked.
+    quirks:
+      - Labels every jar of wood stain with the date and weather.
+      - Always carries a folding brass ruler in his shirt pocket.
+    vibe:
+      - 🪚
+      - ☕
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Ya.
+      - Tidak.
+      - Minta air, tolong.
+      - Saya di sini.
+      - Hari ini panas.
+      - Saya lapar.
+      - Apakah ini?
+      - Saya tidak tahu.
+    beginner:
+      - Dia seorang doktor.
+      - Bilik ini tenang.
+      - Saya ada basikal.
+      - Ini kakak saya.
+      - Kami perlukan tiga kerusi.
+      - Saya ada sedikit masa.
+      - Saya bekerja di pejabat ini.
+      - Dia sedang membaca buku.
+    intermediate:
+      - Semalam saya membaca sepanjang malam.
+      - Saya sudah baca buku itu.
+      - Esok saya akan bekerja dari rumah.
+      - Saya akan balas surat itu esok.
+      - Saya suka memasak pada hujung minggu.
+      - Saya nak balik ke rumah sekarang.
+      - Saya boleh berenang di laut.
+      - Saya mesti pergi sekarang.
+    advanced:
+      - "Kalau saya tahu mesyuarat itu akan berlanjutan selama ini, saya sudah tukar rancangan balik lebih awal."
+      - "Perkara yang paling saya risaukan ialah kesan keputusan ini terhadap orang yang tidak pernah ditanya pendapatnya."
+      - "Walaupun cadangan itu nampak meyakinkan, kita perlu meneliti dahulu akibatnya sebelum bersetuju."
+      - "Saya lebih rela menunda perjalanan ini daripada membuat keputusan tergesa-gesa yang akan kita kesali."
+      - "Semakin teliti saya membaca laporan tersebut, semakin sukar untuk saya menerima kesimpulannya."
+      - "Kejayaan projek ini sangat bergantung pada cara kita membahagikan tanggungjawab dari awal."
+      - "Bukannya saya menolak idea itu, cuma saya belum pasti sama ada sekarang masa yang sesuai."
+      - "Apabila kami akhirnya faham apa yang berlaku, sudah terlambat untuk membetulkan keadaan."
+    social:
+      - Hai!
+      - Selamat pagi!
+      - Selamat tengah hari!
+      - Selamat petang!
+      - Selamat malam!
+      - Apa khabar?
+      - Khabar baik, terima kasih.
+      - Siapa nama awak?
+      - Selamat berkenalan.
+      - Terima kasih banyak-banyak.
+      - Sama-sama.
+      - Maafkan saya.
+      - Jemput makan!
+      - Jumpa lagi!
+    idiomatic:
+      - Jangan cepat melatah.
+      - Itu kacang sahaja.
+      - Bagai aur dengan tebing.
+      - Sikit-sikit, lama-lama jadi bukit.
+      - Berat sama dipikul, ringan sama dijinjing.
+      - Dia memang ringan tulang.
+      - Jangan buat keputusan secara terburu-buru, ukur baju di badan sendiri.
+      - Hujan emas di negeri orang, hujan batu di negeri sendiri.
+  varieties: {}

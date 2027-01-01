@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: nepali-teaching-cantonese-2026-12-28
+language: nepali
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: >-
+      尼泊爾文道別嗰陣通常會講自己要起行（`म लाग्छु`），再加一句親切嘅「下次再見」（`फेरि भेटौँला`）。
+    examples:
+      - text: राम्रो कुराकानी भयो। ल, म अब लाग्छु, फेरि भेटौँला।
+        meaning: >-
+          意思係「傾得好開心。好喇，我而家走先，下次再見」。`ल` 係自然轉折「好喇」，`म अब लाग्छु` 係我而家走先，`फेरि भेटौँला`
+          係再見。
+        note: >-
+          **改一改。** 禮貌開場可以用 `नमस्ते, तपाईंलाई कस्तो छ?`（「你好，你點呀？」）。
+
+
+          **試吓。** 簡短道別講你而家走先同再見。答案：`ल, म अब लाग्छु, फेरि भेटौँला।`。
+  - subskill_id: acknowledging
+    explanation: >-
+      用簡短回應好似 `हजुर, राम्ररी बुझेँ`（「係，我好明白」），等對方知道你清楚跟到佢講嘅重點。
+    examples:
+      - text: हजुर, मैले राम्ररी बुझेँ, धन्यवाद।
+        meaning: >-
+          意思係「係，我好明白喇，多謝」。`हजुर` 係有禮貌嘅「係」，`मैले राम्ररी बुझेँ` 係我好明白，`धन्यवाद` 係多謝。
+        note: >-
+          **比較。** `ठीक छ` 係輕鬆啲嘅「好呀」。`मैले बुझिनँ` 就話畀對方知你唔明，需要解釋。
+
+
+          **試吓。** 簡短回應「好，明白」，用 `ठीक छ` 同 `बुझेँ`。答案：`ठीक छ, बुझेँ।`。
+  - subskill_id: clarification
+    explanation: >-
+      對方講得快嗰陣，用 `माफ गर्नुहोस्` 加 `फेरि बिस्तारै भन्नुहोस् न` 可以有禮貌咁請對方講慢少少再講一次。
+    examples:
+      - text: माफ गर्नुहोस्, कृपया त्यो फेरि बिस्तारै भन्नुहोस् न।
+        meaning: >-
+          意思係「唔好意思，唔該慢慢再講一次」。`फेरि` 係再一次，`बिस्तारै` 係慢啲，`भन्नुहोस् न` 係柔和禮貌咁請對方講。
+        note: >-
+          **改一改。** 想問某個生字點解，可以講 `यो शब्दको अर्थ के हो?`（「呢個字係乜意思？」）。
+
+
+          **試吓。** 請對方慢慢重複個名，將 `त्यो` 換成 `नाम`。答案：`माफ गर्नुहोस्, कृपया नाम फेरि बिस्तारै भन्नुहोस् न।`。
+  - subskill_id: rephrasing
+    explanation: >-
+      `भन्नुको मतलब`（「即係話」）提醒對方你會用更淺白嘅字眼再解釋一次同一個意思。
+    examples:
+      - text: भन्नुको मतलब, हामी सात बजेभन्दा अगाडि पुग्नुपर्छ।
+        meaning: >-
+          意思係「即係話，我哋七點之前要到」。`भन्नुको मतलब` 引出換句話講，`सात बजेभन्दा अगाडि` 係七點之前，`पुग्नुपर्छ` 係一定要到。
+        note: >-
+          **比較。** 照原句大聲重複一次唔算換講法。`सजिलो भाषामा भन्दा`（「用簡單啲嘅話講」）都係自然嘅重述開頭。
+
+
+          **試吓。** 換個講法話八點之前要出發，用 `आठ बजेभन्दा अगाडि निस्कनुपर्छ`。答案：`भन्नुको मतलब, हामी आठ बजेभन्दा अगाडि निस्कनुपर्छ।`。
+  - subskill_id: correcting_misunderstanding
+    explanation: >-
+      要平靜咁澄清誤會，先用 `मेरो मतलब त्यो थिएन`（「我唔係嗰個意思」）否定誤解，跟住即刻講明原意。
+    examples:
+      - text: होइन, मेरो मतलब त्यो थिएन; म भोलिको बैठकको कुरा गर्दै थिएँ।
+        meaning: >-
+          意思係「唔係，我唔係嗰個意思；我係講緊聽日個會」。`मेरो मतलब त्यो थिएन` 清除誤會，`भोलिको बैठकको कुरा गर्दै थिएँ` 補上原意。
+        note: >-
+          **比較。** `तपाईंले गलत सुन्नुभयो`（「你聽錯」）似怪對方，`मेरो मतलब त्यो थिएन` 就合作得多。
+
+
+          **試吓。** 澄清你係講緊星期二個會，用 `मङ्गलबारको बैठकको`。答案：`होइन, मेरो मतलब त्यो थिएन; म मङ्गलबारको बैठकको कुरा गर्दै थिएँ।`。
+  - subskill_id: turns_topics
+    explanation: >-
+      簡短過渡詞好似 `अर्को एउटा कुरा`（「仲有一件事」）可以幫你順暢轉入新話題，唔會顯得唐突。
+    examples:
+      - text: अर्को एउटा कुरा, हामी यात्राको बारेमा कुरा गरौँ न?
+        meaning: >-
+          意思係「仲有一件事，不如我哋傾吓個旅行？」`अर्को एउटा कुरा` 引出新話題，`यात्राको बारेमा कुरा गरौँ न` 提議傾旅行。
+        note: >-
+          **比較。** `त्योभन्दा अगाडि एउटा कुरा सोधूँ?`（「喺嗰樣之前可唔可以問一件事？」）喺轉題之前先補問一句。
+
+
+          **試吓。** 轉去傾食物，用 `खानाको बारेमा`。答案：`अर्को एउटा कुरा, हामी खानाको बारेमा कुरा गरौँ न?`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

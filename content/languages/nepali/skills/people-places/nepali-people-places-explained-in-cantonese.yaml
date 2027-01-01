@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: nepali-teaching-cantonese-2026-12-28
+language: nepali
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: >-
+      尼泊爾文用 `हो`（敬語係 `हुनुहुन्छ`）嚟講「係邊個」或者「係乜嘢」。呢個動詞同形容位置狀態嘅 `छ` 唔同。
+    examples:
+      - text: उहाँ मेरी साथी सीता हुनुहुन्छ।
+        meaning: >-
+          意思係「呢位係我朋友施塔」。`उहाँ` 係敬語「佢」，`मेरी साथी` 係我嘅朋友，`हुनुहुन्छ` 係敬語嘅「係」。
+        note: >-
+          **改一改。** 介紹物件或者平輩可以用 `यो` 同 `हो`：`यो मेरो किताब हो।`（「呢本係我嘅書」）。
+
+
+          **試吓。** 禮貌介紹你細妹，用 `बहिनी`。答案：`उहाँ मेरी बहिनी हुनुहुन्छ।`。
+  - subskill_id: qualities_states
+    explanation: >-
+      形容性質、大細或者狀態嗰陣，尼泊爾文用 `छ`（「係／處於……狀態」），而唔用 `हो`。`र`（「同埋」）連接兩個形容詞。
+    examples:
+      - text: यो कोठा ठूलो र शान्त छ।
+        meaning: >-
+          意思係「呢間房又大又靜」。`यो कोठा` 係呢間房，`ठूलो र शान्त` 係大而安靜，`छ` 形容佢嘅狀態同特徵。
+        note: >-
+          **比較。** `यो कोठा हो` 係講「呢度係一間房」（身分定義），而 `यो कोठा ठूलो छ` 係形容間房大。
+
+
+          **試吓。** 形容一間細而靜嘅房，用 `सानो`。答案：`यो कोठा सानो र शान्त छ।`。
+  - subskill_id: location_movement
+    explanation: >-
+      尼泊爾文將位置後置詞好似 `-मा`（「喺……上／入面」）同 `-बाट`（「由」）直接連住名詞寫，並用 `छ / छन्` 講物件喺邊度。
+    examples:
+      - text: चाबी टेबलमा छ र म अहिले बजार जाँदै छु।
+        meaning: >-
+          意思係「條鎖匙喺枱面，我而家去緊街市」。`टेबलमा` 係喺枱面，`छ` 係「喺度」，`जाँदै छु` 係去緊。
+        note: >-
+          **比較。** `बजारबाट` 係「由街市返嚟／出嚟」，而 `बजार` 配 `जानु` 就講去向。
+
+
+          **試吓。** 講本書喺枱面，用 `किताब`。答案：`किताब टेबलमा छ।`。
+  - subskill_id: possession_relations
+    explanation: >-
+      講自己擁有或帶住嘅物件，喺人後面加 `-सँग`（「同／喺……度」）再配 `छ / छन्`。數無生命物件時常加量詞 `-वटा`（例如 `दुइटा`「兩件」）。
+    examples:
+      - text: मसँग दुइटा नेपाली किताब छन्।
+        meaning: >-
+          意思係「我有兩本尼泊爾文書」。`मसँग` 係喺我度，`दुइटा नेपाली किताब` 係兩本尼泊爾文書，複數 `छन्` 配合啲書。
+        note: >-
+          **比較。** 數人嗰陣用 `-जना` 而唔用 `-वटा`，例如 `मेरा दुई जना भाइ छन्।`（「我有兩個細佬」）。
+
+
+          **試吓。** 講你有一架單車，用單數 `एउटा साइकल` 同 `छ`。答案：`मसँग एउटा साइकल छ।`。
+  - subskill_id: quantity_comparison
+    explanation: >-
+      將 `भन्दा`（「比」）直接加喺比較對象後面，跟住加形容詞同 `छ` 就構成比較句。
+    examples:
+      - text: यो घर त्यो घरभन्दा अग्लो छ।
+        meaning: >-
+          意思係「呢間屋比嗰間屋高」。`यो घर` 係呢間屋，`त्यो घरभन्दा` 係比嗰間屋，`अग्लो छ` 係高啲。
+        note: >-
+          **比較。** `यो घर धेरै अग्लो छ` 只係話間屋好高，冇同另一間比較。
+
+
+          **試吓。** 講呢條路（`यो बाटो`）比嗰條路（`त्यो बाटोभन्दा`）闊啲（`फराकिलो`）。答案：`यो बाटो त्यो बाटोभन्दा फराकिलो छ।`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swahili-teaching-english-2026-12-28
+language: swahili
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: >-
+      `Ninataka` (I want) combines `ni-` (I), `-na-` (present), and `taka` (want),
+      followed directly by a `ku-` infinitive verb. `Kujifunza` uses the reflexive `-ji-`
+      (“teach oneself”, learn).
+    examples:
+      - text: Ninataka kujifunza kuendesha gari mwaka huu.
+        meaning: “I want to learn to drive a car this year.” `Ninataka` is I want, `kujifunza` is
+          to learn, `kuendesha gari` is to drive a car, and `mwaka huu` is this year.
+        note: >-
+          **Adapt it.** `Ninapanga kujifunza kuendesha gari mwaka huu` swaps `taka` for `panga`
+          (plan) to sound more settled.
+
+
+          **Try it.** Say you want to learn to cook (`kupika`) this year. Answer: `Ninataka
+          kujifunza kupika mwaka huu`. Swap only the second infinitive.
+  - subskill_id: preferences
+    explanation: >-
+      `Ninapenda ... zaidi kuliko` means “I like … more than”, letting you rank two
+      options cleanly in one sentence.
+    examples:
+      - text: Ninapenda chai zaidi kuliko kahawa.
+        meaning: “I prefer tea to coffee.” `Ninapenda` is I like, `chai` is tea, `zaidi kuliko` is
+          more than, and `kahawa` is coffee.
+        note: >-
+          **Compare.** `Ninapenda chai` states liking without comparing. `Sipendi kahawa` uses the
+          negative present (`si-` + final `-i`) to say I don’t like coffee.
+
+
+          **Try it.** Say you prefer cycling (`kuendesha baiskeli`) to driving (`kuendesha gari`).
+          Answer: `Ninapenda kuendesha baiskeli zaidi kuliko kuendesha gari`.
+  - subskill_id: emotions
+    explanation: Swahili expresses feelings either with an emotion verb (`ninafurahi`, I am glad)
+      or with `nina` (I have) plus a feeling noun (`nina wasiwasi`, I am worried).
+    examples:
+      - text: Ninafurahi sana kukuona tena.
+        meaning: “I’m very happy to see you again.” `Ninafurahi` is I am happy, `sana` is very,
+          `kukuona` is to see you (`ku-` + `-ku-` you + `ona` see), and `tena` is again.
+        note: >-
+          **Compare.** Notice the second `-ku-` inside `kukuona`: the first `ku-` is the
+          infinitive, and the second `-ku-` is the object “you”. For worry, say `Nina wasiwasi`.
+
+
+          **Try it.** Say you are worried (`nina wasiwasi`) about tomorrow (`kuhusu kesho`).
+          Answer: `Nina wasiwasi kuhusu kesho`.
+  - subskill_id: opinions
+    explanation: >-
+      `Kwa maoni yangu` (in my opinion) frames what follows as your personal view.
+      Notice `duka hilo` takes the class-5/6 agreement `lina` (it has).
+    examples:
+      - text: Kwa maoni yangu, duka hilo lina kelele sana.
+        meaning: “In my opinion, that shop is too noisy.” `Kwa maoni yangu` is in my opinion,
+          `duka hilo` is that shop, `lina` is it has, and `kelele sana` is much noise.
+        note: >-
+          **Compare.** `Ninafikiri duka hilo lina kelele sana` uses “I think” for a warmer
+          conversational tone.
+
+
+          **Try it.** Say that in your opinion, this book (`kitabu hiki`) is very good (`ni kizuri
+          sana`). Answer: `Kwa maoni yangu, kitabu hiki ni kizuri sana`.
+  - subskill_id: agreement_disagreement
+    explanation: >-
+      `Kubaliana` (agree with one another) becomes `sikubaliani` in the negative
+      present (`si-` + final `-i`). Adding `kabisa` (completely) softens disagreement, and `kwa
+      sababu` (because) supplies your reason.
+    examples:
+      - text: Sikubaliani kabisa kwa sababu muda ni mfupi sana.
+        meaning: “I don’t completely agree because the time is too short.” `Sikubaliani` is I do
+          not agree, `kabisa` is completely, `kwa sababu` is because, and `muda ni mfupi sana` is
+          the time is very short.
+        note: >-
+          **Compare.** `Ninakubaliana nawe` means I agree with you (`nawe` = `na wewe`). Dropping
+          `kabisa` makes `Sikubaliani` more direct.
+
+
+          **Try it.** Disagree politely because the price (`bei`) is very high (`ni kubwa sana`).
+          Answer: `Sikubaliani kabisa kwa sababu bei ni kubwa sana`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

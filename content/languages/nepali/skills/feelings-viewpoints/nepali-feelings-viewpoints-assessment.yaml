@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: nepali-skills-2026-12-28
+language: nepali
+skill_id: feelings_viewpoints
+guidance: >-
+  Identify wants and intentions, preferences, emotions, opinions, and agreement or disagreement in
+  Nepali. Wants and intentions use -न चाहन्छु (म छिट्टै घर जान चाहन्छु) or dative -लाई with
+  चाहिन्छ (मलाई पानी चाहिन्छ). Preferences compare two options with भन्दा and मन पर्छ (मलाई
+  कफीभन्दा चिया धेरै मन पर्छ). Emotions commonly take a dative experiencer -लाई with लाग्छ/लाग्यो
+  (मलाई धेरै खुशी लाग्यो, आज मलाई अलि चिन्ता लागेको छ). Opinions are marked with मेरो विचारमा or
+  मलाई लाग्छ कि (मेरो विचारमा यो बाटो सजिलो छ). Agreement and disagreement use तपाईंको कुरा ठीक हो
+  or मलाई त्यस्तो लाग्दैन. A plain factual claim like चिया तातो छ shows neither preference nor
+  opinion. Accept casual तिमी or polite तपाईं forms when the stance is clear.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

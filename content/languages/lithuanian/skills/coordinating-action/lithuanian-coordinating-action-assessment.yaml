@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: lithuanian-skills-2026-12-28
+language: lithuanian
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, undertakings, acceptance or refusal,
+  and revisions of shared plans. Ar gali uždaryti langą? asks for an action with a finite modal and
+  an infinitive; ar galėti uždaryti langą leaves the modal unconjugated and is unsuccessful alone.
+  Ar nori eiti su mumis? invites, and first-person plural imperatives such as pailsėkime propose a
+  shared step. Aš atnešiu teptukus visiems undertakes a contribution when tasks are divided, while
+  rytoj lis only predicts. Ačiū, bet rytoj negaliu ateiti declines, whereas ačiū alone may only
+  acknowledge. Ar galime perkelti susitikimą į šeštadienį? negotiates a change once another day is
+  at issue. A bare noriu states a wish and settles no joint action. Accept imperatives, questions
+  with ar gali or ar galite, and conditional requests with galėtum according to relationship and
+  setting. A case slip on an object does not undo an otherwise clear request. Without context, do
+  not turn a future report into a promise.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

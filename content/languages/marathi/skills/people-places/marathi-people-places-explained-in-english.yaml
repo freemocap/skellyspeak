@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: marathi-teaching-english-2026-12-28
+language: marathi
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: >-
+      Marathi identifies people and things with a demonstrative (`हा` masculine, `ही` feminine,
+      `हे` neuter) followed by the name or role and the verb `आहे` (“is”).
+    examples:
+      - text: ही माझी मैत्रीण आशा आहे.
+        meaning: >-
+          “This is my friend Asha.” `ही` and `माझी` both take feminine `-ई` to agree with `मैत्रीण`
+          (“female friend”), and `आहे` is is.
+        note: >-
+          **Adapt it.** For a male friend, change the gender endings: `हा माझा मित्र राहुल आहे.`.
+          For respectful reference to an elder, use plural `हे` and `आहेत`.
+
+
+          **Try it.** Introduce your sister, `बहीण`. Answer: `ही माझी बहीण आहे.`.
+  - subskill_id: qualities_states
+    explanation: >-
+      Variable adjectives ending in `-आ` change to `-आ / -ई / -ए` to match the noun’s gender, while
+      invariable adjectives like `शांत` (“quiet”) stay the same.
+    examples:
+      - text: ही खोली मोठी आणि शांत आहे.
+        meaning: >-
+          “This room is big and quiet.” `खोली` (“room”) is feminine, so `मोठा` becomes `मोठी`, while
+          `शांत` does not change.
+        note: >-
+          **Compare.** For neuter `घर` (“house”), the same sentence becomes `हे घर मोठे आणि शांत
+          आहे.`. Notice how `हा/ही/हे` and `मोठा/मोठी/मोठे` move together.
+
+
+          **Try it.** Describe a small quiet room using `लहान` (invariable). Answer: `ही खोली लहान
+          आणि शांत आहे.`.
+  - subskill_id: location_movement
+    explanation: >-
+      Marathi places location markers after the noun and writes them joined to its oblique stem:
+      `टेबल` becomes `टेबलावर` (“on the table”), and `घर` becomes `घरात` (“in the house”).
+    examples:
+      - text: चाव्या टेबलावर आहेत आणि मी आता बाजारात जात आहे.
+        meaning: >-
+          “The keys are on the table and I am going to the market now.” `टेबलावर` is on the table,
+          `आहेत` is plural are, `बाजारात` is to/in the market, and `जात आहे` is am going.
+        note: >-
+          **Compare.** `बाजारातून` means from the market, while `बाजारात` marks destination or
+          location inside.
+
+
+          **Try it.** Say the book is on the table, using `पुस्तक` and singular `आहे`. Answer:
+          `पुस्तक टेबलावर आहे.`.
+  - subskill_id: possession_relations
+    explanation: >-
+      For objects you own or carry, Marathi uses `-कडे` (“with / in the possession of”), as in
+      `माझ्याकडे` (“I have”).
+    examples:
+      - text: माझ्याकडे दोन मराठी पुस्तके आहेत.
+        meaning: >-
+          “I have two Marathi books.” `माझ्याकडे` is with me, `दोन मराठी पुस्तके` is two Marathi
+          books, and plural `आहेत` agrees with the books.
+        note: >-
+          **Compare.** For family members, `माझे दोन भाऊ आहेत` or `मला दोन भाऊ आहेत` is natural
+          rather than `माझ्याकडे`.
+
+
+          **Try it.** Say you have a bicycle, `एक सायकल` (singular). Answer: `माझ्याकडे एक सायकल
+          आहे.`.
+  - subskill_id: quantity_comparison
+    explanation: >-
+      To compare two things, attach `-पेक्षा` (“than”) to the item you compare against, and add
+      `जास्त` (“more”) or an adjective like `उंच` (“tall”).
+    examples:
+      - text: ही इमारत त्या इमारतीपेक्षा जास्त उंच आहे.
+        meaning: >-
+          “This building is taller than that building.” `ही इमारत` is this building, `त्या
+          इमारतीपेक्षा` is than that building, and `जास्त उंच आहे` means is taller.
+        note: >-
+          **Compare.** `ही इमारत खूप उंच आहे` only states high degree without comparing it to
+          another building.
+
+
+          **Try it.** Say this street (`हा रस्ता`) is wider (`रुंद`) than that street (`त्या
+          रस्त्यापेक्षा`). Answer: `हा रस्ता त्या रस्त्यापेक्षा जास्त रुंद आहे.`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

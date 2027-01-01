@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: icelandic-skills-2026-12-28
+language: icelandic
+skill_id: reasons_connections
+guidance: "Evaluate stating causes or reasons, consequences, conditions, contrast and supporting
+  claims. Af því að and vegna þess að introduce finite reason clauses (Við vorum inni af því að
+  vindurinn var sterkur), whereas vegna alone takes a genitive noun phrase (vegna vindsins).
+  Consequences use þess vegna (with V2 inversion: þess vegna tókum við strætó) or svo (without
+  inversion: svo við tókum strætó). Open conditions use ef + indicative present/future with V2 in
+  the following main clause (Ef veðrið verður gott förum við í sund), while counterfactual
+  conditions use past subjunctive. Contrast uses en (but) or þótt / þó að (although), which
+  normally triggers the subjunctive (Þótt ferðin væri löng...). Supporting claims use til dæmis
+  (for example) or reyndar / í raun (in fact) to anchor evidence. Do not penalize choosing af því
+  að over vegna þess að, and do not treat a plain time sequence with síðan as a stated cause."
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

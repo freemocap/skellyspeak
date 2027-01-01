@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: nepali-teaching-cantonese-2026-12-28
+language: nepali
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: >-
+      講自己做到啲乜，尼泊爾文用 `-न` 不定式配 `सक्छु`（「我可以／識得」），否定就係 `सक्दिनँ`（「我唔得」）。
+    examples:
+      - text: म नेपाली अलिअलि पढ्न सक्छु।
+        meaning: >-
+          意思係「我睇得明少少尼泊爾文」。`म` 係我，`अलिअलि` 係少少，`पढ्न` 係讀，`सक्छु` 係我可以。
+        note: >-
+          **改一改。** 講唔得嗰陣將 `सक्छु` 換做 `सक्दिनँ`：`म त्यो पढ्न सक्दिनँ।`。
+
+
+          **試吓。** 講你識游水，用 `पौडी खेल्न`。答案：`म पौडी खेल्न सक्छु।`。
+  - subskill_id: permission
+    explanation: >-
+      問一件事准唔准做，尼泊爾文常用 `-न` 不定式配 `मिल्छ?`（「得唔得／可唔可以？」）或者 `पाइन्छ?`（「准唔准？」）。
+    examples:
+      - text: म यहाँ एकछिन बस्न मिल्छ?
+        meaning: >-
+          意思係「我可唔可以喺度坐一陣？」`यहाँ एकछिन` 係喺呢度一陣，`बस्न` 係坐，`मिल्छ` 問准唔准。
+        note: >-
+          **比較。** `यहाँ बस्न पाइँदैन` 清楚講唔准坐。`म यहाँ बस्न सक्छु` 只係講能力，唔係問准唔准。
+
+
+          **試吓。** 問可唔可以入嚟，用 `भित्र आउन`。答案：`म भित्र आउन मिल्छ?`。
+  - subskill_id: obligation
+    explanation: >-
+      喺動詞 `-नु` 形式後面直接加 `-पर्छ`（好似 `जानुपर्छ`、`गर्नुपर्छ`），就表示件事一定要做。
+    examples:
+      - text: मैले भोलि बिहानै निस्कनुपर्छ।
+        meaning: >-
+          意思係「我聽朝一早一定要出發」。`मैले` 係我（施事），`भोलि बिहानै` 係聽朝一早，`निस्कनुपर्छ` 係必須出發。
+        note: >-
+          **比較。** `म भोलि निस्कन चाहन्छु` 係我想出發，而 `निस्कनुपर्छ` 係一定要。講「唔准」用 `-नुहुँदैन`。
+
+
+          **試吓。** 講你今日一定要做完份工，用 `आज काम सिध्याउनुपर्छ`。答案：`मैले आज काम सिध्याउनुपर्छ।`。
+  - subskill_id: possibility
+    explanation: >-
+      `सायद`（「可能」）配 `-न सक्छ`（「有機會／可能」）表示一件事有可能發生，但仲未肯定。
+    examples:
+      - text: आज बेलुका सायद पानी पर्न सक्छ।
+        meaning: >-
+          意思係「今晚可能會落雨」。`आज बेलुका` 係今晚，`सायद` 係可能，`पानी पर्न सक्छ` 係可能會落雨。
+        note: >-
+          **比較。** `आज पानी पर्दै छ` 係講而家落緊雨。`पानी पक्कै पर्छ` 係肯定會落雨，而唔係講可能性。
+
+
+          **試吓。** 講巴士可能會遲到，用 `बस ढिलो हुन सक्छ`。答案：`सायद बस ढिलो हुन सक्छ।`。
+  - subskill_id: certainty
+    explanation: >-
+      `मलाई विश्वास छ कि`（「我肯定……」）同 `पक्कै`（「一定」）用嚟表達好有信心。
+    examples:
+      - text: मलाई विश्वास छ कि उनी पक्कै समयमै आइपुग्छिन्।
+        meaning: >-
+          意思係「我肯定佢一定會準時到」。`मलाई विश्वास छ` 係我好肯定，`पक्कै` 係一定，`समयमै आइपुग्छिन्` 係佢準時到。
+        note: >-
+          **比較。** `उनी समयमै आइपुग्न सक्छिन्` 只係留返可能性，加咗 `पक्कै` 就表示好肯定。
+
+
+          **試吓。** 講你肯定佢會嚟，用 `ऊ पक्कै आउँछ`。答案：`मलाई विश्वास छ कि ऊ पक्कै आउँछ।`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

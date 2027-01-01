@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: malay-teaching-english-2026-12-28
+language: malay
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: Malay question words like `bila` (when) and `di mana` (where) can stand at the
+      start of a question or where the answer goes. In Malaysian Malay, `bila` is the everyday word
+      for when.
+    examples:
+      - text: Bila bas seterusnya bertolak?
+        meaning: “When does the next bus leave?” `Bila` is when, `bas seterusnya` is the next bus,
+          and `bertolak` is depart.
+        note: >-
+          **Adapt it.** `Bilakah bas seterusnya bertolak?` adds the formal question particle `-kah`
+          without changing the meaning.
+
+
+          **Try it.** Ask when the train (`kereta api`) leaves. Answer: `Bila kereta api bertolak?`.
+          Replace only the subject noun.
+  - subskill_id: answering_information
+    explanation: A clear answer mirrors the structure of the question and supplies the exact fact
+      asked for. `Pada pukul` introduces clock times in standard Malay.
+    examples:
+      - text: Bas seterusnya bertolak pada pukul sembilan pagi.
+        meaning: “The next bus leaves at nine in the morning.” `Pada pukul sembilan pagi` is at
+          nine in the morning.
+        note: >-
+          **Compare.** In casual speech, `Pukul sembilan pagi` alone is enough when the listener
+          just asked the question.
+
+
+          **Try it.** Answer that it leaves at three in the afternoon (`pukul tiga petang`).
+          Answer: `Bas seterusnya bertolak pada pukul tiga petang`. Only the time changes.
+  - subskill_id: checking_facts
+    explanation: When you already have an expectation and want confirmation, placing `kan` (short
+      for `bukan`) at the end of a statement turns it into a natural confirmation check.
+    examples:
+      - text: Pejabat ini buka pada hari Sabtu, kan?
+        meaning: “This office is open on Saturday, right?” `Pejabat ini` is this office, `buka` is
+          open, `pada hari Sabtu` is on Saturday, and `kan` asks for confirmation.
+        note: >-
+          **Compare.** `Adakah pejabat ini buka pada hari Sabtu?` is a neutral formal yes-no
+          question that does not lean toward yes.
+
+
+          **Try it.** Check whether this café (`kafe ini`) is open on Sunday (`hari Ahad`). Answer:
+          `Kafe ini buka pada hari Ahad, kan?`. Swap the place and the day.
+  - subskill_id: useful_detail
+    explanation: To help someone pick out one specific thing, Malay uses `yang` (which or that)
+      right after the noun to attach a distinguishing description or location.
+    examples:
+      - text: Kereta biru yang diletakkan di sebelah pejabat pos itu kereta saya.
+        meaning: “The blue car parked next to the post office is my car.” `Kereta biru` is blue
+          car, `yang diletakkan` is that is parked, `di sebelah pejabat pos` is next to the post
+          office, and `itu` closes the noun phrase.
+        note: >-
+          **Adapt it.** Notice how modifiers follow the noun in Malay: `kereta biru`, not `biru
+          kereta`, and `kereta saya`, not `saya kereta`.
+
+
+          **Try it.** Specify the red bag (`beg merah`) placed on the table (`di atas meja`).
+          Answer: `Beg merah yang diletakkan di atas meja itu beg saya`. Swap the item and place.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

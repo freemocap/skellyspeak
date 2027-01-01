@@ -7,7 +7,7 @@ revision: world-regions-2026-12-27.1
 # Everywhere else people go on in one of these, and the app says so.
 # Opening a language takes its lines in phrasebook.yaml, a region with people in it, what they tell about home in
 # guests.yaml, and a tune in ui/src/features/world/sound.
-open_languages: [english, mandarin, hindi, spanish, arabic, french, bengali, portuguese, russian, indonesian, urdu, german, japanese, turkish, korean, vietnamese, cantonese, italian, polish, malayalam, ukrainian, romanian, dutch, thai, bosnian-croatian-serbian, greek, hungarian, czech, swedish, bulgarian, belarusian, slovak, danish, finnish, norwegian, catalan, galician, macedonian, estonian]
+open_languages: [english, mandarin, hindi, spanish, arabic, french, bengali, portuguese, russian, indonesian, urdu, german, japanese, turkish, korean, vietnamese, cantonese, italian, polish, malayalam, ukrainian, romanian, dutch, thai, bosnian-croatian-serbian, greek, hungarian, czech, swedish, bulgarian, belarusian, slovak, danish, finnish, norwegian, catalan, galician, macedonian, estonian, marathi, malay, persian, tagalog, nepali, swahili, kazakh, armenian, lithuanian, georgian, latvian, maltese, icelandic]
 # `voice` is how a resident sounds, one of the app's speech voices. Everybody in an open
 # language has one that suits them; nobody shares it with whoever stands next to them.
 regions:
@@ -3092,3 +3092,864 @@ regions:
         name: Franjo
         voice: ballad
         look: { skin: tan, hair: silver, cut: short, headwear: straw, top: leaf, bottom: wood }
+  - id: konkan-hills
+    label: Konkan Hills
+    coordinates:
+      lat: 17.92
+      lon: 73.66
+    time_zone: Asia/Kolkata
+    default_language: marathi
+    default_variety: marathi-india
+    default_template: hillside-hamlet
+    climate_biome: highland
+    architecture_seed: Red laterite walls, clay-tiled verandas, mango groves on monsoon slopes, stone steps to a quiet square
+    local_flavor_tags:
+      - mango_orchard
+      - spice_mill
+      - copper_smith
+      - monsoon_tea_stall
+    look:
+      grass: lush
+      paving: flagstone
+      stone: brick
+      cliff: brick
+      wall: stone
+      paints: [ochre, cream, brick]
+      roof: gable
+      roof_paint: clay
+      frame: teak
+      accents: [orange, leaf, gold]
+      arched: true
+      chimneys: false
+      trees: [palm, banana, oak]
+      shrubs: [bush, bamboo]
+      lamp: iron
+      landmark: none
+      snowy_winter: false
+    residents:
+      - villager: guide
+        name: सायली
+        romanized_name: Sāyalī
+        voice: coral
+        look: { skin: brown, hair: black, cut: braids, headwear: cap, top: orange, bottom: cream, skirt: true }
+      - villager: shopkeeper
+        name: मिलिंद
+        romanized_name: Milinda
+        voice: ash
+        look: { skin: brown, hair: black, cut: short, top: white, bottom: charcoal, apron: cobalt, beard: true }
+      - villager: greeter-neighbor
+        name: प्राजक्ता
+        romanized_name: Prājaktā
+        voice: shimmer
+        look: { skin: tan, hair: black, cut: long, top: leaf, bottom: gold, skirt: true }
+      - villager: home-neighbor
+        name: सुधा
+        romanized_name: Sudhā
+        voice: sage
+        look: { skin: brown, hair: silver, cut: bun, top: rose, bottom: indigo, skirt: true, glasses: true }
+      - villager: barista
+        name: रोहित
+        romanized_name: Rohita
+        voice: verse
+        look: { skin: brown, hair: black, cut: curly, top: cream, bottom: teak, apron: red }
+      - villager: artisan
+        name: माधवी
+        romanized_name: Mādhavī
+        voice: coral
+        look: { skin: tan, hair: black, cut: bun, top: teal, bottom: black, skirt: true }
+      - villager: gardener
+        name: वसंत
+        romanized_name: Vasanta
+        voice: ballad
+        look: { skin: brown, hair: grey, cut: short, headwear: straw, top: cream, bottom: wood, beard: true }
+  - id: melaka-straits
+    label: Melaka Straits
+    coordinates:
+      lat: 2.19
+      lon: 102.25
+    time_zone: Asia/Kuala_Lumpur
+    default_language: malay
+    default_variety: malay-malaysia
+    default_template: harbor-market
+    climate_biome: coastal
+    architecture_seed: Painted shophouses with carved shutters, shaded five-foot walkways, terracotta roofs above a calm river mouth
+    local_flavor_tags:
+      - batik_workshop
+      - riverside_kopitiam
+      - spice_market
+      - wooden_boatyard
+    look:
+      grass: lush
+      paving: brick
+      stone: limestone
+      cliff: brick
+      wall: stucco
+      paints: [cream, mint, rose, sky]
+      roof: gable
+      roof_paint: clay
+      frame: teak
+      accents: [red, teal, gold]
+      arched: true
+      chimneys: false
+      trees: [palm, banana, citrus]
+      shrubs: [bamboo, bush]
+      lamp: paper
+      landmark: lighthouse
+      snowy_winter: false
+    residents:
+      - villager: guide
+        name: Aisyah
+        voice: coral
+        look: { skin: tan, hair: black, cut: long, headwear: scarf, top: teal, bottom: cream, skirt: true }
+      - villager: shopkeeper
+        name: Razak
+        voice: echo
+        look: { skin: brown, hair: grey, cut: short, top: white, bottom: charcoal, apron: leaf }
+      - villager: greeter-neighbor
+        name: Nurul
+        voice: shimmer
+        look: { skin: tan, hair: black, cut: bob, headwear: scarf, top: rose, bottom: indigo, skirt: true }
+      - villager: home-neighbor
+        name: Faridah
+        voice: sage
+        look: { skin: tan, hair: silver, cut: bun, headwear: scarf, top: violet, bottom: black, skirt: true, glasses: true }
+      - villager: barista
+        name: Hakim
+        voice: verse
+        look: { skin: brown, hair: black, cut: short, top: cream, bottom: teak, apron: brick }
+      - villager: artisan
+        name: Zulaikha
+        voice: coral
+        look: { skin: tan, hair: black, cut: long, top: gold, bottom: cobalt, skirt: true }
+      - villager: gardener
+        name: Ismail
+        voice: ballad
+        look: { skin: brown, hair: grey, cut: shaved, headwear: straw, top: sky, bottom: wood }
+  - id: shiraz-gardens
+    label: Shiraz Gardens
+    coordinates:
+      lat: 29.59
+      lon: 52.58
+    time_zone: Asia/Tehran
+    default_language: persian
+    default_variety: persian-iran
+    default_template: cozy-crossroads
+    climate_biome: valley
+    architecture_seed: Ochre brick courtyards with turquoise tilework, cypress-shaded water channels, arched bazaar alleys
+    local_flavor_tags:
+      - rosewater_distillery
+      - saffron_teahouse
+      - turquoise_tilework
+      - citrus_courtyard
+    look:
+      grass: dry
+      paving: brick
+      stone: limestone
+      cliff: ochre
+      wall: brick
+      paints: [ochre, cream, limestone]
+      roof: dome
+      roof_paint: clay
+      frame: teak
+      accents: [teal, cobalt, gold]
+      arched: true
+      chimneys: false
+      trees: [cypress, citrus, olive]
+      shrubs: [bush, agave]
+      lamp: iron
+      landmark: none
+      snowy_winter: false
+    residents:
+      - villager: guide
+        name: سارا
+        romanized_name: Sārā
+        voice: coral
+        look: { skin: fair, hair: black, cut: long, headwear: scarf, top: teal, bottom: charcoal }
+      - villager: shopkeeper
+        name: رضا
+        romanized_name: Riz̤ā
+        voice: ash
+        look: { skin: tan, hair: black, cut: short, top: cream, bottom: indigo, apron: brick, beard: true }
+      - villager: greeter-neighbor
+        name: مریم
+        romanized_name: Maryam
+        voice: shimmer
+        look: { skin: fair, hair: teak, cut: bob, headwear: scarf, top: rose, bottom: cream, skirt: true }
+      - villager: home-neighbor
+        name: پروین
+        romanized_name: Parvīn
+        voice: sage
+        look: { skin: fair, hair: silver, cut: bun, headwear: scarf, top: indigo, bottom: black, skirt: true, glasses: true }
+      - villager: barista
+        name: داریوش
+        romanized_name: Dāryūsh
+        voice: verse
+        look: { skin: tan, hair: black, cut: curly, top: white, bottom: charcoal, apron: teal, beard: true }
+      - villager: artisan
+        name: نیلوفر
+        romanized_name: Nīlūfar
+        voice: coral
+        look: { skin: fair, hair: black, cut: braids, headwear: scarf, top: gold, bottom: cobalt }
+      - villager: gardener
+        name: بهرام
+        romanized_name: Bahrām
+        voice: ballad
+        look: { skin: tan, hair: grey, cut: short, headwear: straw, top: leaf, bottom: wood, beard: true }
+  - id: taal-shores
+    label: Taal Shores
+    coordinates:
+      lat: 14.01
+      lon: 120.99
+    time_zone: Asia/Manila
+    default_language: tagalog
+    default_variety: tagalog-philippines
+    default_template: harbor-market
+    climate_biome: coastal
+    architecture_seed: Stone-base houses with capiz-shell sliding windows, wide wooden eaves, lakeside market stalls under palm shade
+    local_flavor_tags:
+      - lakeside_coffee_roaster
+      - woven_mat_stall
+      - boat_landing
+      - evening_bakery
+    look:
+      grass: lush
+      paving: cobble
+      stone: stone
+      cliff: stone
+      wall: boards
+      paints: [cream, white, sky]
+      roof: eaves
+      roof_paint: tin
+      frame: teak
+      accents: [red, gold, teal]
+      arched: false
+      chimneys: false
+      trees: [palm, banana, bamboo]
+      shrubs: [bush, bamboo]
+      lamp: paper
+      landmark: none
+      snowy_winter: false
+    residents:
+      - villager: guide
+        name: Marisol
+        voice: coral
+        look: { skin: tan, hair: black, cut: long, headwear: cap, top: sky, bottom: cream }
+      - villager: shopkeeper
+        name: Danilo
+        voice: echo
+        look: { skin: brown, hair: black, cut: short, top: white, bottom: charcoal, apron: leaf }
+      - villager: greeter-neighbor
+        name: Ligaya
+        voice: shimmer
+        look: { skin: tan, hair: black, cut: braids, top: orange, bottom: indigo, skirt: true }
+      - villager: home-neighbor
+        name: Nena
+        voice: sage
+        look: { skin: tan, hair: silver, cut: bun, top: violet, bottom: black, skirt: true, glasses: true }
+      - villager: barista
+        name: Carlo
+        voice: verse
+        look: { skin: brown, hair: black, cut: curly, top: cream, bottom: teak, apron: red }
+      - villager: artisan
+        name: Clarita
+        voice: coral
+        look: { skin: tan, hair: black, cut: bob, top: gold, bottom: cobalt }
+      - villager: gardener
+        name: Ernesto
+        voice: ballad
+        look: { skin: brown, hair: grey, cut: short, headwear: straw, top: leaf, bottom: wood }
+  - id: pokhara-lakeside
+    label: Pokhara Lakeside
+    coordinates:
+      lat: 28.21
+      lon: 83.99
+    time_zone: Asia/Kathmandu
+    default_language: nepali
+    default_variety: nepali-nepal
+    default_template: hillside-hamlet
+    climate_biome: highland
+    architecture_seed: Carved wooden balconies, slate-roofed stone houses, prayer flags strung above a still mountain lake
+    local_flavor_tags:
+      - mountain_teahouse
+      - handloom_shawls
+      - wooden_boats
+      - spice_terrace
+    look:
+      grass: alpine
+      paving: flagstone
+      stone: stone
+      cliff: slate
+      wall: stone
+      paints: [cream, ochre, white]
+      roof: chalet
+      roof_paint: slate
+      frame: wood
+      accents: [red, cobalt, gold]
+      arched: false
+      chimneys: true
+      trees: [pine, bamboo, oak]
+      shrubs: [bush]
+      lamp: paper
+      landmark: pines
+      snowy_winter: false
+    residents:
+      - villager: guide
+        name: सृजना
+        romanized_name: Sr̥janā
+        voice: coral
+        look: { skin: tan, hair: black, cut: braids, headwear: cap, top: red, bottom: charcoal }
+      - villager: shopkeeper
+        name: बिमल
+        romanized_name: Bimala
+        voice: ash
+        look: { skin: tan, hair: black, cut: short, top: cream, bottom: indigo, apron: brick }
+      - villager: greeter-neighbor
+        name: अनिता
+        romanized_name: Anitā
+        voice: shimmer
+        look: { skin: tan, hair: black, cut: long, top: sky, bottom: cream, skirt: true }
+      - villager: home-neighbor
+        name: कमला
+        romanized_name: Kamalā
+        voice: sage
+        look: { skin: brown, hair: silver, cut: bun, headwear: scarf, top: rose, bottom: black, skirt: true, glasses: true }
+      - villager: barista
+        name: दिपक
+        romanized_name: Dipaka
+        voice: verse
+        look: { skin: tan, hair: black, cut: curly, top: white, bottom: teak, apron: leaf }
+      - villager: artisan
+        name: माया
+        romanized_name: Māyā
+        voice: coral
+        look: { skin: tan, hair: black, cut: bob, top: gold, bottom: cobalt, skirt: true }
+      - villager: gardener
+        name: हरि
+        romanized_name: Hari
+        voice: ballad
+        look: { skin: brown, hair: grey, cut: short, headwear: straw, top: leaf, bottom: wood }
+  - id: lamu-harbor
+    label: Lamu Harbor
+    coordinates:
+      lat: -2.27
+      lon: 40.90
+    time_zone: Africa/Nairobi
+    default_language: swahili
+    default_variety: swahili-east-africa
+    default_template: harbor-market
+    climate_biome: island
+    architecture_seed: Coral-stone houses with deeply carved mangrove doors, shaded courtyards, wooden dhows moored along the quay
+    local_flavor_tags:
+      - dhow_carpentry
+      - carved_doors
+      - cardamom_coffee
+      - coral_quay
+    look:
+      grass: sand
+      paving: flagstone
+      stone: limestone
+      cliff: limestone
+      wall: stone
+      paints: [white, cream, limestone]
+      roof: flat
+      roof_paint: thatch
+      frame: teak
+      accents: [teal, gold, red]
+      arched: true
+      chimneys: false
+      trees: [palm, palm, citrus]
+      shrubs: [agave, bush]
+      lamp: iron
+      landmark: lighthouse
+      snowy_winter: false
+    residents:
+      - villager: guide
+        name: Amina
+        voice: coral
+        look: { skin: deep, hair: black, cut: braids, headwear: scarf, top: teal, bottom: cream, skirt: true }
+      - villager: shopkeeper
+        name: Juma
+        voice: echo
+        look: { skin: deep, hair: black, cut: short, top: white, bottom: charcoal, apron: gold, beard: true }
+      - villager: greeter-neighbor
+        name: Zawadi
+        voice: shimmer
+        look: { skin: brown, hair: black, cut: curly, top: orange, bottom: indigo, skirt: true }
+      - villager: home-neighbor
+        name: Halima
+        voice: sage
+        look: { skin: deep, hair: silver, cut: bun, headwear: scarf, top: violet, bottom: black, skirt: true, glasses: true }
+      - villager: barista
+        name: Bakari
+        voice: verse
+        look: { skin: deep, hair: black, cut: shaved, top: cream, bottom: teak, apron: leaf }
+      - villager: artisan
+        name: Neema
+        voice: coral
+        look: { skin: brown, hair: black, cut: braids, top: rose, bottom: cobalt, skirt: true }
+      - villager: gardener
+        name: Musa
+        voice: ballad
+        look: { skin: deep, hair: grey, cut: short, headwear: straw, top: sky, bottom: wood, beard: true }
+  - id: alatau-foothills
+    label: Alatau Foothills
+    coordinates:
+      lat: 43.25
+      lon: 76.95
+    time_zone: Asia/Almaty
+    default_language: kazakh
+    default_variety: kazakh-kazakhstan
+    default_template: cozy-crossroads
+    climate_biome: valley
+    architecture_seed: Timber-framed apple-orchard cottages, patterned felt canopies, wide tree-lined avenues beneath snowy peaks
+    local_flavor_tags:
+      - apple_orchards
+      - felt_rug_makers
+      - flatbread_tandoor
+      - mountain_streams
+    look:
+      grass: meadow
+      paving: cobble
+      stone: stone
+      cliff: slate
+      wall: timber
+      paints: [cream, sky, ochre]
+      roof: gable
+      roof_paint: tin
+      frame: wood
+      accents: [sky, gold, red]
+      arched: false
+      chimneys: true
+      trees: [birch, pine, oak]
+      shrubs: [bush]
+      lamp: iron
+      landmark: pines
+      snowy_winter: true
+    residents:
+      - villager: guide
+        name: Айгүл
+        romanized_name: Aĭgūl
+        voice: coral
+        look: { skin: fair, hair: black, cut: braids, headwear: cap, top: sky, bottom: cream }
+      - villager: shopkeeper
+        name: Арман
+        romanized_name: Arman
+        voice: ash
+        look: { skin: tan, hair: black, cut: short, top: white, bottom: charcoal, apron: cobalt }
+      - villager: greeter-neighbor
+        name: Динара
+        romanized_name: Dinara
+        voice: shimmer
+        look: { skin: fair, hair: black, cut: long, top: rose, bottom: indigo, skirt: true }
+      - villager: home-neighbor
+        name: Сәуле
+        romanized_name: Săule
+        voice: sage
+        look: { skin: tan, hair: silver, cut: bun, headwear: scarf, top: gold, bottom: black, skirt: true, glasses: true }
+      - villager: barista
+        name: Нұрлан
+        romanized_name: Nūrlan
+        voice: verse
+        look: { skin: tan, hair: black, cut: short, top: cream, bottom: teak, apron: brick }
+      - villager: artisan
+        name: Мәдина
+        romanized_name: Mădina
+        voice: coral
+        look: { skin: fair, hair: black, cut: bob, top: teal, bottom: charcoal }
+      - villager: gardener
+        name: Серік
+        romanized_name: Serik
+        voice: ballad
+        look: { skin: tan, hair: grey, cut: short, headwear: straw, top: leaf, bottom: wood, beard: true }
+  - id: sevan-shore
+    label: Sevan Shore
+    coordinates:
+      lat: 40.55
+      lon: 44.95
+    time_zone: Asia/Yerevan
+    default_language: armenian
+    default_variety: armenian-armenia
+    default_template: hillside-hamlet
+    climate_biome: highland
+    architecture_seed: Warm pink volcanic-tuff stone walls, carved wooden balconies, apricot trees overlooking a high mountain lake
+    local_flavor_tags:
+      - apricot_orchard
+      - lavash_bakery
+      - tuff_masonry
+      - lake_fishery
+    look:
+      grass: dry
+      paving: flagstone
+      stone: brick
+      cliff: brick
+      wall: stone
+      paints: [rose, ochre, cream]
+      roof: gable
+      roof_paint: clay
+      frame: teak
+      accents: [red, gold, cobalt]
+      arched: true
+      chimneys: true
+      trees: [olive, pine, oak]
+      shrubs: [bush]
+      lamp: iron
+      landmark: none
+      snowy_winter: true
+    residents:
+      - villager: guide
+        name: Անի
+        romanized_name: Ani
+        voice: coral
+        look: { skin: fair, hair: black, cut: long, headwear: cap, top: orange, bottom: charcoal }
+      - villager: shopkeeper
+        name: Արամ
+        romanized_name: Aram
+        voice: echo
+        look: { skin: tan, hair: black, cut: short, top: cream, bottom: indigo, apron: brick, beard: true }
+      - villager: greeter-neighbor
+        name: Նարե
+        romanized_name: Nare
+        voice: shimmer
+        look: { skin: fair, hair: teak, cut: bob, top: sky, bottom: cream, skirt: true }
+      - villager: home-neighbor
+        name: Հասմիկ
+        romanized_name: Hasmik
+        voice: sage
+        look: { skin: fair, hair: silver, cut: bun, top: violet, bottom: black, skirt: true, glasses: true }
+      - villager: barista
+        name: Դավիթ
+        romanized_name: Davit’
+        voice: verse
+        look: { skin: tan, hair: black, cut: curly, top: white, bottom: charcoal, apron: leaf }
+      - villager: artisan
+        name: Լիլիթ
+        romanized_name: Lilit’
+        voice: coral
+        look: { skin: fair, hair: black, cut: braids, top: gold, bottom: cobalt }
+      - villager: gardener
+        name: Վարդան
+        romanized_name: Vardan
+        voice: ballad
+        look: { skin: tan, hair: grey, cut: short, headwear: straw, top: leaf, bottom: wood, beard: true }
+  - id: curonian-spit
+    label: Curonian Spit
+    coordinates:
+      lat: 55.31
+      lon: 21.01
+    time_zone: Europe/Vilnius
+    default_language: lithuanian
+    default_variety: lithuanian-lithuania
+    default_template: harbor-market
+    climate_biome: coastal
+    architecture_seed: Blue-and-brown wooden fishermen's cottages with carved gable boards, painted weathervanes, pine dunes beside the lagoon
+    local_flavor_tags:
+      - amber_workshop
+      - smoked_lagoon_fish
+      - carved_weathervanes
+      - rye_bakery
+    look:
+      grass: sand
+      paving: cobble
+      stone: stone
+      cliff: limestone
+      wall: boards
+      paints: [cobalt, teak, white]
+      roof: steep
+      roof_paint: clay
+      frame: white
+      accents: [red, gold, sky]
+      arched: false
+      chimneys: true
+      trees: [pine, birch, pine]
+      shrubs: [bush]
+      lamp: iron
+      landmark: lighthouse
+      snowy_winter: true
+    residents:
+      - villager: guide
+        name: Gabija
+        voice: coral
+        look: { skin: porcelain, hair: gold, cut: braids, headwear: cap, top: cobalt, bottom: cream }
+      - villager: shopkeeper
+        name: Jonas
+        voice: ash
+        look: { skin: fair, hair: wood, cut: short, top: white, bottom: charcoal, apron: teak, beard: true }
+      - villager: greeter-neighbor
+        name: Ieva
+        voice: shimmer
+        look: { skin: porcelain, hair: wood, cut: long, top: leaf, bottom: indigo, skirt: true }
+      - villager: home-neighbor
+        name: Birutė
+        voice: sage
+        look: { skin: fair, hair: silver, cut: bun, headwear: scarf, top: rose, bottom: charcoal, skirt: true, glasses: true }
+      - villager: barista
+        name: Lukas
+        voice: verse
+        look: { skin: fair, hair: gold, cut: curly, top: cream, bottom: black, apron: leaf }
+      - villager: artisan
+        name: Rūta
+        voice: coral
+        look: { skin: porcelain, hair: teak, cut: bob, top: gold, bottom: cobalt }
+      - villager: gardener
+        name: Antanas
+        voice: ballad
+        look: { skin: fair, hair: grey, cut: short, headwear: straw, top: sky, bottom: wood }
+  - id: kakheti-vineyards
+    label: Kakheti Vineyards
+    coordinates:
+      lat: 41.62
+      lon: 45.92
+    time_zone: Asia/Tbilisi
+    default_language: georgian
+    default_variety: georgian-georgia
+    default_template: hillside-hamlet
+    climate_biome: valley
+    architecture_seed: Stone houses with lace-carved wooden balconies, red-tiled roofs, clay wine vessels buried under walnut trees
+    local_flavor_tags:
+      - clay_qvevri_cellar
+      - tone_bread_oven
+      - walnut_sweets
+      - hillside_vineyards
+    look:
+      grass: meadow
+      paving: cobble
+      stone: stone
+      cliff: limestone
+      wall: stone
+      paints: [cream, ochre, brick]
+      roof: gable
+      roof_paint: clay
+      frame: teak
+      accents: [red, teal, gold]
+      arched: true
+      chimneys: true
+      trees: [oak, cypress, pine]
+      shrubs: [bush]
+      lamp: iron
+      landmark: none
+      snowy_winter: true
+    residents:
+      - villager: guide
+        name: ნინო
+        romanized_name: Nino
+        voice: coral
+        look: { skin: fair, hair: black, cut: long, headwear: cap, top: red, bottom: cream }
+      - villager: shopkeeper
+        name: გიორგი
+        romanized_name: Giorgi
+        voice: ash
+        look: { skin: tan, hair: black, cut: short, top: white, bottom: charcoal, apron: brick, beard: true }
+      - villager: greeter-neighbor
+        name: თამარ
+        romanized_name: Tamar
+        voice: shimmer
+        look: { skin: fair, hair: teak, cut: braids, top: teal, bottom: indigo, skirt: true }
+      - villager: home-neighbor
+        name: მანანა
+        romanized_name: Manana
+        voice: sage
+        look: { skin: fair, hair: silver, cut: bun, top: violet, bottom: black, skirt: true, glasses: true }
+      - villager: barista
+        name: ლუკა
+        romanized_name: Luka
+        voice: verse
+        look: { skin: tan, hair: black, cut: curly, top: cream, bottom: teak, apron: cobalt }
+      - villager: artisan
+        name: სალომე
+        romanized_name: Salome
+        voice: coral
+        look: { skin: fair, hair: black, cut: bob, top: gold, bottom: charcoal }
+      - villager: gardener
+        name: დავით
+        romanized_name: Davit
+        voice: ballad
+        look: { skin: tan, hair: grey, cut: short, headwear: straw, top: leaf, bottom: wood, beard: true }
+  - id: gauja-valley
+    label: Gauja Valley
+    coordinates:
+      lat: 57.15
+      lon: 24.85
+    time_zone: Europe/Riga
+    default_language: latvian
+    default_variety: latvian-latvia
+    default_template: cozy-crossroads
+    climate_biome: woodland
+    architecture_seed: Steep-roofed timber houses, red sandstone riverbanks, woven linen awnings along cobblestone lanes
+    local_flavor_tags:
+      - black_rye_bakery
+      - woven_linen
+      - herbal_tea_market
+      - sandstone_trails
+    look:
+      grass: meadow
+      paving: cobble
+      stone: stone
+      cliff: brick
+      wall: timber
+      paints: [cream, ochre, white]
+      roof: steep
+      roof_paint: clay
+      frame: wood
+      accents: [red, leaf, gold]
+      arched: false
+      chimneys: true
+      trees: [birch, pine, oak]
+      shrubs: [bush]
+      lamp: iron
+      landmark: pines
+      snowy_winter: true
+    residents:
+      - villager: guide
+        name: Līga
+        voice: coral
+        look: { skin: porcelain, hair: gold, cut: braids, headwear: cap, top: leaf, bottom: cream }
+      - villager: shopkeeper
+        name: Jānis
+        voice: echo
+        look: { skin: fair, hair: wood, cut: short, top: white, bottom: charcoal, apron: red, beard: true }
+      - villager: greeter-neighbor
+        name: Māra
+        voice: shimmer
+        look: { skin: porcelain, hair: gold, cut: long, top: sky, bottom: indigo, skirt: true }
+      - villager: home-neighbor
+        name: Ilze
+        voice: sage
+        look: { skin: fair, hair: silver, cut: bun, headwear: scarf, top: rose, bottom: black, skirt: true, glasses: true }
+      - villager: barista
+        name: Kārlis
+        voice: verse
+        look: { skin: fair, hair: teak, cut: curly, top: cream, bottom: teak, apron: leaf }
+      - villager: artisan
+        name: Zane
+        voice: coral
+        look: { skin: porcelain, hair: wood, cut: bob, top: gold, bottom: cobalt }
+      - villager: gardener
+        name: Pēteris
+        voice: ballad
+        look: { skin: fair, hair: grey, cut: short, headwear: straw, top: brick, bottom: wood }
+  - id: gozo-bay
+    label: Gozo Bay
+    coordinates:
+      lat: 36.04
+      lon: 14.24
+    time_zone: Europe/Malta
+    default_language: maltese
+    default_variety: maltese-malta
+    default_template: harbor-market
+    climate_biome: island
+    architecture_seed: Honey-colored globigerina limestone facades, bright painted timber balconies, wooden fishing boats with painted eyes
+    local_flavor_tags:
+      - limestone_quay
+      - lace_makers
+      - pastizzi_oven
+      - salt_pans
+    look:
+      grass: dry
+      paving: flagstone
+      stone: limestone
+      cliff: limestone
+      wall: stone
+      paints: [limestone, ochre, cream]
+      roof: flat
+      roof_paint: limestone
+      frame: teal
+      accents: [red, cobalt, gold]
+      arched: true
+      chimneys: false
+      trees: [olive, palm, citrus]
+      shrubs: [agave, cactus]
+      lamp: iron
+      landmark: lighthouse
+      snowy_winter: false
+    residents:
+      - villager: guide
+        name: Marija
+        voice: coral
+        look: { skin: tan, hair: black, cut: bob, headwear: cap, top: cobalt, bottom: cream }
+      - villager: shopkeeper
+        name: Ġużeppi
+        voice: ash
+        look: { skin: tan, hair: grey, cut: short, top: white, bottom: charcoal, apron: teal, beard: true }
+      - villager: greeter-neighbor
+        name: Rita
+        voice: shimmer
+        look: { skin: fair, hair: teak, cut: long, top: red, bottom: cream, skirt: true }
+      - villager: home-neighbor
+        name: Karmena
+        voice: sage
+        look: { skin: tan, hair: silver, cut: bun, top: violet, bottom: black, skirt: true, glasses: true }
+      - villager: barista
+        name: Pawlu
+        voice: verse
+        look: { skin: tan, hair: black, cut: curly, top: cream, bottom: teak, apron: cobalt }
+      - villager: artisan
+        name: Ċettina
+        voice: coral
+        look: { skin: fair, hair: black, cut: braids, top: gold, bottom: indigo, skirt: true }
+      - villager: gardener
+        name: Salvu
+        voice: ballad
+        look: { skin: tan, hair: grey, cut: shaved, headwear: straw, top: leaf, bottom: wood }
+  - id: westfjords-cove
+    label: Westfjords Cove
+    coordinates:
+      lat: 66.07
+      lon: -23.12
+    time_zone: Atlantic/Reykjavik
+    default_language: icelandic
+    default_variety: icelandic-iceland
+    default_template: harbor-market
+    climate_biome: coastal
+    architecture_seed: Bright corrugated-iron timber houses clustered by a sheltered harbor, steep basalt cliffs, steaming outdoor hot pool
+    local_flavor_tags:
+      - wool_knitting_coop
+      - hot_spring_pool
+      - harbor_bakery
+      - cod_drying_racks
+    look:
+      grass: alpine
+      paving: cobble
+      stone: slate
+      cliff: charcoal
+      wall: boards
+      paints: [red, sky, ochre, white]
+      roof: steep
+      roof_paint: tin
+      frame: white
+      accents: [cobalt, red, gold]
+      arched: false
+      chimneys: true
+      trees: [birch, pine]
+      shrubs: [bush]
+      lamp: iron
+      landmark: lighthouse
+      snowy_winter: true
+    residents:
+      - villager: guide
+        name: Katrín
+        voice: coral
+        look: { skin: porcelain, hair: gold, cut: long, headwear: cap, top: sky, bottom: charcoal }
+      - villager: shopkeeper
+        name: Jón
+        voice: echo
+        look: { skin: fair, hair: wood, cut: short, top: cream, bottom: indigo, apron: cobalt, beard: true }
+      - villager: greeter-neighbor
+        name: Sigrún
+        voice: shimmer
+        look: { skin: porcelain, hair: gold, cut: braids, top: red, bottom: charcoal, skirt: true }
+      - villager: home-neighbor
+        name: Guðrún
+        voice: sage
+        look: { skin: fair, hair: silver, cut: bun, top: teal, bottom: black, skirt: true, glasses: true }
+      - villager: barista
+        name: Einar
+        voice: verse
+        look: { skin: fair, hair: gold, cut: curly, top: white, bottom: charcoal, apron: brick }
+      - villager: artisan
+        name: Helga
+        voice: coral
+        look: { skin: porcelain, hair: teak, cut: bob, top: gold, bottom: indigo }
+      - villager: gardener
+        name: Ólafur
+        voice: ballad
+        look: { skin: fair, hair: grey, cut: short, headwear: beret, top: leaf, bottom: wood, beard: true }

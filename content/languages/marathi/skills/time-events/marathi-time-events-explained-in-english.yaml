@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: marathi-teaching-english-2026-12-28
+language: marathi
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: >-
+      Marathi distinguishes what is happening right now (`-त आहे`) from regular habits (`-तो / -ते`).
+      Use `-त आहे` for an action currently in progress.
+    examples:
+      - text: मी आता रात्रीचे जेवण बनवत आहे.
+        meaning: >-
+          “I am making dinner right now.” `आता` is now, `रात्रीचे जेवण` is dinner, and `बनवत आहे`
+          shows the action is in progress.
+        note: >-
+          **Compare.** `मी रोज जेवण बनवतो` (male) or `बनवते` (female) describes a daily habit
+          rather than what is happening at this moment.
+
+
+          **Try it.** Say you are reading a book right now, using `पुस्तक वाचत आहे`. Answer: `मी
+          आता पुस्तक वाचत आहे.`.
+  - subskill_id: past_events
+    explanation: >-
+      In past transitive sentences, Marathi adds `-ने` to the actor (`तिने`, “she”) and the verb
+      agrees with the object (`पत्र`, neuter singular, so `लिहिले`).
+    examples:
+      - text: तिने काल आपल्या आजीला पत्र लिहिले.
+        meaning: >-
+          “She wrote a letter to her grandmother yesterday.” `तिने` is she (ergative), `काल` is
+          yesterday, `पत्र` is letter, and `लिहिले` agrees with neuter `पत्र`.
+        note: >-
+          **Compare.** With an intransitive verb like coming, there is no `-ने` and the verb agrees
+          with the subject: `ती काल आली.` (“She came yesterday.”).
+
+
+          **Try it.** Say he read a book yesterday, using `त्याने`, `पुस्तक` and `वाचले`. Answer:
+          `त्याने काल पुस्तक वाचले.`.
+  - subskill_id: future_events
+    explanation: >-
+      Future verbs take person-number endings such as `-ईन` (“I will”), `-ऊ` (“we will”) and `-ईल`
+      (“he/she/it will”) directly on the verb stem.
+    examples:
+      - text: आम्ही पुढच्या महिन्यात कोल्हापूरला जाऊ.
+        meaning: >-
+          “We will go to Kolhapur next month.” `आम्ही` is we, `पुढच्या महिन्यात` is next month,
+          `कोल्हापूरला` is to Kolhapur, and `जाऊ` is will go.
+        note: >-
+          **Adapt it.** For “I will go”, change the ending to `मी जाईन`; for “she will go”, use `ती
+          जाईल`.
+
+
+          **Try it.** Say we will go to Pune tomorrow, using `उद्या` and `पुण्याला`. Answer: `आम्ही
+          उद्या पुण्याला जाऊ.`.
+  - subskill_id: duration_frequency
+    explanation: >-
+      Duration uses `पासून` (“since”) or a span like `दोन तास` (“for two hours”), while frequency
+      uses adverbs like `रोज` (“every day”) or `आठवड्यातून दोनदा` (“twice a week”).
+    examples:
+      - text: मी सकाळी सहापासून दोन तास अभ्यास करतो.
+        meaning: >-
+          “I study for two hours starting from six in the morning.” `सहापासून` is from six, `दोन
+          तास` is two hours, and `अभ्यास करतो` is study (habitual, male speaker).
+        note: >-
+          **Compare.** `मी कधीकधी अभ्यास करतो` expresses low frequency (“sometimes”), whereas `दोन
+          तास` measures duration.
+
+
+          **Try it.** Say you walk for one hour every morning, using `रोज सकाळी एक तास चालतो`.
+          Answer: `मी रोज सकाळी एक तास चालतो.`.
+  - subskill_id: event_sequence
+    explanation: >-
+      Marathi chains consecutive events smoothly with `-ऊन` (“having done …”) on the first verb, or
+      with `आधी ... नंतर` (“first … then”).
+    examples:
+      - text: जेवण करून आम्ही फिरायला गेलो.
+        meaning: >-
+          “After having eaten, we went for a walk.” `जेवण करून` literally means having done the
+          meal, and `आम्ही फिरायला गेलो` is the next event.
+        note: >-
+          **Adapt it.** You can also spell out both steps with `आधी` and `नंतर`: `आधी आम्ही जेवलो,
+          नंतर फिरायला गेलो.`.
+
+
+          **Try it.** Say after drinking tea (`चहा पिऊन`), we left (`आम्ही निघालो`). Answer: `चहा
+          पिऊन आम्ही निघालो.`.
+  - subskill_id: event_phase
+    explanation: >-
+      Marathi marks where an event stands with `सुरू केले` (“started”), `अजूनही ... आहे` (“is still
+      going”) and `पूर्ण झाले` (“is finished”).
+    examples:
+      - text: मी काम सुरू केले आहे, पण ते अजून पूर्ण झाले नाही.
+        meaning: >-
+          “I have started the work, but it is not finished yet.” `सुरू केले आहे` marks the start,
+          `अजून` is yet, and `पूर्ण झाले नाही` marks that completion has not happened.
+        note: >-
+          **Compare.** `काम पूर्ण झाले` reports completion, while `काम अजून सुरू आहे` reports that
+          the work is still underway.
+
+
+          **Try it.** Say the meeting has started (`बैठक सुरू झाली आहे`) and is not over yet (`पण
+          अजून संपली नाही`). Answer: `बैठक सुरू झाली आहे, पण अजून संपली नाही.`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

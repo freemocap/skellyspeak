@@ -1,0 +1,117 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: georgian-teaching-english-2026-12-28
+language: georgian
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: The Georgian present tense covers both actions happening right now and regular
+      habits, usually without a directional preverb (`ვწერ` I write / am writing). Time words like
+      `ახლა` (now) clarify that the action is in progress.
+    examples:
+      - text: ახლა მეგობარს წერილს ვწერ.
+        meaning: “Right now I am writing a letter to a friend.” `ახლა` is now. `მეგობარს` is to a
+          friend (dative `-ს`). `წერილს` is letter (dative direct object in present series). `ვწერ`
+          is I am writing (`ვ-` marks "I").
+        note: >-
+          **Compare.** Keep the same verb for a habit and change the time word: `ყოველ კვირას
+          წერილს ვწერ.` (I write a letter every week).
+
+
+          **Try it.** Say you are reading a book (`წიგნს ვკითხულობ`) right now. Answer: `ახლა წიგნს
+          ვკითხულობ.`.
+  - subskill_id: past_events
+    explanation: Completed past actions use the aorist tense with a preverb (like `წა-` in `წავედი`,
+      I went). Notice that for transitive verbs in the aorist, the doer takes the ergative ending
+      `-მა/-მ` (`ნინომ წერილი დაწერა`, Nino wrote a letter).
+    examples:
+      - text: გუშინ საღამოს ბიბლიოთეკაში წავედი.
+        meaning: “Yesterday evening I went to the library.” `გუშინ საღამოს` is yesterday evening.
+          `ბიბლიოთეკაში` is to the library. `წავედი` is I went.
+        note: >-
+          **Compare.** `ბიბლიოთეკაში მივდიოდი.` uses the imperfect to mean "I was going to the
+          library" (an ongoing past action).
+
+
+          **Try it.** Say "yesterday we went to the market", using `ბაზარში` and `წავედით`. Answer:
+          `გუშინ ბაზარში წავედით.`.
+  - subskill_id: future_events
+    explanation: Most Georgian verbs form the future tense simply by attaching a preverb (such as
+      `და-`, `გა-` or `წა-`) to the present stem—for example `ვწერ` (I write) becomes `დავწერ` (I
+      will write).
+    examples:
+      - text: ხვალ დილით თბილისში გავფრინდები.
+        meaning: “Tomorrow morning I will fly to Tbilisi.” `ხვალ დილით` is tomorrow morning.
+          `თბილისში` is to Tbilisi. `გავფრინდები` is I will fly (`გა-` preverb marks future).
+        note: >-
+          **Compare.** For a scheduled near-future departure, you can also hear the present with a
+          time word: `ხვალ მივემგზავრები.` (I am departing tomorrow).
+
+
+          **Try it.** Say you will return on Monday (`ორშაბათს დავბრუნდები`). Answer: `ორშაბათს
+          დავბრუნდები.`.
+  - subskill_id: duration_frequency
+    explanation: To say how long an ongoing situation has lasted, Georgian often uses a duration
+      plus `-ა` (`სამი წელია`, it has been three years) with the present tense. Frequency words like
+      `ხშირად` (often) or `ყოველდღე` (every day) sit before the verb.
+    examples:
+      - text: სამი წელია ამ ქალაქში ვცხოვრობ და მთაში ხშირად დავდივარ.
+        meaning: “I have lived in this city for three years and often go to the mountains.” `სამი
+          წელია` means for three years (literally it is three years). `ვცხოვრობ` is I live.
+          `ხშირად` is often.
+        note: >-
+          **Compare.** `სამი წლის წინ` means three years ago (a past point), whereas `სამი წელია`
+          tracks a span continuing to the present.
+
+
+          **Try it.** Say you study every day (`ყოველდღე`) for two hours (`ორი საათი ვსწავლობ`).
+          Answer: `ყოველდღე ორი საათი ვსწავლობ.`.
+  - subskill_id: event_sequence
+    explanation: Order steps clearly with `ჯერ` (first), `შემდეგ` or `მერე` (then / after that),
+      and `ბოლოს` (finally).
+    examples:
+      - text: ჯერ ჩაის დავლევთ, შემდეგ სასეირნოდ გავალთ.
+        meaning: “First we will drink tea, then we will go out for a walk.” `ჯერ` is first.
+          `დავლევთ` is we will drink. `შემდეგ` is then. `სასეირნოდ გავალთ` means we will go out to
+          walk.
+        note: >-
+          **Compare.** In casual speech, `მერე` often replaces `შემდეგ` with the exact same meaning.
+
+
+          **Try it.** Say first I will rest (`დავისვენებ`), then I will work (`ვიმუშავებ`). Answer:
+          `ჯერ დავისვენებ, შემდეგ ვიმუშავებ.`.
+  - subskill_id: event_phase
+    explanation: Mark the stage of an activity with `დაწყება` (to start), `გაგრძელება` (to
+      continue) and `დასრულება` (to finish), paired with `ჯერ კიდევ` (still) and `ახლახან` (just
+      now).
+    examples:
+      - text: პროექტი გუშინ დავიწყეთ და დღეს ჯერ კიდევ ვმუშაობთ მასზე.
+        meaning: “We started the project yesterday and today we are still working on it.” `პროექტი`
+          is the project. `დავიწყეთ` is we started. `ჯერ კიდევ` is still. `ვმუშაობთ მასზე` means we
+          are working on it.
+        note: >-
+          **Compare.** Once finished, switch to `პროექტი ახლახან დავასრულეთ.` ("We just finished the
+          project").
+
+
+          **Try it.** Say you finished the book (`წიგნი დავასრულე`) today (`დღეს`). Answer: `დღეს
+          წიგნი დავასრულე.`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

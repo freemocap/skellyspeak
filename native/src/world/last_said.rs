@@ -17,6 +17,11 @@ const REMEMBERED_MESSAGES: u32 = 6;
 /// What a question ends with, once every mark is written the plain way: the wide one of Chinese and Japanese is the first
 /// of these then, and the one of Greek the last.
 const MARKS: [char; 3] = ['?', '؟', ';'];
+/// Marks that turn a sentence into a question from within it, such as the Armenian question mark (`U+055E`) over the
+/// stressed vowel of the questioned word.
+const INLINE_MARKS: [char; 1] = ['\u{055E}'];
+/// Marks that end a sentence, so an inline question mark in an earlier sentence is not counted for the last one.
+const SENTENCE_ENDS: [char; 9] = ['.', '!', '?', '؟', ';', '։', '।', '۔', '。'];
 
 fn clipped(text: &str, length: usize) -> String {
     if text.chars().count() <= length {
@@ -63,12 +68,23 @@ pub(super) fn last_words(earlier: &[PromptMessage], name: &str) -> Option<String
 }
 
 /// Whether a text ends in a question, in any writing that has a mark for it. What stands after the mark and is no word
-/// does not count: a quote, a bracket, a smile.
+/// does not count: a quote, a bracket, a smile. Inline question marks such as Armenian `՞` count when they appear in the
+/// last sentence.
 fn asks(text: &str) -> bool {
     let mark = |one: char| one.nfkc().any(|plain| MARKS.contains(&plain));
-    let mut back = text.chars().rev();
-    back.find(|one| one.is_alphanumeric() || mark(*one))
+    if text
+        .chars()
+        .rev()
+        .find(|one| one.is_alphanumeric() || mark(*one))
         .is_some_and(mark)
+    {
+        return true;
+    }
+    let end = |one: char| one.nfkc().any(|plain| SENTENCE_ENDS.contains(&plain));
+    let body =
+        text.trim_end_matches(|one: char| !one.is_alphanumeric() && !INLINE_MARKS.contains(&one));
+    let last_sentence = body.rsplit(end).next().unwrap_or("");
+    last_sentence.chars().any(|one| INLINE_MARKS.contains(&one))
 }
 
 /// Whether the writing here shows that something is a question. In Thai it does not, and the phrases of a language tell.
@@ -128,6 +144,8 @@ mod tests {
             "¿En serio?!",
             "¿De verdad⁉",
             "Do you like it?…\n",
+            "Ինչպե՞ս ես",
+            "Բարև։ Դու հայերե՞ն ես խոսում։",
         ] {
             assert!(asks(text), "{text}");
         }
@@ -137,6 +155,7 @@ mod tests {
             "你喜欢吗？我也喜欢。",
             "هَلْ تُحِبُّ الْقَهْوَةَ؟ أَنَا أُحِبُّهَا.",
             "¿Un café? ¡Aquí está! 😊",
+            "Ինչպե՞ս ես։ Ես լավ եմ։",
             "ช่วยหน่อยได้ไหม",
             "…",
             "",

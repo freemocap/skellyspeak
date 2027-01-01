@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: persian-teaching-english-2026-12-28
+language: persian
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: >-
+      To emphasize that something is happening right this moment, everyday Persian puts `دارم`
+      (“am in the middle of”) before the `می‌-` present verb. Both verbs take the subject’s ending.
+    examples:
+      - text: "الان دارم شام درست می‌کنم."
+        meaning: >-
+          “I am making dinner right now.” `الان` is now, `دارم` marks the ongoing action, `شام` is
+          dinner, and `درست می‌کنم` is I make.
+        note: >-
+          **Compare.** `هر شب شام درست می‌کنم` drops `دارم` to describe a regular habit (“I make
+          dinner every evening”).
+
+
+          **Try it.** Say you are reading a book right now, using `کتاب می‌خوانم`. Answer: `الان
+          دارم کتاب می‌خوانم.`.
+  - subskill_id: past_events
+    explanation: >-
+      Simple past verbs add personal endings (`-م، -ی، ∅، -یم، -ید، -ند`) directly to the past
+      stem without `می‌-`; third-person singular (`نوشت`, “wrote”) takes no extra ending at all.
+    examples:
+      - text: "او دیروز برای مادربزرگش نامه نوشت."
+        meaning: >-
+          “He/she wrote a letter to his/her grandmother yesterday.” `دیروز` is yesterday, `برای
+          مادربزرگش` is for his/her grandmother, `نامه` is letter, and `نوشت` is simple past wrote.
+        note: >-
+          **Adapt it.** For “I wrote”, add `-م`: `من دیروز نامه نوشتم.`. For “we wrote”, add `-یم`:
+          `ما نوشتیم.`.
+
+
+          **Try it.** Say you read a book yesterday, using `من`, `کتاب` and `خواندم`. Answer: `من
+          دیروز کتاب خواندم.`.
+  - subskill_id: future_events
+    explanation: >-
+      In everyday Persian, a future time phrase like `ماه آینده` (“next month”) paired with a
+      present `می‌-` verb is the most natural way to talk about future plans.
+    examples:
+      - text: "ماه آینده به اصفهان می‌رویم."
+        meaning: >-
+          “We will go to Isfahan next month.” `ماه آینده` is next month, `به اصفهان` is to
+          Isfahan, and `می‌رویم` is we go / will go.
+        note: >-
+          **Adapt it.** Formal Persian also has `خواهیم رفت` (`ماه آینده به اصفهان خواهیم رفت.`),
+          which you will see often in news and writing.
+
+
+          **Try it.** Say we will go to Shiraz tomorrow, using `فردا` and `به شیراز`. Answer: `فردا
+          به شیراز می‌رویم.`.
+  - subskill_id: duration_frequency
+    explanation: >-
+      Duration uses `از` (“from / since”) and a span like `دو ساعت` (“for two hours”), while
+      frequency uses phrases like `هر روز` (“every day”) or `گاهی` (“sometimes”).
+    examples:
+      - text: "هر روز از ساعت شش صبح دو ساعت درس می‌خوانم."
+        meaning: >-
+          “Every day I study for two hours starting from six in the morning.” `هر روز` is every
+          day, `از ساعت شش صبح` is from six in the morning, and `دو ساعت` is two hours.
+        note: >-
+          **Compare.** `گاهی درس می‌خوانم` expresses low frequency (“sometimes”), while `دو ساعت`
+          measures how long each session lasts.
+
+
+          **Try it.** Say you walk for one hour every morning, using `هر صبح یک ساعت پیاده‌روی
+          می‌کنم`. Answer: `هر صبح یک ساعت پیاده‌روی می‌کنم.`.
+  - subskill_id: event_sequence
+    explanation: >-
+      `اول ... و بعد` (“first … and then”) or `بعد از اینکه` (“after …”) puts consecutive events in
+      clear chronological order.
+    examples:
+      - text: "اول شام خوردیم و بعد به پیاده‌روی رفتیم."
+        meaning: >-
+          “First we had dinner and then we went for a walk.” `اول` marks the first action `شام
+          خوردیم`, and `و بعد` introduces the next event `به پیاده‌روی رفتیم`.
+        note: >-
+          **Adapt it.** You can also open with `بعد از شام` (“after dinner”): `بعد از شام به
+          پیاده‌روی رفتیم.`.
+
+
+          **Try it.** Say first we drank tea (`اول چای خوردیم`) and then we left (`و بعد حرکت
+          کردیم`). Answer: `اول چای خوردیم و بعد حرکت کردیم.`.
+  - subskill_id: event_phase
+    explanation: >-
+      Persian marks stages of an event with `شروع کرده‌ام` (“I have started”), `هنوز` (“still /
+      yet”) and `تمام نشده است` (“has not finished”).
+    examples:
+      - text: "کار را شروع کرده‌ام، ولی هنوز تمام نشده است."
+        meaning: >-
+          “I have started the work, but it is not finished yet.” `شروع کرده‌ام` marks the start,
+          `هنوز` is yet, and `تمام نشده است` shows completion has not happened.
+        note: >-
+          **Compare.** `کار تمام شد` reports that the work is finished, while `کار هنوز ادامه دارد`
+          reports that it is still underway.
+
+
+          **Try it.** Say the meeting has started (`جلسه شروع شده است`) and is not over yet (`ولی
+          هنوز تمام نشده است`). Answer: `جلسه شروع شده است، ولی هنوز تمام نشده است.`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

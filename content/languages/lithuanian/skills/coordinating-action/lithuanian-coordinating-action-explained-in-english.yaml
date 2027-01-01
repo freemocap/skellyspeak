@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: lithuanian-teaching-english-2026-12-28
+language: lithuanian
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: When a room is cold, asking a friend to close the window gives them one clear step.
+      `Ar` opens a yes-or-no question, `gali` is you can, and the action verb stays in its base
+      form `-ti`.
+    examples:
+      - text: Ar gali uždaryti langą, prašau?
+        meaning: “Can you close the window, please?” `Ar` marks the question, `gali` is you can, and
+          `uždaryti` is to close. `Langą` is the window as the object of the action, from `langas`.
+          `Prašau` is please.
+        note: >-
+          **Adapt it.** `Ar galite uždaryti langą, prašau?` addresses several people or speaks
+          politely to one adult. `Uždaryk langą, prašau` uses the command form and sounds more
+          direct.
+
+
+          **Try it.** Ask a friend to open the door, with `atidaryti duris`. Answer: `Ar gali
+          atidaryti duris, prašau?`. Keep the opening and swap the action and object.
+  - subskill_id: offers_invitations
+    explanation: An invitation leaves the choice to the other person. `Ar nori` asks whether a friend
+      wants to do something, and `su mumis`, with us, names who is going.
+    examples:
+      - text: Ar nori eiti su mumis į dirbtuves?
+        meaning: “Do you want to come with us to the workshop?” `Ar nori` is do you want, `eiti` is to
+          go, and `su mumis` is with us. `Į dirbtuves` gives the destination, into the workshop.
+        note: >-
+          **Compare.** `Tu turi ateiti` says that you have to come and is not an invitation. `Ar
+          ateisi su mumis?` asks more directly whether you will come.
+
+
+          **Try it.** Invite a friend to the park, `į parką`. Answer: `Ar nori eiti su mumis į
+          parką?`. Replace only the destination.
+  - subskill_id: suggestions
+    explanation: During shared work, a short break is one possible next step. Lithuanian forms a
+      “let’s” suggestion directly on the verb with the ending `-kime`, which already includes
+      everyone.
+    examples:
+      - text: Pailsėkime sode.
+        meaning: “Let’s take a break in the garden.” `Pailsėkime` comes from `pailsėti`, to rest, with
+          `-kime` for let’s. `Sode` means in the garden, using the locative ending `-e` without a
+          separate word for in.
+        note: >-
+          **Compare.** `Mums reikia pailsėti` says that we need a rest. `Galime pailsėti sode` names
+          it as one option and leaves more room.
+
+
+          **Try it.** Suggest drinking coffee, with `išgerkime kavos`. Answer: `Išgerkime kavos.`.
+          The `-kime` ending carries the shared suggestion on its own.
+  - subskill_id: commitments
+    explanation: When a group divides up supplies, naming what you will bring makes it your job. The
+      future tense uses `-s-` before the ending, here `atnešiu`. Adding `aš`, I, stresses that you
+      are the one taking it on.
+    examples:
+      - text: Aš atnešiu teptukus visiems.
+        meaning: “I will bring the brushes for everyone.” `Atnešiu` is I will bring, from `atnešti`.
+          `Teptukus` is the brushes as the object, and `visiems` means for everyone.
+        note: >-
+          **Compare.** `Kas savaitę nešu teptukus` describes a routine and promises nothing new.
+          `Pažadu atnešti teptukus` makes the promise explicit.
+
+
+          **Try it.** Take on the paints, `dažus`. Answer: `Aš atnešiu dažus visiems.`. Change the
+          object and keep the rest.
+  - subskill_id: accepting_declining
+    explanation: Someone who invites you needs a clear answer. `Ačiū` thanks them, `bet` is but, and
+      `negaliu` says that you cannot. In Lithuanian, `ne-` attaches directly to the verb.
+    examples:
+      - text: Ačiū, bet rytoj negaliu ateiti.
+        meaning: “Thank you, but I can’t come tomorrow.” `Rytoj` is tomorrow, `negaliu` is I cannot,
+          and `ateiti` is to come. A comma comes before `bet`.
+        note: >-
+          **Compare.** `Taip, mielai!` accepts gladly. `Nenoriu ateiti` says that you do not want to
+          come, which sends a different message.
+
+
+          **Try it.** Decline for Friday, `penktadienį`. Answer: `Ačiū, bet penktadienį negaliu
+          ateiti.`. Replace only the time word.
+  - subskill_id: negotiating_plans
+    explanation: When Friday does not work, proposing another day keeps the plan alive. The first
+      sentence states the conflict, and `Ar galime` asks whether everyone can shift the plan.
+    examples:
+      - text: Penktadienį negaliu. Ar galime perkelti susitikimą į šeštadienį?
+        meaning: “I can’t on Friday. Can we move the meeting to Saturday?” `Penktadienį` is on Friday,
+          `perkelti` is to move, `susitikimą` is the meeting, and `į šeštadienį` gives the new day.
+        note: >-
+          **Compare.** `Susitikimas yra šeštadienį` announces the day and asks nothing. `Negaliu`
+          alone offers no alternative.
+
+
+          **Try it.** Suggest Sunday instead, `sekmadienį`. Answer: `Penktadienį negaliu. Ar galime
+          perkelti susitikimą į sekmadienį?`. Only the new day changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

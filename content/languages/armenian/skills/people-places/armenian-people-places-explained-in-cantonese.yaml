@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: armenian-teaching-cantonese-2026-12-28
+language: armenian
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 東亞美尼亞文介紹身分一定會用現在式繫動詞（`եմ`、`ես`、`է`）。留意定冠詞 `-ը` 喺元音（例如 `է`）前面會變成 `-ն`。亞美尼亞文代詞冇性別之分，`նա` 可以指男或者女。
+    examples:
+      - text: Սա իմ ընկեր Արամն է, նա ճարտարապետ է։
+        meaning: 意思係「呢位係我朋友阿朗，佢係建築師」。`Սա` 係呢位。`Իմ ընկեր Արամն է` 係我朋友阿朗（`է` 前面定冠詞用 `-ն`）。`Ճարտարապետ` 係建築師。
+        note: >-
+          **改一改。** 介紹自己用 `եմ`：`Ես ճարտարապետ եմ։`。否定將 `է` 改做 `չէ`：`Նա բժիշկ չէ։`。
+
+
+          **試吓。** 介紹你家姐（`իմ քույրն է`）係老師（`ուսուցչուհի է`）。答案：`Սա իմ քույրն է, նա ուսուցչուհի է։`。
+  - subskill_id: qualities_states
+    explanation: 亞美尼亞文形容詞無論擺喺名詞前面定 `է` 前面都唔變形，唔分單複數。用 `ու` 或者 `և`（同埋）順暢連接兩個形容詞。
+    examples:
+      - text: Այս սենյակը շատ լուսավոր ու հանգիստ է։
+        meaning: 意思係「呢間房好光猛又好靜」。`Այս սենյակը` 係呢間房。`Շատ լուսավոր` 係好光猛。`Հանգիստ` 係安靜。
+        note: >-
+          **比較。** 放喺名詞前面修飾，形容詞排先：`լուսավոր սենյակ`（一間光猛嘅房）。
+
+
+          **試吓。** 形容一間暖（`տաք`）又乾淨（`մաքուր`）嘅屋（`տունը`）。答案：`Այս տունը շատ տաք ու մաքուր է։`。
+  - subskill_id: location_movement
+    explanation: 表示位置用方位格 `-ում`（喺……入面），或者喺屬格名詞後面加方位詞如 `կողքին`（旁邊）。表示由某處過嚟用從格 `-ից`。
+    examples:
+      - text: Գրադարանը կայարանի կողքին է, ոտքով ենք գնում։
+        meaning: 意思係「圖書館喺車站隔離，我哋行路去」。`Կայարանի կողքին` 係車站隔離。`Ոտքով` 係行路（工具格 `-ով`）。`Ենք գնում` 係我哋去。
+        note: >-
+          **比較。** `Կայարանից ենք գալիս։` 用 `-ից` 表示由車站嚟（「我哋由車站過嚟」）。
+
+
+          **試吓。** 講咖啡店（`սրճարանը`）喺公園隔離（`այգու կողքին`）。答案：`Սրճարանը այգու կողքին է։`。
+  - subskill_id: possession_relations
+    explanation: 表示擁有用動詞 `ունենալ`（有）：`ունեմ`（我有）、`ունես`（你有）、`ունի`（佢有）。喺 `երկու`（兩個）等數字後面，名詞通常用單數。
+    examples:
+      - text: Ես երկու եղբայր և մեկ փոքր շուն ունեմ։
+        meaning: 意思係「我有兩個兄弟同埋一隻細狗」。`Երկու եղբայր` 係兩個兄弟。`Մեկ փոքր շուն` 係一隻細狗。`Ունեմ` 係我有。
+        note: >-
+          **比較。** 表示冇，直接喺動詞前加 `չ-`：`Ես մեքենա չունեմ։`（我冇車）。
+
+
+          **試吓。** 講你有一個家姐（`մեկ քույր`）同兩本書（`երկու գիրք`）。答案：`Ես մեկ քույր և երկու գիրք ունեմ։`。
+  - subskill_id: quantity_comparison
+    explanation: 比較兩樣嘢嗰陣，被比較對象用從格 `-ից`（比……），形容詞前面加 `ավելի`（更）。
+    examples:
+      - text: Երևանը ձմռանը Գյումրիից ավելի տաք է։
+        meaning: 意思係「埃里溫冬天比久姆里暖啲」。`Ձմռանը` 係冬天。`Գյումրիից` 係比久姆里（從格 `-ից`）。`Ավելի տաք` 係更暖。
+        note: >-
+          **比較。** 最高級（「最暖」）喺形容詞前面加 `ամենա-`：`ամենատաք քաղաքը`（最暖嘅城市）。
+
+
+          **試吓。** 講呢條街（`այս փողոցը`）比嗰條街（`այն փողոցից`）闊啲（`ավելի լայն`）。答案：`Այս փողոցը այն փողոցից ավելի լայն է։`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

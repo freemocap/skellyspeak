@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swahili-teaching-cantonese-2026-12-28
+language: swahili
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 斯瓦希里文通常將疑問詞好似 `lini`（幾時）同 `wapi`（邊度）放喺句尾，即係答案本來嘅位置。動詞主語前綴跟返 `basi` 嘅名詞類別用
+      `li-`。
+    examples:
+      - text: Basi lijalo litaondoka lini?
+        meaning: 意思係「下一班巴士幾時開？」`Basi lijalo` 係下一班巴士，`litaondoka` 係佢會開出（`li-` + `-ta-` +
+          `ondoka`），`lini` 係幾時。
+        note: >-
+          **改一改。** 句首加可選疑問詞 `Je`（`Je, basi lijalo litaondoka lini?`），可以一開聲就提示對方呢句係問題。
+
+
+          **試吓。** 問下一班船（`boti`，呢度一樣配 `li-`）幾時開。答案：`Boti lijalo litaondoka lini?`。只換名詞。
+  - subskill_id: answering_information
+    explanation: 照返問句結構，用實際時間換走 `lini`。東非斯瓦希里報時由日出（朝早六點）起計，所以朝早九點係 `saa tatu asubuhi`（日出後第三個鐘）。
+    examples:
+      - text: Basi lijalo litaondoka saa tatu asubuhi.
+        meaning: 意思係「下一班巴士朝早九點開」。`Saa tatu asubuhi` 係朝早九點。
+        note: >-
+          **比較。** 補上 `asubuhi`（朝早）、`mchana`（下晝）或者 `jioni`（傍晚），十二小時制就唔會搞錯。快答嗰陣淨講 `Saa
+          tatu asubuhi` 都夠。
+
+
+          **試吓。** 答下晝三點開，用 `saa tisa mchana`。答案：`Basi lijalo litaondoka saa tisa
+          mchana`。
+  - subskill_id: checking_facts
+    explanation: 喺陳述句尾加 `sivyo?`（「係咪呀？」），可以請對方確認你估嘅嘢。`Huwa` 表示恆常規律。
+    examples:
+      - text: Ofisi hii huwa wazi Jumamosi, sivyo?
+        meaning: 意思係「呢間辦公室星期六通常有開，係咪呀？」`Ofisi hii` 係呢間辦公室，`huwa wazi` 係平常開門，`Jumamosi`
+          係星期六，`sivyo?` 係確認語氣。
+        note: >-
+          **比較。** `Je, ofisi hii huwa wazi Jumamosi?` 係冇預設立場嘅中性是非題。
+
+
+          **試吓。** 確認呢間咖啡室（`mkahawa huu`）星期日（`Jumapili`）有冇開。答案：`Mkahawa huu huwa wazi
+          Jumapili, sivyo?`。
+  - subskill_id: useful_detail
+    explanation: 斯瓦希里文將修飾語放喺名詞後面，而且全部要配合名詞類別。`Gari`（車）屬第 5 類（`li-`），所以連接詞用 `la`，關係動詞用
+      `li-...-lo-`，而「我嘅」係 `langu`。
+    examples:
+      - text: Gari la buluu lililoegeshwa karibu na posta ni langu.
+        meaning: 意思係「泊喺郵局附近嗰架藍色車係我嘅」。`Gari la buluu` 係藍色車，`lililoegeshwa` 係停泊咗嘅，`karibu
+          na posta` 係郵局附近，`ni langu` 係係我嘅。
+        note: >-
+          **改一改。** 留意每個詞都跟住 `gari` 配合：`la`（嘅）、`lililo-`（嗰架……嘅）同 `langu`（我嘅）。
+
+
+          **試吓。** 指明泊喺街市附近（`karibu na soko`）嗰架黑色車（`gari jeusi`）。答案：`Gari jeusi
+          lililoegeshwa karibu na soko ni langu`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

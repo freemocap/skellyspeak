@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: persian-skills-2026-12-28
+language: persian
+skill_id: managing_conversation
+guidance: >-
+  Identify openings and closings, acknowledgments, clarification requests, rephrasing, repairing
+  misunderstandings, and managing turns or topic shifts in Persian. سلام opens exchanges and فعلاً
+  خداحافظ / به امید دیدار closes them naturally. بله، متوجه شدم or باشه، ممنون acknowledges what
+  was said. ببخشید، می‌شود دوباره آهسته‌تر بگویید؟ or معنی این کلمه چیست؟ asks for clarification.
+  یعنی ... introduces a rephrasing, while نه، منظورم این نبود؛ منظورم ... بود explicitly repairs a
+  misunderstanding. یک لحظه، یک چیز دیگر or راستی، دربارهٔ ... صحبت کنیم؟ manages turns and topic
+  shifts. Do not credit a bare بله as rephrasing or repair without reformulation, and accept
+  either formal or colloquial spoken forms matched to the relationship.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

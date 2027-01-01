@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: persian-teaching-cantonese-2026-12-28
+language: persian
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: >-
+      `چون`（「因為」）用嚟將結果同解釋原因嘅子句連起來。如果原因只係一個名詞，可以用 `به خاطر`（「因為……嘅緣故」）。
+    examples:
+      - text: "ما در خانه ماندیم، چون بیرون باران شدیدی می‌بارید."
+        meaning: >-
+          意思係「我哋留咗喺屋企，因為出面落緊大雨」。`ما در خانه ماندیم` 係我哋留喺屋企，`چون` 係因為，`بیرون باران شدیدی
+          می‌بارید` 講出原因。
+        note: >-
+          **改一改。** 用 `به خاطر` 可以講得簡潔啲：`به خاطر باران در خانه ماندیم.`（「因為落雨，我哋留咗喺屋企」）。
+
+
+          **試吓。** 講你留喺屋企因為好攰，用 `خیلی خسته بودم`。答案：`من در خانه ماندم، چون خیلی خسته بودم.`。
+  - subskill_id: consequences
+    explanation: >-
+      `برای همین`（「所以／因為咁」）先交代原因，再順暢帶出結果。
+    examples:
+      - text: "خیابان اصلی بسته بود، برای همین از راه دیگری رفتیم."
+        meaning: >-
+          意思係「大街封咗，所以我哋行咗另一條路」。`خیابان اصلی بسته بود` 係原因，`برای همین` 係所以，`از راه دیگری رفتیم`
+          係結果。
+        note: >-
+          **比較。** 用 `چون` 係先結果後原因；用 `برای همین` 就先原因後結果。
+
+
+          **試吓。** 講你遲咗，所以搭咗的士（`دیرم شده بود`、`تاکسی گرفتم`）。答案：`دیرم شده بود، برای همین تاکسی گرفتم.`。
+  - subskill_id: conditions
+    explanation: >-
+      `اگر`（「如果」）開啟條件子句；講未來可能發生嘅條件嗰陣，`اگر` 後面嘅動詞通常用虛擬式（`داشته باشیم`、`ببارد`）。
+    examples:
+      - text: "اگر فردا وقت داشته باشیم، حتماً همدیگر را می‌بینیم."
+        meaning: >-
+          意思係「如果聽日有時間，我哋一定見面」。`اگر` 係如果，`وقت داشته باشیم` 係虛擬式「我哋有時間」，`حتماً همدیگر را
+          می‌بینیم` 係結果。
+        note: >-
+          **比較。** `فردا وقت داریم و همدیگر را می‌بینیم` 只係用「同埋」連住兩件事，冇講明條件關係。
+
+
+          **試吓。** 講如果落雨（`اگر باران ببارد`），我哋就留喺室內（`داخل می‌مانیم`）。答案：`اگر باران ببارد، داخل
+          می‌مانیم.`。
+  - subskill_id: contrast
+    explanation: >-
+      `ولی` 或者 `اما`（「但係」）直接對比兩件事；`با اینکه`（「雖然」）強調即使有前面個情況，後面依然成立。
+    examples:
+      - text: "این مغازه کوچک است، ولی همه‌چیزش تازه است."
+        meaning: >-
+          意思係「呢間舖頭細，但係入面咩都新鮮」。`این مغازه کوچک است` 設下鋪墊，`ولی` 轉折去優點。
+        note: >-
+          **改一改。** 用 `با اینکه`：`با اینکه این مغازه کوچک است، همه‌چیزش تازه است.`（「雖然呢間舖細，但咩都新鮮」）。
+
+
+          **試吓。** 對比條街長（`این خیابان طولانی است`）但係靜（`ولی آرام است`）。答案：`این خیابان طولانی است، ولی آرام
+          است.`。
+  - subskill_id: supporting_claims
+    explanation: >-
+      想支持自己嘅建議，講完判斷之後即刻用 `چون`（「因為」）或者 `مثلاً`（「例如」）補上具體根據。
+    examples:
+      - text: "سفر با قطار بهتر است، چون هم راحت‌تر است و هم وقت کمتری می‌گیرد."
+        meaning: >-
+          意思係「搭火車旅行會好啲，因為又舒服啲又慳時間」。前半句係建議，`چون` 後面用兩個具體理由支持。
+        note: >-
+          **比較。** 淨係講 `سفر با قطار خوب است` 只係個人意見，冇畀對方衡量嘅根據。
+
+
+          **試吓。** 支持搭早班巴士（`اتوبوس صبح بهتر است`），因為少塞車（`چون ترافیک کمتر است`）。答案：`اتوبوس صبح بهتر است،
+          چون ترافیک کمتر است.`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

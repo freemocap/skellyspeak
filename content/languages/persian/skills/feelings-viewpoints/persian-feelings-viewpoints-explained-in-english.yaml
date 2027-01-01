@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: persian-teaching-english-2026-12-28
+language: persian
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: >-
+      To say what you want to do, pair `می‌خواهم` (“I want”) with a `بـ-` subjunctive verb that
+      also takes the `-م` (“I”) ending.
+    examples:
+      - text: "امروز می‌خواهم زود به خانه بروم."
+        meaning: >-
+          “Today I want to go home early.” `امروز` is today, `می‌خواهم` is I want, `زود` is early,
+          `به خانه` is home, and `بروم` is that I go.
+        note: >-
+          **Adapt it.** For wanting an object, no second verb is needed: `کمی آب می‌خواهم.` (“I
+          want a little water.”).
+
+
+          **Try it.** Say you want to read a book, using `کتاب بخوانم`. Answer: `می‌خواهم کتاب
+          بخوانم.`.
+  - subskill_id: preferences
+    explanation: >-
+      `ترجیح می‌دهم` (“I prefer”) or `بیشتر دوست دارم` (“I like more”) compares two choices using
+      `به` or `از` to name the alternative.
+    examples:
+      - text: "من چای را به قهوه ترجیح می‌دهم."
+        meaning: >-
+          “I prefer tea to coffee.” `چای را` marks tea as the chosen object, `به قهوه` is to
+          coffee, and `ترجیح می‌دهم` means I prefer.
+        note: >-
+          **Compare.** `چای دوست دارم` states that you like tea without comparing two options.
+          `چای داغ است` only describes the tea.
+
+
+          **Try it.** Say you prefer coffee to tea, swapping `قهوه را` and `به چای`. Answer: `من
+          قهوه را به چای ترجیح می‌دهم.`.
+  - subskill_id: emotions
+    explanation: >-
+      Persian expresses feelings with emotion adjectives plus `هستم` (“am”) or `شدم` (“became /
+      felt”), as in `خوشحال شدم` (“I became glad”).
+    examples:
+      - text: "از دیدن شما خیلی خوشحال شدم."
+        meaning: >-
+          “I felt very happy to see you.” `از دیدن شما` is from seeing you, `خیلی` is very, and
+          `خوشحال شدم` means I became happy.
+        note: >-
+          **Compare.** `امروز کمی نگرانم` (`نگران هستم`) describes an ongoing state of worry.
+          `امروز همدیگر را دیدیم` only reports the meeting.
+
+
+          **Try it.** Say you are very tired today, using `امروز خیلی خسته‌ام`. Answer: `امروز خیلی
+          خسته‌ام.`.
+  - subskill_id: opinions
+    explanation: >-
+      Opening with `به نظر من` (“in my view”) marks the following sentence clearly as your
+      personal judgment rather than a settled fact.
+    examples:
+      - text: "به نظر من این راه ساده‌تر است."
+        meaning: >-
+          “In my opinion, this route is simpler.” `به نظر من` is in my view, `این راه` is this
+          route, and `ساده‌تر است` is simpler (`-تر` forms the comparative).
+        note: >-
+          **Compare.** `این راه ساده است` states a plain fact without marking it as your opinion.
+          `فکر می‌کنم که ...` (“I think that …”) is another natural opener.
+
+
+          **Try it.** Give your opinion that this book is good, using `این کتاب خوب است`. Answer:
+          `به نظر من این کتاب خوب است.`.
+  - subskill_id: agreement_disagreement
+    explanation: >-
+      `من این‌طور فکر نمی‌کنم` (“I do not think so”) lets you disagree politely and then explain
+      your reservation.
+    examples:
+      - text: "من این‌طور فکر نمی‌کنم؛ این برنامه کمی سخت است."
+        meaning: >-
+          “I do not think so; this plan is a bit hard.” `این‌طور` means like this/so, `فکر نمی‌کنم`
+          is I do not think, and the second clause states why.
+        note: >-
+          **Compare.** `حق با شماست` (“you are right”) or `موافقم` (“I agree”) shows agreement.
+          `این اشتباه است` disagrees much more bluntly.
+
+
+          **Try it.** Agree and add that the plan is good, using `موافقم` and `خوب`. Answer:
+          `موافقم؛ این برنامه خوب است.`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

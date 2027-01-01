@@ -1,0 +1,110 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: lithuanian-teaching-english-2026-12-28
+language: lithuanian
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: Before starting a question, greet the person and check whether they have time.
+      `Laba diena` is the standard daytime greeting, and `turite` is the polite form of you have.
+    examples:
+      - text: Laba diena, ar turite minutę?
+        meaning: “Good afternoon, do you have a minute?” `Laba diena` is good day, `ar turite` is do
+          you have (polite), and `minutę` is a minute as the object of `turėti`.
+        note: >-
+          **Adapt it.** With a friend, say `Labas, ar turi minutę?`. To close a conversation
+          warmly, use `Ačiū už pokalbį, iki pasimatymo!`, thank you for the talk, see you.
+
+
+          **Try it.** Ask a friend informally whether they have a minute. Answer: `Labas, ar turi
+          minutę?`. Both the greeting and verb switch to the friend form.
+  - subskill_id: acknowledging
+    explanation: Confirming that you understood keeps the other person from repeating themselves.
+      `Supratau` means I understood, and `kad` links the reason you are thanking them.
+    examples:
+      - text: Supratau, ačiū, kad pasakei.
+        meaning: “Got it, thanks for telling me.” `Supratau` is I understood, `ačiū` is thank you,
+          `kad` is that, and `pasakei` is you told, past tense for one friend.
+        note: >-
+          **Compare.** `Aišku` means clear and gives a shorter acknowledgment. `Klausau` says that
+          you are listening while the other person is still speaking.
+
+
+          **Try it.** Thank a friend for writing, with `parašei`. Answer: `Supratau, ačiū, kad
+          parašei.`. Replace only the last verb.
+  - subskill_id: clarification
+    explanation: When speech goes too fast, ask directly for a slower repeat. `Atsiprašau` softens
+      the interruption, and `lėčiau` means more slowly.
+    examples:
+      - text: Atsiprašau, ar galite pakartoti lėčiau?
+        meaning: “Excuse me, can you repeat more slowly?” `Atsiprašau` is excuse me, `ar galite` is
+          polite can you, `pakartoti` is to repeat, and `lėčiau` is more slowly.
+        note: >-
+          **Adapt it.** With a friend, use `ar gali` instead of `ar galite`. To ask about one word,
+          say `Ką reiškia šis žodis?`, what does this word mean?
+
+
+          **Try it.** Ask politely to repeat more loudly, with `garsiau`. Answer: `Atsiprašau, ar
+          galite pakartoti garsiau?`. Only the last word changes.
+  - subskill_id: rephrasing
+    explanation: If a listener looks unsure, restating your point in plainer words helps. `Kitaip
+      tariant` means in other words and signals that you are saying the same idea differently.
+    examples:
+      - text: Kitaip tariant, mums reikia atvykti anksčiau.
+        meaning: “In other words, we need to arrive earlier.” `Kitaip tariant` is in other words,
+          `mums reikia` is we need (literally to us is needed), `atvykti` is to arrive, and
+          `anksčiau` is earlier.
+        note: >-
+          **Compare.** `Turiu omenyje, kad pradėsime anksčiau` states what you mean explicitly, with
+          a comma before `kad`.
+
+
+          **Try it.** Rephrase to say that we need to leave earlier, with `išvykti`. Answer: `Kitaip
+          tariant, mums reikia išvykti anksčiau.`. Swap only the action verb.
+  - subskill_id: correcting_misunderstanding
+    explanation: To fix a mix-up cleanly, reject the wrong item and name the right one in one
+      breath. Lithuanian pairs `ne`, not, with `o`, rather, for a direct contrast.
+    examples:
+      - text: Ne, turėjau omenyje ne antradienį, o ketvirtadienį.
+        meaning: “No, I didn’t mean Tuesday, I meant Thursday.” `Turėjau omenyje` means I meant
+          (literally I had in mind), `antradienį` is Tuesday, and `ketvirtadienį` is Thursday.
+        note: >-
+          **Compare.** `Atsiprašau, netiksliai pasakiau` owns the slip before correcting it. Using
+          `ne` alone tells the listener something is wrong without fixing it.
+
+
+          **Try it.** Correct Monday, `pirmadienį`, to Wednesday, `trečiadienį`. Answer: `Ne,
+          turėjau omenyje ne pirmadienį, o trečiadienį.`. Keep the `ne ..., o ...` frame.
+  - subskill_id: turns_topics
+    explanation: A marker at the start of a turn warns the listener that you are switching subjects.
+      `Beje` means by the way and opens a side point smoothly.
+    examples:
+      - text: Beje, ar jau matei naują tvarkaraštį?
+        meaning: “By the way, have you already seen the new schedule?” `Beje` is by the way, `ar jau
+          matei` is have you already seen, and `naują tvarkaraštį` is the new schedule.
+        note: >-
+          **Compare.** `Grįžtant prie mūsų plano` brings the talk back to an earlier topic instead
+          of opening a new one.
+
+
+          **Try it.** Ask whether they have seen the new letter, `naują laišką`. Answer: `Beje, ar
+          jau matei naują laišką?`. Replace only the object phrase.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

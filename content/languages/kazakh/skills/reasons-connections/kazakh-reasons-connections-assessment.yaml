@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: kazakh-skills-2026-12-28
+language: kazakh
+skill_id: reasons_connections
+guidance: Identify causes and reasons, consequences, conditions, contrast, and claims supported by
+  evidence or examples. Жаңбыр жауғандықтан, үйде қалдық marks a cause with -ғандықтан/-гендіктен
+  (or өйткені / себебі between clauses). Жол жабық болды, сондықтан кешігіп келдік links cause to
+  result with сондықтан. Егер уақытың болса, кешке кездесейік expresses a condition with the
+  conditional suffix -са/-се plus personal ending (егер is optional). Жол ұзақ болғанымен, сапар
+  қызықты өтті expresses concession/contrast with -(ғ)анымен or бірақ. Мысалы introduces a concrete
+  example supporting a claim. Check that conditional personal endings match the subject (-сам, -саң,
+  -са, -сақ) and that a sequence of two independent clauses with және is not credited as a causal or
+  contrastive link unless a connector or participial suffix expresses it.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

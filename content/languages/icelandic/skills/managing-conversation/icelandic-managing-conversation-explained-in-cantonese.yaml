@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: icelandic-teaching-cantonese-2026-12-28
+language: icelandic
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 冰島文日常開場好自然，常用 `Góðan daginn`（你好／日安，固定用賓格）同 `Hvað segirðu gott?`（近排點呀？），收尾用
+      `Sjáumst`（遲啲見）同 `bless`（拜拜）。
+    examples:
+      - text: Góðan daginn, hvað segirðu gott? Sjáumst á morgun, bless!
+        meaning: 意思係「你好，近排點呀？聽日見，拜拜！」`Góðan daginn` 係你好，`hvað segirðu gott?` 係近排有咩好消息／點呀，`sjáumst`
+          係互相見到（`sjá` 嘅中動式），`á morgun` 係聽日，`bless` 係拜拜。
+        note: >-
+          **改一改。** 同熟朋友無論幾點都可以講 `Hæ!`。夜晚用 `Gott kvöld!`。
+
+
+          **試吓。** 講星期六（`á laugardaginn`）見，再講拜拜。答案：`Sjáumst á laugardaginn, bless!`。
+  - subskill_id: acknowledging
+    explanation: 確認你聽明對方嘅解釋，段對話就會順暢好多。`Ég skil`（我明白）成日同 `takk fyrir` 加賓格一齊用。
+    examples:
+      - text: Ég skil, takk kærlega fyrir útskýringuna.
+        meaning: 意思係「我明白喇，唔該晒你解釋。」`Ég skil` 係我明白，`takk kærlega` 係衷心多謝，`fyrir útskýringuna`
+          係多謝個解釋（定指賓格）。
+        note: >-
+          **比較。** `Já, einmitt`（係呀，冇錯）或者 `Já, ég skil` 好啱喺傾計中途簡單回應。
+
+
+          **試吓。** 多謝對方幫手（`hjálpina`）。答案：`Ég skil, takk kærlega fyrir hjálpina.`。
+  - subskill_id: clarification
+    explanation: 想請對方講慢啲再講多次，用 `Fyrirgefðu`（唔好意思）配 `geturðu` 加目的分詞（`endurtekið`，重複）就夠清楚。
+    examples:
+      - text: Fyrirgefðu, geturðu endurtekið það aðeins hægar?
+        meaning: 意思係「唔好意思，你可唔可以講慢少少再講多次？」`Fyrirgefðu` 係唔好意思，`geturðu` 係你可唔可以，`endurtekið`
+          係重複，`það` 係嗰樣嘢，`aðeins hægar` 係慢少少。
+        note: >-
+          **比較。** `Hvað þýðir þetta orð?` 問呢隻字解乜。`Ég skildi ekki` 直接講你聽唔明。
+
+
+          **試吓。** 請人講慢少少，用 `talað`（講）。答案：`Fyrirgefðu, geturðu talað aðeins hægar?`。
+  - subskill_id: rephrasing
+    explanation: 換另一種講法重述個計劃，可以確認雙方理解一致。`Með öðrum orðum`（換句話講）放句首嗰陣，限定動詞（`byrjum`）要緊貼喺第二位（V2）。
+    examples:
+      - text: Með öðrum orðum byrjum við klukkan sjö í staðinn fyrir sex.
+        meaning: 意思係「換句話講，我哋七點開始而唔係六點。」`Með öðrum orðum` 係換句話講（複數與格），`byrjum við`
+          係我哋開始（V2 倒裝），`klukkan sjö` 係七點，`í staðinn fyrir sex` 係而唔係六點。
+        note: >-
+          **比較。** `Þú meinar þá að við byrjum klukkan sjö?` 將重述變成簡單核對對方意思。
+
+
+          **試吓。** 重述大家喺港口見面（`hittumst við við höfnina`），而唔係廣場（`í staðinn fyrir torgið`）。答案：`Með
+          öðrum orðum hittumst við við höfnina í staðinn fyrir torgið.`。
+  - subskill_id: correcting_misunderstanding
+    explanation: 出現誤會嗰陣，用 `ég átti ekki við`（我唔係指……，`eiga við` 嘅過去式）平靜咁講清原意。
+    examples:
+      - text: Fyrirgefðu, ég átti ekki við það; ég átti við þriðjudaginn.
+        meaning: 意思係「唔好意思，我唔係嗰個意思；我係指星期二。」`Átti við` 係指／意思係（`eiga við` 嘅過去式），`ekki` 係唔，`þriðjudaginn`
+          係星期二（定指賓格）。
+        note: >-
+          **比較。** `Nei, ekki alveg` 溫和咁講「唔係好啱」，再補充正確內容。
+
+
+          **試吓。** 澄清你係指星期三（`miðvikudaginn`）。答案：`Fyrirgefðu, ég átti ekki við það; ég átti við
+          miðvikudaginn.`。
+  - subskill_id: turns_topics
+    explanation: 收尾前或者轉話題前講句提示，對方就容易跟到。`Áður en við hættum`（喺我哋完之前）自然帶出最後一條問題。
+    examples:
+      - text: Áður en við hættum, má ég spyrja þig um ferðina?
+        meaning: 意思係「喺我哋完之前，我可唔可以問吓你關於個旅行？」`Áður en við hættum` 係我哋完之前，`má ég` 係我可唔可以，`spyrja
+          þig` 係問你（賓格），`um ferðina` 係關於個旅行。
+        note: >-
+          **比較。** `Augnablik, takk`（等一陣，唔該）幫自己拎少少時間睇清楚。
+
+
+          **試吓。** 喺完之前問關於啲鎖匙（`lyklana`）。答案：`Áður en við hættum, má ég spyrja þig um
+          lyklana?`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

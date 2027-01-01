@@ -1,0 +1,108 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: marathi-teaching-english-2026-12-28
+language: marathi
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: >-
+      `कारण` (“because”) links an action to the full clause that explains why it happened. For a
+      short noun cause, you can also attach `-मुळे` (“because of”).
+    examples:
+      - text: आम्ही घरी थांबलो, कारण बाहेर जोराचा पाऊस होता.
+        meaning: >-
+          “We stayed home because there was heavy rain outside.” `आम्ही घरी थांबलो` is we stayed
+          home, `कारण` is because, and `बाहेर जोराचा पाऊस होता` gives the reason.
+        note: >-
+          **Adapt it.** With `-मुळे` you can compress the cause: `पावसामुळे आम्ही घरी थांबलो.`
+          (“We stayed home because of the rain.”).
+
+
+          **Try it.** Explain that you stayed home because you were tired, using `मी खूप थकलो होतो`.
+          Answer: `मी घरी थांबलो, कारण मी खूप थकलो होतो.`.
+  - subskill_id: consequences
+    explanation: >-
+      `म्हणून` (“so / therefore”) puts the cause first and introduces the result in the second
+      clause.
+    examples:
+      - text: मुख्य रस्ता बंद होता, म्हणून आम्ही दुसऱ्या वाटेने गेलो.
+        meaning: >-
+          “The main road was closed, so we went by another way.” `मुख्य रस्ता बंद होता` states the
+          cause, `म्हणून` is therefore, and `दुसऱ्या वाटेने गेलो` states the consequence.
+        note: >-
+          **Compare.** With `कारण`, the result comes first; with `म्हणून`, the cause comes first
+          and the result follows.
+
+
+          **Try it.** Say you were late, so you took a taxi (`उशीर झाला होता`, `मी टॅक्सी घेतली`).
+          Answer: `मला उशीर झाला होता, म्हणून मी टॅक्सी घेतली.`.
+  - subskill_id: conditions
+    explanation: >-
+      Marathi builds “if … then” sentences with the pair `जर ... तर`. Even when `जर` is left out in
+      speech, `तर` clearly marks the result clause.
+    examples:
+      - text: जर उद्या वेळ मिळाला, तर आपण नक्की भेटू.
+        meaning: >-
+          “If there is time tomorrow, then we will definitely meet.” `जर` opens the condition,
+          `वेळ मिळाला` is time is found, and `तर` introduces the outcome `आपण नक्की भेटू`.
+        note: >-
+          **Compare.** `उद्या वेळ मिळेल आणि आपण भेटू` joins two predictions with “and” instead of
+          making one depend on the other.
+
+
+          **Try it.** Say if it rains (`जर पाऊस पडला`), we will stay inside (`तर आपण आत राहू`).
+          Answer: `जर पाऊस पडला, तर आपण आत राहू.`.
+  - subskill_id: contrast
+    explanation: >-
+      `पण` (“but”) contrasts two direct facts, while `जरी ... तरी` (“even though … still”) shows
+      that something holds despite an obstacle.
+    examples:
+      - text: हे दुकान लहान आहे, पण इथे सगळे ताजे मिळते.
+        meaning: >-
+          “This shop is small, but everything here is fresh.” `हे दुकान लहान आहे` sets up the
+          expectation, and `पण` turns toward the unexpected positive point.
+        note: >-
+          **Adapt it.** With `जरी ... तरी`: `जरी हे दुकान लहान असले, तरी इथे सगळे ताजे मिळते.`
+          (“Even though this shop is small, everything here is fresh.”).
+
+
+          **Try it.** Contrast a long road (`रस्ता लांब आहे`) with it being quiet (`पण तो शांत आहे`).
+          Answer: `रस्ता लांब आहे, पण तो शांत आहे.`.
+  - subskill_id: supporting_claims
+    explanation: >-
+      To back up a judgment or recommendation, state the claim and immediately anchor it with a
+      concrete fact using `कारण` or `उदाहरणार्थ` (“for example”).
+    examples:
+      - text: रेल्वेने जाणे चांगले राहील, कारण त्यामुळे वेळ वाचतो आणि प्रवास आरामदायक होतो.
+        meaning: >-
+          “Going by train will be better, because it saves time and the journey is comfortable.”
+          The first clause makes the claim, and the `कारण` clause backs it up with two concrete
+          reasons.
+        note: >-
+          **Compare.** `रेल्वेने जाणे चांगले आहे` states a bare preference with no supporting
+          evidence for the listener to weigh.
+
+
+          **Try it.** Support taking the morning bus (`सकाळची बस घेणे चांगले राहील`) because there
+          is less traffic (`कारण गर्दी कमी असते`). Answer: `सकाळची बस घेणे चांगले राहील, कारण गर्दी
+          कमी असते.`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: latvian-skills-2026-12-28
+language: latvian
+skill_id: feelings_viewpoints
+guidance: Look for wants or intentions, preferences, emotional states, personal opinions, and
+  agreement or disagreement. Es gribu iemācīties cept maizi expresses a want with a finite verb and
+  infinitives, whereas es gribēt cept maizi leaves the main verb unconjugated and fails alone. Man
+  labāk garšo tēja nekā kafija expresses a food or drink preference, while man labāk patīk works for
+  general things and activities; accept par plus accusative or nekā with nominative. Es ļoti
+  priecājos, ka tu atnāci states an emotional response; accept gendered participles such as noguris
+  or nogurusi unless speaker gender is fixed by the exchange. Manuprāt, šī grāmata ir pārāk gara or
+  es domāju, ka... frames an opinion clearly, whereas an unframed description does not mark stance
+  on its own. Es piekrītu tev and es nepiekrītu express alignment or disagreement; accept jā or nē
+  when a clear claim precedes them. A minor case slip after nekā or piekrist does not erase a clear
+  stance.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

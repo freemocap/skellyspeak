@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: icelandic-teaching-english-2026-12-28
+language: icelandic
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: "In Icelandic yes/no questions, the verb stands first and `þú` (you) often merges
+      onto it: `getur þú` becomes `geturðu`. After `geta` (can), the main verb takes the supine
+      form (`lokað`, closed), and `loka` governs the dative case (`glugganum`)."
+    examples:
+      - text: Geturðu lokað glugganum, takk?
+        meaning: "“Can you close the window, please?” `Geturðu` is can you, `lokað` is closed
+          (required after `geta`), `glugganum` is the window in the dative with the suffixed
+          article `-num`, and `takk` is thanks/please."
+        note: >-
+          **Adapt it.** Addressing several people uses `Getið þið lokað glugganum, takk?`. `Lokaðu
+          glugganum, takk` uses an imperative and sounds more direct.
+
+
+          **Try it.** Ask a friend to open the door, using `opnað` and accusative `dyrnar`. Answer:
+          `Geturðu opnað dyrnar, takk?`.
+  - subskill_id: offers_invitations
+    explanation: An invitation leaves the choice to the other person. `Viltu` (contracted from
+      `vilt þú`, do you want) puts the verb first and pairs with a bare infinitive (`koma`).
+    examples:
+      - text: Viltu koma með okkur á verkstæðið?
+        meaning: "“Do you want to come with us to the workshop?” `Viltu` is do you want, `koma` is to
+          come, `með okkur` is with us, and `á verkstæðið` is to the workshop (accusative of motion
+          with the neuter article `-ið`)."
+        note: >-
+          **Compare.** `Þú þarft að koma` says you have to come and is no invitation. `Kemurðu með
+          okkur?` asks more directly whether you are coming.
+
+
+          **Try it.** Invite a friend to the park, `í garðinn`. Answer: `Viltu koma með okkur í
+          garðinn?`.
+  - subskill_id: suggestions
+    explanation: Suggesting a shared break uses `Eigum við að ...?` (Shall we ...?) or `Við skulum`
+      (Let's ...). `Að` introduces the infinitive after `eiga`, whereas `skulum` takes a bare
+      infinitive.
+    examples:
+      - text: Eigum við að taka okkur pásu í garðinum?
+        meaning: "“Shall we take a break in the garden?” `Eigum við að` is shall we, `taka okkur
+          pásu` is take ourselves a break, and `í garðinum` is in the garden (dative of location)."
+        note: >-
+          **Compare.** `Við skulum taka okkur pásu` sounds a bit more decisive (“let's take a
+          break”). `Við þurfum að taka pásu` says we need a break.
+
+
+          **Try it.** Suggest having coffee, using `fá okkur kaffi`. Answer: `Eigum við að fá okkur
+          kaffi?`.
+  - subskill_id: commitments
+    explanation: When dividing tasks, `ég skal` (I'll / I undertake to) directly commits you to
+      doing your share, followed by a bare infinitive without `að`.
+    examples:
+      - text: Ég skal koma með penslana fyrir alla.
+        meaning: "“I'll bring the brushes for everyone.” `Ég skal` is I'll (volunteering/promising),
+          `koma með` is bring (literally come with), `penslana` is the brushes (accusative plural
+          definite), and `fyrir alla` is for everyone."
+        note: >-
+          **Compare.** `Ég kem með penslana í hverri viku` describes a habit and promises nothing
+          new. `Ég lofa að koma með penslana` states an explicit promise.
+
+
+          **Try it.** Volunteer to bring the paint, `málninguna`. Answer: `Ég skal koma með
+          málninguna fyrir alla.`.
+  - subskill_id: accepting_declining
+    explanation: A polite refusal thanks the host first, then states the obstacle cleanly. `Kemst`
+      (from `komast`) means can make it, and `ekki` follows the finite verb.
+    examples:
+      - text: Takk, en ég kemst ekki á morgun.
+        meaning: "“Thanks, but I can't make it tomorrow.” `Takk` is thanks, `en` is but, `ég kemst
+          ekki` is I cannot make it, and `á morgun` is tomorrow."
+        note: >-
+          **Compare.** `Já, gjarnan!` accepts gladly. `Ég vil ekki koma` says I don't want to come,
+          which sounds much sharper.
+
+
+          **Try it.** Decline for Friday, `á föstudaginn`. Answer: `Takk, en ég kemst ekki á
+          föstudaginn.`.
+  - subskill_id: negotiating_plans
+    explanation: When one day is blocked, fronting the time expression triggers V2 word order (`Á
+      föstudaginn kemst ég ekki`), and `Getum við` + supine opens a proposal to reschedule.
+    examples:
+      - text: Á föstudaginn kemst ég ekki. Getum við fært fundinn til laugardags?
+        meaning: "“I can't make it on Friday. Can we move the meeting to Saturday?” Notice `kemst`
+          stays in second position right after `Á föstudaginn`. `Fært` is moved (supine of `færa`),
+          `fundinn` is the meeting (accusative), and `til laugardags` is to Saturday (genitive
+          after `til`)."
+        note: >-
+          **Compare.** `Fundurinn er á laugardaginn` announces the new day without asking. `Ég
+          kemst ekki` alone offers no alternative.
+
+
+          **Try it.** Propose moving the meeting to Sunday, `til sunnudags`. Answer: `Á föstudaginn
+          kemst ég ekki. Getum við fært fundinn til sunnudags?`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

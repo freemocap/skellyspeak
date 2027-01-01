@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: lithuanian-teaching-cantonese-2026-12-28
+language: lithuanian
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房凍，請朋友閂窗，佢就清楚要做乜。`Ar` 引出是非問句，`gali` 係你可以，後面嘅動作動詞保留原形 `-ti`。
+    examples:
+      - text: Ar gali uždaryti langą, prašau?
+        meaning: 意思係「唔該，你可唔可以閂窗？」`Ar` 標示問句，`gali` 係你可以，`uždaryti` 係閂。`Langą` 係受事形式嘅窗，原形係
+          `langas`。`Prašau` 係唔該。
+        note: >-
+          **改一改。** `Ar galite uždaryti langą, prašau?` 係對幾個人講，或者有禮貌咁對一個大人講。`Uždaryk langą,
+          prašau` 用命令式，聽落直接啲。
+
+
+          **試吓。** 用 `atidaryti duris` 請朋友開門。答案：`Ar gali atidaryti duris, prašau?`。開頭唔變，換動作同物件。
+  - subskill_id: offers_invitations
+    explanation: 邀請係畀對方揀。`Ar nori` 問朋友想唔想做一件事，`su mumis` 係同我哋一齊，講明仲有邊個去。
+    examples:
+      - text: Ar nori eiti su mumis į dirbtuves?
+        meaning: 意思係「你想唔想同我哋一齊去工作坊？」`Ar nori` 係你想唔想，`eiti` 係去，`su mumis` 係同我哋一齊。`Į dirbtuves`
+          講明去邊度。
+        note: >-
+          **比較。** `Tu turi ateiti` 話你一定要嚟，唔係邀請。`Ar ateisi su mumis?` 直接啲問你嚟唔嚟。
+
+
+          **試吓。** 請朋友去公園，用 `į parką`。答案：`Ar nori eiti su mumis į parką?`。只換目的地。
+  - subskill_id: suggestions
+    explanation: 一齊做嘢嗰陣，休息係其中一個選擇。立陶宛文直接喺動詞尾加 `-kime` 表達「不如我哋」，已經包括埋聽嘅人。
+    examples:
+      - text: Pailsėkime sode.
+        meaning: 意思係「不如我哋喺花園休息吓」。`Pailsėkime` 嚟自 `pailsėti`（休息），詞尾 `-kime` 係不如我哋。`Sode`
+          係喺花園，靠地點格詞尾 `-e`，唔使另外加「喺」。
+        note: >-
+          **比較。** `Mums reikia pailsėti` 話我哋需要休息。`Galime pailsėti sode` 提出一個選項，留多啲空間。
+
+
+          **試吓。** 用 `išgerkime kavos` 提議飲咖啡。答案：`Išgerkime kavos.`。`-kime` 本身已經帶出共同提議。
+  - subskill_id: commitments
+    explanation: 大家分配用品嗰陣，講自己會帶乜，件事就係你負責。將來式會加 `-s-`，呢度係 `atnešiu`。加上 `aš`（我）強調係你嚟做。
+    examples:
+      - text: Aš atnešiu teptukus visiems.
+        meaning: 意思係「我會帶畫筆畀大家」。`Atnešiu` 係我會帶，嚟自 `atnešti`。`Teptukus` 係做受詞嘅畫筆，`visiems` 係畀所有人。
+        note: >-
+          **比較。** `Kas savaitę nešu teptukus` 講每個禮拜嘅習慣，冇承諾新嘢。`Pažadu atnešti teptukus` 就明確承諾。
+
+
+          **試吓。** 負責帶顏料，用 `dažus`。答案：`Aš atnešiu dažus visiems.`。換物件，其他唔變。
+  - subskill_id: accepting_declining
+    explanation: 邀請你嘅人需要清楚嘅答案。`Ačiū` 係多謝，`bet` 係但係，`negaliu` 話你唔可以。立陶宛文嘅 `ne-` 會直接黐喺動詞前面。
+    examples:
+      - text: Ačiū, bet rytoj negaliu ateiti.
+        meaning: 意思係「多謝，但係我聽日嚟唔到」。`Rytoj` 係聽日，`negaliu` 係我唔可以，`ateiti` 係嚟。`bet` 前面要加逗號。
+        note: >-
+          **比較。** `Taip, mielai!` 係好樂意接受。`Nenoriu ateiti` 話你唔想嚟，語氣唔同。
+
+
+          **試吓。** 推掉星期五，用 `penktadienį`。答案：`Ačiū, bet penktadienį negaliu ateiti.`。只換時間詞。
+  - subskill_id: negotiating_plans
+    explanation: 星期五唔得，提出另一日，計劃就唔會散。第一句講明衝突，`Ar galime` 問大家可唔可以改期。
+    examples:
+      - text: Penktadienį negaliu. Ar galime perkelti susitikimą į šeštadienį?
+        meaning: 意思係「星期五我唔得。我哋可唔可以將會面改去星期六？」`Penktadienį` 係星期五，`perkelti` 係改期，`susitikimą`
+          係會面，`į šeštadienį` 係新日子。
+        note: >-
+          **比較。** `Susitikimas yra šeštadienį` 只係宣布日子，冇問人。淨係講 `Negaliu`，就冇提出其他選擇。
+
+
+          **試吓。** 提議星期日，用 `sekmadienį`。答案：`Penktadienį negaliu. Ar galime perkelti susitikimą į
+          sekmadienį?`。只換新日子。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

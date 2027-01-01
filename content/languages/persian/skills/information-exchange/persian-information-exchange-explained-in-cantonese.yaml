@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: persian-teaching-cantonese-2026-12-28
+language: persian
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: >-
+      喺波斯文，`کی`（「幾時」）同 `کجا`（「邊度」）呢類疑問詞會留喺句子入面動詞前面，亦即係答案要填嘅位置。
+    examples:
+      - text: "قطار شیراز کی حرکت می‌کند؟"
+        meaning: >-
+          意思係「去設拉子班火車幾時開？」`قطار شیراز` 係設拉子火車，`کی` 係幾時，`حرکت می‌کند` 係開出。
+        note: >-
+          **改一改。** 將 `کی` 換做 `از کجا`（「由邊度」）可以問喺邊度開車：`قطار شیراز از کجا حرکت می‌کند؟`。
+
+
+          **試吓。** 問車站在邊度，用 `ایستگاه` 同 `کجاست`。答案：`ایستگاه کجاست؟`。
+  - subskill_id: answering_information
+    explanation: >-
+      清楚答問題嗰陣，將具體時間或者資料放返入疑問詞原本企嘅位置就得。
+    examples:
+      - text: "آن قطار ساعت هشت صبح حرکت می‌کند."
+        meaning: >-
+          意思係「嗰班火車朝早八點開」。`آن قطار` 係嗰班火車，`ساعت هشت صبح` 係朝早八點，`حرکت می‌کند` 係開出。
+        note: >-
+          **比較。** `قطار سر وقت حرکت می‌کند` 只係話準時開，冇答到確實幾點。
+
+
+          **試吓。** 答朝早九點開，用 `ساعت نه صبح`。答案：`آن قطار ساعت نه صبح حرکت می‌کند.`。
+  - subskill_id: checking_facts
+    explanation: >-
+      日常波斯文核實是非題通常維持陳述句語序再升調；正式少少可以喺句首加 `آیا`。
+    examples:
+      - text: "این اتوبوس در ایستگاه توقف می‌کند؟"
+        meaning: >-
+          意思係「呢架巴士停唔停車站？」`این اتوبوس` 係呢架巴士，`در ایستگاه` 係喺車站，`توقف می‌کند` 係停低。
+        note: >-
+          **比較。** 句尾加 `درست است؟`（「啱唔啱？」）係用嚟確認你本身預期係啱嘅事。
+
+
+          **試吓。** 問呢架巴士去唔去市集，用 `به بازار می‌رود`。答案：`این اتوبوس به بازار می‌رود؟`。
+  - subskill_id: useful_detail
+    explanation: >-
+      喺 `بله`（「係」）後面加 `ولی`（「不過」）再補一個確實地標，成個答覆就實用好多。
+    examples:
+      - text: "بله، ولی بیرون درِ اصلی توقف می‌کند."
+        meaning: >-
+          意思係「係呀，不過佢停喺正門出面」。`بله` 係係，`ولی` 引出重要補充，`بیرون درِ اصلی` 講明確實地點。
+        note: >-
+          **比較。** 淨係答 `بله` 可能會令對方企錯門口等車。
+
+
+          **試吓。** 補充話佢停喺郵局附近，用 `نزدیک ادارهٔ پست`。答案：`بله، ولی نزدیک ادارهٔ پست توقف می‌کند.`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

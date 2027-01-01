@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: armenian-teaching-english-2026-12-28
+language: armenian
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: Eastern Armenian forms the present tense with the `-ում` participle plus the
+      present auxiliary (`եմ`, `ես`, `է`, `ենք`, `եք`, `են`). The same form covers both right-now
+      actions and habits, with words like `հիմա` (now) clarifying the time.
+    examples:
+      - text: Ես հիմա ընկերոջս նամակ եմ գրում։
+        meaning: “I am writing a letter to my friend right now.” `Հիմա` is now. `Ընկերոջս` is to my
+          friend. `Նամակ եմ գրում` means I am writing a letter (`եմ` sits right after `նամակ`).
+        note: >-
+          **Compare.** For a habit, keep the exact same verb form and change the time word: `Ամեն
+          շաբաթ նամակ եմ գրում։` (I write a letter every week).
+
+
+          **Try it.** Say you are reading a book (`գիրք եմ կարդում`) right now. Answer: `Ես հիմա
+          գիրք եմ կարդում։`.
+  - subskill_id: past_events
+    explanation: Completed past actions use the simple past (aorist), a single conjugated verb word
+      without a separate auxiliary—for example `գնացի` (I went) or `գրեցի` (I wrote).
+    examples:
+      - text: Երեկ երեկոյան գրադարան գնացի։
+        meaning: “Yesterday evening I went to the library.” `Երեկ երեկոյան` is yesterday evening.
+          `Գրադարան` is library. `Գնացի` is I went.
+        note: >-
+          **Compare.** `Գրադարան էի գնում։` uses `-ում` + past `էի` to mean "I was going to the
+          library" (an action in progress in the past).
+
+
+          **Try it.** Say "yesterday we went to the market", using `շուկա` and `գնացինք`. Answer:
+          `Երեկ շուկա գնացինք։`.
+  - subskill_id: future_events
+    explanation: Definite plans use the `-ելու/-ալու` future participle plus the present auxiliary
+      (`եմ`, `ես`, `է`), while `կ-` + verb expresses willingness, promises or general predictions.
+    examples:
+      - text: Վաղը առավոտյան Երևան եմ մեկնելու։
+        meaning: “Tomorrow morning I am leaving for Yerevan.” `Վաղը առավոտյան` is tomorrow
+          morning. `Երևան եմ մեկնելու` means I am going to depart for Yerevan.
+        note: >-
+          **Compare.** `Կմեկնեմ` ("I will leave") sounds more spontaneous or conditional than the
+          scheduled `մեկնելու եմ`.
+
+
+          **Try it.** Say you are returning on Monday (`երկուշաբթի օրը վերադառնալու եմ`). Answer:
+          `Երկուշաբթի օրը վերադառնալու եմ։`.
+  - subskill_id: duration_frequency
+    explanation: Measure how long something lasts with a time period plus `շարունակ` (for /
+      continuously) or just the bare duration phrase, and show frequency with adverbs like `հաճախ`
+      (often) or `ամեն օր` (every day).
+    examples:
+      - text: Ես երեք տարի ապրում եմ այս քաղաքում և հաճախ սարեր եմ գնում։
+        meaning: “I have been living in this city for three years and often go to the mountains.”
+          `Երեք տարի` is three years. `Ապրում եմ` is I live (present tense for an ongoing span).
+          `Հաճախ` is often.
+        note: >-
+          **Compare.** `Երեք տարի առաջ` means three years ago (a past point), whereas `երեք տարի`
+          with the present tense describes a duration continuing up to now.
+
+
+          **Try it.** Say you study every day (`ամեն օր`) for two hours (`երկու ժամ սովորում եմ`).
+          Answer: `Ես ամեն օր երկու ժամ սովորում եմ։`.
+  - subskill_id: event_sequence
+    explanation: Order steps clearly using `նախ` (first), `հետո` (then / afterward), and
+      `վերջում` (at the end).
+    examples:
+      - text: Նախ թեյ ենք խմում, հետո դուրս ենք գալիս զբոսնելու։
+        meaning: “First we drink tea, then we go out for a walk.” `Նախ` is first. `Հետո` is then.
+          `Դուրս ենք գալիս զբոսնելու` means we go out to walk.
+        note: >-
+          **Compare.** For past sequences, switch both verbs to aorist: `Նախ թեյ խմեցինք, հետո
+          դուրս եկանք զբոսնելու։`.
+
+
+          **Try it.** Say first I rest (`հանգստանում եմ`), then I work (`աշխատում եմ`). Answer:
+          `Նախ հանգստանում եմ, հետո աշխատում եմ։`.
+  - subskill_id: event_phase
+    explanation: Starting, continuing and finishing use direct verbs—`սկսել` (begin), `շարունակել`
+      (continue) and `ավարտել` (finish)—paired with time adverbs such as `դեռ` (still) and `հենց
+      նոր` (just now).
+    examples:
+      - text: Ծրագիրը երեկ սկսեցինք, բայց այսօր դեռ աշխատում ենք դրա վրա։
+        meaning: “We started the project yesterday, but today we are still working on it.”
+          `Ծրագիրը` is the project. `Սկսեցինք` is we started. `Դեռ` is still. `Աշխատում ենք դրա
+          վրա` means we are working on it.
+        note: >-
+          **Compare.** Once done, say `Ծրագիրը հենց նոր ավարտեցինք։` ("We just finished the
+          project").
+
+
+          **Try it.** Say you finished the book (`գիրքը ավարտեցի`) today (`այսօր`). Answer: `Ես
+          գիրքը այսօր ավարտեցի։`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

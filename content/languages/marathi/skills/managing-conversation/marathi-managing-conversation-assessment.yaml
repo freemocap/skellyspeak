@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: marathi-skills-2026-12-28
+language: marathi
+skill_id: managing_conversation
+guidance: >-
+  Identify openings and closings, acknowledgments, clarification requests, rephrasing, repairing
+  misunderstandings, and managing turns or topic shifts in Marathi. नमस्कार and चला, मी निघतो /
+  पुन्हा भेटू या open and close exchanges naturally. हो, समजले or ठीक आहे, बरोबर आहे acknowledges
+  what the partner said. कृपया पुन्हा सांगाल का? or या शब्दाचा अर्थ काय आहे? asks for
+  clarification. म्हणजे ... introduces a simpler restatement (rephrasing), while नाही, माझे
+  म्हणणे तसे नव्हते; मला ... म्हणायचे होते explicitly corrects a misunderstanding. एक मिनिट,
+  आणखी एक गोष्ट or आता दुसऱ्या विषयावर बोलू या manages turns and topic shifts. Do not credit a
+  bare हो as rephrasing or repair without actual reformulation, and accept polite तुम्ही or आपण
+  forms appropriate to the exchange.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

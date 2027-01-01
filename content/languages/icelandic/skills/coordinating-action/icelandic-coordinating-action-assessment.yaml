@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: icelandic-skills-2026-12-28
+language: icelandic
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, undertakings, acceptance or
+  refusal, and revisions of shared plans. Geturðu lokað glugganum, takk? asks for an action using
+  getur þú (contracted geturðu) + supine lokað and dative glugganum; an uninflected modal pairing
+  such as geta þú loka glugginn is unsuccessful alone. Viltu koma með okkur á verkstæðið? invites,
+  and eigum við að taka okkur pásu? or við skulum taka okkur pásu proposes a shared step. Ég skal
+  koma með penslana fyrir alla undertakes a task when work is divided, while á morgun rignir only
+  predicts. Takk, en ég kemst ekki á morgun declines clearly (komast expresses being able to make
+  it), whereas takk alone may only acknowledge. Getum við fært fundinn til laugardags? negotiates
+  a change once another day is at issue. Accept both contracted (geturðu, viltu) and uncontracted
+  (getur þú, vilt þú) verb-pronoun forms, and accept imperatives or polite forms according to
+  setting. A minor case slip on an object does not undo an otherwise clear request.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

@@ -98,6 +98,20 @@ scripts:
     has_case: false
     word_spacing: false
     font_scale: 1
+  - id: armenian
+    direction: ltr
+    cursive: false
+    shaping: false
+    has_case: true
+    word_spacing: true
+    font_scale: 1
+  - id: georgian
+    direction: ltr
+    cursive: false
+    shaping: false
+    has_case: false
+    word_spacing: true
+    font_scale: 1
 families:
   - id: kra-dai
     label: Kra-Dai
@@ -123,6 +137,10 @@ families:
     label: Turkic
   - id: iroquoian
     label: Iroquoian
+  - id: kartvelian
+    label: Kartvelian
+  - id: niger-congo
+    label: Niger-Congo
 traits:
   - id: abjad-vowel-omission
     review: needs_review

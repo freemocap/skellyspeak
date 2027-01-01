@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: malay-teaching-cantonese-2026-12-28
+language: malay
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 馬來文疑問詞好似 `bila`（幾時）同 `di mana`（邊度），可以放喺句首，亦可以放喺原本答案嘅位置。喺馬來西亞馬來文入面，`bila`
+      係日常問「幾時」嘅字。
+    examples:
+      - text: Bila bas seterusnya bertolak?
+        meaning: 意思係「下一班巴士幾時開？」`Bila` 係幾時，`bas seterusnya` 係下一班巴士，`bertolak` 係出發、開出。
+        note: >-
+          **改一改。** `Bilakah bas seterusnya bertolak?` 喺後面加正式疑問助詞 `-kah`，意思唔變。
+
+
+          **試吓。** 問火車（`kereta api`）幾時開。答案：`Bila kereta api bertolak?`。只換主語名詞。
+  - subskill_id: answering_information
+    explanation: 清楚嘅回答會順返問題嘅結構，直接畀出要問嘅事實。標準馬來文用 `pada pukul` 引出幾點鐘。
+    examples:
+      - text: Bas seterusnya bertolak pada pukul sembilan pagi.
+        meaning: 意思係「下一班巴士朝早九點開」。`Pada pukul sembilan pagi` 係朝早九點。
+        note: >-
+          **比較。** 對方啱啱問完，日常口語淨係答 `Pukul sembilan pagi` 都已經夠清楚。
+
+
+          **試吓。** 答下晝三點開，用 `pukul tiga petang`。答案：`Bas seterusnya bertolak pada pukul tiga
+          petang`。只換時間。
+  - subskill_id: checking_facts
+    explanation: 當你心入面已經有推測，想搵人確認，喺陳述句尾加 `kan`（`bukan` 嘅簡稱），就好似廣東話句尾加「係咪呀？」。
+    examples:
+      - text: Pejabat ini buka pada hari Sabtu, kan?
+        meaning: 意思係「呢間辦公室星期六有開，係咪呀？」`Pejabat ini` 係呢間辦公室，`buka` 係開，`pada hari Sabtu`
+          係星期六，`kan` 係確認語氣。
+        note: >-
+          **比較。** `Adakah pejabat ini buka pada hari Sabtu?` 係正式嘅中性是非題，冇預設答案係「係」。
+
+
+          **試吓。** 確認呢間咖啡店（`kafe ini`）星期日（`hari Ahad`）有冇開。答案：`Kafe ini buka pada hari Ahad,
+          kan?`。換地方同日子。
+  - subskill_id: useful_detail
+    explanation: 想幫對方喺幾樣嘢入面認出特定嗰樣，馬來文會喺名詞後面加 `yang`（「嗰個……嘅」），連住特徵或者位置。
+    examples:
+      - text: Kereta biru yang diletakkan di sebelah pejabat pos itu kereta saya.
+        meaning: 意思係「泊喺郵局隔籬嗰架藍色車係我架車」。`Kereta biru` 係藍色車，`yang diletakkan` 係停泊咗嘅，`di sebelah
+          pejabat pos` 係郵局隔籬，`itu` 收束成個名詞短語。
+        note: >-
+          **改一改。** 留意馬來文修飾語放喺名詞後面：`kereta biru`（車藍），而唔係 `biru kereta`；`kereta saya`（車我），唔係
+          `saya kereta`。
+
+
+          **試吓。** 指明放喺枱面（`di atas meja`）嗰個紅色袋（`beg merah`）。答案：`Beg merah yang diletakkan di
+          atas meja itu beg saya`。換物件同位置。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

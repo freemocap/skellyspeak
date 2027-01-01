@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swahili-teaching-cantonese-2026-12-28
+language: swahili
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: >-
+      `Ninaweza`（我可以）後面配任何 `ku-` 不定式動詞，講自己做到乜；`ninajua`（我識）就強調學返嚟嘅技能。否定形式分別係
+      `siwezi` 同 `sijui`。
+    examples:
+      - text: Ninaweza kutengeneza baiskeli mwenyewe.
+        meaning: 意思係「我可以自己整返好架單車」。`Ninaweza` 係我可以，`kutengeneza` 係修理、整，`baiskeli`
+          係單車，`mwenyewe` 係自己。
+        note: >-
+          **比較。** `Ninajua kuogelea` 係「我識游水」。否定能力用 `Siwezi kuogelea`（「我唔可以游水」）。
+
+
+          **試吓。** 講你識講斯瓦希里文（`kuzungumza Kiswahili`）。答案：`Ninaweza kuzungumza
+          Kiswahili`。保留 `Ninaweza`，換不定式短語。
+  - subskill_id: permission
+    explanation: >-
+      `Ninaweza` 日常亦用嚟問「我可唔可以……？」，`unaweza` 係准許。禁止用否定虛擬式（`usi-` 加字尾 `-e`，唔好）或者
+      `hairuhusiwi`（唔准）。
+    examples:
+      - text: Ninaweza kuweka mkoba wangu kwenye kiti hiki?
+        meaning: 意思係「我可唔可以放我個袋喺呢張凳度？」`Ninaweza` 係我可唔可以，`kuweka` 係放，`mkoba wangu`
+          係我個袋，`kwenye kiti hiki` 係喺呢張凳。
+        note: >-
+          **比較。** `Unaweza kukaa hapa` 係准許（「你可以坐呢度」）。`Usiweke mkoba wako hapa`
+          係禁止（「唔好放你個袋喺呢度」）。
+
+
+          **試吓。** 問可唔可以開呢隻窗（`kufungua dirisha hili`）。答案：`Ninaweza kufungua dirisha
+          hili?`。
+  - subskill_id: obligation
+    explanation: >-
+      `Lazima`（一定要）後面要跟字尾變 `-e` 嘅虛擬式動詞（`tufike`，我哋到），唔用 `-na-`。解除責任用 `huna haja
+      ya`（「你唔使」）。
+    examples:
+      - text: Lazima tufike kituoni kabla ya saa mbili asubuhi.
+        meaning: 意思係「我哋一定要朝早八點前去到車站」。`Lazima` 係一定要，`tufike` 係我哋到達（`tu-` + `fik-` +
+          `-e`），`kituoni` 係喺車站，`kabla ya saa mbili asubuhi` 係朝早八點前。
+        note: >-
+          **比較。** `Huna haja ya kuleta mwavuli` 係「你唔使帶遮」，而 `Usilete mwavuli` 係叫人「唔好帶遮」。
+
+
+          **試吓。** 講我哋今日（`leo`）一定要做完呢份工（`tumalize kazi hii`）。答案：`Lazima tumalize kazi
+          hii leo`。
+  - subskill_id: possibility
+    explanation: 句首加 `labda`（可能、或者）表示有機會發生，後面動詞形態照舊，唔使改。
+    examples:
+      - text: Labda mvua kubwa itanyesha alasiri hii.
+        meaning: 意思係「今日下晝可能會落大雨」。`Labda` 係可能，`mvua kubwa` 係大雨，`itanyesha` 係佢會落雨（`i-` +
+          `-ta-` + `nyesha`），`alasiri hii` 係今日下晝。
+        note: >-
+          **改一改。** `Labda atachelewa kidogo` 係「佢可能會遲少少」。
+
+
+          **試吓。** 講嗰間舖（`duka hilo`）可能已經關咗門（`limefungwa tayari`）。答案：`Labda duka hilo
+          limefungwa tayari`。
+  - subskill_id: certainty
+    explanation: >-
+      `Nina hakika`（字面係「我有把握」）表示好肯定；否定變做 `sina hakika`（「我冇把握」），就係唔肯定。
+    examples:
+      - text: Nina hakika duka hilo linabaki wazi hadi usiku.
+        meaning: 意思係「我肯定嗰間舖開到夜晚」。`Nina hakika` 係我肯定，`duka hilo` 係嗰間舖，`linabaki wazi`
+          係保持開門，`hadi usiku` 係到夜晚。
+        note: >-
+          **比較。** `Sina hakika kama duka hilo liko wazi` 用 `kama`（係咪）表示唔確定。
+
+
+          **試吓。** 講你肯定佢已經到咗（`amefika tayari`）。答案：`Nina hakika amefika tayari`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

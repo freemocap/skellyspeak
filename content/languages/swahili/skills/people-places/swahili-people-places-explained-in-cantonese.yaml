@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swahili-teaching-cantonese-2026-12-28
+language: swahili
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 斯瓦希里文介紹人名或者職業嗰陣，無論邊個都係用唔變形嘅 `ni`（「係」），否定用 `si`（「唔係」）。指示詞就跟人數配合（一個人用
+      `huyu`，幾個人用 `hawa`）。
+    examples:
+      - text: Huyu ni dada yangu; yeye ni mhandisi.
+        meaning: 意思係「呢位係我姊妹；佢係工程師」。`Huyu` 係呢位，`ni` 係係，`dada yangu` 係我家姐／細妹，`yeye`
+          係佢，`mhandisi` 係工程師。
+        note: >-
+          **改一改。** 否定句好簡單，用 `si`：`Yeye si mhandisi`。斯瓦希里文嘅 `yeye` 男女通用。
+
+
+          **試吓。** 介紹哥哥（`kaka yangu`）係老師（`mwalimu`）。答案：`Huyu ni kaka yangu; yeye ni
+          mwalimu`。
+  - subskill_id: qualities_states
+    explanation: 形容詞放喺名詞後面，通常帶同一個名詞類別前綴。`Chumba`（房）屬 `ki-/vi-` 類，所以 `hiki`（呢間）同 `kikubwa`（大）都有
+      `ki-`；部分形容詞（例如 `tulivu`，安靜）就唔變形。
+    examples:
+      - text: Chumba hiki ni kikubwa na tulivu.
+        meaning: 意思係「呢間房又大又寧靜」。`Chumba hiki` 係呢間房，`ni` 係係，`kikubwa` 係大（`ki-` + `-kubwa`），`na`
+          係同埋，`tulivu` 係寧靜。
+        note: >-
+          **比較。** 冇 `ni` 嘅 `Chumba hiki kikubwa` 只係名詞短語（「呢間大房」）；加咗 `ni` 先係完整句子。
+
+
+          **試吓。** 形容呢間屋（`nyumba hii`，第 9 類）細細間（`ndogo`）又乾淨（`safi`）。答案：`Nyumba hii ni
+          ndogo na safi`。
+  - subskill_id: location_movement
+    explanation: 唔少地點名詞加字尾 `-ni` 就表示「喺、去」（`kituo` → `kituoni`，喺車站）。配埋 `kutoka`（由）同
+      `hadi`（去到）就可以交代路線。
+    examples:
+      - text: Tulitembea kutoka kituoni hadi posta mwishoni mwa barabara.
+        meaning: 意思係「我哋由車站行去馬路盡頭間郵局」。`Tulitembea` 係我哋行咗，`kutoka kituoni` 係由車站，`hadi
+          posta` 係去到郵局，`mwishoni mwa barabara` 係喺路尾。
+        note: >-
+          **比較。** 講某個地方喺邊，用位置動詞例如 `iko`：`Posta iko mwishoni mwa barabara`（「郵局喺路尾」）。
+
+
+          **試吓。** 講你哋由蒙巴薩（`kutoka Mombasa`）出發旅行（`tulisafiri`）去拉穆（`hadi Lamu`）。答案：`Tulisafiri
+          kutoka Mombasa hadi Lamu`。
+  - subskill_id: possession_relations
+    explanation: >-
+      `Nina`（`ni-` + `na`，字面係「我連同」）即係「我有」。講邊樣嘢屬於邊個，用配合名詞類別嘅 `-a` 連接詞（`baiskeli`
+      配 `ya`）。
+    examples:
+      - text: Nina baiskeli mbili, na hii ni baiskeli ya mdogo wangu.
+        meaning: 意思係「我有兩架單車，而呢架係我細佬妹架單車」。`Nina` 係我有，`baiskeli mbili` 係兩架單車，`ya mdogo
+          wangu` 係我細佬妹嘅。
+        note: >-
+          **比較。** 講「冇」將 `ni-` 換成 `si-`：`Sina baiskeli`（「我冇單車」）。
+
+
+          **試吓。** 講你有三本書（`vitabu vitatu`），呢本係朋友嘅書（`hiki ni kitabu cha rafiki yangu`）。答案：`Nina
+          vitabu vitatu, na hiki ni kitabu cha rafiki yangu`。
+  - subskill_id: quantity_comparison
+    explanation: 斯瓦希里文形容詞唔使加比較級字尾，只要喺形容詞或者副詞後面加 `zaidi kuliko`（「更加……過……」），就可以比較兩樣嘢。
+    examples:
+      - text: Treni inaenda haraka zaidi kuliko basi asubuhi.
+        meaning: 意思係「朝早火車行得快過巴士」。`Treni` 係火車，`inaenda` 係佢行，`haraka zaidi kuliko`
+          係快過，`basi` 係巴士，`asubuhi` 係朝早。
+        note: >-
+          **比較。** 省咗 `zaidi` 直接用 `haraka kuliko` 一樣可以比較；淨講 `haraka zaidi` 按語境解「更快」或者「最快」。
+
+
+          **試吓。** 講單車（`baiskeli`）平過（`ni nafuu zaidi`）私家車（`kuliko gari`）。答案：`Baiskeli ni
+          nafuu zaidi kuliko gari`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

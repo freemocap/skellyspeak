@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: malay-skills-2026-12-28
+language: malay
+skill_id: information_exchange
+guidance: Identify information questions, direct answers, fact checks, and clarifying details that
+  narrow down a referent. Bila bas seterusnya bertolak? and Di mana pejabat pos? seek concrete
+  facts; accept both fronted question words with -kah and in-situ spoken placement. Bas seterusnya
+  bertolak pada pukul sembilan answers directly with the requested fact. Kedai ini buka hari Ahad,
+  kan? or Adakah pejabat ini tutup pada hari Jumaat? checks a specific assumption. Kereta biru
+  yang diletakkan di sebelah pokok itu adds useful identifying detail using a yang relative clause.
+  Distinguish Malaysian bila (when) from Indonesian kapan, and note that kan or bukan tags check
+  facts naturally in conversation without requiring formal adakah.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

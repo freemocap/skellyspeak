@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: swahili-skills-2026-12-28
+language: swahili
+skill_id: feelings_viewpoints
+guidance: Identify desires or intentions, preferences, emotions, opinions, and agreement or
+  disagreement. Ninataka kujifunza kupika or Ninapanga kurudi mapema expresses a wish or intention
+  with a ku- infinitive. Ninapenda chai zaidi kuliko kahawa compares preferences with zaidi kuliko;
+  ninapenda chai alone states liking without ranking. Ninafurahi sana leo or Nina wasiwasi kuhusu
+  mtihani expresses emotion using verb or nina + noun patterns. Kwa maoni yangu, duka hilo lina
+  kelele sana or Ninafikiri filamu hii ni nzuri frames a personal viewpoint. Ninakubaliana nawe
+  agrees, while Sikubaliani kabisa kwa sababu muda ni mfupi disagrees politely with a reason. Check
+  that negative verbs use the proper negative subject prefix (si-, hu-, ha-) and final -i
+  (sikubaliani, sipendi).
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

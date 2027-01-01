@@ -1,0 +1,119 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swahili-teaching-english-2026-12-28
+language: swahili
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: Swahili packs subject and tense right inside the verb word. `Anasoma` splits into
+      `a-` (she/he) + `-na-` (present/ongoing) + `soma` (read).
+    examples:
+      - text: Anasoma gazeti barazani sasa.
+        meaning: “She is reading the newspaper on the veranda right now.” `Anasoma` is she/he is
+          reading, `gazeti` is newspaper, `barazani` is on the veranda, and `sasa` is now.
+        note: >-
+          **Adapt it.** Swap the subject prefix to change who is acting: `Ninasoma` (I am
+          reading), `Tunasoma` (we are reading), `Wanasoma` (they are reading).
+
+
+          **Try it.** Say they are cooking (`anapika`) dinner (`chakula cha jioni`) in the kitchen
+          (`jikoni`) now. Answer: `Anapika chakula cha jioni jikoni sasa`.
+  - subskill_id: past_events
+    explanation: Replacing `-na-` with `-li-` shifts the verb cleanly into the past (`tulienda` or
+      `tulikwenda`, we went). For an action already completed with a present result, use `-me-`
+      (`nimekula`, I have eaten).
+    examples:
+      - text: Jana tulienda makumbushoni katikati ya mji.
+        meaning: “Yesterday we went to the museum in the city centre.” `Jana` is yesterday,
+          `tulienda` is we went (`tu-` + `-li-` + `enda`), `makumbushoni` is to the museum, and
+          `katikati ya mji` is in the city centre.
+        note: >-
+          **Compare.** `Nimekula tayari` means I have already eaten (`-me-`), while `Sijala bado`
+          uses `-ja-` for “I haven’t eaten yet”.
+
+
+          **Try it.** Say you visited (`nilimtembelea`) your aunt (`shangazi yangu`) last week
+          (`wiki iliyopita`). Answer: `Wiki iliyopita nilimtembelea shangazi yangu`.
+  - subskill_id: future_events
+    explanation: Replacing `-na-` with `-ta-` puts the verb into the future (`nitakwenda`, I will
+      go). Notice how short verbs like `kwenda` (go) keep `kw-`/`ku-` after `-na-`, `-li-`, and
+      `-ta-`.
+    examples:
+      - text: Wiki ijayo nitakwenda Mombasa kwa kazi.
+        meaning: “Next week I will go to Mombasa for work.” `Wiki ijayo` is next week, `nitakwenda`
+          is I will go (`ni-` + `-ta-` + `kwenda`), and `kwa kazi` is for work.
+        note: >-
+          **Compare.** Compare all three main tenses on `soma`: `nilisoma` (I read), `ninasoma` (I
+          am reading), `nitasoma` (I will read).
+
+
+          **Try it.** Say you will start (`nitaanza`) a new class (`darasa jipya`) tomorrow
+          (`kesho`). Answer: `Kesho nitaanza darasa jipya`.
+  - subskill_id: duration_frequency
+    explanation: >-
+      `Kwa` introduces a length of time (`kwa miaka mitatu`, for three years). For
+      regular habits, Swahili can use the special prefix `hu-` without any subject prefix
+      (`hutembea`, regularly walks).
+    examples:
+      - text: Niliishi Lamu kwa miaka mitatu.
+        meaning: “I lived in Lamu for three years.” `Niliishi` is I lived, `Lamu` is Lamu, and
+          `kwa miaka mitatu` is for three years.
+        note: >-
+          **Compare.** For daily habits, pair a person with `hu-`: `Mimi hutembea bustanini kila
+          asubuhi` (“I walk in the park every morning”).
+
+
+          **Try it.** Say you worked (`nilifanya kazi`) in Nairobi for two months (`kwa miezi
+          miwili`). Answer: `Nilifanya kazi Nairobi kwa miezi miwili`.
+  - subskill_id: event_sequence
+    explanation: In past narratives, the first verb takes `-li-`, and the next step takes the
+      consecutive prefix `-ka-` (“and then”), as in `tulinunua ... tukapanda` (we bought … and
+      then boarded).
+    examples:
+      - text: Kwanza tulinunua tiketi, kisha tukapanda feri.
+        meaning: “First we bought tickets, then we boarded the ferry.” `Kwanza` is first,
+          `tulinunua` is we bought, `kisha` is then, and `tukapanda feri` is and then we boarded
+          the ferry (`tu-` + `-ka-` + `panda`).
+        note: >-
+          **Adapt it.** You can chain several `-ka-` verbs in a row after one `-li-` verb without
+          repeating `-li-`.
+
+
+          **Try it.** Sequence two past steps: first we drank coffee (`tulikunywa kahawa`), then
+          we walked to the office (`tukatembea hadi ofisini`). Answer: `Kwanza tulikunywa kahawa,
+          kisha tukatembea hadi ofisini`.
+  - subskill_id: event_phase
+    explanation: Pairing the `-me-` perfect prefix with `sasa hivi` (just now) shows an event has
+      just finished, while `bado` (still) marks a state that continues.
+    examples:
+      - text: Mvua imeacha kunyesha sasa hivi, lakini barabara bado ina maji.
+        meaning: “The rain has just stopped falling, but the road is still wet.” `Imeacha` is it
+          has stopped (`i-` + `-me-` + `acha`), `kunyesha` is to rain, `sasa hivi` is just now,
+          and `bado ina maji` is still has water.
+        note: >-
+          **Compare.** `Mvua imeacha kunyesha` reports that the rain has stopped; adding `sasa
+          hivi` pins it to moments ago.
+
+
+          **Try it.** Say the class has just started (`darasa limeanza sasa hivi`) and students
+          are still arriving (`wanafunzi bado wanafika`). Answer: `Darasa limeanza sasa hivi, na
+          wanafunzi bado wanafika`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

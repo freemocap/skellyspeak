@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: nepali-skills-2026-12-28
+language: nepali
+skill_id: possibilities_constraints
+guidance: >-
+  Identify ability, permission, obligation, possibility, and certainty in Nepali. Ability uses
+  the -न infinitive plus सक्नु (म नेपाली अलिअलि पढ्न सक्छु; उनी पौडी खेल्न सक्छिन्). Permission
+  uses -न पाइन्छ / -न मिल्छ or polite questions like म यहाँ एकछिन बसूँ? / यहाँ बस्न मिल्छ?.
+  Obligation uses the compound -नुपर्छ (मैले भोलि बिहानै निस्कनुपर्छ) and negated prohibition
+  uses -नुहुँदैन. Possibility uses सायद with -न सक्छ or होला (आज बेलुका सायद पानी पर्न सक्छ),
+  while certainty uses पक्कै or मलाई विश्वास छ (उनी पक्कै समयमै आइपुग्छिन्). Distinguish ability
+  from permission and obligation from mere desire (-न चाहन्छु). Accept either म or मैले before
+  -नुपर्छ when the modal meaning is clear.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

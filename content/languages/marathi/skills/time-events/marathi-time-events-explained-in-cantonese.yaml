@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: marathi-teaching-cantonese-2026-12-28
+language: marathi
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: >-
+      馬拉地文分開而家做緊嘅事（`-त आहे`）同平時習慣（`-तो / -ते`）。講眼前進行緊嘅動作要用 `-त आहे`。
+    examples:
+      - text: मी आता रात्रीचे जेवण बनवत आहे.
+        meaning: >-
+          意思係「我而家煮緊晚飯」。`आता` 係而家，`रात्रीचे जेवण` 係晚飯，`बनवत आहे` 表示動作進行緊。
+        note: >-
+          **比較。** `मी रोज जेवण बनवतो`（男性）或 `बनवते`（女性）係講每日習慣，唔係眼前做緊。
+
+
+          **試吓。** 講你而家睇緊書，用 `पुस्तक वाचत आहे`。答案：`मी आता पुस्तक वाचत आहे.`。
+  - subskill_id: past_events
+    explanation: >-
+      馬拉地文及物動詞過去式會喺主語加 `-ने`（例如 `तिने`「佢」），動詞就會跟賓語變化（`पत्र` 係中性單數，所以用 `लिहिले`）。
+    examples:
+      - text: तिने काल आपल्या आजीला पत्र लिहिले.
+        meaning: >-
+          意思係「佢尋日寫咗封信畀嫲嫲／婆婆」。`तिने` 係作格「佢」，`काल` 係尋日，`पत्र` 係信，`लिहिले` 配合中性嘅 `पत्र`。
+        note: >-
+          **比較。** 不及物動詞（例如「嚟」）唔使加 `-ने`，動詞跟主語變：`ती काल आली.`（「佢尋日嚟咗」）。
+
+
+          **試吓。** 講佢（男性）尋日睇咗本書，用 `त्याने`、`पुस्तक` 同 `वाचले`。答案：`त्याने काल पुस्तक वाचले.`。
+  - subskill_id: future_events
+    explanation: >-
+      將來式動詞直接喺詞幹加人稱詞尾，例如 `-ईन`（「我會」）、`-ऊ`（「我哋會」）同 `-ईल`（「佢會」）。
+    examples:
+      - text: आम्ही पुढच्या महिन्यात कोल्हापूरला जाऊ.
+        meaning: >-
+          意思係「我哋下個月會去戈爾哈布爾」。`आम्ही` 係我哋，`पुढच्या महिन्यात` 係下個月，`कोल्हापूरला` 係去戈爾哈布爾，`जाऊ` 係會去。
+        note: >-
+          **改一改。** 「我會去」轉做 `मी जाईन`；「佢（女）會去」用 `ती जाईल`。
+
+
+          **試吓。** 講我哋聽日去浦那，用 `उद्या` 同 `पुण्याला`。答案：`आम्ही उद्या पुण्याला जाऊ.`。
+  - subskill_id: duration_frequency
+    explanation: >-
+      講持續時間可以用 `पासून`（「由……起」）或者時長好似 `दोन तास`（「兩個鐘」）；講頻率就用 `रोज`（「每日」）或 `आठवड्यातून दोनदा`（「每星期兩次」）。
+    examples:
+      - text: मी सकाळी सहापासून दोन तास अभ्यास करतो.
+        meaning: >-
+          意思係「我朝早六點開始溫習兩個鐘」。`सहापासून` 係由六點起，`दोन तास` 係兩個鐘，`अभ्यास करतो` 係習慣溫習（男性講法）。
+        note: >-
+          **比較。** `मी कधीकधी अभ्यास करतो` 係講頻率低（「有時」），而 `दोन तास` 係量度時間長短。
+
+
+          **試吓。** 講你每日朝早行路一個鐘，用 `रोज सकाळी एक तास चालतो`。答案：`मी रोज सकाळी एक तास चालतो.`。
+  - subskill_id: event_sequence
+    explanation: >-
+      馬拉地文常用 `-ऊन`（「做完……之後」）喺第一個動詞身上，順暢串起先後兩件事，亦可以用 `आधी ... नंतर`（「先……再」）。
+    examples:
+      - text: जेवण करून आम्ही फिरायला गेलो.
+        meaning: >-
+          意思係「食完飯之後，我哋去咗散步」。`जेवण करून` 字面係「食完飯」，`आम्ही फिरायला गेलो` 係跟住發生嘅事。
+        note: >-
+          **改一改。** 亦可以用 `आधी` 同 `नंतर` 分開講：`आधी आम्ही जेवलो, नंतर फिरायला गेलो.`。
+
+
+          **試吓。** 講飲完茶（`चहा पिऊन`）之後我哋出發咗（`आम्ही निघालो`）。答案：`चहा पिऊन आम्ही निघालो.`。
+  - subskill_id: event_phase
+    explanation: >-
+      馬拉地文用 `सुरू केले`（「開始咗」）、`अजूनही ... आहे`（「仲進行緊」）同 `पूर्ण झाले`（「完成咗」）講明一件事去到邊個階段。
+    examples:
+      - text: मी काम सुरू केले आहे, पण ते अजून पूर्ण झाले नाही.
+        meaning: >-
+          意思係「我開始咗份工，但係仲未完成」。`सुरू केले आहे` 標示開始，`अजून` 係仲未，`पूर्ण झाले नाही` 表示未完。
+        note: >-
+          **比較。** `काम पूर्ण झाले` 報告已經完成，而 `काम अजून सुरू आहे` 係話仲做緊。
+
+
+          **試吓。** 講個會開始咗（`बैठक सुरू झाली आहे`）但仲未完（`पण अजून संपली नाही`）。答案：`बैठक सुरू झाली आहे, पण अजून संपली नाही.`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

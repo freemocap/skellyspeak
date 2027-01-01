@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: maltese-skills-2026-12-28
+language: maltese
+skill_id: feelings_viewpoints
+guidance: Evaluate expressions of wants or intentions, preferences, emotions, opinions, and
+  agreement or disagreement. Irrid nitgħallem insajjar il-ħut states a wish, while biħsiebni mmur
+  Għawdex il-ġimgħa d-dieħla expresses a formed plan. Nippreferi t-te milli l-kafè compares two
+  options using milli; bare inħobb it-te names a liking without a choice unless context contrasts
+  items. Ninsab kuntenta bil-riżultat or jien għajjien ħafna reports a feeling, and adjective
+  agreement follows the speaker's gender (kuntent/kuntenta, għajjien/għajjiena); do not mark either
+  gender wrong unless the exchange fixes the speaker. Naħseb li din l-idea hi tajba and fl-opinjoni
+  tiegħi frame a viewpoint rather than a bare fact. Naqbel miegħek agrees, and ma naqbilx miegħek or
+  naħseb differenti disagrees without breaking politeness. Accept both verbal (inħobb, nippreferi,
+  naqbel) and verbless predicative patterns (jien kuntent, hu rrabjat). Do not confuse a reported
+  preference with a firm commitment.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: swahili-skills-2026-12-28
+language: swahili
+skill_id: time_events
+guidance: >-
+  Identify present/ongoing events, past events, future events, duration and frequency,
+  event sequence, and event phases. Swahili builds tense and aspect directly inside the verb word:
+  -na- (present/ongoing), -li- (past), -ta- (future), -me- (completed/perfect with present
+  relevance), -hu- (habitual, taking no subject prefix), -ka- (consecutive narrative "and then"),
+  and negative -ja- (not yet, as in sijaona). Anasoma gazeti sasa marks an ongoing event. Jana
+  tulienda makumbushoni locates a past event. Wiki ijayo nitakwenda Mombasa locates a future event.
+  Niliishi Lamu kwa miaka mitatu or Yeye hutembea kila asubuhi expresses duration and frequency.
+  Kwanza tulinunua tiketi, kisha tukapanda feri sequences past steps with kisha and consecutive
+  -ka-. Mvua imeacha kunyesha sasa hivi, lakini barabara bado ina maji marks event phase cleanly
+  with -me- + sasa hivi and bado (still). Verify that tense prefixes and verb stems combine cleanly
+  (including monosyllabic verbs that retain ku- in -na-/-li-/-ta-/-me-, such as kwenda/kula).
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

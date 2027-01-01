@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: maltese-teaching-english-2026-12-28
+language: maltese
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: Question words stand at the start of the sentence in Maltese. `X'ħin` (what time)
+      comes from `xi` (what) and `ħin` (time) and asks for an exact clock time.
+    examples:
+      - text: X'ħin titlaq il-karozza tal-linja?
+        meaning: "“What time does the bus leave?” `X'ħin` is what time, `titlaq` is she/it leaves
+          (feminine, matching `karozza`), and `il-karozza tal-linja` is the bus."
+        note: >-
+          **Compare.** `Fejn tieqaf il-karozza tal-linja?` asks where it stops, using `fejn`
+          (where). `Kemm jiswa l-biljett?` asks how much a ticket costs.
+
+
+          **Try it.** Ask what time the ferry, `il-lanċa` (feminine), leaves. Answer: `X'ħin titlaq
+          il-lanċa?`. Keep `x'ħin titlaq` and swap the noun.
+  - subskill_id: answering_information
+    explanation: A direct answer puts the needed fact first and leaves out words the question
+      already made clear. Maltese clock times combine `fi` (at) with the definite article before
+      the hour.
+    examples:
+      - text: Titlaq fit-tmienja u nofs mill-pjazza.
+        meaning: "“It leaves at eight thirty from the square.” `Titlaq` is it leaves, `fit-tmienja u
+          nofs` is at eight and a half, and `mill-pjazza` combines `minn` (from) with `il-pjazza`
+          (the square)."
+        note: >-
+          **Adapt it.** When the listener already asked about the departure, a short answer like
+          `Fit-tmienja u nofs` is natural and complete.
+
+
+          **Try it.** Answer that it leaves at nine, `fid-disgħa`, from the harbour, `mill-port`.
+          Answer: `Titlaq fid-disgħa mill-port.`.
+  - subskill_id: checking_facts
+    explanation: To double-check a fact you already think is true, state it and add `hux?` (right?
+      / isn't it?) at the end. No word-order change is needed.
+    examples:
+      - text: Il-ħanut jiftaħ fid-disgħa, hux?
+        meaning: "“The shop opens at nine, right?” `Il-ħanut` is the shop, `jiftaħ` is it opens
+          (masculine), `fid-disgħa` is at nine, and `hux?` asks for confirmation."
+        note: >-
+          **Compare.** `Il-ħanut jiftaħ fid-disgħa?` with rising intonation asks an open yes/no
+          question without hinting that you expect yes.
+
+
+          **Try it.** Check that the bank, `il-bank` (masculine), opens at eight thirty,
+          `fit-tmienja u nofs`. Answer: `Il-bank jiftaħ fit-tmienja u nofs, hux?`.
+  - subskill_id: useful_detail
+    explanation: Adding one clear landmark or feature saves follow-up questions. In Maltese,
+      adjectives follow the noun, and when the noun is definite, the adjective takes the definite
+      article too.
+    examples:
+      - text: Il-bieb l-aħdar ħdejn il-forn hu d-daħla.
+        meaning: "“The green door next to the bakery is the entrance.” `Il-bieb l-aħdar` is the green
+          door (both noun and adjective take the article), `ħdejn il-forn` is next to the bakery,
+          `hu` is is, and `id-daħla` is the entrance."
+        note: >-
+          **Compare.** `Bieb aħdar` means a green door (neither word has the article). Once the
+          noun is definite (`il-bieb`), the adjective matches it (`l-aħdar`).
+
+
+          **Try it.** Describe the blue door, `il-bieb il-blu`, next to the pharmacy,
+          `l-ispiżerija`. Answer: `Il-bieb il-blu ħdejn l-ispiżerija hu d-daħla.`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

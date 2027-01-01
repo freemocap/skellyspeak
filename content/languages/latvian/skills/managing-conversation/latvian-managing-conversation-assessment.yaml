@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: latvian-skills-2026-12-28
+language: latvian
+skill_id: managing_conversation
+guidance: Identify conversation openings and closings, acknowledgments, clarification requests,
+  rephrasing, repair of misunderstanding, and topic shifts or turn management. Labdien, vai jums ir
+  brīva minūte? opens politely with dative jums and ir, while Sveiki, vai tev ir brīva minūte? opens
+  informally; accept both registers according to relationship. Sapratu, paldies, ka pateici
+  acknowledges receipt, while a bare paldies alone may not show comprehension if a misunderstanding
+  is active. Vai jūs varat atkārtot lēnāk? and ko nozīmē šis vārds? request clarification cleanly.
+  Citiem vārdiem sakot, mums jāierodas agrāk reframes an earlier point. Nē, es domāju nevis
+  otrdienu, bet ceturtdienu repairs a specific misunderstanding with nevis ... bet; bare nē without
+  correction leaves the misunderstanding unresolved. Starp citu, vai tu jau redzēji jauno grafiku?
+  shifts the topic explicitly. Judge repair and turn management by whether the exchange actually
+  moves forward.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

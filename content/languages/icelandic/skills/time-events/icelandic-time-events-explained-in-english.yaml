@@ -1,0 +1,127 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: icelandic-teaching-english-2026-12-28
+language: icelandic
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: "To show an activity is happening right this moment, Icelandic pairs `vera` (to be)
+      with `að` + infinitive: `ég er að taka til` (I am tidying up). Simple present without `er að`
+      describes habits or general facts."
+    examples:
+      - text: Ég er einmitt að taka til verkfærin núna.
+        meaning: "“I'm just tidying up the tools right now.” `Ég er ... að taka til` is I am tidying
+          up, `einmitt` is right now / just, `verkfærin` is the tools (neuter plural definite), and
+          `núna` is now."
+        note: >-
+          **Compare.** `Ég tek til verkfærin á hverjum degi` drops `er að` to describe a daily
+          habit.
+
+
+          **Try it.** Say we are tidying up the tools right now, switching `Ég er` to `Við erum`.
+          Answer: `Við erum einmitt að taka til verkfærin núna.`.
+  - subskill_id: past_events
+    explanation: Finished past events at a specific time take the simple past tense. Putting `Í gær`
+      (yesterday) first moves the past verb (`keypti`) right into second place before `ég` (V2).
+    examples:
+      - text: Í gær keypti ég tvo pensla í búðinni.
+        meaning: "“Yesterday I bought two brushes in the shop.” `Í gær` is yesterday, `keypti ég` is
+          I bought (V2 inversion), `tvo pensla` is two brushes (masculine accusative), and `í
+          búðinni` is in the shop (dative)."
+        note: >-
+          **Compare.** `Ég keypti tvo pensla í gær` puts `Ég` first and needs no inversion. Notice
+          that `keypti` does not change for the speaker's gender.
+
+
+          **Try it.** Say we bought two brushes yesterday, changing `keypti ég` to `keyptum við`.
+          Answer: `Í gær keyptum við tvo pensla í búðinni.`.
+  - subskill_id: future_events
+    explanation: Icelandic has no single future tense ending. For an intention, use `ætla að` +
+      infinitive; for a fixed schedule, the plain present with a time phrase works directly.
+    examples:
+      - text: Á morgun ætla ég að kaupa málningu um morguninn.
+        meaning: "“Tomorrow I'm going to buy paint in the morning.” `Á morgun` is tomorrow, `ætla ég
+          að kaupa` is I intend / am going to buy (V2), `málningu` is paint (accusative), and `um
+          morguninn` is in the morning."
+        note: >-
+          **Compare.** For a timetable, use plain present: `Á morgun byrjar námskeiðið klukkan níu`
+          (Tomorrow the course starts at nine). For a prediction, use `mun` + bare infinitive.
+
+
+          **Try it.** Say we are going to buy paint tomorrow morning, switching `ætla ég` to `ætlum
+          við`. Answer: `Á morgun ætlum við að kaupa málningu um morguninn.`.
+  - subskill_id: duration_frequency
+    explanation: For something that started in the past and still holds now, Icelandic uses `hafa`
+      + supine (`ég hef unnið`, I have worked) with `í` + accusative for the length of time.
+    examples:
+      - text: Ég hef unnið hér í sex mánuði.
+        meaning: "“I have worked here for six months.” `Ég hef unnið` is I have worked (`unnið` is
+          supine of `vinna`), `hér` is here, and `í sex mánuði` is for six months (accusative
+          plural)."
+        note: >-
+          **Compare.** `Ég vann hér í sex mánuði` uses the simple past and implies the period is
+          over. For frequency, use `á hverjum`: `Ég vinn hér á hverjum föstudegi` (I work here
+          every Friday).
+
+
+          **Try it.** Say you have worked here for two years, `í tvö ár`. Answer: `Ég hef unnið hér
+          í tvö ár.`.
+  - subskill_id: event_sequence
+    explanation: "`Fyrst` (first) and `síðan` (then / afterwards) order actions cleanly without
+      claiming cause. Both trigger V2 inversion when they start a clause."
+    examples:
+      - text: Fyrst leggjum við á borðið, síðan setjum við diskana á.
+        meaning: "“First we set the table, then we put the plates on.” `Fyrst` is first, `leggjum
+          við á borðið` is we lay the table (V2), `síðan` is then, and `setjum við diskana á` is we
+          put the plates on (V2)."
+        note: >-
+          **Compare.** Replacing `síðan` with `þess vegna` (therefore) would turn the second step
+          into a consequence instead of just the next step.
+
+
+          **Try it.** Put the glasses, `glösin`, on second. Answer: `Fyrst leggjum við á borðið,
+          síðan setjum við glösin á.`.
+  - subskill_id: event_phase
+    explanation: To say you have finished doing something, Icelandic uses `vera búinn/búin að` +
+      infinitive, where `búinn` (masculine) and `búin` (feminine) match the speaker. `Ennþá`
+      (still) marks an action still in progress.
+    examples:
+      - text: Ég er búin að mála hurðina.
+        meaning: "“I've finished painting the door.” `Ég er búin að` is I have finished (feminine; a
+          man says `búinn`), `mála` is to paint, and `hurðina` is the door (accusative definite)."
+        note: >-
+          **Compare.** `Ég hætti að mála` means I stopped painting, leaving open whether the door
+          is finished.
+
+
+          **Try it.** A man says he has finished painting the window, `gluggann`. Answer: `Ég er
+          búinn að mála gluggann.`.
+      - text: Ég er ennþá að mála hurðina.
+        meaning: "“I'm still painting the door.” `Ennþá` is still, and `er ... að mála` keeps the
+          ongoing progressive form."
+        note: >-
+          **Adapt it.** For “we are still painting”, switch `Ég er` to `Við erum`: `Við erum ennþá
+          að mála hurðina.`.
+
+
+          **Try it.** Say she is still painting the door, using `Hún er`. Answer: `Hún er ennþá að
+          mála hurðina.`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

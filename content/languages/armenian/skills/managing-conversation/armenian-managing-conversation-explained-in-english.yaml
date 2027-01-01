@@ -1,0 +1,108 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: armenian-teaching-english-2026-12-28
+language: armenian
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: "`Բարև` works casually with friends, while adding `ձեզ` (`Բարև ձեզ`) addresses a
+      stranger, elder or group politely. Standard closings include `ցտեսություն` (goodbye) and
+      `մինչ հանդիպում` (until we meet again)."
+    examples:
+      - text: Բարև ձեզ։ Եթե ժամանակ ունեք, մի հարց կարո՞ղ եմ տալ։
+        meaning: “Hello. If you have time, may I ask a question?” `Բարև ձեզ` is polite hello. `Եթե
+          ժամանակ ունեք` means if you have time. `Մի հարց կարո՞ղ եմ տալ` asks may I ask a question.
+        note: >-
+          **Adapt it.** To close politely, say `Շատ շնորհակալություն, ցտեսություն։`. With a close
+          friend, `Բարև՛, ինչպե՞ս ես։` opens warmly.
+
+
+          **Try it.** Greet a friend informally and ask how they are. Answer: `Բարև՛, ինչպե՞ս ես։`.
+  - subskill_id: acknowledging
+    explanation: Confirming that you understood keeps the exchange moving. `Հասկացա` (I understood)
+      is the past-tense aorist of `հասկանալ`, and `ամեն ինչ պարզ է` (everything is clear) confirms
+      clarity.
+    examples:
+      - text: Հասկացա, շնորհակալություն։ Ամեն ինչ պարզ է։
+        meaning: “Got it, thank you. Everything is clear.” `Հասկացա` is I understood. `Ամեն ինչ`
+          means everything, and `պարզ է` means is clear.
+        note: >-
+          **Compare.** `Այո՛, լսում եմ։` ("Yes, I’m listening") acknowledges attention while the
+          other person is still speaking.
+
+
+          **Try it.** Acknowledge briefly with `լավ` (okay). Answer: `Լավ, հասկացա։`.
+  - subskill_id: clarification
+    explanation: Asking someone to repeat or slow down prevents guessing. `Ներողություն` (excuse me)
+      softens the request, and `ավելի դանդաղ` means more slowly.
+    examples:
+      - text: Ներողություն, կարո՞ղ եք մի քիչ ավելի դանդաղ կրկնել։
+        meaning: “Excuse me, could you repeat that a little more slowly?” `Կարո՞ղ եք` is polite can
+          you. `Մի քիչ ավելի դանդաղ` is a bit more slowly. `Կրկնել` means to repeat.
+        note: >-
+          **Compare.** To ask what one word means, say `Ի՞նչ է նշանակում այս բառը։`.
+
+
+          **Try it.** Ask a friend informally by changing `եք` to `ես`. Answer: `Ներողություն,
+          կարո՞ղ ես մի քիչ ավելի դանդաղ կրկնել։`.
+  - subskill_id: rephrasing
+    explanation: Signaling that you are restating an idea gives the listener a fresh entry point.
+      `Այլ կերպ ասած՝` (put differently) takes the Armenian bout (`՝`) before the clearer wording.
+    examples:
+      - text: Այլ կերպ ասած՝ մեզ մեկ լրացուցիչ օր է պետք։
+        meaning: “In other words, we need one extra day.” `Այլ կերպ ասած` means said in another
+          way. `Մեզ ... է պետք` is we need. `Մեկ լրացուցիչ օր` is one additional day.
+        note: >-
+          **Compare.** `Ավելի պարզ ասած՝` ("put more simply") works well when simplifying a complex
+          explanation.
+
+
+          **Try it.** Rephrase to say you need a larger room (`ավելի մեծ սենյակ`). Answer: `Այլ կերպ
+          ասած՝ մեզ ավելի մեծ սենյակ է պետք։`.
+  - subskill_id: correcting_misunderstanding
+    explanation: To clear up a mix-up directly, contrast what you did not mean (`ոչ թե ...`) with
+      what you did mean (`այլ ...`, but rather).
+    examples:
+      - text: Ո՛չ, ես նկատի ունեի ոչ թե երկուշաբթին, այլ երեքշաբթին։
+        meaning: “No, I didn’t mean Monday, but Tuesday.” `Նկատի ունեի` is I meant (literally had
+          in view). `Ոչ թե ... այլ ...` contrasts the wrong option with the right one.
+        note: >-
+          **Compare.** Adding `կներեք, ճիշտ չբացատրեցի` ("sorry, I didn’t explain clearly") keeps
+          the correction gentle.
+
+
+          **Try it.** Correct five (`հինգը`) to six (`վեցը`). Answer: `Ո՛չ, ես նկատի ունեի ոչ թե
+          հինգը, այլ վեցը։`.
+  - subskill_id: turns_topics
+    explanation: "`Ի դեպ՝` (by the way) opens a smooth topic shift, marked in writing with the bout
+      (`՝`), so the listener knows you are moving to a new subject."
+    examples:
+      - text: Ի դեպ՝ արի խոսենք շաբաթ օրվա հանդիպման մասին։
+        meaning: “By the way, let’s talk about Saturday’s meeting.” `Ի դեպ` is by the way. `Արի
+          խոսենք` is let's talk. `Շաբաթ օրվա հանդիպման մասին` means about Saturday's meeting.
+        note: >-
+          **Compare.** To hold your turn briefly, say `Մի րոպե, ավարտեմ միտքս։` (One minute, let me
+          finish my thought).
+
+
+          **Try it.** Shift to talking about the trip (`ուղևորության մասին`). Answer: `Ի դեպ՝ արի
+          խոսենք ուղևորության մասին։`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

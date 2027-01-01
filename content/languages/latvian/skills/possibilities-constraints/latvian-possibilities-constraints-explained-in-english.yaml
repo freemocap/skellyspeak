@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: latvian-teaching-english-2026-12-28
+language: latvian
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: Latvian splits knowing how to do a skill from being able in the moment. `Protu`
+      comes from `prast` and covers learned skills, followed directly by the `-t` verb.
+    examples:
+      - text: Es protu labot velosipēdus.
+        meaning: “I know how to repair bicycles.” `Es protu` is I know how, `labot` is to repair,
+          and `velosipēdus` is bicycles as the plural object.
+        note: >-
+          **Compare.** `Es varu salabot tavu velosipēdu` uses `varēt` to say you can fix it under
+          current conditions, not only that you have the skill. `Es neprotu peldēt` negates the
+          skill.
+
+
+          **Try it.** Say that you know how to bake bread, with `cept maizi`. Answer: `Es protu cept
+          maizi.`. Swap the infinitive and object.
+  - subskill_id: permission
+    explanation: To ask whether something is allowed in a public place, use `vai ... drīkst`, is it
+      permitted. Impersonal `drīkst` stays the same for everyone.
+    examples:
+      - text: Vai šeit drīkst atstāt velosipēdu?
+        meaning: “Is it allowed to leave a bicycle here?” `Vai` marks the question, `šeit` is here,
+          `drīkst` is may one, `atstāt` is to leave, and `velosipēdu` is a bicycle.
+        note: >-
+          **Compare.** `Šeit nedrīkst atstāt velosipēdu` forbids it with `ne-` attached. `Vai es
+          drīkstu šeit atstāt velosipēdu?` asks specifically for yourself.
+
+
+          **Try it.** Ask whether you may leave a bag here, `atstāt somu`. Answer: `Vai šeit drīkst
+          atstāt somu?`. Only the object changes.
+  - subskill_id: obligation
+    explanation: "Latvian expresses “must” with a dedicated verb form: add `jā-` to the third-person
+      present verb and put the person in the dative (`man`). A noun object after a `jā-` verb stays
+      in the nominative."
+    examples:
+      - text: Man jāpabeidz šis darbs līdz piektdienai.
+        meaning: “I have to finish this work by Friday.” `Man` is to me (dative), `jāpabeidz` is
+          must finish, `šis darbs` is this work (nominative), and `līdz piektdienai` is by Friday
+          (`līdz` plus dative).
+        note: >-
+          **Compare.** `Man vajag pabeigt šo darbu` uses `vajag`, need, with the infinitive. `Man
+          nav jāsteidzas` negates the debitive with `nav`, meaning I do not have to hurry.
+
+
+          **Try it.** Move the deadline to Monday, `līdz pirmdienai`. Answer: `Man jāpabeidz šis
+          darbs līdz pirmdienai.`. Replace only the day.
+  - subskill_id: possibility
+    explanation: Weather is uncertain, so `var`, may, leaves the outcome open. `Tāpēc`, so or
+      therefore, follows a comma and connects a practical step to that possibility.
+    examples:
+      - text: Rīt var līt, tāpēc paņem lietussargu.
+        meaning: “It may rain tomorrow, so take an umbrella.” `Rīt` is tomorrow, `var līt` is may
+          rain, `tāpēc` is therefore, `paņem` is take, and `lietussargu` is an umbrella.
+        note: >-
+          **Compare.** `Varbūt rīt līs` uses the adverb `varbūt`, maybe, with the future `līs`. `Rīt
+          noteikti līs` removes the doubt and predicts rain for sure.
+
+
+          **Try it.** Advise taking a jacket, `jaku`. Answer: `Rīt var līt, tāpēc paņem jaku.`. Only
+          the last word changes.
+  - subskill_id: certainty
+    explanation: When you are sure about a fact, `esmu pārliecināts` or `esmu pārliecināta` states
+      your confidence before `ka`, that, with a comma between the clauses.
+    examples:
+      - text: Es esmu pārliecināts, ka atslēgas palika uz galda.
+        meaning: “I am sure that the keys stayed on the table.” `Es esmu pārliecināts` is I am sure
+          (man speaking), `atslēgas` is keys, `palika` is stayed, and `uz galda` is on the table.
+        note: >-
+          **Adapt it.** A woman says `Es esmu pārliecināta, ka atslēgas palika uz galda`. To express
+          doubt, switch to `Es neesmu pārliecināts, vai atslēgas palika uz galda`, using `vai`,
+          whether.
+
+
+          **Try it.** Say you are sure the keys stayed by the door, `pie durvīm`. Answer: `Es esmu
+          pārliecināts, ka atslēgas palika pie durvīm.`. Replace only the location phrase.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

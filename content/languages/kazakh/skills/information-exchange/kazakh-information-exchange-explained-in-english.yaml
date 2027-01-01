@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: kazakh-teaching-english-2026-12-28
+language: kazakh
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: Content questions in Kazakh put the question word right where the answer will sit,
+      usually just before the verb. Do not add `ма/ме/ба/бе/па/пе` when a question word like `қайда`
+      (where) or `сағат нешеде` (at what time) is already present.
+    examples:
+      - text: Пойыз сағат нешеде кетеді?
+        meaning: “What time does the train leave?” `Пойыз` is the train. `Сағат нешеде` means at
+          what hour (`неше` how many + locative `-де`). `Кетеді` means leaves.
+        note: >-
+          **Adapt it.** Replace `сағат нешеде` with `қайдан` (from where) to ask which platform or
+          station it leaves from: `Пойыз қайдан кетеді?`.
+
+
+          **Try it.** Ask what time the bus (`автобус`) arrives (`келеді`). Answer: `Автобус сағат
+          нешеде келеді?`.
+  - subskill_id: answering_information
+    explanation: A direct answer places the new fact in the exact slot the question word occupied,
+      just before the verb. You can repeat the subject for clarity or drop it when both speakers
+      know it.
+    examples:
+      - text: Пойыз сағат жетіде кетеді.
+        meaning: “The train leaves at seven o’clock.” `Сағат жетіде` puts `жеті` (seven) in the
+          locative case (`-де`) for "at seven".
+        note: >-
+          **Compare.** A short answer `Сағат жетіде` is natural right after the question. Adding
+          `таңертең` (in the morning) avoids ambiguity.
+
+
+          **Try it.** Answer that it leaves at nine (`тоғызда`). Answer: `Пойыз сағат тоғызда
+          кетеді`.
+  - subskill_id: checking_facts
+    explanation: >-
+      Yes-no questions place a separate question particle at the end of the clause. The
+      particle matches both vowel harmony and the final sound of the preceding word: `па` follows
+      voiceless consonants like `қ`.
+    examples:
+      - text: Бұл дүкен жексенбіде ашық па?
+        meaning: “Is this shop open on Sunday?” `Бұл дүкен` is this shop. `Жексенбіде` is on Sunday.
+          `Ашық` is open, and `па` marks the yes-no question.
+        note: >-
+          **Compare.** `Бұл дүкен жексенбіде ашық, солай ма?` ("...is open on Sunday, right?")
+          checks an assumption you already hold.
+
+
+          **Try it.** Ask if the museum (`мұражай`) is open on Monday (`дүйсенбіде`). Answer:
+          `Мұражай дүйсенбіде ашық па?`.
+  - subskill_id: useful_detail
+    explanation: Adding one concrete extra detail—such as a platform, entrance or opening hour—often
+      saves a follow-up question. Kazakh chains extra details cleanly before the final verb.
+    examples:
+      - text: Дүкен ашық, бірақ бүгін сағат алтыда жабылады.
+        meaning: “The shop is open, but today it closes at six.” `Дүкен ашық` answers the question.
+          `Бірақ` introduces the extra limit. `Сағат алтыда жабылады` gives the closing time.
+        note: >-
+          **Compare.** Answering only `Иә, ашық` is accurate, but adding the closing hour helps the
+          listener plan their trip.
+
+
+          **Try it.** Say it closes at five (`бесте`). Answer: `Дүкен ашық, бірақ бүгін сағат бесте
+          жабылады`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

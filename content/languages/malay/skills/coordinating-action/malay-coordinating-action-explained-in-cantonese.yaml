@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: malay-teaching-cantonese-2026-12-28
+language: malay
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房凍，用 `boleh tolong` 係有禮貌咁請人幫手，唔係問對方有冇能力。馬來文動詞唔會跟人稱變形，所以對邊個講都係用 `tutup`。
+    examples:
+      - text: Boleh tolong tutup tingkap itu?
+        meaning: 意思係「可唔可以唔該幫手閂嗰隻窗？」`Boleh` 係可以，`tolong` 係唔該幫手，`tutup` 係閂，`tingkap itu`
+          係嗰隻窗。
+        note: >-
+          **改一改。** `Tolong tutup tingkap itu` 省咗 `boleh`，聽落直接少少。喺 `boleh` 前面加 `awak` 就指明係問你。
+
+
+          **試吓。** 用 `buka` 同 `pintu itu` 請人開嗰度門。答案：`Boleh tolong buka pintu itu?`。保留 `boleh
+          tolong`，只換動詞同物件。
+  - subskill_id: offers_invitations
+    explanation: 邀請係將決定權留畀對方。日常馬來西亞馬來文會用 `awak nak` 問對方想唔想；`kami` 係唔包聽嘅人嘅「我哋」，因為你係邀請佢加入你哋。
+    examples:
+      - text: Awak nak ikut kami ke pasar malam?
+        meaning: 意思係「你想唔想跟我哋去夜市？」`Awak` 係你，`nak` 係想（`hendak` 嘅口語），`ikut` 係跟住去，`kami` 係我哋，`ke
+          pasar malam` 係去夜市。
+        note: >-
+          **比較。** `Awak mesti ikut kami` 話你一定要跟住去，唔係邀請。正式場合會用 `hendak` 代替 `nak`。
+
+
+          **試吓。** 請朋友去嗰間咖啡店，用 `kafe itu`。答案：`Awak nak ikut kami ke kafe itu?`。只換目的地。
+  - subskill_id: suggestions
+    explanation: 一齊做嘢嗰陣，`mari kita` 用嚟提議大家一齊做下一步，似廣東話嘅「不如我哋」。`Kita` 包括埋聽嘅人，講明大家都有份。
+    examples:
+      - text: Mari kita berehat sekejap di taman.
+        meaning: 意思係「不如我哋去公園休息一陣」。`Mari kita` 係不如我哋，`berehat` 係休息，`sekejap` 係一陣，`di taman`
+          係喺公園。
+        note: >-
+          **比較。** 口語常用 `Jom berehat sekejap di taman`，語氣更輕鬆。`Kita mesti berehat` 係講一定要休息，唔係提議。
+
+
+          **試吓。** 用 `minum teh` 提議一齊飲茶。答案：`Mari kita minum teh`。留住 `mari kita`，換新動作。
+  - subskill_id: commitments
+    explanation: 大家分工嗰陣，動詞前面加 `akan` 可以表達將來會做嘅承諾。馬來文動詞本身冇時態變化，由 `akan` 標示將來，而 `saya` 講明由邊個負責。
+    examples:
+      - text: Saya akan bawa berus untuk semua orang.
+        meaning: 意思係「我會帶畫筆畀大家」。`Saya` 係我，`akan` 標示將來，`bawa` 係帶，`berus` 係畫筆，`untuk semua
+          orang` 係畀所有人。
+        note: >-
+          **比較。** `Saya bawa berus setiap minggu` 講緊習慣，唔係新承諾。`Saya janji akan bawa berus` 就明講「我應承」。
+
+
+          **試吓。** 負責帶油漆，用 `cat`。答案：`Saya akan bawa cat untuk semua orang`。只換要帶嘅嘢。
+  - subskill_id: accepting_declining
+    explanation: 禮貌拒絕要先多謝對方，再講清楚自己嘅限制。`Tapi` 係但係，`tidak boleh` 話唔可以，唔使長篇大論解釋。
+    examples:
+      - text: Terima kasih, tapi esok saya tidak boleh datang.
+        meaning: 意思係「多謝，但係我聽日嚟唔到」。`Terima kasih` 係多謝，`tapi` 係但係，`esok` 係聽日，`tidak boleh`
+          係唔可以，`datang` 係嚟。
+        note: >-
+          **比較。** `Ya, boleh! Terima kasih.` 係爽快答應。日常講嘢經常將 `tidak boleh` 講成 `tak boleh`。
+
+
+          **試吓。** 推掉星期五，用 `hari Jumaat`。答案：`Terima kasih, tapi hari Jumaat saya tidak boleh
+          datang`。只換日子。
+  - subskill_id: negotiating_plans
+    explanation: 某一日唔得，先講出困難，再提出新日子，計劃就可以繼續。`Boleh kita` 問大家可唔可以一齊改期。
+    examples:
+      - text: Hari Jumaat saya tidak boleh. Boleh kita tukar mesyuarat ke hari Sabtu?
+        meaning: 意思係「星期五我唔得。可唔可以將會面改去星期六？」`Tukar` 係改、調，`mesyuarat` 係會議，`ke hari Sabtu`
+          係去星期六。
+        note: >-
+          **比較。** `Mesyuarat pada hari Sabtu` 淨係宣布日期，冇商量。淨係講 `saya tidak boleh` 就冇畀其他方案。
+
+
+          **試吓。** 提議改到星期日，用 `hari Ahad`。答案：`Hari Jumaat saya tidak boleh. Boleh kita tukar
+          mesyuarat ke hari Ahad?`。只換新日子。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

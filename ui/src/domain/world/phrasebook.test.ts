@@ -76,4 +76,6 @@ it('asks for a thing in the form that the language asks in, and hands it over in
   expect(said('german', 'german-germany')).toEqual(['Ich möchte eine Gießkanne', 'Eine Gießkanne für dich'])
   // Serbian has another word for it, in both forms.
   expect(said('bosnian-croatian-serbian', 'bosnian-croatian-serbian-serbia')).toEqual(['Može kantu za zalivanje', 'Kanta za zalivanje za tebe'])
+  expect(said('lithuanian', 'lithuanian-lithuania')).toEqual(['Norėčiau žalvarinio laistytuvo', 'Žalvarinis laistytuvas tau'])
+  expect(said('icelandic', 'icelandic-iceland')).toEqual(['Ég ætla að fá koparvökvunarkönnu', 'Koparvökvunarkanna handa þér'])
 })

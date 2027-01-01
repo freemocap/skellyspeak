@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: maltese-teaching-cantonese-2026-12-28
+language: maltese
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 馬耳他文會分開「識唔識一項技能」（`naf`，我識）同「而家做唔做到」（`nista'`，我可以）。兩個都直接駁同一人稱嘅未完成式動詞。
+    examples:
+      - text: Naf insuq, imma llum ma nistax nieħu l-karozza.
+        meaning: 意思係「我識揸車，但今日唔可以拎架車。」`Naf insuq` 係我識揸車，`imma` 係但，`llum` 係今日，`ma nistax`
+          係我唔可以，`nieħu l-karozza` 係我拎架車。
+        note: >-
+          **比較。** `Ma nafx ngħum` 話你唔識游水。`Ma nistax ngħum` 就係而家游唔到，例如大浪。
+
+
+          **試吓。** 講你識煮飯（`insajjar`），但今日唔得（`llum ma nistax`）。答案：`Naf insajjar, imma llum ma
+          nistax.`。
+  - subskill_id: permission
+    explanation: 用 `nista'`（我可唔可以）問准唔准做一件事，用 `ma tistax`（你唔可以）清楚講出規矩或者限制。
+    examples:
+      - text: Nista' nħalli l-borża hawn għal ftit minuti?
+        meaning: 意思係「我可唔可以將個袋擺喺度幾分鐘？」`Nista'` 係我可唔可以，`nħalli` 係我擺低，`l-borża` 係個袋，`hawn`
+          係呢度，`għal ftit minuti` 係幾分鐘。
+        note: >-
+          **比較。** `Iva, tista'` 係准許。`Hawn ma tistax tipparkja` 話呢度唔准泊車。
+
+
+          **試吓。** 問你可唔可以坐喺度（`noqgħod bilqiegħda hawn`）。答案：`Nista' noqgħod bilqiegħda hawn?`。
+  - subskill_id: obligation
+    explanation: 有件事一定要做嗰陣，用 `għandi` 加動詞（我要）或者 `irrid` 加動詞（我必須），將責任直接放喺動作前面。
+    examples:
+      - text: Għandi nlesti dan ix-xogħol qabel nofsinhar.
+        meaning: 意思係「我晏晝之前要完成呢份工。」`Għandi` 係我要，`nlesti` 係我完成，`dan ix-xogħol` 係呢份工作，`qabel
+          nofsinhar` 係中午前。
+        note: >-
+          **比較。** `M'għandix għalfejn immur` 係我唔使去（冇必要），同 `ma nistax immur`（我去唔到／唔准去）唔同。
+
+
+          **試吓。** 講我哋而家要走喇（`għandna nitilqu issa`）。答案：`Għandna nitilqu issa.`。
+  - subskill_id: possibility
+    explanation: 講一件事有可能發生但未肯定，用 `jista' jkun li`（可能係）或者簡短副詞 `forsi`（或者／可能）。
+    examples:
+      - text: Jista' jkun li tagħmel ix-xita wara nofsinhar.
+        meaning: 意思係「下晝可能會落雨。」`Jista' jkun li` 係可能，`tagħmel ix-xita` 係落雨（字面係做雨），`wara nofsinhar`
+          係下晝。
+        note: >-
+          **比較。** `Forsi tagħmel ix-xita` 短啲，口語一樣自然。`Se tagħmel ix-xita` 語氣就肯定好多。
+
+
+          **試吓。** 講佢可能喺屋企（`forsi qiegħed id-dar`）。答案：`Forsi qiegħed id-dar.`。
+  - subskill_id: certainty
+    explanation: "`Żgur`（肯定）同 `jien ċert` / `ċerta`（我肯定）表示好有把握；用否定 `m'iniex` 配 `ċert` / `ċerta`
+      就表示唔肯定。"
+    examples:
+      - text: Jien ċerta li għalaqt il-bieb, imma m'iniex ċerta fejn huma ċ-ċwievet.
+        meaning: 意思係「我肯定閂咗門，但唔肯定啲鎖匙喺邊。」`Ċerta` 係肯定（陰性；男士用 `ċert`），`għalaqt` 係我閂咗，`m'iniex`
+          係我唔係，`iċ-ċwievet` 係啲鎖匙。
+        note: >-
+          **改一改。** 男士講 `Jien ċert ... imma m'iniex ċert`。`Żgur li għalaqt il-bieb` 用唔會變化嘅副詞
+          `żgur`。
+
+
+          **試吓。** 講你肯定間舖頭開咗門（`il-ħanut miftuħ`）。答案：`Jien ċerta li l-ħanut miftuħ.`（或者
+          `ċert`）。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

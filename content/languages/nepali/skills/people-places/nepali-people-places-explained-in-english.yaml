@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: nepali-teaching-english-2026-12-28
+language: nepali
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: >-
+      Nepali uses `हो` (or respectful `हुनुहुन्छ`) to identify who someone is or what something is.
+      This copula is different from `छ`, which describes location and qualities.
+    examples:
+      - text: उहाँ मेरी साथी सीता हुनुहुन्छ।
+        meaning: >-
+          “She is my friend Sita.” `उहाँ` is respectful he/she, `मेरी साथी` is my friend, and
+          `हुनुहुन्छ` is the respectful form of “is”.
+        note: >-
+          **Adapt it.** For an object or casual identification, use `यो` and `हो`: `यो मेरो किताब
+          हो।` (“This is my book.”).
+
+
+          **Try it.** Introduce your sister politely, using `बहिनी`. Answer: `उहाँ मेरी बहिनी
+          हुनुहुन्छ।`.
+  - subskill_id: qualities_states
+    explanation: >-
+      To describe qualities, sizes or current states, Nepali uses `छ` (“is”) rather than `हो`.
+      `र` (“and”) joins two adjectives cleanly.
+    examples:
+      - text: यो कोठा ठूलो र शान्त छ।
+        meaning: >-
+          “This room is big and quiet.” `यो कोठा` is this room, `ठूलो र शान्त` is big and quiet,
+          and `छ` reports its state or quality.
+        note: >-
+          **Compare.** `यो कोठा हो` identifies the place (“This is a room”), whereas `यो कोठा ठूलो
+          छ` describes how the room is.
+
+
+          **Try it.** Describe a small quiet room using `सानो`. Answer: `यो कोठा सानो र शान्त छ।`.
+  - subskill_id: location_movement
+    explanation: >-
+      Nepali attaches location markers like `-मा` (“on / in”) and `-बाट` (“from”) directly to the
+      noun, and uses `छ / छन्` for where things are located.
+    examples:
+      - text: चाबी टेबलमा छ र म अहिले बजार जाँदै छु।
+        meaning: >-
+          “The key is on the table and I am going to the market now.” `टेबलमा` is on the table, `छ`
+          is is (located), and `जाँदै छु` is am going.
+        note: >-
+          **Compare.** `बजारबाट` means from the market, whereas `बजार` (or `बजारमा`) with `जानु`
+          marks the destination.
+
+
+          **Try it.** Say the book is on the table, using `किताब`. Answer: `किताब टेबलमा छ।`.
+  - subskill_id: possession_relations
+    explanation: >-
+      For objects you have with you or own, Nepali attaches `-सँग` (“with”) to the owner and uses
+      `छ / छन्`. Counted inanimate objects commonly take `-वटा` (as in `दुइटा`, “two”).
+    examples:
+      - text: मसँग दुइटा नेपाली किताब छन्।
+        meaning: >-
+          “I have two Nepali books.” `मसँग` is with me, `दुइटा नेपाली किताब` is two Nepali books,
+          and plural `छन्` agrees with the books.
+        note: >-
+          **Compare.** For people, use `-जना` instead of `-वटा`, as in `मेरा दुई जना भाइ छन्।` (“I
+          have two younger brothers.”).
+
+
+          **Try it.** Say you have a bicycle, using singular `एउटा साइकल` and `छ`. Answer: `मसँग
+          एउटा साइकल छ।`.
+  - subskill_id: quantity_comparison
+    explanation: >-
+      Attach `भन्दा` (“than”) directly to the thing you compare against, then add the quality word
+      and `छ`.
+    examples:
+      - text: यो घर त्यो घरभन्दा अग्लो छ।
+        meaning: >-
+          “This house is taller than that house.” `यो घर` is this house, `त्यो घरभन्दा` is than
+          that house, and `अग्लो छ` means is tall(er).
+        note: >-
+          **Compare.** `यो घर धेरै अग्लो छ` says the house is very tall without comparing it to
+          another house.
+
+
+          **Try it.** Say this road (`यो बाटो`) is wider (`फराकिलो`) than that road (`त्यो
+          बाटोभन्दा`). Answer: `यो बाटो त्यो बाटोभन्दा फराकिलो छ।`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

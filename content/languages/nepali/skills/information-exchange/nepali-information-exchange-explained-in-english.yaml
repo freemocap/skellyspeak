@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: nepali-teaching-english-2026-12-28
+language: nepali
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: >-
+      In Nepali, question words like `कहिले` (“when”) and `कहाँ` (“where”) stand right before the
+      verb, in the exact place where the answer will go.
+    examples:
+      - text: पोखराको बस कहिले छुट्छ?
+        meaning: >-
+          “When does the bus to Pokhara leave?” `पोखराको बस` is the Pokhara bus, `कहिले` is when,
+          and `छुट्छ` means departs.
+        note: >-
+          **Adapt it.** Replace `कहिले` with `कहाँबाट` (“from where”) to ask the departure point:
+          `पोखराको बस कहाँबाट छुट्छ?`.
+
+
+          **Try it.** Ask where the bus park is, using `बसपार्क` and `कहाँ छ`. Answer: `बसपार्क
+          कहाँ छ?`.
+  - subskill_id: answering_information
+    explanation: >-
+      To answer directly, replace the question word with the exact time, place or fact in the same
+      slot before the verb.
+    examples:
+      - text: त्यो बस बिहान आठ बजे छुट्छ।
+        meaning: >-
+          “That bus leaves at eight in the morning.” `त्यो बस` is that bus, `बिहान आठ बजे` is at
+          eight in the morning, and `छुट्छ` is leaves.
+        note: >-
+          **Compare.** `बस समयमै छुट्छ` says it leaves on time without supplying the hour the
+          listener asked for.
+
+
+          **Try it.** Answer that it leaves at nine in the morning, using `नौ बजे`. Answer: `त्यो
+          बस बिहान नौ बजे छुट्छ।`.
+  - subskill_id: checking_facts
+    explanation: >-
+      Nepali often forms yes-no fact checks by keeping statement word order with rising intonation,
+      or by adding `होइन र?` (“isn’t it?”) when you expect confirmation.
+    examples:
+      - text: यो बस स्टेशनमा रोकिन्छ?
+        meaning: >-
+          “Does this bus stop at the station?” `यो बस` is this bus, `स्टेशनमा` is at the station,
+          and `रोकिन्छ` means stops.
+        note: >-
+          **Compare.** `यो बस स्टेशनमा रोकिन्छ, होइन र?` checks a fact you already expect to be
+          true.
+
+
+          **Try it.** Check whether this bus goes to the market, using `बजार जान्छ`. Answer: `यो बस
+          बजार जान्छ?`.
+  - subskill_id: useful_detail
+    explanation: >-
+      Adding one concrete landmark or practical qualification after `हो` (“yes”) makes the answer
+      genuinely actionable.
+    examples:
+      - text: हो, तर यो मुख्य ढोकाको बाहिर रोकिन्छ।
+        meaning: >-
+          “Yes, but it stops outside the main gate.” `हो` confirms the fact, `तर` introduces the
+          key detail, and `मुख्य ढोकाको बाहिर` names the exact spot.
+        note: >-
+          **Compare.** Answering only `हो` leaves the listener guessing which gate or side of the
+          road to stand on.
+
+
+          **Try it.** Add that it stops near the post office, using `हुलाक नजिकै`. Answer: `हो, तर
+          यो हुलाक नजिकै रोकिन्छ।`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

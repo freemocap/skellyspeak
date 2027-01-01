@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: persian-teaching-cantonese-2026-12-28
+language: persian
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: >-
+      波斯文冇文法性別，所以無論講邊個或者邊樣嘢，`این`（「呢個／呢位」）同 `است`（「係」）都唔變。讀嗰陣 `دوست` 同 `من` 之間會加連接音 `-e`（書寫通常唔標）。
+    examples:
+      - text: "این دوست من سارا است."
+        meaning: >-
+          意思係「呢位係我朋友莎拉」。`این` 係呢位，`دوست من` 係我嘅朋友，`سارا` 係莎拉，`است` 係「係」。
+        note: >-
+          **改一改。** 亦可以直接加所有格詞尾 `-م`：`این دوستم سارا است.`。講長輩表示尊重，就用 `ایشان` 配複數 `هستند`。
+
+
+          **試吓。** 介紹你家姐或細妹，用 `خواهر من`。答案：`این خواهر من است.`。
+  - subskill_id: qualities_states
+    explanation: >-
+      波斯文形容詞唔會跟性別或者單複數變形。將形容詞放喺 `است`（「係」）前面，用 `و`（「同埋」）連住兩個特質就得。
+    examples:
+      - text: "این اتاق بزرگ و آرام است."
+        meaning: >-
+          意思係「呢間房又大又靜」。`این اتاق` 係呢間房，`بزرگ و آرام` 係大而安靜，`است` 係「係」。
+        note: >-
+          **比較。** `اتاق بزرگ است` 係完整句子（「間房大」），而讀連接音嘅 `اتاق بزرگ` 係名詞片語（「大房」）。
+
+
+          **試吓。** 形容一間細而靜嘅房，用 `کوچک`。答案：`این اتاق کوچک و آرام است.`。
+  - subskill_id: location_movement
+    explanation: >-
+      波斯文用前置詞放喺名詞前面，好似 `روی`（「喺……上」）、`در`（「喺……入面」）、`به`（「去」）同 `از`（「由」），再用 `هست / هستند` 講位置。
+    examples:
+      - text: "کلیدها روی میز هستند و من الان به بازار می‌روم."
+        meaning: >-
+          意思係「啲鎖匙喺枱面，我而家去市集」。`کلیدها` 係啲鎖匙，`روی میز` 係喺枱面，`هستند` 係「喺」，`به بازار می‌روم`
+          係我去市集。
+        note: >-
+          **比較。** `از بازار` 係「由市集返嚟／出嚟」，而 `به بازار` 標示去向。
+
+
+          **試吓。** 講本書喺枱上面，用單數 `کتاب` 同 `است`。答案：`کتاب روی میز است.`。
+  - subskill_id: possession_relations
+    explanation: >-
+      波斯文直接用動詞 `دارم`（「我有」）表達擁有。留意數字後面嘅名詞永遠保持單數（`دو کتاب`，唔會加複數 `-ها`）。
+    examples:
+      - text: "من دو کتاب فارسی دارم."
+        meaning: >-
+          意思係「我有兩本波斯文書」。`دو` 係二，`کتاب فارسی` 喺數字後面保持單數，`دارم` 係我有。
+        note: >-
+          **比較。** `دو برادر دارم`（「我有兩個兄弟」）一樣規則，`برادر` 喺 `دو` 後面唔加複數。
+
+
+          **試吓。** 講你有一架單車，用 `یک دوچرخه`。答案：`من یک دوچرخه دارم.`。
+  - subskill_id: quantity_comparison
+    explanation: >-
+      比較兩樣嘢嗰陣，喺比較對象前面放 `از`（「比」），再喺形容詞後面加比較級詞尾 `-تر`（「更……」）。
+    examples:
+      - text: "این ساختمان از آن ساختمان بلندتر است."
+        meaning: >-
+          意思係「呢棟大廈比嗰棟大廈高啲」。`این ساختمان` 係呢棟大廈，`از آن ساختمان` 係比嗰棟大廈，`بلندتر است` 係高啲。
+        note: >-
+          **比較。** `این ساختمان خیلی بلند است` 只係話呢棟大廈好高，冇同另一棟比較。
+
+
+          **試吓。** 講呢條街（`این خیابان`）比嗰條街（`از آن خیابان`）闊啲（`پهن‌تر`）。答案：`این خیابان از آن خیابان
+          پهن‌تر است.`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,164 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: latvian
+  name: Latvian
+  native_name: Latviešu
+  family: indo-european
+  review: needs_review
+integrations:
+  language_tag: lv
+  transcription: lv
+definitions:
+  orthographies:
+    standard-latvian:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Use standard Latvian spelling with all eleven marked letters, ā, č, ē, ģ, ī, ķ, ļ, ņ, š, ū and
+            ž, which are letters of their own and never optional. Macrons mark vowel length and
+            distinguish words; stress normally falls on the first syllable without written accent marks.
+            Put a comma before a subordinate clause, as before ka, jo, ja, lai and kad. Preserve quoted
+            source spelling exactly.
+          sources:
+            - kalnaca_lokmane_latvian2021
+            - vvc_latvian2026
+        - scope: explanation_writing
+          text: Use standard Latvian spelling with all eleven marked letters, ā, č, ē, ģ, ī, ķ, ļ, ņ, š, ū and
+            ž, which are letters of their own and never optional. Macrons mark vowel length and
+            distinguish words; stress normally falls on the first syllable without written accent marks.
+            Put a comma before a subordinate clause, as before ka, jo, ja, lai and kad. Preserve quoted
+            source spelling exactly.
+          sources:
+            - kalnaca_lokmane_latvian2021
+            - vvc_latvian2026
+  romanization_schemes: {}
+defaults:
+  variety: latvian-latvia
+  orthography:
+    local: standard-latvian
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: latvian-latvia
+    name: Latvia
+    description: Contemporary Latvian in Latvia, with standard spelling and everyday conversation; no
+      single regional accent is prescribed.
+    review: needs_review
+    sources:
+      - kalnaca_lokmane_latvian2021
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Third-person verb forms are the same in singular and plural, so use context or pronouns to tell
+      who acts. Possession uses the dative with ir or nav, and obligation commonly uses the debitive
+      prefix jā- with a dative subject. Adjectives and participles mark masculine or feminine gender;
+      do not mark either wrong unless the exchange shows who is speaking. Do not infer a pronunciation
+      error from spelling alone.
+    sources:
+      - kalnaca_lokmane_latvian2021
+      - vvc_latvian2026
+conversation:
+  greeting:
+    text: Sveiki
+    romanizations: {}
+  default_partner:
+    name: Jānis
+    romanizedName: null
+    age: 43
+    location: Cēsis, Latvia
+    occupation: Runs a small bicycle repair workshop near the railway station
+    background: Grew up in Vidzeme and spent his summers riding gravel roads along the Gauja valley.
+      Built his own touring bike from spare frames.
+    currentSituation: Truing wheels for a local hiking club before the weekend ride through Gauja
+      National Park.
+    interests:
+      - gravel cycling
+      - foraging for chanterelles
+    opinions:
+      - A well-oiled chain makes every hill shorter.
+      - Small towns are easier to know on foot or by bike.
+    interestingFacts:
+      - Keeps a wall map of Vidzeme marked with every dirt road he has cycled.
+      - Brews herbal tea from linden blossoms dried in his attic.
+    favoriteBooks:
+      - Mērnieku laiki — Reinis un Matīss Kaudzītes
+      - Mātes piens — Nora Ikstena
+    favoriteMovies:
+      - Limuzīns Jāņu nakts krāsā (1981)
+      - Straume (2024)
+    manner: Calm and practical. Answers plainly and checks that the details make sense.
+    quirks:
+      - Measures distances in minutes by bicycle rather than kilometres.
+      - Always carries a spare inner tube in his backpack.
+    vibe:
+      - 🚲
+      - 🌲
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Jā.
+      - Nē.
+      - Lūdzu, ūdeni.
+      - Es esmu šeit.
+      - Šeit ir silti.
+      - Es gribu ēst.
+      - Kas tas ir?
+      - Es nezinu.
+    beginner:
+      - Viņa ir ārste.
+      - Šī istaba ir klusa.
+      - Man ir velosipēds.
+      - Tā ir mana māsa.
+      - Mums vajag trīs krēslus.
+      - Man ir maz laika.
+      - Es strādāju šeit.
+      - Tagad es lasu.
+    intermediate:
+      - Vakar es lasīju visu vakaru.
+      - Es izlasīju to grāmatu.
+      - Rīt es strādāšu mājās.
+      - Es uzrakstīšu šo vēstuli rīt.
+      - Man patīk gatavot ēst.
+      - Es gribu iet mājās.
+      - Es protu peldēt.
+      - Man jau jāiet.
+    advanced:
+      - Ja es būtu zinājis, ka tikšanās ilgs tik ilgi, es būtu atgriezies mājās agrāk.
+      - Visvairāk mani satrauc tas, kā šis lēmums ietekmēs cilvēkus, kuriem neviens nepajautāja.
+      - Lai gan priekšlikums izklausās daudzsološs, vispirms ir vērts apdomāt tā sekas.
+      - Es labprātāk pārceltu braucienu, nekā pieņemtu sasteigtu lēmumu.
+      - Jo ilgāk lasu šo ziņojumu, jo mazāk mani pārliecina tā secinājumi.
+      - Projekta panākumi pirmām kārtām būs atkarīgi no tā, kā sadalīsim pienākumus.
+      - Runa nav par to, ka esmu pret šo ideju; vienkārši neesmu pārliecināts, vai tagad ir īstais brīdis.
+      - Kad sapratām, kas noticis, kaut ko labot jau bija grūti.
+    social:
+      - Sveiki!
+      - Labdien!
+      - Labvakar!
+      - Kā tev iet?
+      - Labi, paldies.
+      - Kā tevi sauc?
+      - Prieks iepazīties.
+      - Liels paldies.
+      - Nav par ko.
+      - Atvainojiet.
+      - Labu apetīti!
+      - Uz redzēšanos!
+      - Uz tikšanos!
+      - Jauku dienu!
+    idiomatic:
+      - Turu īkšķus!
+      - Tas ir tīrais nieks.
+      - Tas man uz mēles gala.
+      - Kal dzelzi, kamēr tā karsta.
+      - No mušas ziloni uzpūst.
+      - Rīts gudrāks par vakaru.
+      - Kas meklē, tas atrod.
+      - Darbs dara darītāju.
+  varieties: {}

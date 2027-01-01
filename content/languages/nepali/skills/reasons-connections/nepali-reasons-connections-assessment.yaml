@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: nepali-skills-2026-12-28
+language: nepali
+skill_id: reasons_connections
+guidance: >-
+  Identify causes and reasons, consequences, conditions, contrast or concession, and supporting
+  evidence for claims in Nepali. किनभने introduces a reason clause and -को कारणले marks a
+  noun-phrase cause (पानी परेको कारणले हामी घरमै बस्यौँ). त्यसैले marks a consequence (मूल बाटो
+  बन्द थियो, त्यसैले हामी अर्को बाटो गयौँ). Conditions place भने at the end of the if-clause,
+  optionally opened by यदि (यदि भोलि समय मिल्यो भने, हामी पक्कै भेट्छौँ). तर marks direct
+  contrast, and -ए पनि or यद्यपि ... तापनि marks concession. Supporting claims pairs a judgment or
+  recommendation with concrete reasons or examples via किनभने or उदाहरणका लागि. Joining two facts
+  merely with र (and) does not express cause, condition or contrast.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

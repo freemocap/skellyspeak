@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: tagalog-teaching-english-2026-12-28
+language: tagalog
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: >-
+      `Gusto` (want) takes the `ng`-series pronoun (`ko`, not `ako`), and the linker
+      `-ng` attaches to `ko` to connect it to the verb that follows. Notice the hyphen in
+      `mag-aral` between a consonant-final prefix and a vowel-initial root.
+    examples:
+      - text: Gusto kong mag-aral magmaneho ngayong taon.
+        meaning: “I want to learn to drive this year.” `Gusto kong` is I want to (`ko` + `-ng`),
+          `mag-aral` is study or learn, `magmaneho` is drive, and `ngayong taon` is this year.
+        note: >-
+          **Adapt it.** `Balak kong mag-aral magmaneho ngayong taon` replaces `gusto` with `balak`
+          (plan) to sound more deliberate.
+
+
+          **Try it.** Say you want to learn to cook (`magluto`) this year. Answer: `Gusto kong
+          mag-aral magluto ngayong taon`. Swap only the second verb.
+  - subskill_id: preferences
+    explanation: Put `mas` (more) before `gusto` to say prefer, and use `kaysa` (rather than) to
+      introduce the option you like less.
+    examples:
+      - text: Mas gusto ko ang tsaa kaysa kape.
+        meaning: “I prefer tea to coffee.” `Mas gusto ko` is I like more / prefer, `ang tsaa` is
+          tea, `kaysa` is than, and `kape` is coffee.
+        note: >-
+          **Compare.** `Gusto ko ng tsaa` says you like or want tea without comparing it. `Ayaw ko
+          ng kape` says you dislike or do not want coffee at all.
+
+
+          **Try it.** Say you prefer cycling (`ang pagbibisikleta`) to driving (`pagmamaneho`).
+          Answer: `Mas gusto ko ang pagbibisikleta kaysa pagmamaneho`. Keep `Mas gusto ko ...
+          kaysa`.
+  - subskill_id: emotions
+    explanation: Tagalog places the feeling word first and the person right after it, with no verb
+      for “am” or “is” in between.
+    examples:
+      - text: Masaya ako na nakita kita ulit.
+        meaning: “I’m happy to see you again.” `Masaya ako` is I am happy, `na` links the reason,
+          `nakita kita` is I saw you (`kita` means I→you), and `ulit` is again.
+        note: >-
+          **Compare.** `Nag-aalala ako` means I’m worried, and `pagod ako` means I’m tired. Notice
+          that `kita` is a special single pronoun meaning I acting on you.
+
+
+          **Try it.** Say you are nervous (`kinakabahan`) about tomorrow (`para bukas`). Answer:
+          `Kinakabahan ako para bukas`. Put the emotion first.
+  - subskill_id: opinions
+    explanation: >-
+      `Sa tingin ko` (in my view) and `para sa akin` (for me) frame a remark clearly as
+      a personal opinion rather than a settled fact.
+    examples:
+      - text: Sa tingin ko, masyadong maingay ang tindahang iyon.
+        meaning: “In my view, that shop is too noisy.” `Sa tingin ko` is in my view, `masyadong`
+          is too (`masyado` + `-ng`), `maingay` is noisy, and `ang tindahang iyon` is that shop.
+        note: >-
+          **Compare.** `Masyadong maingay ang tindahang iyon` drops the frame and sounds like a
+          flat statement. Notice how `tindahan` + `-ng` merges into `tindahang` before `iyon`.
+
+
+          **Try it.** Say that in your view, this book (`ang librong ito`) is very interesting
+          (`napakaganda`). Answer: `Sa tingin ko, napakaganda ang librong ito`.
+  - subskill_id: agreement_disagreement
+    explanation: >-
+      `Sang-ayon` (in agreement) keeps a hyphen before the vowel `a`. Softening
+      disagreement with `hindi ... lubos na` (not completely) and adding `dahil` (because) keeps
+      discussion constructive.
+    examples:
+      - text: Hindi ako lubos na sang-ayon dahil kulang ang oras.
+        meaning: “I don’t completely agree because there isn’t enough time.” `Hindi ako` is I am
+          not, `lubos na sang-ayon` is fully in agreement, `dahil` is because, and `kulang ang
+          oras` is the time is insufficient.
+        note: >-
+          **Compare.** `Sang-ayon ako sa iyo` agrees directly (“I agree with you”). `Hindi ako
+          sang-ayon` without `lubos na` is blunter.
+
+
+          **Try it.** Disagree politely because the price (`ang presyo`) is too high (`masyadong
+          mataas`). Answer: `Hindi ako lubos na sang-ayon dahil masyadong mataas ang presyo`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

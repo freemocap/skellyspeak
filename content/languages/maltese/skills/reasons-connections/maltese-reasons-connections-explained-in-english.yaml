@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: maltese-teaching-english-2026-12-28
+language: maltese
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: Explaining why something happened connects the result to its cause. `Għax`
+      (because) links a full clause with a verb, while `minħabba` (because of) goes straight before
+      a noun.
+    examples:
+      - text: Bqajna ġewwa għax ir-riħ kien qawwi ħafna.
+        meaning: "“We stayed inside because the wind was very strong.” `Bqajna` is we stayed, `ġewwa`
+          is inside, `għax` is because, `ir-riħ` is the wind, and `kien qawwi ħafna` is was very
+          strong."
+        note: >-
+          **Compare.** `Bqajna ġewwa minħabba r-riħ` uses `minħabba` plus a noun phrase and needs
+          no second verb.
+
+
+          **Try it.** Give the reason that it was raining, `għax kienet qed tagħmel ix-xita`.
+          Answer: `Bqajna ġewwa għax kienet qed tagħmel ix-xita.`.
+  - subskill_id: consequences
+    explanation: When one event leads straight to another, `allura` or `għalhekk` (so / therefore)
+      shows the outcome clearly without repeating the reason.
+    examples:
+      - text: Il-lanċa kienet imwaqqfa, allura ħadna l-karozza tal-linja.
+        meaning: "“The ferry was cancelled, so we took the bus.” `Il-lanċa` is the ferry, `kienet
+          imwaqqfa` is was stopped/cancelled, `allura` is so/therefore, and `ħadna` is we took."
+        note: >-
+          **Compare.** `Għalhekk` sounds slightly more formal than `allura` and fits both speech
+          and writing. `Imbagħad` (then) only puts events in time order without showing cause.
+
+
+          **Try it.** Say you were late, `konna tard`, so you walked fast, `allura mxejna malajr`.
+          Answer: `Konna tard, allura mxejna malajr.`.
+  - subskill_id: conditions
+    explanation: For a real possibility that depends on something else, `jekk` (if) introduces the
+      condition, and `se` or the imperfect states what happens next.
+    examples:
+      - text: Jekk it-temp ikun tajjeb, immorru ngħumu.
+        meaning: "“If the weather is good, we'll go swimming.” `Jekk` is if, `it-temp` is the
+          weather, `ikun tajjeb` is is/will be good, and `immorru ngħumu` is we go swim."
+        note: >-
+          **Compare.** For an imaginary or past-unreal condition, Maltese switches from `jekk` to
+          `kieku`: `Kieku t-temp kien tajjeb, konna mmorru ngħumu` (If the weather had been good,
+          we would have gone swimming).
+
+
+          **Try it.** Say if you have time, `jekk ikollok ħin`, call me, `ċempilli`. Answer: `Jekk
+          ikollok ħin, ċempilli.`.
+  - subskill_id: contrast
+    explanation: To hold two opposing facts together in one sentence, `għalkemm` (although) opens
+      with the setback and the main clause gives what happened anyway.
+    examples:
+      - text: Għalkemm il-vjaġġ kien twil, ħadna gost ħafna.
+        meaning: "“Although the trip was long, we enjoyed ourselves a lot.” `Għalkemm` is although,
+          `il-vjaġġ kien twil` is the trip was long, and `ħadna gost ħafna` is we had a great
+          time."
+        note: >-
+          **Compare.** `Il-vjaġġ kien twil, imma ħadna gost ħafna` joins two balanced clauses with
+          `imma` (but). Do not use both `għalkemm` and `imma` in the same sentence.
+
+
+          **Try it.** Swap in the shop was small, `il-ħanut kien żgħir`, but it had everything,
+          `kellu kollox`. Answer: `Għalkemm il-ħanut kien żgħir, kellu kollox.`.
+  - subskill_id: supporting_claims
+    explanation: A claim lands better when backed up with a concrete case. `Pereżempju` (for
+      example) introduces a specific instance that proves the general point.
+    examples:
+      - text: Il-ħanut għandu prodotti lokali; pereżempju, ibigħ ġbejniet u għasel ta' Għawdex.
+        meaning: "“The shop has local products; for example, it sells Gozitan cheeselets and honey.”
+          `Prodotti lokali` is local products, `pereżempju` is for example, `ibigħ` is it sells,
+          `ġbejniet` are traditional Maltese cheeselets, and `għasel ta' Għawdex` is honey from
+          Gozo."
+        note: >-
+          **Compare.** `Fil-fatt` (in fact) reinforces a claim with a confirming fact rather than
+          one sample among many.
+
+
+          **Try it.** Support a claim about fresh vegetables, `ħaxix frisk`, with tomatoes and
+          olives, `tadam u żebbuġ`. Answer: `Il-ħanut għandu ħaxix frisk; pereżempju, ibigħ tadam u
+          żebbuġ.`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

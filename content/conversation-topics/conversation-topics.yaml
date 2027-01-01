@@ -42,6 +42,19 @@
     bulgarian: 'Храна и напитки'
     macedonian: 'Храна и пијалаци'
     belarusian: 'Ежа і напоі'
+    marathi: 'खाणे आणि पिणे'
+    malay: 'Makanan dan minuman'
+    persian: 'غذا و نوشیدنی'
+    tagalog: 'Pagkain at inumin'
+    nepali: 'खाना र पिउने कुरा'
+    swahili: 'Chakula na vinywaji'
+    kazakh: 'Тамақ пен сусын'
+    armenian: 'Ուտելիք և խմիչք'
+    lithuanian: 'Maistas ir gėrimai'
+    georgian: 'საჭმელი და სასმელი'
+    latvian: 'Ēdiens un dzērieni'
+    maltese: 'Ikel u xorb'
+    icelandic: 'Matur og drykkur'
   romanizations:
     arabic:ala-lc-arabic: aṭ-ṭaʿām wa-al-sharāb
     hindi:ala-lc-hindi: khānā-pīnā
@@ -59,6 +72,12 @@
     bulgarian:ala-lc-bulgarian: 'Khrana i napitki'
     macedonian:ala-lc-macedonian: 'Hrana i pijalaci'
     belarusian:ala-lc-belarusian: 'Ez͡ha i napoi'
+    marathi:ala-lc-marathi: 'khāṇe āṇi piṇe'
+    persian:ala-lc-persian: 'ghazā va nūshīdanī'
+    nepali:ala-lc-nepali: 'khānā ra piune kurā'
+    kazakh:ala-lc-kazakh: 'Tamaq pen susyn'
+    armenian:ala-lc-armenian: 'Utelik’ ev khmichk’'
+    georgian:ala-lc-georgian: 'sachmeli da sasmeli'
   subject: You are serving at a café. Greet the learner and ask what they would like.
 - id: family
   glyph: 👪
@@ -103,6 +122,19 @@
     bulgarian: 'Твоето семейство'
     macedonian: 'Твоето семејство'
     belarusian: 'Твая сям’я'
+    marathi: 'तुमचे कुटुंब'
+    malay: 'Keluarga anda'
+    persian: 'خانوادهٔ شما'
+    tagalog: 'Ang pamilya mo'
+    nepali: 'तपाईंको परिवार'
+    swahili: 'Familia yako'
+    kazakh: 'Сіздің отбасыңыз'
+    armenian: 'Քո ընտանիքը'
+    lithuanian: 'Tavo šeima'
+    georgian: 'შენი ოჯახი'
+    latvian: 'Tava ģimene'
+    maltese: 'Il-familja tiegħek'
+    icelandic: 'Fjölskyldan þín'
   romanizations:
     arabic:ala-lc-arabic: ʿāʾilatuka
     hindi:ala-lc-hindi: āpkā parivār
@@ -120,6 +152,12 @@
     bulgarian:ala-lc-bulgarian: 'Tvoeto semeĭstvo'
     macedonian:ala-lc-macedonian: 'Tvoeto semejstvo'
     belarusian:ala-lc-belarusian: 'Tvai͡a si͡am’i͡a'
+    marathi:ala-lc-marathi: 'tumace kuṭumba'
+    persian:ala-lc-persian: 'khānavādah-yi shumā'
+    nepali:ala-lc-nepali: 'tapāīṃko parivāra'
+    kazakh:ala-lc-kazakh: 'Sizdiṅ otbasyṅyz'
+    armenian:ala-lc-armenian: 'K’o ěntanik’ě'
+    georgian:ala-lc-georgian: 'sheni ojakhi'
   subject: Ask about someone important to the learner. They may choose a friend or an invented person.
 - id: weekend
   glyph: 🌤️
@@ -164,6 +202,19 @@
     bulgarian: 'Планове за уикенда'
     macedonian: 'Планови за викендот'
     belarusian: 'Планы на выхадныя'
+    marathi: 'आठवड्याच्या शेवटच्या योजना'
+    malay: 'Rancangan hujung minggu'
+    persian: 'برنامه‌های آخر هفته'
+    tagalog: 'Mga plano sa katapusan ng linggo'
+    nepali: 'बिदाको दिनको योजना'
+    swahili: 'Mipango ya wikendi'
+    kazakh: 'Демалыс күндеріне жоспар'
+    armenian: 'Հանգստյան օրերի պլանները'
+    lithuanian: 'Savaitgalio planai'
+    georgian: 'შაბათ-კვირის გეგმები'
+    latvian: 'Nedēļas nogales plāni'
+    maltese: 'Pjanijiet għal tmiem il-ġimgħa'
+    icelandic: 'Helgaráform'
   romanizations:
     arabic:ala-lc-arabic: khuṭaṭ nihāyat al-usbūʿ
     hindi:ala-lc-hindi: saptāhānta kī yojanāeṁ
@@ -181,6 +232,12 @@
     bulgarian:ala-lc-bulgarian: 'Planove za uikenda'
     macedonian:ala-lc-macedonian: 'Planovi za vikendot'
     belarusian:ala-lc-belarusian: 'Plany na vykhadnyi͡a'
+    marathi:ala-lc-marathi: 'āṭhavaḍyācyā śevaṭacyā yojanā'
+    persian:ala-lc-persian: 'barnāmahʹhā-yi ākhir-i haftah'
+    nepali:ala-lc-nepali: 'bidāko dinako yojanā'
+    kazakh:ala-lc-kazakh: 'Demalys kūnderine zhospar'
+    armenian:ala-lc-armenian: 'Hangstyan oreri plannerě'
+    georgian:ala-lc-georgian: 'shabat-kviris gegmebi'
   subject: Ask what the learner would like to do this weekend and share a plan of your own.
 - id: place
   glyph: 🗺️
@@ -225,6 +282,19 @@
     bulgarian: 'Място, което харесваш'
     macedonian: 'Место што ти се допаѓа'
     belarusian: 'Месца, якое табе падабаецца'
+    marathi: 'तुम्हाला आवडणारे ठिकाण'
+    malay: 'Tempat yang anda suka'
+    persian: 'جایی که دوست دارید'
+    tagalog: 'Isang lugar na gusto mo'
+    nepali: 'तपाईंलाई मन पर्ने ठाउँ'
+    swahili: 'Mahali unakopenda'
+    kazakh: 'Сізге ұнайтын жер'
+    armenian: 'Մի վայր, որը քեզ դուր է գալիս'
+    lithuanian: 'Vieta, kuri tau patinka'
+    georgian: 'ადგილი, რომელიც მოგწონს'
+    latvian: 'Vieta, kas tev patīk'
+    maltese: 'Post li jogħġbok'
+    icelandic: 'Staður sem þér líkar við'
   romanizations:
     arabic:ala-lc-arabic: makān tuḥibbuhu
     hindi:ala-lc-hindi: āpkī pasand kī jagah
@@ -242,6 +312,12 @@
     bulgarian:ala-lc-bulgarian: 'Mi͡asto, koeto kharesvash'
     macedonian:ala-lc-macedonian: 'Mesto što ti se dopaǵa'
     belarusian:ala-lc-belarusian: 'Mestsa, i͡akoe tabe padabaetstsa'
+    marathi:ala-lc-marathi: 'tumhālā āvaḍaṇāre ṭhikāṇa'
+    persian:ala-lc-persian: 'jāyī kih dūst dārīd'
+    nepali:ala-lc-nepali: 'tapāīṃlāī mana parne ṭhāuṃ'
+    kazakh:ala-lc-kazakh: 'Sizge ūnaĭtyn zher'
+    armenian:ala-lc-armenian: 'Mi vayr, vorě k’ez dur ē galis'
+    georgian:ala-lc-georgian: 'adgili, romelits mogts’ons'
   subject: Talk about a place the learner likes. Invite a small detail about it.
 - id: day
   glyph: ☀️
@@ -286,6 +362,19 @@
     bulgarian: 'Твоят ден'
     macedonian: 'Твојот ден'
     belarusian: 'Твой дзень'
+    marathi: 'तुमचा दिवस'
+    malay: 'Hari anda'
+    persian: 'روز شما'
+    tagalog: 'Ang araw mo'
+    nepali: 'तपाईंको दिन'
+    swahili: 'Siku yako'
+    kazakh: 'Сіздің күніңіз'
+    armenian: 'Քո օրը'
+    lithuanian: 'Tavo diena'
+    georgian: 'შენი დღე'
+    latvian: 'Tava diena'
+    maltese: 'Il-ġurnata tiegħek'
+    icelandic: 'Dagurinn þinn'
   romanizations:
     arabic:ala-lc-arabic: yawmuka
     hindi:ala-lc-hindi: āpkā din
@@ -303,6 +392,12 @@
     bulgarian:ala-lc-bulgarian: 'Tvoi͡at den'
     macedonian:ala-lc-macedonian: 'Tvojot den'
     belarusian:ala-lc-belarusian: 'Tvoĭ dzenʹ'
+    marathi:ala-lc-marathi: 'tumacā divasa'
+    persian:ala-lc-persian: 'rūz-i shumā'
+    nepali:ala-lc-nepali: 'tapāīṃko dina'
+    kazakh:ala-lc-kazakh: 'Sizdiṅ kūniṅiz'
+    armenian:ala-lc-armenian: 'K’o orě'
+    georgian:ala-lc-georgian: 'sheni dghe'
   subject: Ask about something from the learner’s day. Keep the exchange open to their interests.
 - id: music
   glyph: 🎵
@@ -347,6 +442,19 @@
     bulgarian: 'Музика'
     macedonian: 'Музика'
     belarusian: 'Музыка'
+    marathi: 'संगीत'
+    malay: 'Muzik'
+    persian: 'موسیقی'
+    tagalog: 'Musika'
+    nepali: 'सङ्गीत'
+    swahili: 'Muziki'
+    kazakh: 'Музыка'
+    armenian: 'Երաժշտություն'
+    lithuanian: 'Muzika'
+    georgian: 'მუსიკა'
+    latvian: 'Mūzika'
+    maltese: 'Mużika'
+    icelandic: 'Tónlist'
   romanizations:
     arabic:ala-lc-arabic: al-mūsīqā
     hindi:ala-lc-hindi: saṅgīt
@@ -364,4 +472,10 @@
     bulgarian:ala-lc-bulgarian: 'Muzika'
     macedonian:ala-lc-macedonian: 'Muzika'
     belarusian:ala-lc-belarusian: 'Muzyka'
+    marathi:ala-lc-marathi: 'saṅgīta'
+    persian:ala-lc-persian: 'mūsīqī'
+    nepali:ala-lc-nepali: 'saṅgīta'
+    kazakh:ala-lc-kazakh: 'Muzyka'
+    armenian:ala-lc-armenian: 'Erazhshtut’yun'
+    georgian:ala-lc-georgian: 'musika'
   subject: Ask about music the learner enjoys and share a preference.

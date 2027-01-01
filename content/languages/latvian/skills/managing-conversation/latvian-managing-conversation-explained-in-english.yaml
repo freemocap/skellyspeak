@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: latvian-teaching-english-2026-12-28
+language: latvian
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: Before starting a question, greet the person and check whether they have time.
+      `Labdien` is the standard daytime greeting, and `jums ir` means you have (literally to you is)
+      in polite address.
+    examples:
+      - text: Labdien, vai jums ir brīva minūte?
+        meaning: “Good day, do you have a free minute?” `Labdien` is good day, `vai jums ir` is
+          polite do you have, and `brīva minūte` is a free minute.
+        note: >-
+          **Adapt it.** With a friend, say `Sveiki, vai tev ir brīva minūte?`. To close a
+          conversation warmly, use `Paldies par sarunu, uz tikšanos!`, thank you for the talk, see
+          you.
+
+
+          **Try it.** Ask a friend informally whether they have a free minute. Answer: `Sveiki, vai
+          tev ir brīva minūte?`. Switch `Labdien` to `Sveiki` and `jums` to `tev`.
+  - subskill_id: acknowledging
+    explanation: Confirming that you understood keeps the other person from repeating themselves.
+      `Sapratu` means I understood, and a comma comes before `ka`, that.
+    examples:
+      - text: Sapratu, paldies, ka pateici.
+        meaning: “Got it, thanks for telling me.” `Sapratu` is I understood, `paldies` is thank you,
+          `ka` is that, and `pateici` is you told, past tense for one friend.
+        note: >-
+          **Compare.** `Skaidrs` means clear and gives a shorter acknowledgment. `Es klausos` says
+          that you are listening while the other person is still speaking.
+
+
+          **Try it.** Thank a friend for writing, with `uzrakstīji`. Answer: `Sapratu, paldies, ka
+          uzrakstīji.`. Replace only the last verb.
+  - subskill_id: clarification
+    explanation: When speech goes too fast, ask directly for a slower repeat. `Atvainojiet` is polite
+      excuse me, and `lēnāk` means more slowly.
+    examples:
+      - text: Atvainojiet, vai jūs varat atkārtot lēnāk?
+        meaning: “Excuse me, can you repeat more slowly?” `Atvainojiet` is excuse me (polite), `vai
+          jūs varat` is can you, `atkārtot` is to repeat, and `lēnāk` is more slowly.
+        note: >-
+          **Adapt it.** With a friend, say `Atvaino, vai tu vari atkārtot lēnāk?`. To ask about one
+          word, say `Ko nozīmē šis vārds?`, what does this word mean?
+
+
+          **Try it.** Ask politely to repeat more loudly, with `skaļāk`. Answer: `Atvainojiet, vai
+          jūs varat atkārtot skaļāk?`. Only the last word changes.
+  - subskill_id: rephrasing
+    explanation: If a listener looks unsure, restating your point in plainer words helps. `Citiem
+      vārdiem sakot` means in other words and signals that you are saying the same idea differently.
+    examples:
+      - text: Citiem vārdiem sakot, mums jāierodas agrāk.
+        meaning: “In other words, we have to arrive earlier.” `Citiem vārdiem sakot` is in other
+          words, `mums jāierodas` is we must arrive (dative plus `jā-`), and `agrāk` is earlier.
+        note: >-
+          **Compare.** `Es domāju, ka mēs sāksim agrāk` states what you mean directly, with a comma
+          before `ka`.
+
+
+          **Try it.** Rephrase to say that we have to depart earlier, with `jāizbrauc`. Answer:
+          `Citiem vārdiem sakot, mums jāizbrauc agrāk.`. Swap only the `jā-` verb.
+  - subskill_id: correcting_misunderstanding
+    explanation: To fix a mix-up cleanly, reject the wrong item and name the right one in one
+      sentence. Latvian pairs `nevis`, not (that one), with `bet`, rather, for a direct contrast.
+    examples:
+      - text: Nē, es domāju nevis otrdienu, bet ceturtdienu.
+        meaning: “No, I meant not Tuesday, but Thursday.” `Es domāju` is I meant (here past context
+          with `domāt`), `nevis ... bet ...` contrasts the two days, `otrdienu` is Tuesday, and
+          `ceturtdienu` is Thursday.
+        note: >-
+          **Compare.** `Atvaino, es neprecīzi pateicu` owns the slip before correcting it. Saying
+          `Nē` alone tells the listener something is wrong without fixing it.
+
+
+          **Try it.** Correct Monday, `pirmdienu`, to Wednesday, `trešdienu`. Answer: `Nē, es domāju
+          nevis pirmdienu, bet trešdienu.`. Keep the `nevis ..., bet ...` frame.
+  - subskill_id: turns_topics
+    explanation: A marker at the start of a turn lets the listener know you are switching subjects.
+      `Starp citu` means by the way and opens a side point smoothly.
+    examples:
+      - text: Starp citu, vai tu jau redzēji jauno grafiku?
+        meaning: “By the way, have you already seen the new schedule?” `Starp citu` is by the way,
+          `vai tu jau redzēji` is did you already see, and `jauno grafiku` is the new schedule.
+        note: >-
+          **Compare.** `Atgriežoties pie mūsu plāna` brings the talk back to an earlier topic
+          instead of opening a new one.
+
+
+          **Try it.** Ask whether they have seen the new letter, `jauno vēstuli`. Answer: `Starp
+          citu, vai tu jau redzēji jauno vēstuli?`. Replace only the object phrase.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: kazakh-teaching-cantonese-2026-12-28
+language: kazakh
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 講自己想做乜，哈薩克文會喺動詞詞幹加 `-ғы/-гі/-қы/-кі` 同領屬字尾（`м` 代表「我」），再配 `келеді`。`Келеді` 保持第三人稱，靠領屬字尾顯示係邊個想做。
+    examples:
+      - text: Биыл қазақ тілін тереңірек үйренгім келеді.
+        meaning: 意思係「今年我想更深入咁學哈薩克文」。`Биыл` 係今年。`Қазақ тілін` 係哈薩克語（受格）。`Тереңірек` 係更深入。`Үйренгім келеді` 係我想學。
+        note: >-
+          **比較。** `Жазда тауға бармақпын` 用 `-мақпын` 表達更實淨嘅打算（「我打算夏天去行山」）。
+
+
+          **試吓。** 用 `кітап оқығым` 講你想睇書。答案：`Кітап оқығым келеді`。留意 `-ғым` 配合 `оқы-` 嘅後元音。
+  - subskill_id: preferences
+    explanation: 講鍾意一樣嘢多過另一樣，將冇咁鍾意嗰樣放喺從格（`-дан/-ден/-тан/-тен`）加 `гөрі`（比起），再用 `маған ... ұнайды`（對我嚟講……討人喜歡）。
+    examples:
+      - text: Маған кофеден гөрі шай ұнайды.
+        meaning: 意思係「比起咖啡，我更鍾意飲茶」。`Маған` 係對我（`мен` 嘅與格）。`Кофеден гөрі` 係比起咖啡。`Шай ұнайды` 係茶令我鍾意。
+        note: >-
+          **比較。** `Шай ішемін` 只講習慣或者選擇，冇比較偏好。`Шайды жақсы көремін` 係話好鍾意茶。
+
+
+          **試吓。** 用 `жаздан гөрі қыс` 講你鍾意冬天多過夏天。答案：`Маған жаздан гөрі қыс ұнайды`。
+  - subskill_id: emotions
+    explanation: 哈薩克文講感受，可以喺形容詞後加人稱字尾（`-мын/-мін` 代表「我」），或者用固定動詞句。`Қуанышты` 以後元音結尾，所以「我係」用 `-мын`。
+    examples:
+      - text: Достарымды көргеніме өте қуаныштымын.
+        meaning: 意思係「見到我啲朋友，我好開心」。`Достарымды` 係我啲朋友（受格）。`Көргеніме` 係因為見到（`-ген` 加 `-ім` 加與格 `-е`）。`Өте қуаныштымын`
+          係我好開心。
+        note: >-
+          **比較。** `Мен шаршадым` 用過去式動詞（「我攰咗」）嚟表達依家嘅疲倦感。
+
+
+          **試吓。** 用 `танысқаныма` 講好高興認識對方。答案：`Танысқаныма өте қуаныштымын`。
+  - subskill_id: opinions
+    explanation: 講明係自己睇法可以令語氣柔和啲，方便討論。`Меніңше`（依我睇）或者 `менің ойымша`（以我嘅諗法）放喺句首，後面加逗號。
+    examples:
+      - text: Меніңше, бұл өте тиімді шешім.
+        meaning: 意思係「依我睇，呢個係好有效嘅決定」。`Меніңше` 係以我嘅睇法。`Бұл` 係呢個。`Өте тиімді` 係好有效，`шешім` 係決定。
+        note: >-
+          **比較。** 唔加 `меніңше` 就變成直接論斷：`Бұл өте тиімді шешім`。問人意見可以講 `Сеніңше қалай?`（你點睇？）。
+
+
+          **試吓。** 用 `бұл фильм қызықты` 講你覺得套戲好睇。答案：`Меніңше, бұл фильм қызықты`。
+  - subskill_id: agreement_disagreement
+    explanation: "`Келісемін`（我同意）同 `келіспеймін`（我唔同意）要配合工具格（`-мен/-бен/-пен`）講出同意或者唔同意邊個。加 `толық`（完全）語氣更強，用 `бірақ` 可以緩衝反對。"
+    examples:
+      - text: Сенімен толық келісемін, бірақ асықпау керек.
+        meaning: 意思係「我完全同意你，但係唔好急」。`Сенімен` 係同你。`Толық келісемін` 係我完全同意。`Асықпау керек` 係唔應該急。
+        note: >-
+          **比較。** `Келіспеймін` 係直接反對，而 `бұл пікірмен келісе алмаймын`（「我唔能夠同意呢個觀點」）就克制啲。
+
+
+          **試吓。** 用敬稱 `сізбен` 表示完全同意。答案：`Сізбен толық келісемін`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

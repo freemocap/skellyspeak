@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: georgian-skills-2026-12-28
+language: georgian
+skill_id: time_events
+guidance: Identify present, past and future events, duration and frequency, event sequence, and
+  event phase (starting, continuing, finishing). ახლა მეგობარს წერილს ვწერ marks present action
+  without a preverb, whereas გუშინ ბიბლიოთეკაში წავედი or წიგნი წავიკითხე marks completed past
+  using a preverb and the aorist (note ergative subject marking -მა/-მ on transitive aorist
+  subjects, e.g. ნინომ წერილი დაწერა). ხვალ დილით თბილისში გავფრინდები marks future with a
+  preverb. სამი წელია and ხშირად express duration and frequency. ჯერ ... შემდეგ ... orders steps,
+  and დავიწყეთ / ჯერ კიდევ ვმუშაობთ / დავასრულეთ marks event phase. Check preverb presence for
+  future and aorist verbs and ergative subject alignment in transitive aorists.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

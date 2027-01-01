@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: persian-skills-2026-12-28
+language: persian
+skill_id: people_places
+guidance: >-
+  Identify naming and identification, qualities and states, location and movement, possession and
+  relationships, and quantity or comparison in Persian. Identification and description use the
+  copula است / هستند (این دوست من سارا است; این اتاق بزرگ و آرام است) and link nouns to modifiers
+  or possessors with ezafe (usually unwritten in standard script). Location and movement use
+  prepositions such as روی (on), در (in), به (to) and از (from) (کلیدها روی میز هستند و الان به
+  بازار می‌روم). Possession uses داشتن (من دو کتاب فارسی دارم) and possessive suffixes or ezafe
+  (خواهرم / خواهر من). Comparisons add -تر to the adjective with از before the standard (این
+  ساختمان از آن ساختمان بلندتر است). Note that nouns stay singular after numbers in Persian (دو
+  کتاب, not دو کتاب‌ها). Accept both written است and spoken -ه endings where appropriate.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

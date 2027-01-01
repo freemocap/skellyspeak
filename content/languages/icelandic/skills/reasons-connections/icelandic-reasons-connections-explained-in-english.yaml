@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: icelandic-teaching-english-2026-12-28
+language: icelandic
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: To explain why something happened with a full clause, use `af því að` (everyday)
+      or `vegna þess að` (slightly more formal). Before a single noun instead of a clause, use
+      `vegna` + genitive.
+    examples:
+      - text: Við vorum inni af því að vindurinn var mjög sterkur.
+        meaning: "“We stayed inside because the wind was very strong.” `Við vorum inni` is we were
+          inside, `af því að` is because, `vindurinn` is the wind, and `var mjög sterkur` is was
+          very strong."
+        note: >-
+          **Compare.** `Við vorum inni vegna vindsins` uses `vegna` plus the genitive `vindsins`
+          (of the wind) with no second verb.
+
+
+          **Try it.** Give the reason that it was raining, `af því að það var að rigna`. Answer:
+          `Við vorum inni af því að það var að rigna.`.
+  - subskill_id: consequences
+    explanation: "`Þess vegna` (therefore / so) links a cause to its outcome and fills first
+      position in its clause, pulling the verb straight into second position (V2)."
+    examples:
+      - text: Ferjunni var aflýst; þess vegna tókum við strætó.
+        meaning: "“The ferry was cancelled; therefore we took the bus.” `Ferjunni var aflýst` is the
+          ferry was cancelled (`aflýsa` takes dative `ferjunni`), `þess vegna` is therefore, and
+          `tókum við strætó` is we took the bus (V2 inversion)."
+        note: >-
+          **Compare.** `Ferjunni var aflýst, svo við tókum strætó` uses `svo` (so) and keeps
+          subject-verb order (`við tókum`). `Síðan` (then) only marks time order.
+
+
+          **Try it.** Say you were late, `Við vorum sein`, so you walked fast, `þess vegna gengum
+          við hratt`. Answer: `Við vorum sein; þess vegna gengum við hratt.`.
+  - subskill_id: conditions
+    explanation: "`Ef` (if) opens a conditional clause. When the `ef`-clause comes first, it counts
+      as the first slot of the whole sentence, so the main clause starts directly with its verb
+      (`förum við`)."
+    examples:
+      - text: Ef veðrið verður gott förum við í sund.
+        meaning: "“If the weather is good, we'll go swimming.” `Ef` is if, `veðrið verður gott` is
+          the weather becomes/is good, and `förum við í sund` is we go to the swimming pool."
+        note: >-
+          **Compare.** Putting the main clause first removes the inversion: `Við förum í sund ef
+          veðrið verður gott.`. For unreal conditions, Icelandic switches to past subjunctive (`Ef
+          veðrið væri gott færum við í sund`).
+
+
+          **Try it.** Say if you have time, `Ef þú hefur tíma`, call me, `hringdu í mig`. Answer:
+          `Ef þú hefur tíma, hringdu í mig.`.
+  - subskill_id: contrast
+    explanation: "`Þótt` (although) holds two contrasting facts together and normally puts its verb
+      in the subjunctive (`væri` instead of `var`). Just like `ef`, putting the `þótt`-clause first
+      inverts the main clause (`skemmtum við okkur`)."
+    examples:
+      - text: Þótt ferðin væri löng skemmtum við okkur mjög vel.
+        meaning: "“Although the trip was long, we enjoyed ourselves very much.” `Þótt` is although,
+          `ferðin væri löng` is the trip was long (subjunctive `væri`), and `skemmtum við okkur
+          mjög vel` is we had a great time."
+        note: >-
+          **Compare.** `Ferðin var löng, en við skemmtum okkur mjög vel` links two main clauses
+          with `en` (but) and uses ordinary indicative `var`.
+
+
+          **Try it.** Contrast that the shop was small, `Þótt búðin væri lítil`, yet had
+          everything, `var allt til þar`. Answer: `Þótt búðin væri lítil var allt til þar.`.
+  - subskill_id: supporting_claims
+    explanation: Backing a general statement with a specific example makes it concrete. `Til dæmis`
+      (for example) sits in first position and triggers V2 (`selur hún`).
+    examples:
+      - text: Búðin selur staðbundnar vörur; til dæmis selur hún heimagerðan ost og rabarbarasultu.
+        meaning: "“The shop sells local goods; for example, it sells homemade cheese and rhubarb
+          jam.” `Staðbundnar vörur` is local goods, `til dæmis` is for example, `selur hún` is it
+          sells (feminine `hún` for `búðin`), and `heimagerðan ost og rabarbarasultu` is homemade
+          cheese and rhubarb jam (accusative)."
+        note: >-
+          **Compare.** `Reyndar` or `í raun` (in fact) reinforces a statement with a confirming
+          fact rather than one example among several.
+
+
+          **Try it.** Support a claim about fresh bread, `nýtt brauð`, with rye bread and buns,
+          `rúgbrauð og bollur`. Answer: `Búðin selur nýtt brauð; til dæmis selur hún rúgbrauð og
+          bollur.`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: georgian-skills-2026-12-28
+language: georgian
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, commitments, acceptance or refusal,
+  and revisions of shared plans. შეგიძლია ფანჯარა დახურო? requests an action using შეგიძლია +
+  optative, while შეგიძლიათ addresses a group or speaks politely; notice Georgian has no infinitive,
+  so the second verb inflects for person. გინდა ჩვენთან ერთად სახელოსნოში წამოხვიდე? invites, and
+  მოდი, ბაღში ცოტა დავისვენოთ proposes a shared step with მოდი + first-person plural optative.
+  ფუნჯებს მე მოვიტან undertakes a share of a task in context, whereas ხვალ იწვიმებს merely
+  predicts. მადლობა, მაგრამ ხვალ ვერ მოვალ declines clearly using inability negation ვერ, whereas
+  მადლობა alone only thanks. შეხვედრა შაბათს გადავიტანოთ? or შეიძლება შეხვედრა შაბათს
+  გადავიტანოთ? negotiates a revised day. Verify person agreement on the optative verb and proper
+  choice between არ and ვერ in refusals.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

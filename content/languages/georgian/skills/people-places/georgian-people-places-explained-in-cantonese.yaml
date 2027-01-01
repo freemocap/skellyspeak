@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: georgian-teaching-cantonese-2026-12-28
+language: georgian
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 日常格魯吉亞文入面，第三人稱動詞 `არის`（係）好常縮短做 `-ა`，直接黐喺名詞後面（`გიორგია` 係佐治、`არქიტექტორია`
+      係建築師）。格魯吉亞文冇性別之分，`ის` 男女通用。
+    examples:
+      - text: ეს ჩემი მეგობარი გიორგია, ის არქიტექტორია.
+        meaning: 意思係「呢位係我朋友佐治，佢係建築師」。`ეს` 係呢位。`ჩემი მეგობარი` 係我朋友。`გიორგია` 係佐治加 `-ა`（係）。`არქიტექტორია`
+          係建築師。
+        note: >-
+          **改一改。** 介紹自己用 `ვარ`（我係）：`მე არქიტექტორი ვარ.`。否定用 `არ არის`：`ის ექიმი არ არის.`。
+
+
+          **試吓。** 介紹你家姐（`ჩემი დაა`）係老師（`მასწავლებელია`）。答案：`ეს ჩემი დაა, ის მასწავლებელია.`。
+  - subskill_id: qualities_states
+    explanation: 形容詞擺喺名詞前面唔分性別，用 `და`（同埋）順暢連接兩個形容詞。放喺句尾時直接加 `-ა`（「係」）或者用 `არის`。
+    examples:
+      - text: ეს ოთახი ძალიან ნათელი და წყნარია.
+        meaning: 意思係「呢間房好光猛又好靜」。`ეს ოთახი` 係呢間房。`ძალიან ნათელი` 係好光猛。`წყნარია` 由 `წყნარი`（靜）加 `-ა`（係）組成。
+        note: >-
+          **比較。** 放喺名詞前面修飾，形容詞排先：`ნათელი ოთახი`（一間光猛嘅房）。
+
+
+          **試吓。** 形容一間暖（`თბილი`）又乾淨（`სუფთა`）嘅屋（`სახლი`）。答案：`ეს სახლი ძალიან თბილი და სუფთაა.`。
+  - subskill_id: location_movement
+    explanation: 格魯吉亞文靠詞尾後置詞表示位置同移動——`-ში`（喺……入面／去）、`-ზე`（喺……上面）、`-დან`（由……）——亦會喺屬格（`-ის`）後面配方位詞如 `გვერდით`（旁邊）。
+    examples:
+      - text: ბიბლიოთეკა სადგურის გვერდით არის, იქ ფეხით მივდივართ.
+        meaning: 意思係「圖書館喺車站隔離，我哋行路去嗰度」。`სადგურის გვერდით` 係車站隔離。`იქ` 係嗰度。`ფეხით` 係行路（工具格 `-ით`）。`მივდივართ`
+          係我哋去。
+        note: >-
+          **比較。** `სადგურიდან მოვდივართ.` 用 `-დან` 表示由車站返嚟（「我哋由車站過嚟」）。
+
+
+          **試吓。** 講咖啡店（`კაფე`）喺公園隔離（`პარკის გვერდით`）。答案：`კაფე პარკის გვერდით არის.`。
+  - subskill_id: possession_relations
+    explanation: 格魯吉亞文嘅「有」分兩個動詞：`მაქვს` 用於死物（書、單車等），`მყავს` 用於有生命嘅人同動物（家人、寵物，以及交通工具）。喺 `ორი`（兩個）等數字後面名詞用單數。
+    examples:
+      - text: ორი ძმა და ერთი პატარა ძაღლი მყავს.
+        meaning: 意思係「我有兩個兄弟同埋一隻細狗」。`ორი ძმა` 係兩個兄弟（數字後面名詞用單數）。`ერთი პატარა ძაღლი` 係一隻細狗。`მყავს` 係我有（用於有生命事物）。
+        note: >-
+          **比較。** 講死物要轉用 `მაქვს`：`ორი წიგნი მაქვს.`（我有兩本書）。
+
+
+          **試吓。** 講你有一個家姐（`ერთი და`）同一隻貓（`ერთი კატა`）。答案：`ერთი და და ერთი კატა მყავს.`。
+  - subskill_id: quantity_comparison
+    explanation: 比較兩樣嘢嗰陣，喺被比較對象詞尾加 `-ზე`（「比……」），形容詞前面加 `უფრო`（更）。
+    examples:
+      - text: ზამთარში ბათუმი თბილისზე უფრო თბილია.
+        meaning: 意思係「冬天巴統比第比利斯暖啲」。`ზამთარში` 係冬天。`თბილისზე` 係比第比利斯（`-ზე`）。`უფრო თბილია` 係更暖。
+        note: >-
+          **比較。** 最高級（「最暖」）喺形容詞前面加 `ყველაზე`（所有之中）：`ყველაზე თბილი ქალაქი`。
+
+
+          **試吓。** 講呢條街（`ეს ქუჩა`）比嗰條街（`იმ ქუჩაზე`）闊啲（`უფრო ფართოა`）。答案：`ეს ქუჩა იმ ქუჩაზე უფრო ფართოა.`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

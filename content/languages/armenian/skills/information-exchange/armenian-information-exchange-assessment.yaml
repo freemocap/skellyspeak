@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: armenian-skills-2026-12-28
+language: armenian
+skill_id: information_exchange
+guidance: Identify questions seeking information, direct answers, fact checks, and helpful added
+  detail. Ժամը քանիսի՞ն է գնացքը մեկնում։ asks for a specific time with the question mark (՞) on the
+  interrogative word քանիսին and the auxiliary է immediately following it. Գնացքը մեկնում է ժամը
+  յոթին։ answers directly. Այս խանութը կիրակի օրը բա՞ց է։ checks a fact by placing ՞ on the focused
+  predicate բաց, and ճի՞շտ է seeks confirmation. Խանութը բաց է, բայց այսօր ժամը վեցին փակվում է։
+  adds a practical closing-time detail. Verify that the present auxiliary follows the questioned
+  word in wh-questions and that bare այո/ոչ replies are distinguished from answers that add concrete
+  identifying details.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: lithuanian-skills-2026-12-28
+language: lithuanian
+skill_id: people_places
+guidance: Look for identification, properties or states, spatial relations, ownership or personal
+  relationships, and amounts or comparison. Tai mano kolegė Rasa identifies a person without needing
+  yra; Rasa yra mano kolegė does the same with nominative predicate agreement. Langai yra atidaryti
+  attributes a state with masculine plural agreement, while langai yra atidarytas fails agreement.
+  Vaistinė yra šalia stoties locates a place with genitive after šalia; einu į stotį marks
+  destination with accusative and esu stotyje marks location with the locative ending alone. Mano
+  sesuo turi siuvimo mašiną states possession, and mano sesuo neturi siuvimo mašinos denies it with
+  the genitive; neturi mašiną is a case slip that still communicates the relation. Numbers 2 to 9
+  take plural nominative or accusative, while 10 and above take genitive plural, as in keturias
+  kėdes versus dešimt kėdžių; a case slip after a number does not erase a clear amount. Lengvesnė už
+  tas and lengvesnė negu tos both compare. After Kieno tai krepšys?, Rasos answers ownership
+  contextually. A bare noun list establishes none of these relations.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1
