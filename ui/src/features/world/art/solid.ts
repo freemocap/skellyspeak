@@ -55,6 +55,8 @@ export class Relief {
   private around = new Int32Array(0)
   /** The part of it that has anything in it: left, top, right and bottom. */
   private box = [Infinity, Infinity, -1, -1]
+  /** The inked region from the previous frame so `ink()` only clears touched rows. */
+  private inked = [Infinity, Infinity, -1, -1]
 
   constructor(readonly width: number, readonly height: number) {
     const size = width * height
@@ -65,7 +67,21 @@ export class Relief {
     this.part = new Uint8Array(size)
   }
 
-  clear(): void { this.near.fill(FAR); this.stuff.fill(0); this.part.fill(0); this.box = [Infinity, Infinity, -1, -1] }
+  clear(): void {
+    const [left, top, right, bottom] = this.box
+    if (right >= left && bottom >= top) {
+      const { width, near, stuff, part } = this
+      const x0 = Math.max(0, left), x1 = Math.min(width - 1, right) + 1
+      const y0 = Math.max(0, top), y1 = Math.min(this.height - 1, bottom)
+      for (let y = y0; y <= y1; y += 1) {
+        const start = y * width + x0, end = y * width + x1
+        near.fill(FAR, start, end)
+        stuff.fill(0, start, end)
+        part.fill(0, start, end)
+      }
+    }
+    this.box = [Infinity, Infinity, -1, -1]
+  }
   private reach(left: number, top: number, right: number, bottom: number): void {
     const { box } = this
     if (right < left || bottom < top) return
@@ -206,11 +222,20 @@ export class Relief {
    * `fade` on, bit by bit. */
   ink(data: Uint32Array, stuffs: readonly (Stuff | null)[], shining: Color, { bold = 0, fade = Infinity, fades = 1, trunk = 255 }: { bold?: number; fade?: number; fades?: number; trunk?: number } = {}): void {
     const { width, height, near, part, stuff, sun, shine } = this
-    const [left, top, right, bottom] = this.box, end = Math.min(width - 1, right + 2)
-    data.fill(CLEAR)
-    for (let y = Math.max(0, top - 2); y <= Math.min(height - 1, bottom + 2); y += 1) {
+    const [prevL, prevT, prevR, prevB] = this.inked
+    if (prevR >= prevL && prevB >= prevT) {
+      for (let y = prevT; y <= prevB; y += 1) data.fill(CLEAR, y * width + prevL, y * width + prevR + 1)
+    } else {
+      data.fill(CLEAR)
+    }
+    const [left, top, right, bottom] = this.box
+    if (right < left || bottom < top) { this.inked = [Infinity, Infinity, -1, -1]; return }
+    const x0 = Math.max(0, left - 2), end = Math.min(width - 1, right + 2)
+    const y0 = Math.max(0, top - 2), y1 = Math.min(height - 1, bottom + 2)
+    this.inked = [x0, y0, end, y1]
+    for (let y = y0; y <= y1; y += 1) {
       const row = y * width, above = y > 0, below = y < height - 1, fading = y > fade
-      for (let x = Math.max(0, left - 2), n = row + x; x <= end; x += 1, n += 1) {
+      for (let x = x0, n = row + x0; x <= end; x += 1, n += 1) {
         const own = stuff[n], mine = part[n]
         // Whatever is far from everything is over with here: nothing is there, and nothing up to two pixels away.
         if (own === 0 && x > 1 && x < width - 2 && stuff[n - 1] === 0 && stuff[n + 1] === 0 && stuff[n - 2] === 0 && stuff[n + 2] === 0

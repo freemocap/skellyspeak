@@ -112,6 +112,14 @@ export class PixelSheet {
     over.drawImage(this.canvas, x0, y0, x1 - x0, y1 - y0, left + x0 * grain, top + y0 * grain, (x1 - x0) * grain, (y1 - y0) * grain)
   }
 
+  /** Blits the already-uploaded sheet without re-running `putImageData`. */
+  drawCached(over: CanvasRenderingContext2D): void {
+    const { x0, y0, x1, y1 } = this.painted, { grain, left, top } = this.grid
+    if (x0 >= x1 || !this.canvas || !this.picture) return
+    over.imageSmoothingEnabled = false
+    over.drawImage(this.canvas, x0, y0, x1 - x0, y1 - y0, left + x0 * grain, top + y0 * grain, (x1 - x0) * grain, (y1 - y0) * grain)
+  }
+
   get bytes(): number { return this.art.data.byteLength + bytesIn(this.canvas) }
   /** Gives back what it takes. It is there again with the next picture. */
   rest(): void {

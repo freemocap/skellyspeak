@@ -101,6 +101,9 @@ export class GlobePainter {
   private turn = 0
   private behind = 0
   private from: readonly unknown[] = []
+  private lastRimStep = -1
+  private hadLightning = false
+  private hasUploaded = false
 
   private readonly cells: GlobeCells
   private discs: readonly GlobeDisc[] = []
@@ -164,6 +167,9 @@ export class GlobePainter {
     this.out = this.base = new Uint32Array(0)
     this.air = new Uint8Array(0)
     this.from = []
+    this.lastRimStep = -1
+    this.hadLightning = false
+    this.hasUploaded = false
     letGo(this.canvas)
     this.heavens.rest()
     this.glimmer.rest()
@@ -182,31 +188,56 @@ export class GlobePainter {
       if (wide * tall < width * height * ROOMY) this.fit(wide, tall); else this.fit(width, height)
     }
     const { outbreak } = this
-    const from = [width, height, cx, cy, radius, eye.lat, eye.lon, clouds, this.tint, this.bare, this.babel, this.shown, this.weather, this.coast, this.tongues, this.discs, outbreak, outbreak?.now, Math.floor(this.moment.getTime() / 60_000)]
+    const from = [width, height, cx, cy, radius, eye.lat, eye.lon, clouds, this.tint, this.bare, this.alone, this.babel, this.shown, this.weather, this.coast, this.tongues, this.discs, outbreak, outbreak?.now, Math.floor(this.moment.getTime() / 60_000)]
     const moved = from.some((what, nth) => what !== this.from[nth])
     this.from = from
-    if (moved && (whole || sized)) { this.look(picture, clouds, 0); this.look(picture, clouds, 1); this.behind = 0 }
+    let baseUpdated = false
+    if (moved && (whole || sized)) { this.look(picture, clouds, 0); this.look(picture, clouds, 1); this.behind = 0; baseUpdated = true }
     else if (moved || this.behind > 0) {
       this.look(picture, clouds, this.turn)
       this.turn = 1 - this.turn
       this.behind = moved ? 1 : 0
+      baseUpdated = true
     }
 
     const { base, out, air, wide: stride } = this
     const full = radius * radius > (cx + 1) ** 2 + (cy + 1) ** 2
     const sky = this.alone || full ? null : this.heavens.paint({ eye, at: this.moment, width, height, cx, cy, focal: this.focal, clock, shows: this.shows, behind: radius })
-    if (sky) for (let py = 0; py < height; py += 1) for (let n = py * stride, end = n + width, s = py * width; n < end; n += 1, s += 1) out[n] = base[n] || sky[s]
-    else out.set(base)
+    const skyUpdated = sky !== null && this.heavens.changed
+    const lightning = clouds <= 0 || this.thunder.length === 0 ? null : this.glimmer.cast(picture, this.thunder, clock || null)
+    const hasRims = this.rims[0].count > 0 || this.rims[1].count > 0
+    const rimStep = clock === 0 ? 0 : Math.floor(clock * 15)
+    const rimsUpdated = hasRims && rimStep !== this.lastRimStep
+    const fullComposite = baseUpdated || skyUpdated || lightning !== null || this.hadLightning || !this.hasUploaded
 
-    for (const { count, at, shine, flare } of this.rims) for (let nth = 0; nth < count; nth += 1) {
-      const n = at[nth], px = n % stride, py = (n / stride) | 0
-      const light = shine[nth] * (0.86 + 0.16 * Math.sin((px + py * 0.7) / 18 - clock * 2.4)) + flare[nth]
-      const level = Math.min(4, Math.floor(light * 4 + BAYER[(py & 3) * 4 + (px & 3)] + 0.45))
-      if (level > 0) out[n] = blend(base[n], GOLD_RIM[level - 1], GOLD_BLEND[level - 1])
+    // Stationary globe with no sky, lightning, or rim tick change: reuse the existing canvas without copying or uploading.
+    if (!fullComposite && !rimsUpdated) return
+
+    if (fullComposite) {
+      if (sky) {
+        if (stride === width) {
+          for (let n = 0, len = width * height; n < len; n += 1) out[n] = base[n] || sky[n]
+        } else {
+          for (let py = 0; py < height; py += 1) for (let n = py * stride, end = n + width, s = py * width; n < end; n += 1, s += 1) out[n] = base[n] || sky[s]
+        }
+      } else out.set(base)
+    }
+
+    let rimMinY = height, rimMaxY = -1
+    if (hasRims && (fullComposite || rimsUpdated)) {
+      this.lastRimStep = rimStep
+      for (const { count, at, shine, flare } of this.rims) for (let nth = 0; nth < count; nth += 1) {
+        const n = at[nth], px = n % stride, py = (n / stride) | 0
+        const light = shine[nth] * (0.86 + 0.16 * Math.sin((px + py * 0.7) / 18 - clock * 2.4)) + flare[nth]
+        const level = Math.min(4, Math.floor(light * 4 + BAYER[(py & 3) * 4 + (px & 3)] + 0.45))
+        out[n] = level > 0 ? blend(base[n], GOLD_RIM[level - 1], GOLD_BLEND[level - 1]) : base[n]
+        if (py < rimMinY) rimMinY = py
+        if (py > rimMaxY) rimMaxY = py
+      }
     }
 
     // It goes with the clouds that it is in, as one comes closer.
-    const lightning = clouds <= 0 || this.thunder.length === 0 ? null : this.glimmer.cast(picture, this.thunder, clock || null)
+    this.hadLightning = lightning !== null
     if (lightning) for (let py = 0, s = 0; py < height; py += 1) for (let px = 0; px < width; px += 1, s += 1) {
       const lit = lightning[s]
       if (lit <= 0.03) continue
@@ -215,7 +246,11 @@ export class GlobePainter {
       const inside = cloudy > 0 ? IN_CLOUDS[cloudy] : IN_CLOUDS[0] + 0.16 * noise2(px / 9, py / 9, 91)
       out[n] = blend(out[n], LIGHTNING, Math.max(0, lit + BAYER[(py & 3) * 4 + (px & 3)] * 0.16) * inside * BY_NIGHT[air[n] & 7] * Math.min(1, clouds * 3))
     }
-    if (this.image) this.paper?.putImageData(this.image, 0, 0, 0, 0, width, height)
+    if (this.image) {
+      if (fullComposite) this.paper?.putImageData(this.image, 0, 0, 0, 0, width, height)
+      else if (rimMaxY >= rimMinY) this.paper?.putImageData(this.image, 0, 0, 0, rimMinY, width, rimMaxY - rimMinY + 1)
+      this.hasUploaded = true
+    }
   }
 
   private fit(width: number, height: number): void {
@@ -225,6 +260,7 @@ export class GlobePainter {
     this.out = this.image ? new Uint32Array(this.image.data.buffer) : new Uint32Array(width * height)
     this.base = new Uint32Array(width * height)
     this.air = new Uint8Array(width * height)
+    this.hasUploaded = false
   }
 
   /** Paints one half of the pixels of everything that stands still. */
@@ -255,11 +291,26 @@ export class GlobePainter {
     const shows = through > 0 ? STEPS.map(tones => Uint32Array.from({ length: PALE.length * 6 }, (_, nth) => blend(tones[BRAMBLE + Math.floor(nth / PALE.length / 3)], PALE[Math.floor(nth / 3) % PALE.length][nth % 3], through))) : null
     const soft = weather !== null && radius * Math.PI * 2 / weather.width > 1.5
     const golden = !outbreak && !bare, thick = Math.max(0.55, 2.1 / (radius * KM / 6371))
+    const halfPi = Math.PI * 0.5, invTwoPi = 1 / (Math.PI * 2), invPi = 1 / Math.PI
+    const maxRow = GH - 1.001, halfGw = GW / 2, hasTongues = tongues.length > 0 && tint > 0
 
     for (let py = 0; py < height; py += 1) {
-      const y = (cy - py - 0.5) * per, yy = y * y, yc = y * cos, ys = y * sin
-      const o = py * stride, dots = (py & 3) * 4
-      for (let px = (py + half) & 1; px < width; px += 2) {
+      const y = (cy - py - 0.5) * per, yy = y * y
+      const o = py * stride
+      if (yy >= beyond) {
+        base.fill(0, o, o + width)
+        continue
+      }
+      const span = Math.sqrt(beyond - yy) * radius
+      const pxMin = Math.max(0, Math.floor(cx - span))
+      const pxMax = Math.min(width, Math.ceil(cx + span) + 1)
+      if (pxMin > 0) base.fill(0, o, o + pxMin)
+      if (pxMax < width) base.fill(0, o + pxMax, o + width)
+      const yc = y * cos, ys = y * sin
+      const dots = (py & 3) * 4
+      const parity = (py + half) & 1
+      const pxStart = pxMin + (((pxMin & 1) !== parity) ? 1 : 0)
+      for (let px = pxStart; px < pxMax; px += 2) {
         const x = (px + 0.5 - cx) * per, flat = x * x + yy
         if (flat >= 1) {
           if (flat >= beyond) { base[o + px] = 0; continue }
@@ -273,14 +324,14 @@ export class GlobePainter {
 
         // Where on the globe that is.
         const ax = x < 0 ? -x : x, az = front < 0 ? -front : front
-        let turn = ax > az ? Math.PI / 2 - angle(az / ax) : angle(ax / az)
+        let turn = ax > az ? halfPi - angle(az / ax) : angle(ax / az)
         if (front < 0) turn = Math.PI - turn
-        let column = ((x < 0 ? -turn : turn) / (Math.PI * 2) + home) * GW
+        let column = ((x < 0 ? -turn : turn) * invTwoPi + home) * GW
         if (column < 0) column += GW
         else if (column >= GW) column -= GW
         const out = Math.sqrt(x * x + front * front), high = up < 0 ? -up : up
-        const tilt = high > out ? Math.PI / 2 - angle(out / high) : angle(high / out)
-        const row = Math.min(GH - 1.001, (0.5 - (up < 0 ? -tilt : tilt) / Math.PI) * GH)
+        const tilt = high > out ? halfPi - angle(out / high) : angle(high / out)
+        const row = Math.min(maxRow, (0.5 - (up < 0 ? -tilt : tilt) * invPi) * GH)
         const n = (row | 0) * GW + (column | 0)
 
         // How high the sun stands there. Dusk is a broad band, as it is on the real one.
@@ -288,7 +339,7 @@ export class GlobePainter {
         const step = day > 0.97 ? 4 : day > 0.26 ? 3 : day > 0.09 ? 2 : day > -0.1 ? 1 : 0
 
         // The cell it is in, and from close by the four around it, between which everything changes little by little.
-        let cell = far ? every2nd[(row >> 1) * (GW / 2) + (column >> 1)] : cells[n]
+        let cell = far ? every2nd[(row >> 1) * halfGw + (column >> 1)] : cells[n]
         let ground = cell & 15
         let s = (cell >>> INSIDE) / FINE + LEAST, offshore = cell >>> OFFSHORE & 255
         let A = 0, B = 0, C = 0, D = 0, u = 0, v = 0
@@ -329,7 +380,7 @@ export class GlobePainter {
           }
         }
         if (!known && smooth && (!(A & 15) !== !(B & 15) || !(B & 15) !== !(C & 15) || !(C & 15) !== !(D & 15))) {
-          const [wa, wb, wc, wd] = [(1 - u) * (1 - v), u * (1 - v), (1 - u) * v, u * v]
+          const wa = (1 - u) * (1 - v), wb = u * (1 - v), wc = (1 - u) * v, wd = u * v
           if ((A & 15 ? wa : 0) + (B & 15 ? wb : 0) + (C & 15 ? wc : 0) + (D & 15 ? wd : 0) <= 0.5) ground = 0
           else if (!ground) {
             let most = -1
@@ -372,11 +423,13 @@ export class GlobePainter {
           const one = dotOf(all, spoken, dither, shown)
           // As strong as the learner's own languages glow without the others, and one still sees the brambles.
           if (one) tone = blend(tone, inks[one], step < 2 ? 0.6 : 0.78)
-        } else if (ground && (bare || d < -1) && tongues.length > 0 && tint > 0) {
+        } else if (ground && (bare || d < -1) && hasTongues) {
           // Where several of them are spoken, their colors stand side by side, dot by dot.
           let most = 0, ink = 0
           for (let t = 0; t < tongues.length; t += 1) {
-            const much = tongues[t].reach[n] / 255 * (0.62 + 0.76 * hash2(px, py, 21 + t))
+            const reachVal = tongues[t].reach[n]
+            if (reachVal === 0) continue
+            const much = reachVal / 255 * (0.62 + 0.76 * hash2(px, py, 21 + t))
             if (much > most) { most = much; ink = tongues[t].ink }
           }
           if (most > 0.04) tone = blend(tone, ink, Math.min(0.86, 0.34 + most * 0.62) * (step < 2 ? 0.72 : 1) * tint)
@@ -405,8 +458,17 @@ export class GlobePainter {
         base[o + px] = tone
 
         if (golden && d < 3 && d > -2.4) {
-          const off = Math.abs(d), whose = owner[n], wet = (ground ? 1 : 0.4) * (1 - hazy)
-          const shine = (off < thick ? 1.15 : d > 0 ? 0.8 * Math.max(0, 1 - (off - thick) / 2) ** 1.6 : 0.7 * Math.max(0, 1 - (off - thick) / 1.4) ** 1.5) * (powers[whose] ?? 1) * wet
+          const off = d < 0 ? -d : d, whose = owner[n], wet = (ground ? 1 : 0.4) * (1 - hazy)
+          let rimBase = 0
+          if (off < thick) rimBase = 1.15
+          else if (d > 0) {
+            const f = 1 - (off - thick) * 0.5
+            if (f > 0) rimBase = 0.8 * f * Math.sqrt(f)
+          } else {
+            const f = 1 - (off - thick) / 1.4
+            if (f > 0) rimBase = 0.7 * f * Math.sqrt(f)
+          }
+          const shine = rimBase * (powers[whose] ?? 1) * wet
           const flare = (discs[whose]?.flare ?? 0) * 0.4 * Math.max(0, 1 - off / 2.4) * wet
           if (shine + flare > 0.01) rim.add(o + px, shine, flare)
         }

@@ -2,7 +2,7 @@ import { CONSTELLATIONS, type Constellation } from '../../../domain/world/conste
 import type { At } from '../../../domain/world/land'
 import { hash2, noise2 } from '../../../domain/world/noise'
 import { planetsAt, type PlanetId } from '../../../domain/world/planets'
-import { STARS, type Star } from '../../../domain/world/stars'
+import { STARS } from '../../../domain/world/stars'
 import { moonOverhead, skyTime, sunOverhead } from '../../../domain/world/sun'
 import { GLOBE, color, mix, type Color } from './palette'
 
@@ -11,7 +11,11 @@ import { GLOBE, color, mix, type Color } from './palette'
  * do not move when one goes around the world, so turning the world is what turns the sky behind it. */
 
 const RAD = Math.PI / 180
+const INV_RAD = 180 / Math.PI
+const HALF_PI = Math.PI / 2
 const BAYER = Float64Array.from([0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], value => (value + 0.5) / 16 - 0.5)
+/** Fast atan(t) for |t| <= 1 (Abramowitz & Stegun 4.4.49), accurate to <0.005 deg and ~10x faster than Math.atan2. */
+const fastAtan = (t: number): number => { const s = t * t; return t * (0.999866 + s * (-0.3302995 + s * (0.180141 + s * (-0.085133 + s * 0.0208351)))) }
 /** The glow of the Milky Way is worked out for the corners of squares of so many pixels, and passes from one to the next. */
 const BLOCK = 8
 
@@ -39,7 +43,6 @@ function turned(degrees: number): number { return ((degrees + 540) % 360 + 360) 
 /** Space, from its darkest part to the heart of the Milky Way. */
 const DEPTH = Uint32Array.from([GLOBE.space, mix(GLOBE.space, GLOBE.spaceGlow, 0.55), GLOBE.spaceGlow, color('29316b'), color('3b4384'), color('57599a')])
 const TINTS: readonly (readonly [number, Color])[] = [[0, color('b9cdff')], [0.3, color('eef2ff')], [0.6, color('fff7e2')], [1, color('ffe9b8')], [1.4, color('ffd29a')], [9, color('ffb588')]]
-const tintOf = ({ tint }: Star) => TINTS.find(([to]) => tint < to)![1]
 const MOON = [color('f4f0dc'), color('cfcbb8'), color('3a3f63')]
 const SUN = [color('fffbe0'), color('ffe48a'), color('ffc24a'), color('c9803c')]
 
@@ -108,114 +111,208 @@ const FIGURES = CONSTELLATIONS.map(({ id, names, lines }) => {
 /** The stars that a line leads to. */
 const JOINING: ReadonlySet<number> = new Set(CONSTELLATIONS.flatMap(({ lines }) => lines.flat()))
 
+/** Precomputed star attributes so per-frame painting does zero lookups or tuple allocations. */
+const STAR_DATA = STARS.map((star, nth) => {
+  const tone = TINTS.find(([to]) => star.tint < to)![1]
+  const shine = SHINES.find(({ least }) => star.bright < least)!
+  return {
+    nth,
+    x: star.x,
+    y: star.y,
+    z: star.z,
+    bright: star.bright,
+    tone,
+    coreTone: star.bright < 1.7 ? GLOBE.starBright : tone,
+    arm1Tone: star.bright < 0.6 ? GLOBE.starBright : tone,
+    across: shine.across,
+    slant: shine.slant,
+    joining: JOINING.has(nth),
+  }
+})
+
 export class Heavens {
   private data = new Uint32Array(0)
+  /** Static backdrop (Milky Way, constellations, sun, planets, moon) cached separately from star twinkle. */
+  private backdrop = new Uint32Array(0)
+  private rowA = new Float32Array(0)
+  private rowB = new Float32Array(0)
   private last = ''
+  private lastBackdrop = ''
   /** Whether the last picture that was asked for was another one than the one before. */
   changed = false
 
-  get bytes(): number { return this.data.byteLength }
-  rest(): void { this.data = new Uint32Array(0); this.last = '' }
+  get bytes(): number { return this.data.byteLength + this.backdrop.byteLength }
+  rest(): void {
+    this.data = new Uint32Array(0)
+    this.backdrop = new Uint32Array(0)
+    this.rowA = new Float32Array(0)
+    this.rowB = new Float32Array(0)
+    this.last = ''
+    this.lastBackdrop = ''
+  }
 
   /** The sky around the world, in the pixels of the picture. The same picture is given again until something moves.
    * `behind` is how far the world reaches from its middle: nobody sees what is behind it. */
   paint({ width, height, clock, shows, behind, ...outlook }: Outlook & { width: number; height: number; clock: number; shows: SkyShows; behind: number }): Uint32Array {
     const { eye, at, cx, cy, focal } = outlook
     const beat = Math.floor(clock * 3)
-    const key = `${eye.lat.toFixed(2)} ${eye.lon.toFixed(2)} ${Math.floor(at.getTime() / 60_000)} ${width} ${height} ${cx.toFixed(1)} ${cy.toFixed(1)} ${focal.toFixed(1)} ${behind.toFixed(0)} ${beat} ${shows.stars} ${shows.planets} ${shows.constellations}`
+    const backdropKey = `${eye.lat.toFixed(2)} ${eye.lon.toFixed(2)} ${Math.floor(at.getTime() / 60_000)} ${width} ${height} ${cx.toFixed(1)} ${cy.toFixed(1)} ${focal.toFixed(1)} ${behind.toFixed(0)} ${shows.stars} ${shows.planets} ${shows.constellations}`
+    const key = shows.stars || shows.constellations ? `${backdropKey} ${beat}` : backdropKey
     this.changed = key !== this.last
     if (!this.changed) return this.data
     this.last = key
-    if (this.data.length !== width * height) this.data = new Uint32Array(width * height)
-    const { data } = this
+    const size = width * height
+    if (this.data.length !== size) {
+      this.data = new Uint32Array(size)
+      this.backdrop = new Uint32Array(size)
+      this.lastBackdrop = ''
+    }
+    const { data, backdrop } = this
     const { right, up, away, turn, over, among } = through(outlook), hidden = Math.max(0, behind - BLOCK) ** 2
-    if (!shows.stars) data.fill(DEPTH[0])
-    else {
-      const across = Math.ceil(width / BLOCK) + 1, down = Math.ceil(height / BLOCK) + 1
-      const corner = (i: number, j: number) => {
-        const a = (i * BLOCK - cx) / focal, b = (cy - j * BLOCK) / focal
-        const vx = away[0] + right[0] * a + up[0] * b, vy = away[1] + right[1] * a + up[1] * b, vz = away[2] + right[2] * a + up[2] * b
-        const dec = 90 - Math.asin(vz / Math.sqrt(vx * vx + vy * vy + vz * vz)) / RAD, ra = ((Math.atan2(vy, vx) / RAD + turn) % 360 + 360) % 360
-        const row = Math.min(179, Math.floor(dec)), column = Math.floor(ra), next = (column + 1) % 360, u = ra - column, v = dec - row
-        return ((GLOW[row * 360 + column] * (1 - u) + GLOW[row * 360 + next] * u) * (1 - v) + (GLOW[row * 360 + 360 + column] * (1 - u) + GLOW[row * 360 + 360 + next] * u) * v) / 255 * (DEPTH.length - 1) + 0.5
-      }
-      let over = Float32Array.from({ length: across }, (_, i) => corner(i, 0))
-      for (let j = 0; j < down - 1; j += 1) {
-        const under = Float32Array.from({ length: across }, (_, i) => corner(i, j + 1)), low = Math.min(height, (j + 1) * BLOCK)
-        for (let i = 0; i < across - 1; i += 1) {
-          if (((i + 0.5) * BLOCK - cx) ** 2 + ((j + 0.5) * BLOCK - cy) ** 2 < hidden) continue
-          const end = Math.min(width, (i + 1) * BLOCK)
-          for (let py = j * BLOCK; py < low; py += 1) {
-            const v = (py - j * BLOCK) / BLOCK, step = ((over[i + 1] - over[i]) * (1 - v) + (under[i + 1] - under[i]) * v) / BLOCK
-            let light = over[i] * (1 - v) + under[i] * v
-            for (let px = i * BLOCK; px < end; px += 1, light += step) data[py * width + px] = DEPTH[(light + BAYER[(py & 3) * 4 + (px & 3)] * 0.9) | 0]
-          }
-        }
-        over = under
+    const putOn = (target: Uint32Array, x: number, y: number, tone: Color, much = 1) => {
+      if (x >= 0 && y >= 0 && x < width && y < height) {
+        const idx = y * width + x
+        target[idx] = much < 1 ? mix(target[idx], tone, much) : tone
       }
     }
-    const put = (x: number, y: number, tone: Color, much = 1) => { if (x >= 0 && y >= 0 && x < width && y < height) data[y * width + x] = much < 1 ? mix(data[y * width + x], tone, much) : tone }
     const near = (spot: Spot | null, room: number): Spot | null => spot && spot[0] > -room && spot[1] > -room && spot[0] < width + room && spot[1] < height + room ? [Math.floor(spot[0]), Math.floor(spot[1])] : null
 
-    if (shows.constellations) for (const { lines } of CONSTELLATIONS) for (const line of lines) {
-      const ends = line.map(star => near(among(wayOf(STARS[star])), 400))
-      for (let nth = 1; nth < ends.length; nth += 1) {
-        const [from, to] = [ends[nth - 1], ends[nth]]
-        if (!from || !to) continue
-        // It begins and ends a little before the star.
-        const long = Math.hypot(to[0] - from[0], to[1] - from[1]), steps = Math.max(Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1]))
-        for (let step = 0; step <= steps; step += 1) { const far = step / steps * long; if (far > 6 && far < long - 6) put(Math.round(from[0] + (to[0] - from[0]) * step / steps), Math.round(from[1] + (to[1] - from[1]) * step / steps), JOINED, 0.55) }
+    if (backdropKey !== this.lastBackdrop) {
+      this.lastBackdrop = backdropKey
+      if (!shows.stars) backdrop.fill(DEPTH[0])
+      else {
+        const across = Math.ceil(width / BLOCK) + 1, down = Math.ceil(height / BLOCK) + 1
+        if (this.rowA.length < across) {
+          this.rowA = new Float32Array(across)
+          this.rowB = new Float32Array(across)
+        }
+        const invFocal = 1 / focal
+        const [rx, ry, rz] = right, [ux, uy, uz] = up, [ax, ay, az] = away
+        const depthScale = (DEPTH.length - 1) / 255
+        const cornerHidden = Math.max(0, behind - BLOCK * 2) ** 2
+        const corner = (i: number, j: number) => {
+          const dx = i * BLOCK - cx, dy = j * BLOCK - cy
+          if (dx * dx + dy * dy < cornerHidden) return 0.5
+          const a = dx * invFocal, b = -dy * invFocal
+          const vx = ax + rx * a + ux * b, vy = ay + ry * a + uy * b, vz = az + rz * a + uz * b
+          const horiz = Math.sqrt(vx * vx + vy * vy)
+          const avz = vz < 0 ? -vz : vz
+          const latRad = avz > horiz ? HALF_PI - fastAtan(horiz / avz) : fastAtan(avz / horiz)
+          const dec = 90 - (vz < 0 ? -latRad : latRad) * INV_RAD
+          const avx = vx < 0 ? -vx : vx, avy = vy < 0 ? -vy : vy
+          let raRad = avy > avx ? HALF_PI - fastAtan(avx / avy) : fastAtan(avy / avx)
+          if (vx < 0) raRad = Math.PI - raRad
+          if (vy < 0) raRad = -raRad
+          let ra = raRad * INV_RAD + turn
+          ra = ra - Math.floor(ra / 360) * 360
+          const row = Math.min(179, dec | 0), column = ra | 0, next = column + 1 === 360 ? 0 : column + 1, u = ra - column, v = dec - row
+          const r0 = row * 360, r1 = r0 + 360
+          return ((GLOW[r0 + column] * (1 - u) + GLOW[r0 + next] * u) * (1 - v) + (GLOW[r1 + column] * (1 - u) + GLOW[r1 + next] * u) * v) * depthScale + 0.5
+        }
+        let topRow = this.rowA, botRow = this.rowB
+        for (let i = 0; i < across; i += 1) topRow[i] = corner(i, 0)
+        for (let j = 0; j < down - 1; j += 1) {
+          for (let i = 0; i < across; i += 1) botRow[i] = corner(i, j + 1)
+          const low = Math.min(height, (j + 1) * BLOCK)
+          const cyOff = ((j + 0.5) * BLOCK - cy) ** 2
+          for (let i = 0; i < across - 1; i += 1) {
+            if (((i + 0.5) * BLOCK - cx) ** 2 + cyOff < hidden) continue
+            const end = Math.min(width, (i + 1) * BLOCK)
+            const o0 = topRow[i], o1 = topRow[i + 1], u0 = botRow[i], u1 = botRow[i + 1]
+            for (let py = j * BLOCK; py < low; py += 1) {
+              const v = (py - j * BLOCK) / BLOCK
+              const step = ((o1 - o0) * (1 - v) + (u1 - u0) * v) / BLOCK
+              let light = o0 * (1 - v) + u0 * v
+              const rowOff = py * width, bayerRow = (py & 3) * 4
+              for (let px = i * BLOCK; px < end; px += 1, light += step) backdrop[rowOff + px] = DEPTH[(light + BAYER[bayerRow + (px & 3)] * 0.9) | 0]
+            }
+          }
+          const swap = topRow; topRow = botRow; botRow = swap
+        }
       }
-    }
 
-    if (shows.stars || shows.constellations) STARS.forEach((star, nth) => {
-      // Without the others, only those that belong to a figure.
-      if (!shows.stars && !JOINING.has(nth)) return
-      const found = near(among(wayOf(star)), 5)
-      if (!found) return
-      const [x, y] = found
-      if ((x - cx) ** 2 + (y - cy) ** 2 < hidden) return
-      const tone = tintOf(star), shines = star.bright < 3 && hash2(nth, beat, 13) > 0.8 ? 0.75 : 1
-      const { across, slant } = SHINES.find(({ least }) => star.bright < least)!
-      put(x, y, star.bright < 1.7 ? GLOBE.starBright : tone, across[0])
-      for (let far = 1; far < across.length; far += 1) for (const [dx, dy] of [[far, 0], [-far, 0], [0, far], [0, -far]]) put(x + dx, y + dy, far === 1 && star.bright < 0.6 ? GLOBE.starBright : tone, across[far] * shines)
-      if (slant > 0) for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) put(x + dx, y + dy, tone, slant * shines)
-    })
+      if (shows.constellations) for (const { lines } of CONSTELLATIONS) for (const line of lines) {
+        const ends = line.map(star => near(among(wayOf(STARS[star])), 400))
+        for (let nth = 1; nth < ends.length; nth += 1) {
+          const [from, to] = [ends[nth - 1], ends[nth]]
+          if (!from || !to) continue
+          const long = Math.hypot(to[0] - from[0], to[1] - from[1]), steps = Math.max(Math.abs(to[0] - from[0]), Math.abs(to[1] - from[1]))
+          for (let step = 0; step <= steps; step += 1) { const far = step / steps * long; if (far > 6 && far < long - 6) putOn(backdrop, Math.round(from[0] + (to[0] - from[0]) * step / steps), Math.round(from[1] + (to[1] - from[1]) * step / steps), JOINED, 0.55) }
+        }
+      }
 
-    const sun = toward(sunOverhead(at))
-    const shone = near(over(sun), 48)
-    if (shone) for (let dy = -44; dy <= 44; dy += 1) for (let dx = -44; dx <= 44; dx += 1) {
-      const far = Math.hypot(dx, dy)
-      const ray = far < 44 && (Math.abs(dx) < 2 || Math.abs(dy) < 2 || Math.abs(Math.abs(dx) - Math.abs(dy)) < 2) ? 1.6 : 0
-      const dots = BAYER[((shone[1] + dy) & 3) * 4 + ((shone[0] + dx) & 3)]
-      if (far < 12.4) put(shone[0] + dx, shone[1] + dy, SUN[far < 8 ? 0 : 1])
-      else if (far + dots * 10 < 20 + ray * 6) put(shone[0] + dx, shone[1] + dy, SUN[2], 0.8)
-      else if (far + dots * 18 < 30 + ray * 8) put(shone[0] + dx, shone[1] + dy, SUN[3], 0.5)
-    }
-    if (shows.planets) for (const planet of planetsAt(at)) {
-      const seen = near(among(wayOf(planet)), 20)
-      if (!seen) continue
-      const { tone, dark, size } = PLANETS[planet.id], [x, y] = seen, wide = Math.ceil(size)
-      // It does not twinkle, and has a little light around it.
-      for (let dy = -wide - 4; dy <= wide + 4; dy += 1) for (let dx = -wide - 4; dx <= wide + 4; dx += 1) {
+      const sun = toward(sunOverhead(at))
+      const shone = near(over(sun), 48)
+      if (shone) for (let dy = -44; dy <= 44; dy += 1) for (let dx = -44; dx <= 44; dx += 1) {
         const far = Math.hypot(dx, dy)
-        if (far <= size) put(x + dx, y + dy, dx + dy > size * 0.7 || (planet.id === 'jupiter' && (dy === 1 || dy === 2 || dy === -2)) ? dark : tone)
-        else if (far <= size + 3.2) put(x + dx, y + dy, tone, 0.2)
+        const ray = far < 44 && (Math.abs(dx) < 2 || Math.abs(dy) < 2 || Math.abs(Math.abs(dx) - Math.abs(dy)) < 2) ? 1.6 : 0
+        const dots = BAYER[((shone[1] + dy) & 3) * 4 + ((shone[0] + dx) & 3)]
+        if (far < 12.4) putOn(backdrop, shone[0] + dx, shone[1] + dy, SUN[far < 8 ? 0 : 1])
+        else if (far + dots * 10 < 20 + ray * 6) putOn(backdrop, shone[0] + dx, shone[1] + dy, SUN[2], 0.8)
+        else if (far + dots * 18 < 30 + ray * 8) putOn(backdrop, shone[0] + dx, shone[1] + dy, SUN[3], 0.5)
       }
-      if (planet.id === 'saturn') for (let dx = -10; dx <= 10; dx += 1) { const rise = Math.round(-dx * 0.34); for (const down of [0, 1]) if (Math.abs(dx) > 4 || dx < 0) put(x + dx, y + rise + down, down ? dark : tone, 0.95) }
+      if (shows.planets) for (const planet of planetsAt(at)) {
+        const seen = near(among(wayOf(planet)), 20)
+        if (!seen) continue
+        const { tone, dark, size: radius } = PLANETS[planet.id], [x, y] = seen, wide = Math.ceil(radius)
+        for (let dy = -wide - 4; dy <= wide + 4; dy += 1) for (let dx = -wide - 4; dx <= wide + 4; dx += 1) {
+          const far = Math.hypot(dx, dy)
+          if (far <= radius) putOn(backdrop, x + dx, y + dy, dx + dy > radius * 0.7 || (planet.id === 'jupiter' && (dy === 1 || dy === 2 || dy === -2)) ? dark : tone)
+          else if (far <= radius + 3.2) putOn(backdrop, x + dx, y + dy, tone, 0.2)
+        }
+        if (planet.id === 'saturn') for (let dx = -10; dx <= 10; dx += 1) { const rise = Math.round(-dx * 0.34); for (const down of [0, 1]) if (Math.abs(dx) > 4 || dx < 0) putOn(backdrop, x + dx, y + rise + down, down ? dark : tone, 0.95) }
+      }
+      const moon = toward(moonOverhead(at))
+      const risen = near(over(moon), 40)
+      if (risen) {
+        const lit: Way = [dot(sun, right), dot(sun, up), -dot(sun, away)]
+        const radius = Math.max(8, focal * 0.0145)
+        for (let dy = -Math.ceil(radius); dy <= radius; dy += 1) for (let dx = -Math.ceil(radius); dx <= radius; dx += 1) {
+          const u = dx / radius, v = -dy / radius
+          const flat = u * u + v * v
+          if (flat > 1) continue
+          const face = u * lit[0] + v * lit[1] + Math.sqrt(1 - flat) * lit[2]
+          putOn(backdrop, risen[0] + dx, risen[1] + dy, face > 0.02 ? noise2(u * 2.3 + 5, v * 2.3 + 5, 17) > 0.6 ? MOON[1] : MOON[0] : MOON[2])
+        }
+      }
     }
-    const moon = toward(moonOverhead(at))
-    const risen = near(over(moon), 40)
-    if (risen) {
-      // Lit from where the sun is, seen from here.
-      const lit: Way = [dot(sun, right), dot(sun, up), -dot(sun, away)]
-      const size = Math.max(8, focal * 0.0145)
-      for (let dy = -Math.ceil(size); dy <= size; dy += 1) for (let dx = -Math.ceil(size); dx <= size; dx += 1) {
-        const [u, v] = [dx / size, -dy / size]
-        const flat = u * u + v * v
-        if (flat > 1) continue
-        const face = u * lit[0] + v * lit[1] + Math.sqrt(1 - flat) * lit[2]
-        put(risen[0] + dx, risen[1] + dy, face > 0.02 ? noise2(u * 2.3 + 5, v * 2.3 + 5, 17) > 0.6 ? MOON[1] : MOON[0] : MOON[2])
+
+    data.set(backdrop)
+
+    if (shows.stars || shows.constellations) {
+      const cosT = Math.cos(turn * RAD), sinT = Math.sin(turn * RAD)
+      const [rx, ry, rz] = right, [ux, uy, uz] = up, [ax, ay, az] = away
+      for (let idx = 0; idx < STAR_DATA.length; idx += 1) {
+        const star = STAR_DATA[idx]
+        if (!shows.stars && !star.joining) continue
+        const wx = star.x * cosT + star.y * sinT
+        const wy = star.y * cosT - star.x * sinT
+        const wz = star.z
+        const back = wx * ax + wy * ay + wz * az
+        if (back <= 0.12) continue
+        const fx = cx + (wx * rx + wy * ry + wz * rz) / back * focal
+        const fy = cy - (wx * ux + wy * uy + wz * uz) / back * focal
+        if (fx <= -5 || fy <= -5 || fx >= width + 5 || fy >= height + 5) continue
+        const x = Math.floor(fx), y = Math.floor(fy)
+        if ((x - cx) ** 2 + (y - cy) ** 2 < hidden) continue
+        const shines = star.bright < 3 && hash2(star.nth, beat, 13) > 0.8 ? 0.75 : 1
+        const { across, slant, tone } = star
+        putOn(data, x, y, star.coreTone, across[0])
+        for (let far = 1; far < across.length; far += 1) {
+          const armTone = far === 1 ? star.arm1Tone : tone
+          const strength = across[far] * shines
+          putOn(data, x + far, y, armTone, strength)
+          putOn(data, x - far, y, armTone, strength)
+          putOn(data, x, y + far, armTone, strength)
+          putOn(data, x, y - far, armTone, strength)
+        }
+        if (slant > 0) {
+          const strength = slant * shines
+          putOn(data, x + 1, y + 1, tone, strength)
+          putOn(data, x - 1, y + 1, tone, strength)
+          putOn(data, x + 1, y - 1, tone, strength)
+          putOn(data, x - 1, y - 1, tone, strength)
+        }
       }
     }
     return data

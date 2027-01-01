@@ -199,8 +199,10 @@ export interface Rise { portrait: Portrait; sight: Sight; hero: Point }
 interface Seen extends Shown { x: number; y: number; facing: number; light: number; picture: number }
 
 const MIN_FRAME_MS = 1000 / 60
+/** Ambient shimmer/wave cadence when the camera and hero are still (~16 fps instead of 60 fps). */
+const IDLE_FRAME_MS = 60
 /** How long ambient motion (sparkles, waves, clouds) runs after the last input before sleeping. */
-const IDLE_SLEEP_MS = 4500
+const IDLE_SLEEP_MS = 2500
 /** Lightning goes on for a while longer, in few pictures a second. */
 const DOZE_MS = 90_000
 const DOZE_FRAME_MS = 125
@@ -475,6 +477,9 @@ export function createOverlandEngine({
   let lastActivityMs = performance.now()
   let needsDraw = true
   let disposed = false
+  let lastTagKey = ''
+  let haloCache: { version: number; rings: { ring: OverlandWorld['rings'][number]; at: At; wide: number }[] } | null = null
+  let haloVersion = 0
 
   const looks = (s: OverlandSpot) => looksOf({ id: s.place.id, lat: s.place.lat, lon: s.place.lon, icon: s.place.icon, isFlag: s.camp !== null, size: s.place.drawn ?? citySize(s.place), look: s.place.look ?? PLAIN, land: landUnder(s) }, orderOf(s))
   const landUnder = ({ place }: OverlandSpot) => { const { lat, lon } = whereIs(place); return KINDS[globe.ground[cellAt(lat, lon)] - 1] ?? 'temperate' }
@@ -943,7 +948,10 @@ export function createOverlandEngine({
     const whole = Math.abs(q - Math.round(q)) < 0.001
     front.globalAlpha = alpha
     front.imageSmoothingEnabled = false
-    halfway = !whole && q <= 4
+    const activelyZooming = flight !== null || way !== null || wish !== null || pinch !== null || turning
+    // During active zoom, draw directly instead of allocating/blitting a 2x-4x supersampling canvas twice per frame;
+    // once motion stops, full supersampled sharpness applies whenever scale is fractional.
+    halfway = !whole && q <= 4 && !activelyZooming
     if (!halfway || !between) front.drawImage(from, 0, 0, vw, vh, whole ? Math.round(ox) : ox, whole ? Math.round(oy) : oy, vw * q, vh * q)
     else {
       const up = Math.ceil(q), [w, h] = [vw * up, vh * up], had = between.canvas, [wide, tall] = [Math.max(had.width, w), Math.max(had.height, h)]
@@ -1019,18 +1027,24 @@ export function createOverlandEngine({
   function drawHalos(): void {
     const far = clamp(1.4 - eye.s / (base() * 0.3), 0, 1)
     if (!far || bare()) return
-    front.globalCompositeOperation = 'lighter'
-    for (const ring of world.rings) {
-      let lat = 0
-      let lon = 0
-      let wide = 0
-      const h = ring.heart.place
-      for (const m of ring.members) {
-        lat += m.place.lat
-        lon += turned(m.place.lon - h.lon)
+    if (haloCache?.version !== haloVersion) {
+      haloCache = {
+        version: haloVersion,
+        rings: world.rings.map(ring => {
+          let lat = 0, lon = 0, wide = 0
+          const h = ring.heart.place
+          for (const m of ring.members) {
+            lat += m.place.lat
+            lon += turned(m.place.lon - h.lon)
+          }
+          const at = { lat: lat / ring.members.length, lon: h.lon + lon / ring.members.length }
+          for (const m of ring.members) wide = Math.max(wide, kmTo(at, m.place) / KM + m.r)
+          return { ring, at, wide }
+        }),
       }
-      const at = { lat: lat / ring.members.length, lon: h.lon + lon / ring.members.length }
-      for (const m of ring.members) wide = Math.max(wide, kmTo(at, m.place) / KM + m.r)
+    }
+    front.globalCompositeOperation = 'lighter'
+    for (const { ring, at, wide } of haloCache.rings) {
       const p = seen(at)
       if (p.front < 0.1) continue
       const power = 0.15 + 0.85 * world.fresh(ring)
@@ -1180,7 +1194,8 @@ export function createOverlandEngine({
   let looking = false
   function lookCloser(radius: number, wide: number, tall: number): void {
     const step = 180 / Math.PI / radius
-    if (looking || step > 0.13) return
+    // Skip expensive high-res coast rasterization while actively diving, flying, or zooming — fetch once settled.
+    if (looking || step > 0.13 || way !== null || flight !== null || wish !== null || pinch !== null || turning) return
     const across = step / Math.max(0.12, Math.cos(eye.lat * RAD)), has = globePainter.coast?.window
     if (has && has.down < step * 1.7 && has.down > step * 0.45) {
       const [middle, up] = [turned(has.west + has.across * has.width / 2 - eye.lon), has.north - has.down * has.height / 2 - eye.lat]
@@ -1225,6 +1240,7 @@ export function createOverlandEngine({
       const P = globeGrid()
       if (globeStale) {
         layGlobe()
+        haloVersion += 1
         globeStale = false
       }
       const gw = Math.ceil(vp.width / P)
@@ -1315,9 +1331,15 @@ export function createOverlandEngine({
   }
   function drawTags(): void {
     // Whoever is on the way down has read them.
-    if (way && (way.up ? eye.s > closest(vp) : performance.now() - way.since > 200)) { placeNames.hide(); skyNames.hide(); names.hide(); return }
-    const closeness = eye.s / base(), far = closeness < HOUSES, { layers } = view
+    if (way && (way.up ? eye.s > closest(vp) : performance.now() - way.since > 200)) { lastTagKey = ''; placeNames.hide(); skyNames.hide(); names.hide(); return }
     const taken = panels()
+    const dynamicTags = presence.moving || way !== null || skellyNetPainter.joining || globeStale
+    const tagKey = dynamicTags
+      ? ''
+      : `${vp.width}|${vp.height}|${vp.cx}|${vp.cy}|${eye.lat.toFixed(4)}|${eye.lon.toFixed(4)}|${eye.s.toFixed(3)}|${hero.lat.toFixed(4)}|${hero.lon.toFixed(4)}|${shown?.place.id ?? ''}|${hovered?.place.id ?? ''}|${there?.place.id ?? ''}|${askedAt}|${view.layers.names}|${view.layers.games}|${view.layers.skyNames}|${view.layers.languages}|${view.chart ? 1 : 0}|${skellyNetPainter.naming.size}`
+    if (tagKey !== '' && tagKey === lastTagKey) return
+    lastTagKey = tagKey
+    const closeness = eye.s / base(), far = closeness < HOUSES, { layers } = view
     if (far && layers.skyNames) writeSky(taken)
     else skyNames.hide()
     // On a marble nobody can tell where he is.
@@ -1513,14 +1535,16 @@ export function createOverlandEngine({
   function frame(nowMs: number): void {
     rafId = 0
     if (!active || disposed || document.hidden) return
-    if (lastFrameMs && nowMs - lastFrameMs < MIN_FRAME_MS * 0.92 && !needsDraw) {
+    const movingNow = needsDraw || hasActiveMotion()
+    const targetInterval = movingNow ? MIN_FRAME_MS : IDLE_FRAME_MS
+    if (lastFrameMs && nowMs - lastFrameMs < targetInterval * 0.92 && !needsDraw) {
       rafId = requestAnimationFrame(frame)
       return
     }
     const dt = lastFrameMs ? Math.min(DOZE_FRAME_MS / 1000, (nowMs - lastFrameMs) / 1000) : 0.016
     lastFrameMs = nowMs
     // Nobody moves further in one picture than in a twentieth of a second.
-    tick(needsDraw || hasActiveMotion() ? Math.min(0.05, dt) : dt)
+    tick(movingNow ? Math.min(0.05, dt) : dt)
     if (shouldStayAwake(nowMs)) rafId = requestAnimationFrame(frame)
     else if (dozes(nowMs)) dozeTimer = window.setTimeout(() => { if (!rafId && !disposed) rafId = requestAnimationFrame(frame) }, DOZE_FRAME_MS)
   }
@@ -2139,6 +2163,7 @@ export function createOverlandEngine({
       ;[hovered, shown, there, entering, pressing, hero.to] = [same(hovered), same(shown), same(there), same(entering), same(pressing), same(hero.to)]
       if (grip) grip.name = same(grip.name)
       hasGrowth = changed.spots.some(s => s.r !== s.goal)
+      lastTagKey = ''
       syncWorld(still)
       return true
     },

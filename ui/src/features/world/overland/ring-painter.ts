@@ -221,6 +221,8 @@ function holeAt(x: number, y: number, reach: number, width: number, height: numb
 export class Stage {
   readonly canvas = document.createElement('canvas')
   readonly paper = this.canvas.getContext('2d')!
+  readonly base = document.createElement('canvas')
+  readonly basePaper = this.base.getContext('2d')!
   readonly lit = document.createElement('canvas')
   readonly light = this.lit.getContext('2d')!
   ground!: ImageData
@@ -230,13 +232,21 @@ export class Stage {
   w = 0
   h = 0
   dirty: [number, number] | null = null
+  groundScene: RingScene | null = null
+  groundLights: Light[] | null = null
+  groundVersion = -1
+  groundKey = ''
 
-  get bytes(): number { return bytesIn(this.canvas, this.lit) + this.w * this.h * 8 }
+  get bytes(): number { return bytesIn(this.canvas, this.base, this.lit) + this.w * this.h * 8 }
   /** Lets go of all of it until there is something to draw again. */
   rest(): void {
     if (this.w === 0) return
     this.w = this.h = 0
-    letGo(this.canvas, this.lit)
+    letGo(this.canvas, this.base, this.lit)
+    this.groundScene = null
+    this.groundLights = null
+    this.groundVersion = -1
+    this.groundKey = ''
     Object.assign(this, { ground: null, over: null, out: null, top: null, dirty: null })
   }
 
@@ -245,7 +255,8 @@ export class Stage {
     const [wide, tall] = [Math.max(this.w, w), Math.max(this.h, h)]
     ;[this.w, this.h] = wide * tall < w * h * ROOMY ? [wide, tall] : [w, h]
     this.dirty = null
-    for (const c of [this.canvas, this.lit]) {
+    this.groundKey = ''
+    for (const c of [this.canvas, this.base, this.lit]) {
       c.width = this.w
       c.height = this.h
     }
@@ -297,6 +308,7 @@ export class RingScene {
   readonly ph: number
   lights: Light[] = []
   discs: Disc[] = []
+  groundVersion = 0
   private readonly rows: (Bush | Standing)[][]
   private readonly S: Float32Array
   private readonly owner: Uint8Array
@@ -350,6 +362,7 @@ export class RingScene {
   lay(discs: Disc[], lights: Light[], quick = false): void {
     this.discs = discs
     this.lights = lights
+    this.groundVersion += 1
     const { S, owner, gw, gh, mode } = this
     const { rag, squeeze } = this.plan
     S.fill(-99)
@@ -448,100 +461,126 @@ export class RingScene {
    * are. `share` is how many of them are shown, `glows` are the places, in tiles, that light the ground, and
    * `standing` is how much there is of everything that stands on it. */
   paint(stage: Stage, cx: number, cy: number, vw: number, vh: number, clock: number, actors: Actor[], { xray = null, share = 1, glows = [], standing = 1 }: { xray?: { x: number; y: number; reach: number } | null; share?: number; glows?: readonly { x: number; y: number; wide: number; much?: number }[]; standing?: number } = {}): void {
-    const { paper, light, out, top } = stage
+    const { paper, basePaper, light, out, top } = stage
     const { tones, live, pale, wet } = this.plan
     const { S, owner, mode, gw, pw, ph, lights } = this
     const stride = stage.w
     const thorns = getThorns()
     const hedges = getHedges()
 
-    if (stage.dirty) {
-      top.fill(0, stage.dirty[0] * stride, (stage.dirty[1] + 1) * stride)
-      light.clearRect(0, stage.dirty[0], stride, stage.dirty[1] - stage.dirty[0] + 1)
-    }
-    stage.dirty = null
+    const rimStep = this.rim.length === 0 || clock === 0 ? 0 : Math.floor(clock * 15)
+    const groundKey = `${cx}|${cy}|${vw}|${vh}|${rimStep}`
+    const groundCached = basePaper !== null
+      && stage.groundScene === this
+      && stage.groundLights === lights
+      && stage.groundVersion === this.groundVersion
+      && stage.groundKey === groundKey
 
-    const x0 = Math.max(0, -cx)
-    const x1 = Math.min(vw, pw - cx)
-    const y0 = Math.max(0, -cy)
-    const y1 = Math.min(vh, ph - cy)
     let first = -1
     let last = -1
-
-    for (let py = 0; py < vh; py += 1) {
-      const o = py * stride
-      if (py < y0 || py >= y1 || x1 <= x0) {
-        out.fill(0, o, o + vw)
-        continue
+    if (groundCached) {
+      paper.drawImage(stage.base, 0, 0, vw, vh, 0, 0, vw, vh)
+      if (stage.dirty) { first = stage.dirty[0]; last = stage.dirty[1] }
+    } else {
+      if (stage.dirty) {
+        top.fill(0, stage.dirty[0] * stride, (stage.dirty[1] + 1) * stride)
+        light.clearRect(0, stage.dirty[0], stride, stage.dirty[1] - stage.dirty[0] + 1)
       }
-      if (x0 > 0) out.fill(0, o, o + x0)
-      if (x1 < vw) out.fill(0, o + x1, o + vw)
-      const wy = cy + py
-      const j = wy >> 3
-      const v = (wy & 7) / 8
-      const base = wy * pw + cx
-      const row = j * (gw - 1)
-      const dotRow = (wy & 3) * 4
+      stage.dirty = null
 
-      for (let px = x0; px < x1;) {
-        const i = (cx + px) >> 3
-        const m = mode[row + i]
-        const e = Math.min(x1, ((i + 1) << 3) - cx)
-        if (m === 0) {
-          for (; px < e; px += 1) out[o + px] = pale[tones[base + px]]
-        } else if (m === 1) {
-          for (; px < e; px += 1) out[o + px] = live[tones[base + px]]
-        } else {
-          const n = j * gw + i
-          const a = S[n]
-          const b = S[n + 1]
-          const c = S[n + gw]
-          const d2 = S[n + gw + 1]
-          const lit = lights[owner[n]]
-          const power = lit ? 0.1 + 0.9 * lit.power ** 0.8 : 0
-          const flare = lit ? lit.flare : 0
-          for (; px < e; px += 1) {
-            const wx = cx + px
-            const u = (wx & 7) / 8
-            const s = (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d2 * u) * v
-            const dots = BAYER[dotRow + (wx & 3)]
-            const water = wet[(wy >> 4) * this.w + (wx >> 4)] === 1
-            const d = s - LINE
-            let tone = (d + (dots - 0.5) * 0.22 > 0 ? live : pale)[tones[base + px]]
-            if (d < 2.4 && d > -1.3) {
-              let l = shine(d) * power * (0.84 + 0.2 * Math.sin((wx + wy * 0.7) / 19 - clock * 2.4))
-                + flare * 0.5 * Math.max(0, 1 - Math.abs(d) / 2.2)
-              if (water) l *= 0.34
-              const level = Math.min(4, Math.floor(l * 4 + dots * 0.95))
-              if (level > 0) {
-                const g = GLOW[level - 1]
-                const k = TINT[level - 1]
-                const r0 = tone & 255
-                const g0 = (tone >>> 8) & 255
-                const b0 = (tone >>> 16) & 255
-                tone = (
-                  0xff000000
-                  | (Math.round(b0 + (((g >>> 16) & 255) - b0) * k) << 16)
-                  | (Math.round(g0 + (((g >>> 8) & 255) - g0) * k) << 8)
-                  | Math.round(r0 + ((g & 255) - r0) * k)
-                ) >>> 0
+      const x0 = Math.max(0, -cx)
+      const x1 = Math.min(vw, pw - cx)
+      const y0 = Math.max(0, -cy)
+      const y1 = Math.min(vh, ph - cy)
+      const lightPowers = new Float32Array(lights.length)
+      for (let li = 0; li < lights.length; li += 1) lightPowers[li] = 0.1 + 0.9 * lights[li].power ** 0.8
+
+      for (let py = 0; py < vh; py += 1) {
+        const o = py * stride
+        if (py < y0 || py >= y1 || x1 <= x0) {
+          out.fill(0, o, o + vw)
+          continue
+        }
+        if (x0 > 0) out.fill(0, o, o + x0)
+        if (x1 < vw) out.fill(0, o + x1, o + vw)
+        const wy = cy + py
+        const j = wy >> 3
+        const v = (wy & 7) * 0.125
+        const base = wy * pw + cx
+        const row = j * (gw - 1)
+        const dotRow = (wy & 3) * 4
+        const wetRow = (wy >> 4) * this.w
+
+        for (let px = x0; px < x1;) {
+          const i = (cx + px) >> 3
+          const m = mode[row + i]
+          const e = Math.min(x1, ((i + 1) << 3) - cx)
+          if (m === 0) {
+            for (; px < e; px += 1) out[o + px] = pale[tones[base + px]]
+          } else if (m === 1) {
+            for (; px < e; px += 1) out[o + px] = live[tones[base + px]]
+          } else {
+            const n = j * gw + i
+            const a = S[n]
+            const b = S[n + 1]
+            const c = S[n + gw]
+            const d2 = S[n + gw + 1]
+            const ownerIdx = owner[n]
+            const lit = lights[ownerIdx]
+            const power = lit ? lightPowers[ownerIdx] : 0
+            const flare = lit ? lit.flare : 0
+            const water = wet[wetRow + (i >> 1)] === 1
+            for (; px < e; px += 1) {
+              const wx = cx + px
+              const u = (wx & 7) * 0.125
+              const s = (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d2 * u) * v
+              const dots = BAYER[dotRow + (wx & 3)]
+              const d = s - LINE
+              let tone = (d + (dots - 0.5) * 0.22 > 0 ? live : pale)[tones[base + px]]
+              if (d < 2.4 && d > -1.3) {
+                let l = shine(d) * power * (0.84 + 0.2 * Math.sin((wx + wy * 0.7) / 19 - clock * 2.4))
+                  + flare * 0.5 * Math.max(0, 1 - (d < 0 ? -d : d) / 2.2)
+                if (water) l *= 0.34
+                const level = Math.min(4, Math.floor(l * 4 + dots * 0.95))
+                if (level > 0) {
+                  const g = GLOW[level - 1]
+                  const k = TINT[level - 1]
+                  const r0 = tone & 255
+                  const g0 = (tone >>> 8) & 255
+                  const b0 = (tone >>> 16) & 255
+                  tone = (
+                    0xff000000
+                    | (((b0 + (((g >>> 16) & 255) - b0) * k + 0.5) | 0) << 16)
+                    | (((g0 + (((g >>> 8) & 255) - g0) * k + 0.5) | 0) << 8)
+                    | ((r0 + ((g & 255) - r0) * k + 0.5) | 0)
+                  ) >>> 0
+                }
+                if (l > 0.12) {
+                  top[o + px] = ((Math.min(255, (l * 120 + 0.5) | 0) << 24) | 0x0062c8ff) >>> 0
+                  if (first < 0) first = py
+                  last = py
+                }
               }
-              if (l > 0.12) {
-                top[o + px] = ((Math.min(255, Math.round(l * 120)) << 24) | 0x0062c8ff) >>> 0
-                if (first < 0) first = py
-                last = py
-              }
+              out[o + px] = tone
             }
-            out[o + px] = tone
           }
         }
       }
-    }
 
-    paper.putImageData(stage.ground, 0, 0, 0, 0, vw, vh)
-    if (first >= 0) {
-      light.putImageData(stage.over, 0, 0, 0, first, vw, last - first + 1)
-      stage.dirty = [first, last]
+      if (basePaper) {
+        basePaper.putImageData(stage.ground, 0, 0, 0, 0, vw, vh)
+        paper.drawImage(stage.base, 0, 0, vw, vh, 0, 0, vw, vh)
+        stage.groundScene = this
+        stage.groundLights = lights
+        stage.groundVersion = this.groundVersion
+        stage.groundKey = groundKey
+      } else {
+        paper.putImageData(stage.ground, 0, 0, 0, 0, vw, vh)
+      }
+      if (first >= 0) {
+        light.putImageData(stage.over, 0, 0, 0, first, vw, last - first + 1)
+        stage.dirty = [first, last]
+      }
     }
 
     // Open-water crests

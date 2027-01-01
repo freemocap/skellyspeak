@@ -56,6 +56,11 @@ export interface Cosmos {
 
 /** About as many pixels as the whole picture has for him and the little one. They are drawn as large as that makes them. */
 const PIXELS = 150_000
+/** Target 30 fps for the pixel-art cosmos scene, backing off further on slow CPUs so input stays responsive. */
+const MIN_FRAME_MS = 1000 / 30
+const LIGHT_DAY_CSS = css(color('d9d2c4'))
+const LIGHT_HALO_CSS = css(color('ffb545'))
+const LIGHT_CORE_CSS = css(color('fff1c0'))
 /** Where the world hangs before anybody holds it: the part of the picture below the name. */
 const ALONE = { down: 0.61, size: 0.25 }
 const RISE_S = 1.9
@@ -174,6 +179,12 @@ export function createCosmos({ canvas, globe, lights }: { canvas: HTMLCanvasElem
   painter.alone = true
   const outbreak = outbreakOver(globe, 7)
   painter.outbreak = outbreak
+  const preparedLights = lights.map((pt, nth) => {
+    const cell = cellAt(pt.lat, pt.lon)
+    const unitVec = seenAt({ lat: 0, lon: 0 }, pt)
+    const outbreakIdx = Math.floor(Math.floor(cell / GW) / GH * outbreak.height) * outbreak.width + Math.floor((cell % GW) / GW * outbreak.width)
+    return { lat: pt.lat, lon: pt.lon, cell, ux: unitVec.x, uy: unitVec.y, uz: unitVec.front, outbreakIdx, nth }
+  })
   const small = { down: toCanvas(skelly('down', 0)), side: [0, 1, 2, 3].map(frame => toCanvas(skelly('side', frame))) }
   const actor = createActor()
   const reaches = new Map<string, Uint8Array>()
@@ -219,6 +230,7 @@ export function createCosmos({ canvas, globe, lights }: { canvas: HTMLCanvasElem
 
   let frame = 0
   let last = 0
+  let lastDrawMs = 0
   let disposed = false
 
   function fit(): void {
@@ -290,22 +302,40 @@ export function createCosmos({ canvas, globe, lights }: { canvas: HTMLCanvasElem
     paper.drawImage(painter.canvas, 0, 0, wide, wide, Math.round(x) - wide / 2, Math.round(y) - wide / 2, wide, wide)
     const lit = painter.tongues
     const sun = seenAt({ lat: 0, lon: 0 }, sunOverhead(painter.moment))
-    lights.forEach(({ lat, lon }, nth) => {
-      const seen = seenAt(eye, { lat, lon })
-      if (seen.front < 0.12) return
-      const cell = cellAt(lat, lon)
-      const free = painter.bare || outbreak.when[Math.floor(Math.floor(cell / GW) / GH * outbreak.height) * outbreak.width + Math.floor((cell % GW) / GW * outbreak.width)] > outbreak.now
-      const glows = lit.some(({ reach }) => reach[cell] > 60)
-      if (!free && !glows) return
-      if (!still && !glows && hash2(nth, Math.floor(clock * 2), 6) > 0.94) return
-      // By day nobody has a light on.
-      const at = seenAt({ lat: 0, lon: 0 }, { lat, lon })
-      const day = at.x * sun.x + at.y * sun.y + at.front * sun.front > 0.02
-      const [a, b] = [x + seen.x * r, y + seen.y * r]
-      if (day && !glows) { if (nth < 60) dot(a, b, color('d9d2c4')); return }
-      if (nth < 60 || glows) { dot(a - 1, b, color('ffb545')); dot(a + 1, b, color('ffb545')); dot(a, b - 1, color('ffb545')); dot(a, b + 1, color('ffb545')) }
-      dot(a, b, color('fff1c0'))
-    })
+    const tick2 = Math.floor(clock * 2)
+    const dayPoints: number[] = []
+    const haloPoints: number[] = []
+    const corePoints: number[] = []
+    for (let i = 0; i < preparedLights.length; i += 1) {
+      const pt = preparedLights[i]
+      const seen = seenAt(eye, pt)
+      if (seen.front < 0.12) continue
+      const free = painter.bare || outbreak.when[pt.outbreakIdx] > outbreak.now
+      let glows = false
+      for (let t = 0; t < lit.length; t += 1) { if (lit[t].reach[pt.cell] > 60) { glows = true; break } }
+      if (!free && !glows) continue
+      if (!still && !glows && hash2(pt.nth, tick2, 6) > 0.94) continue
+      const day = pt.ux * sun.x + pt.uy * sun.y + pt.uz * sun.front > 0.02
+      const a = Math.round(x + seen.x * r), b = Math.round(y + seen.y * r)
+      if (day && !glows) { if (pt.nth < 60) dayPoints.push(a, b); continue }
+      if (pt.nth < 60 || glows) haloPoints.push(a, b)
+      corePoints.push(a, b)
+    }
+    if (dayPoints.length > 0) {
+      paper.fillStyle = LIGHT_DAY_CSS
+      for (let i = 0; i < dayPoints.length; i += 2) paper.fillRect(dayPoints[i], dayPoints[i + 1], 1, 1)
+    }
+    if (haloPoints.length > 0) {
+      paper.fillStyle = LIGHT_HALO_CSS
+      for (let i = 0; i < haloPoints.length; i += 2) {
+        const a = haloPoints[i], b = haloPoints[i + 1]
+        paper.fillRect(a - 1, b, 1, 1); paper.fillRect(a + 1, b, 1, 1); paper.fillRect(a, b - 1, 1, 1); paper.fillRect(a, b + 1, 1, 1)
+      }
+    }
+    if (corePoints.length > 0) {
+      paper.fillStyle = LIGHT_CORE_CSS
+      for (let i = 0; i < corePoints.length; i += 2) paper.fillRect(corePoints[i], corePoints[i + 1], 1, 1)
+    }
     if (roadProgress > 0.01) drawShowcaseNetwork(x, y, r)
     paper.setTransform(scale / step, 0, 0, scale / step, 0, 0)
     for (const scrap of scraps) {
@@ -522,14 +552,24 @@ export function createCosmos({ canvas, globe, lights }: { canvas: HTMLCanvasElem
   }
   function loop(now: number): void {
     frame = 0
-    if (disposed || still) return
-    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016
+    if (disposed || still || document.hidden) return
+    if (lastDrawMs && now - lastDrawMs < MIN_FRAME_MS * 0.92) {
+      frame = requestAnimationFrame(loop)
+      return
+    }
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.033
     last = now
+    lastDrawMs = now
     tick(dt)
     draw()
     frame = requestAnimationFrame(loop)
   }
-  const wake = () => { if (disposed) return; if (still) draw(); else if (!frame) { last = 0; frame = requestAnimationFrame(loop) } }
+  const wake = () => { if (disposed || document.hidden) return; if (still) draw(); else if (!frame) { last = 0; lastDrawMs = 0; frame = requestAnimationFrame(loop) } }
+  const onVisibility = () => {
+    if (document.hidden) { if (frame) { cancelAnimationFrame(frame); frame = 0 } }
+    else wake()
+  }
+  document.addEventListener('visibilitychange', onVisibility)
 
   const uncount = [
     countsFor('opening', () => bytesIn(canvas, sky?.canvas, cast?.canvas) + (sky?.data.byteLength ?? 0) + (cast?.data.byteLength ?? 0) + heavens.bytes + painter.bytes + outbreak.when.byteLength),
@@ -590,6 +630,7 @@ export function createCosmos({ canvas, globe, lights }: { canvas: HTMLCanvasElem
     dispose() {
       disposed = true
       if (frame) cancelAnimationFrame(frame)
+      document.removeEventListener('visibilitychange', onVisibility)
       for (const out of uncount) out()
       canvas.removeEventListener('contextrestored', wake)
       letGo(canvas, sky?.canvas, cast?.canvas)

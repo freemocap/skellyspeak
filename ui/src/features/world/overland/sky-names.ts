@@ -35,12 +35,13 @@ export function writeSkyNames(host: HTMLElement): { place: (things: readonly Nam
         if (hidden(at.x - wide / 2, at.y) || hidden(at.x + wide / 2, at.y) || full.some(other => Math.abs(other.x - at.x) < (other.w + at.w) / 2 + 4 && Math.abs(other.y - at.y) < (other.h + at.h) / 2)) continue
         full.push(at)
         now.add(key)
-        el.hidden = false
-        el.style.transform = `translate(${Math.round(at.x)}px,${Math.round(at.y)}px) translate(-50%,-50%)`
+        if (el.hidden) el.hidden = false
+        const nextTransform = `translate(${Math.round(at.x)}px,${Math.round(at.y)}px) translate(-50%,-50%)`
+        if (el.style.transform !== nextTransform) el.style.transform = nextTransform
       }
-      for (const [key, { el }] of written) if (!now.has(key)) el.hidden = true
+      for (const [key, { el }] of written) if (!now.has(key) && !el.hidden) el.hidden = true
     },
-    hide() { for (const { el } of written.values()) el.hidden = true },
+    hide() { for (const { el } of written.values()) if (!el.hidden) el.hidden = true },
     clear() { for (const { el } of written.values()) el.remove(); written.clear() },
   }
 }

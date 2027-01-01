@@ -79,9 +79,13 @@ interface Joined { plan: JoinPlan; now: JoinMoment }
 
 export class SkellyNetPainter {
   private readonly sheet = new PixelSheet()
+  private readonly marksSheet = new PixelSheet()
   private readonly ground = new Territory()
   /** What stands over the houses: it waits for them to be drawn. */
   private marks: (() => void) | null = null
+  private lastSheetKey = ''
+  private lastMarksKey = ''
+  private reachCache: { key: string; points: At[] } | null = null
   /** How much of all this is left, from 0 to 1. */
   private left = 1
   private event: { villageId: string; asked: number | null; begun: number | null; plan: JoinPlan | null } | null = null
@@ -136,6 +140,29 @@ export class SkellyNetPainter {
       ctx.globalAlpha = 1
     }
 
+    const animStep = still ? 0 : Math.floor(clock * 15)
+    const sheetKey = joined
+      ? ''
+      : `${vp.width}|${vp.height}|${vp.cx}|${vp.cy}|${eye.lat.toFixed(4)}|${eye.lon.toFixed(4)}|${eye.s.toFixed(3)}|${sheetAt?.key ?? ''}|${grid.grain}|${grid.left}|${grid.top}|${chosen ?? ''}|${onFlatMap}|${network.nodes.length}|${network.edges.length}|${animStep}`
+    const steps = coming(close, ...STEPS_COME)
+    const bare = (placeId: string) => (placeOf?.(placeId)?.sign ?? 1) < 0.5
+    const house = lightGrain(vp), radiusOf = (placeId: string) => Math.round(Math.max(house * 4.2, (placeOf?.(placeId)?.light ?? 0) + house) / grid.grain) + 2
+
+    if (sheetKey !== '' && sheetKey === this.lastSheetKey) {
+      ctx.globalAlpha = this.left
+      this.sheet.drawCached(ctx)
+      ctx.globalAlpha = 1
+      if (steps >= 0.5 && this.lastMarksKey === sheetKey) {
+        this.marks = () => {
+          ctx.globalAlpha = this.left
+          this.marksSheet.drawCached(ctx)
+          ctx.globalAlpha = 1
+        }
+      }
+      return
+    }
+    this.lastSheetKey = sheetKey
+
     sheet.open(vp.width, vp.height, grid)
     const houses = new Map([...towns.values()].flatMap((town): [Town, Box][] => {
       const { x, y, front, node } = town, beyond = 400
@@ -152,38 +179,45 @@ export class SkellyNetPainter {
     }
     if (focus && (!joined || joined.now.wave > 0.97)) {
       const { maxLinkKm: km } = focus.node, dots = Math.min(720, Math.max(16, Math.round(2 * Math.PI * km / KM * eye.s / grid.grain / (lines.wide + 5))))
-      drawReach(lines, Array.from({ length: dots }, (_, nth) => awayFrom(standsAt(focus.node), nth / dots * 2 * Math.PI, km)), REACH)
+      const origin = standsAt(focus.node)
+      const reachKey = `${focus.node.villageId}|${origin.lat.toFixed(4)}|${origin.lon.toFixed(4)}|${km}|${dots}`
+      if (this.reachCache?.key !== reachKey) {
+        this.reachCache = { key: reachKey, points: Array.from({ length: dots }, (_, nth) => awayFrom(origin, nth / dots * 2 * Math.PI, km)) }
+      }
+      drawReach(lines, this.reachCache.points, REACH)
     }
     const aim = focus && (!joined || joined.plan.miss) ? this.drawMiss(lines, network, focus, towns, stands, placeOf, joined?.now ?? null) : null
 
     // The light of a town is a small house, or larger than one, and its plate comes out from behind it.
-    const house = lightGrain(vp), radiusOf = (placeId: string) => Math.round(Math.max(house * 4.2, (placeOf?.(placeId)?.light ?? 0) + house) / grid.grain) + 2
-    const plates = coming(eye.s / vp.fit, ...LIGHTS_COME), steps = coming(close, ...STEPS_COME), awaited = joined && !joined.now.begun ? focus : null
-    /** The village itself is to be seen, and nothing stands for it any more. */
-    const bare = (placeId: string) => (placeOf?.(placeId)?.sign ?? 1) < 0.5
+    const plates = coming(eye.s / vp.fit, ...LIGHTS_COME), awaited = joined && !joined.now.begun ? focus : null
     const shown = plates > 0 ? [...towns.values()].filter(town => town.front > 0.08 && town !== awaited && !bare(town.node.placeId)) : []
     drawPlates(sheet, shown.filter(town => !houses.has(town)).map(town => ({ ...sheet.on(town), radius: Math.round(radiusOf(town.node.placeId) * plates), rank: town.node.rank, chosen: town === focus && plates === 1 })))
     // What links them goes from house to house, over the plates.
     this.drawLinks(lines, network, towns, joined, vp)
     if (joined) this.drawEvent(lines, joined, standsAt(joined.plan.hub), towns, houses)
     this.lay(ctx)
-    if (steps < 0.5) return
+    if (steps < 0.5) { this.lastMarksKey = ''; return }
+    this.lastMarksKey = sheetKey
     this.marks = () => {
-      sheet.open(vp.width, vp.height, grid)
+      this.marksSheet.open(vp.width, vp.height, grid)
       for (const town of shown) {
-        const { x, y } = sheet.on(town)
-        drawSteps(sheet, { x, y: (houses.get(town)?.top ?? y - radiusOf(town.node.placeId)) - 3 + (1 - steps) * 8 }, lines.wide, town.node.rank)
+        const { x, y } = this.marksSheet.on(town)
+        drawSteps(this.marksSheet, { x, y: (houses.get(town)?.top ?? y - radiusOf(town.node.placeId)) - 3 + (1 - steps) * 8 }, lines.wide, town.node.rank)
       }
-      if (aim && !bare(aim.id)) drawAim(sheet, sheet.on(aim.town), aim.houses, lines.wide, still ? 0 : Math.floor(clock * 2.5) % 2)
+      if (aim && !bare(aim.id)) drawAim(this.marksSheet, this.marksSheet.on(aim.town), aim.houses, lines.wide, still ? 0 : Math.floor(clock * 2.5) % 2)
+      ctx.globalAlpha = this.left
+      this.marksSheet.lay(ctx)
+      ctx.globalAlpha = 1
     }
   }
   /** The marks that belong over the houses: what rank a hub has, and which town to aim at. To be called once after each
    * `draw`, as soon as the places are there. */
   drawOver(ctx: CanvasRenderingContext2D): void {
     if (!this.marks) return
-    this.marks()
+    const run = this.marks
     this.marks = null
-    this.lay(ctx)
+    run()
+    void ctx
   }
   private lay(ctx: CanvasRenderingContext2D): void {
     ctx.globalAlpha = this.left
@@ -241,11 +275,15 @@ export class SkellyNetPainter {
   }
 
   /** Nobody wants to see it at the moment. */
-  hide(): void { this.goal = this.marks = null }
-  get bytes(): number { return this.sheet.bytes + this.ground.bytes }
+  hide(): void { this.goal = this.marks = null; this.lastSheetKey = ''; this.lastMarksKey = '' }
+  get bytes(): number { return this.sheet.bytes + this.marksSheet.bytes + this.ground.bytes }
   /** Gives back what it takes. It is there again with the next picture. */
   rest(): void {
+    this.lastSheetKey = ''
+    this.lastMarksKey = ''
+    this.reachCache = null
     this.sheet.rest()
+    this.marksSheet.rest()
     this.ground.rest()
   }
 }

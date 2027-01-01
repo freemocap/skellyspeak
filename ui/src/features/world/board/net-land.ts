@@ -170,10 +170,14 @@ export function paintLand(
   for (let gy = 0; gy < gh; gy += 1) for (let gx = 0; gx < gw; gx += 1) {
     const at = gy * gw + gx, owner = owners[at]
     if (owner < 0) continue
-    const around = [gx > 0 ? owners[at - 1] : -1, gx + 1 < gw ? owners[at + 1] : -1, gy > 0 ? owners[at - gw] : -1, gy + 1 < gh ? owners[at + gw] : -1]
-    const other = around.find(one => one >= 0 && one !== owner), picked = owner === selected
+    const w = gx > 0 ? owners[at - 1] : -1
+    const e = gx + 1 < gw ? owners[at + 1] : -1
+    const n = gy > 0 ? owners[at - gw] : -1
+    const s = gy + 1 < gh ? owners[at + gw] : -1
+    const other = w >= 0 && w !== owner ? w : e >= 0 && e !== owner ? e : n >= 0 && n !== owner ? n : s >= 0 && s !== owner ? s : -1
+    const picked = owner === selected
     const isReachable = reachable ? reachable[owner] : true
-    if (other !== undefined) {
+    if (other >= 0) {
       const parted = holds.parted(owner, other)
       const eitherReachable = !reachable || reachable[owner] || reachable[other]
       if (!eitherReachable) {
@@ -181,7 +185,7 @@ export function paintLand(
       } else {
         pixels[at] = mix(pixels[at], parted ? VORONOI_BORDER : VORONOI_GOLD, parted ? 0.92 : 0.88)
       }
-    } else if (around.includes(-1)) {
+    } else if (w < 0 || e < 0 || n < 0 || s < 0) {
       if (!isReachable) {
         pixels[at] = mix(pixels[at], picked ? VORONOI_UNLINKED_RIM : VORONOI_UNLINKED, picked ? 0.72 : 0.45)
       } else {

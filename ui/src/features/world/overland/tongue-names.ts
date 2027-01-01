@@ -65,13 +65,15 @@ export function writeNames(host: HTMLElement, where: (at: At) => { x: number; y:
         if (taken.some(other => Math.abs(other.x - x) < (other.w + wide) / 2 + 8 && Math.abs(other.y - y) < (other.h + high) / 2 + 4) || covered.some(other => Math.abs(other.x - x) < (other.w + wide) / 2 && Math.abs(other.y - y) < (other.h + high) / 2)) continue
         taken.push({ x, y, w: wide, h: high })
         now.add(name.id)
-        el.hidden = false
-        el.style.opacity = String(Math.min(1, (front - 0.32) * 5))
-        el.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%)`
+        if (el.hidden) el.hidden = false
+        const nextOpacity = String(Math.round(Math.min(1, (front - 0.32) * 5) * 100) / 100)
+        if (el.style.opacity !== nextOpacity) el.style.opacity = nextOpacity
+        const nextTransform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-50%)`
+        if (el.style.transform !== nextTransform) el.style.transform = nextTransform
       }
-      for (const [id, { el }] of written) if (!now.has(id)) el.hidden = true
+      for (const [id, { el }] of written) if (!now.has(id) && !el.hidden) el.hidden = true
     },
-    hide() { for (const { el } of written.values()) el.hidden = true },
+    hide() { for (const { el } of written.values()) if (!el.hidden) el.hidden = true },
     clear() { for (const { el } of written.values()) el.remove(); written.clear() },
   }
 }

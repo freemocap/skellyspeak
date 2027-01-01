@@ -149,10 +149,12 @@ export function writePlaceNames(host: HTMLElement, onPress: (spot: OverlandSpot,
           owners.set(el, spot)
         }
         fill(el, name, bare)
-        el.className = name.here ? 'world-button primary place-name is-here' : name.pointed ? 'world-button place-name' : bare ? `place-name is-bare${far ? ' is-far' : ''}` : `place-name is-${name.kind} size-${size}${far ? ' is-far' : ''}`
+        const nextClass = name.here ? 'world-button primary place-name is-here' : name.pointed ? 'world-button place-name' : bare ? `place-name is-bare${far ? ' is-far' : ''}` : `place-name is-${name.kind} size-${size}${far ? ' is-far' : ''}`
+        if (el.className !== nextClass) el.className = nextClass
         // Whoever uses the keys gets to all the others by turning the globe.
-        el.tabIndex = first ? 0 : -1
-        el.hidden = false
+        const nextTab = first ? 0 : -1
+        if (el.tabIndex !== nextTab) el.tabIndex = nextTab
+        if (el.hidden) el.hidden = false
         if (first) { const [wider, higher] = sizeOf(el); w = Math.max(w, wider); h = Math.max(h, higher) }
         // One that has to be there does not go past the edge, nor under what stands at the side of the map.
         let { x } = name
@@ -168,7 +170,8 @@ export function writePlaceNames(host: HTMLElement, onPress: (spot: OverlandSpot,
         if (first) for (const box of [...boxes].sort((a, b) => a.y - b.y)) if (Math.abs(box.x - x) < (box.w + w) / 2 && y < box.y + box.h && box.y < y + h) y = box.y + box.h + 2
         full.push({ x, y: y + h / 2, w, h })
         boxes.push({ spot, x, y, w, h })
-        el.style.translate = `calc(${Math.round(x)}px - 50%) ${Math.round(y)}px`
+        const nextTranslate = `calc(${Math.round(x)}px - 50%) ${Math.round(y)}px`
+        if (el.style.translate !== nextTranslate) el.style.translate = nextTranslate
       }
       const sorted = [...names].sort((a, b) => a.order - b.order || a.y - b.y), others = sorted.filter(name => !name.here && !name.pointed)
       for (const name of sorted) if (name.here || name.pointed) write(name, false)
@@ -185,14 +188,14 @@ export function writePlaceNames(host: HTMLElement, onPress: (spot: OverlandSpot,
       }
       for (const [spot, el] of written) {
         if (now.has(spot)) continue
-        el.hidden = true
+        if (!el.hidden) el.hidden = true
         if (written.size > 260) { el.remove(); written.delete(spot) }
       }
       return full
     },
     hide() {
       boxes = []
-      for (const el of written.values()) el.hidden = true
+      for (const el of written.values()) if (!el.hidden) el.hidden = true
     },
     clear() {
       host.removeEventListener('click', pressed)

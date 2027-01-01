@@ -137,8 +137,8 @@ const EARSHOT_SQ = EARSHOT * EARSHOT
 const XRAY = { reach: 42, middle: 13, opens: 5, closes: 4 }
 /** Cap frame rate at ~60fps so 120-240Hz monitors do not multiply 2D canvas work. */
 const MIN_FRAME_MS = 15
-/** Half as many are enough for trees in the wind, waves and what drifts in the air. */
-const CALM_FRAME_MS = 31
+/** Ambient sway and water waves animate at 3–7 Hz; ~18 fps at rest keeps low-end CPUs cool. */
+const CALM_FRAME_MS = 55
 const keyOf = (target: Target) => `${target.kind}:${target.id}`
 
 export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvasElement; layer: HTMLElement; events: TownEvents }): TownEngine {

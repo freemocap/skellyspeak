@@ -111,10 +111,15 @@ export class Territory {
     this.fit(joins !== null)
     const near = net.nodes.filter(inView(vp, eye)), hub = joins === null ? undefined : net.nodes.find(({ villageId }) => villageId === joins)
     const holds = this.holds = new Holds(near, net), before = hub ? new Holds(near.filter(node => node !== hub), net) : null
+    if (near.length === 0) {
+      this.owners.fill(-1)
+      if (before) { this.former.fill(-1); this.away.fill(Infinity) }
+      return
+    }
     const from: V3 = hub ? v3(hub.lat, hub.lon) : [0, 0, 0]
     // Which of those that were there before is which of those that are there now.
     const nth = before?.nodes.map(node => near.indexOf(node)) ?? []
-    this.eachSquare(vp, eye, sheetAt, (square, x, y, z) => {
+    this.eachSquare(vp, eye, sheetAt, near, (square, x, y, z) => {
       this.owners[square] = holds.at(x, y, z)
       this.shares[square] = holds.share
       if (!before) return
@@ -128,8 +133,15 @@ export class Territory {
     })
   }
 
-  /** The spot of the Earth under every square, as a point on a ball of one. */
-  private eachSquare(vp: Viewport, eye: Camera, sheetAt: PageAt | null, visit: (square: number, x: number, y: number, z: number) => void, space: (square: number) => void): void {
+  /** The spot of the Earth under every square inside the visible hub bounds, as a point on a ball of one. */
+  private eachSquare(
+    vp: Viewport,
+    eye: Camera,
+    sheetAt: PageAt | null,
+    near: readonly { lat: number; lon: number; radiusKm: number }[],
+    visit: (square: number, x: number, y: number, z: number) => void,
+    space: (square: number) => void,
+  ): void {
     const { width, height, left, top, step, room: { across } } = this
     if (sheetAt && isFlat(vp, eye.s, true)) {
       const middle = onPage(sheetAt, eye.lat, eye.lon)
@@ -142,13 +154,40 @@ export class Territory {
       return
     }
     const radius = eye.s * ROUND, sinLat = Math.sin(eye.lat * RAD), cosLat = Math.cos(eye.lat * RAD), sinLon = Math.sin(eye.lon * RAD), cosLon = Math.cos(eye.lon * RAD)
-    for (let gy = 0; gy < height; gy += 1) {
-      const y = -(top + (gy + 0.5) * step - vp.cy) / radius
-      for (let gx = 0; gx < width; gx += 1) {
-        const x = (left + (gx + 0.5) * step - vp.cx) / radius, flat = x * x + y * y
-        if (flat >= 1) { space(gy * across + gx); continue }
+    // Compute the exact screen-square bounding box of all visible hub discs so empty ocean/space skips spherical math.
+    let minGx = width, maxGx = -1, minGy = height, maxGy = -1
+    for (let i = 0; i < near.length; i += 1) {
+      const { lat, lon, radiusKm } = near[i]
+      const t = (lon - eye.lon) * RAD, l = Math.cos(lat * RAD), up = Math.sin(lat * RAD), out = l * Math.cos(t)
+      const sx = vp.cx + l * Math.sin(t) * radius
+      const sy = vp.cy - (up * cosLat - out * sinLat) * radius
+      const pad = 2 * Math.sin(Math.min(Math.PI, radiusKm / EARTH) * 0.5) * radius + step * 2
+      const x0 = Math.max(0, Math.floor((sx - pad - left) / step))
+      const x1 = Math.min(width - 1, Math.ceil((sx + pad - left) / step))
+      const y0 = Math.max(0, Math.floor((sy - pad - top) / step))
+      const y1 = Math.min(height - 1, Math.ceil((sy + pad - top) / step))
+      if (x0 < minGx) minGx = x0
+      if (x1 > maxGx) maxGx = x1
+      if (y0 < minGy) minGy = y0
+      if (y1 > maxGy) maxGy = y1
+    }
+    this.owners.fill(-1)
+    if (this.former.length > 0) { this.former.fill(-1); this.away.fill(Infinity) }
+    if (maxGx < minGx || maxGy < minGy) return
+    const invRadius = 1 / radius
+    for (let gy = minGy; gy <= maxGy; gy += 1) {
+      const y = -(top + (gy + 0.5) * step - vp.cy) * invRadius
+      const yy = y * y
+      if (yy >= 1) continue
+      const rowBase = gy * across
+      const span = Math.sqrt(1 - yy) * radius
+      const gx0 = Math.max(minGx, Math.floor((vp.cx - span - left) / step))
+      const gx1 = Math.min(maxGx, Math.ceil((vp.cx + span - left) / step))
+      for (let gx = gx0; gx <= gx1; gx += 1) {
+        const x = (left + (gx + 0.5) * step - vp.cx) * invRadius, flat = x * x + yy
+        if (flat >= 1) { space(rowBase + gx); continue }
         const z = Math.sqrt(1 - flat), up = y * cosLat + z * sinLat, out = z * cosLat - y * sinLat
-        visit(gy * across + gx, out * cosLon - x * sinLon, up, out * sinLon + x * cosLon)
+        visit(rowBase + gx, out * cosLon - x * sinLon, up, out * sinLon + x * cosLon)
       }
     }
   }
