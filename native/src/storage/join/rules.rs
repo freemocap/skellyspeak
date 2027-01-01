@@ -62,7 +62,7 @@ pub(crate) fn classify(table: &str) -> Option<(MergeRule, TravelPart)> {
         | "messages" => (Custom, P::Week),
 
         // ── World & towns ───────────────────────────────────────────────────
-        "villages" | "village_npcs" => (Custom, P::NowAndWeekRef),
+        "villages" | "village_npcs" | "village_npc_contacts" => (Custom, P::NowAndWeekRef),
         "village_buildings" => (Higher, P::Now),
         "village_inventory" => (Custom, P::Now),
         "behavioral_state" => (Custom, P::Now),

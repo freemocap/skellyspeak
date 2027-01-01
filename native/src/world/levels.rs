@@ -24,12 +24,13 @@ pub(super) fn next(
                     (SELECT COUNT(*) FROM turns t WHERE t.conversation_id=c.id AND {}),
                     (SELECT COUNT(*) FROM effort_awards a
                      WHERE a.conversation_id=c.id AND a.dimension='partner_understood')
-             FROM village_npcs n
+             FROM conversations c
+             JOIN village_npcs n ON n.id={}
              JOIN villages v ON v.id=n.village_id AND v.learner_id=?1
-             JOIN conversations c ON c.contact_id=n.contact_id
              JOIN conversation_settings s ON s.conversation_id=c.id
              WHERE c.language_id=?2 AND json_extract(s.settings,'$.difficulty')=json_extract(?3,'$')",
-            visits::ANSWERED
+            visits::ANSWERED,
+            super::NPC_OF_CONTACT
         ))?
         .query_map(
             params![learner, language, serde_json::to_string(level)?],

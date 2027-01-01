@@ -236,9 +236,10 @@ fn settle_picked(db: &Connection, learner: &str, config: &Registry) -> Result<()
                 "SELECT l.source_id,c.id,n.id,n.slot_id FROM currency_ledger l
                  JOIN turns t ON t.id=l.source_id
                  JOIN conversations c ON c.id=t.conversation_id
-                 JOIN village_npcs n ON n.contact_id=c.contact_id AND n.village_id=l.village_id
+                 JOIN village_npcs n ON n.id={npc} AND n.village_id=l.village_id
                  WHERE l.learner_id=?1 AND l.village_id=?2 AND {PICKED} AND {LIVES_HERE} AND NOT {LET_GO}
-                 ORDER BY l.sequence DESC LIMIT ?3"
+                 ORDER BY l.sequence DESC LIMIT ?3",
+                npc = super::NPC_OF_CONTACT
             ))?
             .query_map(params![learner, village, due], |r| {
                 Ok((
@@ -320,7 +321,7 @@ fn settle_replies(db: &Connection, learner: &str, config: &Registry) -> Result<(
                     n.role
              FROM effort_awards a
              JOIN conversations c ON c.id=a.conversation_id
-             JOIN village_npcs n ON n.contact_id=c.contact_id
+             JOIN village_npcs n ON n.id={npc}
              JOIN villages v ON v.id=n.village_id AND v.learner_id=?1
              WHERE a.dimension='partner_understood'
                AND NOT EXISTS(
@@ -333,7 +334,8 @@ fn settle_replies(db: &Connection, learner: &str, config: &Registry) -> Result<(
                AND NOT EXISTS(
                  SELECT 1 FROM currency_ledger l
                  WHERE l.learner_id=?1 AND l.source_id=a.source_id AND {PICKED})
-             ORDER BY a.rowid"
+             ORDER BY a.rowid",
+            npc = super::NPC_OF_CONTACT
         ))?
         .query_map([learner], |r| {
             Ok((
@@ -369,12 +371,13 @@ fn settle_whole_visits(db: &Connection, learner: &str, config: &Registry) -> Res
                     (SELECT COUNT(*) FROM village_dewdrops d WHERE d.conversation_id=c.id),
                     (SELECT vv.scene_id FROM village_visits vv WHERE vv.conversation_id=c.id)
              FROM conversations c
-             JOIN village_npcs n ON n.contact_id=c.contact_id
+             JOIN village_npcs n ON n.id={}
              JOIN villages v ON v.id=n.village_id AND v.learner_id=?1
              JOIN practice_coins p ON p.learner_id=v.learner_id
              WHERE n.role<>?2
              ORDER BY c.rowid",
-            visits::ANSWERED
+            visits::ANSWERED,
+            super::NPC_OF_CONTACT
         ))?
         .query_map([learner, GUEST], |r| {
             Ok((

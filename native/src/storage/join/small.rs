@@ -364,6 +364,10 @@ pub(crate) fn fingerprint(db: &Connection, part: &Part) -> Result<String> {
                 "SELECT COUNT(*), COALESCE(SUM(friendship_xp+friendship_level),0), COALESCE(MAX(last_visited_at),'') FROM village_npcs",
             ),
             (
+                "village_npc_contacts",
+                "SELECT COUNT(*), COALESCE(GROUP_CONCAT(npc_id||':'||language_id||':'||contact_id,'|'),'') FROM (SELECT npc_id,language_id,contact_id FROM village_npc_contacts ORDER BY npc_id,language_id)",
+            ),
+            (
                 "village_inventory",
                 "SELECT COUNT(*), COALESCE(SUM(quantity),0), COALESCE(MAX(acquired_at),'') FROM village_inventory",
             ),
@@ -1151,6 +1155,7 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
             "villages",
             "village_buildings",
             "village_npcs",
+            "village_npc_contacts",
             "behavioral_state",
             "streak_days",
             "practice_coins",
@@ -1228,6 +1233,17 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
                 }
             }
         }
+        if !needed_contacts.is_empty() {
+            let mut stmt = src.prepare("SELECT npc_id, contact_id FROM village_npc_contacts")?;
+            for row in
+                stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?
+            {
+                let (nid, cid) = row?;
+                if needed_contacts.contains(&cid) {
+                    needed_npcs.insert(nid);
+                }
+            }
+        }
         if !needed_npcs.is_empty() {
             let mut stmt = src.prepare("SELECT id, village_id, contact_id FROM village_npcs")?;
             for row in stmt.query_map([], |r| {
@@ -1243,6 +1259,15 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
                     if let Some(c) = cid {
                         needed_contacts.insert(c);
                     }
+                }
+            }
+            let mut nc_stmt = src.prepare("SELECT npc_id, contact_id FROM village_npc_contacts")?;
+            for row in
+                nc_stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?
+            {
+                let (nid, cid) = row?;
+                if needed_npcs.contains(&nid) {
+                    needed_contacts.insert(cid);
                 }
             }
         }
@@ -1261,6 +1286,25 @@ pub(crate) fn write(store: &Store, part: &Part, device: &str, save_name: &str) -
         copy_filtered_by_set(src, &tx, "contacts", "id", &needed_contacts)?;
         copy_filtered_by_set(src, &tx, "villages", "id", &needed_villages)?;
         copy_filtered_by_set(src, &tx, "village_npcs", "id", &needed_npcs)?;
+        if !needed_npcs.is_empty() {
+            let mut nc_stmt =
+                src.prepare("SELECT npc_id, language_id, contact_id FROM village_npc_contacts")?;
+            for row in nc_stmt.query_map([], |r| {
+                Ok((
+                    r.get::<_, String>(0)?,
+                    r.get::<_, String>(1)?,
+                    r.get::<_, String>(2)?,
+                ))
+            })? {
+                let (nid, lang, cid) = row?;
+                if needed_npcs.contains(&nid) && needed_contacts.contains(&cid) {
+                    tx.execute(
+                        "INSERT OR IGNORE INTO village_npc_contacts(npc_id, language_id, contact_id) VALUES(?1,?2,?3)",
+                        params![nid, lang, cid],
+                    )?;
+                }
+            }
+        }
         copy_filtered_by_set(src, &tx, "drill_items", "id", &needed_drill_items)?;
         copy_filtered_by_i64_set(src, &tx, "gym_lines", "id", &needed_gym_lines)?;
         copy_filtered_by_i64_set(src, &tx, "garden_plants", "id", &needed_plants)?;

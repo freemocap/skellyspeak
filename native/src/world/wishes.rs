@@ -49,10 +49,11 @@ pub(super) fn settle(db: &Connection, learner: &str, config: &Registry) -> Resul
                         "SELECT n.id,t.id,h.option_id FROM village_heard h
                          JOIN turns t ON t.id=h.turn_id AND {}
                          JOIN conversations c ON c.id=t.conversation_id
-                         JOIN village_npcs n ON n.contact_id=c.contact_id
+                         JOIN village_npcs n ON n.id={}
                          WHERE n.village_id=?1 AND n.template_npc_id=?2 AND h.wish_id=?3
                          ORDER BY t.rowid LIMIT 1",
-                        visits::ANSWERED
+                        visits::ANSWERED,
+                        super::NPC_OF_CONTACT
                     ),
                     params![village, wish.villager, wish.id],
                     |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),

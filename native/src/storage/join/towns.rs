@@ -329,7 +329,7 @@ pub(crate) fn merge_towns(
             )
             .optional()?;
         if let Some((local_npc_id, local_name, local_contact, local_visited)) = existing {
-            map.npcs.insert(their_npc_id, local_npc_id);
+            map.npcs.insert(their_npc_id.clone(), local_npc_id.clone());
             if their_name == local_name {
                 if let (Some(tc), Some(lc)) = (&their_contact, &local_contact) {
                     map.contacts.insert(tc.clone(), lc.clone());
@@ -347,6 +347,38 @@ pub(crate) fn merge_towns(
                         map.personas.insert(tp, lp);
                     }
                 }
+                // Match per-language contacts for the same villager across devices.
+                let mut lang_stmt = src.prepare(
+                    "SELECT language_id, contact_id FROM village_npc_contacts WHERE npc_id=?1",
+                )?;
+                let their_langs: Vec<(String, String)> = lang_stmt
+                    .query_map([&their_npc_id], |r| Ok((r.get(0)?, r.get(1)?)))?
+                    .collect::<rusqlite::Result<_>>()?;
+                for (lang, tc) in their_langs {
+                    let local_cid: Option<String> = dst
+                        .query_row(
+                            "SELECT contact_id FROM village_npc_contacts WHERE npc_id=?1 AND language_id=?2",
+                            params![local_npc_id, lang],
+                            |r| r.get(0),
+                        )
+                        .optional()?;
+                    if let Some(lc) = local_cid {
+                        map.contacts.insert(tc.clone(), lc.clone());
+                        let their_persona: Option<String> = src
+                            .query_row("SELECT persona_id FROM contacts WHERE id=?1", [&tc], |r| {
+                                r.get(0)
+                            })
+                            .optional()?;
+                        let local_persona: Option<String> = dst
+                            .query_row("SELECT persona_id FROM contacts WHERE id=?1", [&lc], |r| {
+                                r.get(0)
+                            })
+                            .optional()?;
+                        if let (Some(tp), Some(lp)) = (their_persona, local_persona) {
+                            map.personas.insert(tp, lp);
+                        }
+                    }
+                }
             } else {
                 // Different villager names in the same slot: whoever was talked with first stays in town.
                 let local_first =
@@ -358,8 +390,15 @@ pub(crate) fn merge_towns(
                     (Some(_), None) => true,
                     _ => false,
                 };
-                if !their_wins && let Some(tc) = their_contact {
-                    map.put_away_contacts.insert(tc);
+                if !their_wins {
+                    if let Some(tc) = their_contact {
+                        map.put_away_contacts.insert(tc);
+                    }
+                    let mut nc_stmt =
+                        src.prepare("SELECT contact_id FROM village_npc_contacts WHERE npc_id=?1")?;
+                    for cid in nc_stmt.query_map([&their_npc_id], |r| r.get::<_, String>(0))? {
+                        map.put_away_contacts.insert(cid?);
+                    }
                 }
             }
         }
@@ -464,6 +503,14 @@ pub(crate) fn merge_npcs(dst: &Connection, src: &Connection, map: &mut IdMap) ->
                         dst.execute("UPDATE contacts SET archived=1 WHERE id=?1", [lc])?;
                     }
                     dst.execute(
+                        "UPDATE contacts SET archived=1 WHERE id IN (SELECT contact_id FROM village_npc_contacts WHERE npc_id=?1)",
+                        [&local_id],
+                    )?;
+                    dst.execute(
+                        "DELETE FROM village_npc_contacts WHERE npc_id=?1",
+                        [&local_id],
+                    )?;
+                    dst.execute(
                         "UPDATE village_npcs SET display_name=?2, personality_seed=?3, contact_id=?4, friendship_xp=?5, friendship_level=?6, story_hooks_json=?7, last_visited_at=?8, look_json=?9, voice=?10, romanized_name=?11 WHERE id=?1",
                         params![
                             local_id, display_name, seed, mapped_contact, new_fxp, new_flevel,
@@ -497,6 +544,37 @@ pub(crate) fn merge_npcs(dst: &Connection, src: &Connection, map: &mut IdMap) ->
             )?;
             rows += 1;
         }
+    }
+
+    // Merge per-language villager contacts, ignoring any put-away contacts from lost name collisions.
+    let mut nc_stmt =
+        src.prepare("SELECT npc_id, language_id, contact_id FROM village_npc_contacts")?;
+    for row in nc_stmt.query_map([], |r| {
+        Ok((
+            r.get::<_, String>(0)?,
+            r.get::<_, String>(1)?,
+            r.get::<_, String>(2)?,
+        ))
+    })? {
+        let (their_npc_id, language_id, their_contact_id) = row?;
+        if map.put_away_contacts.contains(&their_contact_id) {
+            continue;
+        }
+        let local_npc_id = map.npc(&their_npc_id).to_owned();
+        let local_contact_id = map.contact(&their_contact_id).to_owned();
+        let valid: bool = dst.query_row(
+            "SELECT EXISTS(SELECT 1 FROM village_npcs WHERE id=?1) AND EXISTS(SELECT 1 FROM contacts WHERE id=?2)",
+            params![local_npc_id, local_contact_id],
+            |r| r.get(0),
+        )?;
+        if !valid {
+            continue;
+        }
+        let changed = dst.execute(
+            "INSERT OR IGNORE INTO village_npc_contacts(npc_id, language_id, contact_id) VALUES(?1,?2,?3)",
+            params![local_npc_id, language_id, local_contact_id],
+        )?;
+        rows += changed as u32;
     }
     Ok(rows)
 }

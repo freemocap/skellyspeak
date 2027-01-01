@@ -55,6 +55,7 @@ mod v94_gym;
 mod v95_sync;
 mod v96_garden;
 mod v97_square;
+mod v98_npc_contacts;
 
 const MIN_VERSION: i32 = 45;
 const BASELINE: &str = include_str!("v45.sql");
@@ -326,6 +327,11 @@ const STEPS: &[Step] = &[
         from: 96,
         apply: v97_square::apply,
         validate: v97_square::validate,
+    },
+    Step {
+        from: 97,
+        apply: v98_npc_contacts::apply,
+        validate: v98_npc_contacts::validate,
     },
 ];
 

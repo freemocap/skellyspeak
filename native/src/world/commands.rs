@@ -609,6 +609,7 @@ pub(crate) async fn open_npc_conversation(
     inside: bool,
     difficulty: Option<Difficulty>,
     restart: Option<bool>,
+    language_id: Option<String>,
 ) -> Result<OpenNpcConversationResult> {
     let result = change(&state, Some(session_id), move |db, session, config| {
         villagers::open_npc_conversation_with_options(
@@ -620,6 +621,7 @@ pub(crate) async fn open_npc_conversation(
             inside,
             difficulty,
             restart.unwrap_or(false),
+            language_id.as_deref(),
         )
     })
     .await?;

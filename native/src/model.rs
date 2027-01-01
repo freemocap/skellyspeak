@@ -768,6 +768,7 @@ pub fn bindings() -> String {
         crate::world::WorldCatalog::decl(&config),
         crate::world::VillageBuildingView::decl(&config),
         crate::world::GuestView::decl(&config),
+        crate::world::NpcLanguageView::decl(&config),
         crate::world::VillageNpcView::decl(&config),
         crate::world::WishView::decl(&config),
         crate::world::VillageView::decl(&config),

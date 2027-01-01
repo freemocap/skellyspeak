@@ -359,18 +359,20 @@ fn dossier_facts_for(config: &Registry, region_id: &str, village_name: &str) -> 
     out
 }
 
-fn recent_talk_lines(db: &Connection, contact_id: &str, npc_name: &str) -> Result<Vec<String>> {
+fn recent_talk_lines(db: &Connection, npc_id: &str, npc_name: &str) -> Result<Vec<String>> {
     let rows = db
         .prepare(
             "SELECT m.role, m.text
              FROM messages m
              JOIN conversations c ON c.id=m.conversation_id
-             WHERE c.contact_id=?1 AND c.archived=0 AND m.role IN ('user','assistant')
+             WHERE (c.contact_id=(SELECT contact_id FROM village_npcs WHERE id=?1)
+                    OR c.contact_id IN (SELECT nc.contact_id FROM village_npc_contacts nc WHERE nc.npc_id=?1))
+               AND c.archived=0 AND m.role IN ('user','assistant')
                AND length(trim(m.text)) > 0
              ORDER BY m.created_at DESC, m.sequence DESC
              LIMIT 4",
         )?
-        .query_map([contact_id], |r| {
+        .query_map([npc_id], |r| {
             Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
@@ -386,7 +388,7 @@ fn recent_talk_lines(db: &Connection, contact_id: &str, npc_name: &str) -> Resul
     Ok(lines)
 }
 
-/// Lists met NPCs across non-archived villages (`contact_id IS NOT NULL` and >=1 turn).
+/// Lists met NPCs across non-archived villages (at least one turn in any spoken language).
 pub fn eligible_met_npcs(
     db: &Connection,
     learner: &str,
@@ -394,11 +396,16 @@ pub fn eligible_met_npcs(
 ) -> Result<Vec<EligibleAuthor>> {
     let rows = db
         .prepare(
-            "SELECT n.id,n.template_npc_id,n.display_name,n.role,n.personality_seed,n.contact_id,
+            "SELECT n.id,n.template_npc_id,n.display_name,n.role,n.personality_seed,
                     v.id,v.region_id,v.name,v.language_id,v.variety_id,n.friendship_level,n.last_visited_at
              FROM village_npcs n JOIN villages v ON v.id=n.village_id
-             WHERE v.learner_id=?1 AND v.archived=0 AND n.contact_id IS NOT NULL
-               AND EXISTS(SELECT 1 FROM conversations c JOIN turns t ON t.conversation_id=c.id WHERE c.contact_id=n.contact_id)
+             WHERE v.learner_id=?1 AND v.archived=0
+               AND (n.contact_id IS NOT NULL OR EXISTS(SELECT 1 FROM village_npc_contacts nc WHERE nc.npc_id=n.id))
+               AND EXISTS(
+                 SELECT 1 FROM conversations c JOIN turns t ON t.conversation_id=c.id
+                 WHERE c.contact_id=n.contact_id
+                    OR c.contact_id IN (SELECT nc.contact_id FROM village_npc_contacts nc WHERE nc.npc_id=n.id)
+               )
              ORDER BY n.rowid ASC",
         )?
         .query_map([learner], |r| {
@@ -406,8 +413,8 @@ pub fn eligible_met_npcs(
                 r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?,
                 r.get::<_, String>(3)?, r.get::<_, String>(4)?, r.get::<_, String>(5)?,
                 r.get::<_, String>(6)?, r.get::<_, String>(7)?, r.get::<_, String>(8)?,
-                r.get::<_, String>(9)?, r.get::<_, String>(10)?, r.get::<_, u32>(11)?,
-                r.get::<_, Option<String>>(12)?,
+                r.get::<_, String>(9)?, r.get::<_, u32>(10)?,
+                r.get::<_, Option<String>>(11)?,
             ))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
@@ -419,7 +426,6 @@ pub fn eligible_met_npcs(
         name,
         role,
         seed,
-        contact_id,
         vid,
         region_id,
         vname,
@@ -445,7 +451,7 @@ pub fn eligible_met_npcs(
             .map(|v| v.occupation.clone())
             .unwrap_or_else(|| role.clone());
         let place_facts = dossier_facts_for(config, &region_id, &vname);
-        let recent_talk = recent_talk_lines(db, &contact_id, &name)?;
+        let recent_talk = recent_talk_lines(db, &npc_id, &name)?;
         let brambles = config.phrasebook().thing(&lang, &var, "brambles");
         authors.push(EligibleAuthor {
             brambles: brambles.map(|name| name.text.clone()),
@@ -581,17 +587,18 @@ pub fn skelly_dossier(db: &Connection, learner: &str, config: &Registry) -> Resu
 
     // Recent things Skelly actually said across met villagers (Moltbook-style "comparing notes about our human").
     let said_rows = db
-        .prepare(
+        .prepare(&format!(
             "SELECT v.name, n.display_name, m.text
              FROM messages m
              JOIN conversations c ON c.id=m.conversation_id
-             JOIN village_npcs n ON n.contact_id=c.contact_id
+             JOIN village_npcs n ON n.id={}
              JOIN villages v ON v.id=n.village_id
              WHERE v.learner_id=?1 AND v.archived=0 AND c.archived=0
                AND m.role='user' AND length(trim(m.text)) >= 4
              ORDER BY m.created_at DESC, m.sequence DESC
              LIMIT 10",
-        )?
+            super::super::NPC_OF_CONTACT
+        ))?
         .query_map([learner], |r| {
             Ok((
                 r.get::<_, String>(0)?,

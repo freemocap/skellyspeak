@@ -306,7 +306,6 @@ struct NpcCandidateRow {
     template_npc_id: String,
     role: String,
     display_name: String,
-    contact_id: String,
     village_id: String,
     village_name: String,
     village_language: String,
@@ -373,16 +372,17 @@ fn has_completed_visit(
     db: &Connection,
     learner: &str,
     config: &Registry,
-    contact_id: &str,
+    npc_id: &str,
     role: &str,
 ) -> Result<bool> {
     let paid: bool = db.query_row(
         "SELECT EXISTS(
             SELECT 1 FROM conversations c JOIN currency_ledger l
               ON l.learner_id=?1 AND l.source_kind='bonus_drop' AND l.source_id='visit:'||c.id
-            WHERE c.contact_id=?2
+            WHERE c.contact_id=(SELECT contact_id FROM village_npcs WHERE id=?2)
+               OR c.contact_id IN (SELECT nc.contact_id FROM village_npc_contacts nc WHERE nc.npc_id=?2)
         )",
-        params![learner, contact_id],
+        params![learner, npc_id],
         |r| r.get(0),
     )?;
     if paid {
@@ -391,10 +391,12 @@ fn has_completed_visit(
     let convs = db
         .prepare(&format!(
             "SELECT c.id,(SELECT COUNT(*) FROM turns t WHERE t.conversation_id=c.id AND {})
-             FROM conversations c WHERE c.contact_id=?1",
+             FROM conversations c
+             WHERE c.contact_id=(SELECT contact_id FROM village_npcs WHERE id=?1)
+                OR c.contact_id IN (SELECT nc.contact_id FROM village_npc_contacts nc WHERE nc.npc_id=?1)",
             visits::ANSWERED
         ))?
-        .query_map([contact_id], |r| {
+        .query_map([npc_id], |r| {
             Ok((r.get::<_, String>(0)?, r.get::<_, u32>(1)?))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
@@ -427,19 +429,20 @@ pub fn list_hireable_candidates(
         .max(1);
     let rows = db
         .prepare(
-            "SELECT n.id,n.template_npc_id,n.role,n.display_name,n.contact_id,
+            "SELECT n.id,n.template_npc_id,n.role,n.display_name,
                     v.id,v.name,v.language_id,v.globe_lat,v.globe_lon,n.friendship_xp
              FROM village_npcs n JOIN villages v ON v.id=n.village_id
-             WHERE v.learner_id=?1 AND v.archived=0 AND n.contact_id IS NOT NULL
+             WHERE v.learner_id=?1 AND v.archived=0
+               AND (n.contact_id IS NOT NULL OR EXISTS(SELECT 1 FROM village_npc_contacts nc WHERE nc.npc_id=n.id))
                AND NOT EXISTS(SELECT 1 FROM board_translators t WHERE t.learner_id=?1 AND t.npc_id=n.id)
              ORDER BY n.rowid ASC",
         )?
         .query_map([learner], |r| {
             Ok(NpcCandidateRow {
                 npc_id: r.get(0)?, template_npc_id: r.get(1)?, role: r.get(2)?,
-                display_name: r.get(3)?, contact_id: r.get(4)?, village_id: r.get(5)?,
-                village_name: r.get(6)?, village_language: r.get(7)?,
-                globe_lat: r.get(8)?, globe_lon: r.get(9)?, friendship_xp: r.get(10)?,
+                display_name: r.get(3)?, village_id: r.get(4)?,
+                village_name: r.get(5)?, village_language: r.get(6)?,
+                globe_lat: r.get(7)?, globe_lon: r.get(8)?, friendship_xp: r.get(9)?,
             })
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
@@ -452,7 +455,7 @@ pub fn list_hireable_candidates(
         else {
             continue;
         };
-        if has_completed_visit(db, learner, config, &row.contact_id, &row.role)? {
+        if has_completed_visit(db, learner, config, &row.npc_id, &row.role)? {
             out.push(BoardCandidateView {
                 npc_id: row.npc_id,
                 npc_name: row.display_name,

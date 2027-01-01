@@ -701,6 +701,43 @@ seat: number,
  * The region they are at home in.
  */
 regionId: string, };
+export type NpcLanguageView = { languageId: string, varietyId: string,
+/**
+ * The conversation partner record for this villager in this language, once met in it.
+ */
+contactId: string | null,
+/**
+ * Something was said and the outdoor visit in this language is not over.
+ */
+open: boolean,
+/**
+ * Something was said and the indoor visit in this language is not over.
+ */
+roomOpen: boolean,
+/**
+ * Difficulty level for the next or ongoing outdoor talk in this language.
+ */
+level: Difficulty, asks: PacingAsks,
+/**
+ * Difficulty level for the next or ongoing indoor talk in this language, when they have a room.
+ */
+roomLevel: Difficulty | null, roomAsks: PacingAsks | null,
+/**
+ * Written first line for an unstarted outdoor visit in this language, if any.
+ */
+firstLine: string | null,
+/**
+ * Written first line for an unstarted indoor visit in this language, if any.
+ */
+roomFirstLine: string | null,
+/**
+ * Where the learner stands in this language and variety.
+ */
+pace: PaceView,
+/**
+ * Conversations with this villager in this language that got as far as a reply.
+ */
+visits: number, };
 export type VillageNpcView = { id: string, slotId: string, templateNpcId: string, role: string,
 /**
  * Set for whoever is here only for the day. Everybody else lives here.
@@ -734,7 +771,15 @@ clears: string | null, storyHooks: Array<string>, lastVisitedAt: string | null,
 /**
  * Conversations with them that got as far as a reply.
  */
-visits: number, };
+visits: number,
+/**
+ * Languages this villager or café guest can converse in (village language first).
+ */
+spokenLanguages: Array<NpcLanguageView>,
+/**
+ * The language most recently used with this villager, if any.
+ */
+lastLanguageId: string | null, };
 export type WishView = { id: string,
 /**
  * A phrase of the phrasebook.

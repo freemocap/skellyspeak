@@ -852,16 +852,30 @@ fn language_for(
 /// does so anew, and what they said stays in the save with the contact that is put away.
 fn talk_anew(db: &Connection, village: &str, language: &str, variety: &str) -> Result<bool> {
     let changed = db.execute(
-        "UPDATE villages SET language_id=?2,variety_id=?3,revision=revision+1
-         WHERE id=?1 AND language_id<>?2 AND NOT EXISTS(
-           SELECT 1 FROM village_npcs n JOIN conversations c ON c.contact_id=n.contact_id
-           JOIN messages m ON m.conversation_id=c.id WHERE n.village_id=?1 AND m.role='user')",
+        &format!(
+            "UPDATE villages SET language_id=?2,variety_id=?3,revision=revision+1
+             WHERE id=?1 AND language_id<>?2 AND NOT EXISTS(
+               SELECT 1 FROM conversations c
+               JOIN village_npcs n ON n.id={}
+               JOIN messages m ON m.conversation_id=c.id
+               WHERE n.village_id=?1 AND m.role='user')",
+            super::NPC_OF_CONTACT
+        ),
         params![village, language, variety],
     )? > 0;
     if changed {
         db.execute(
             "UPDATE contacts SET archived=1,revision=revision+1
-             WHERE id IN (SELECT contact_id FROM village_npcs WHERE village_id=?1)",
+             WHERE id IN (
+               SELECT contact_id FROM village_npcs WHERE village_id=?1 AND contact_id IS NOT NULL
+               UNION
+               SELECT nc.contact_id FROM village_npc_contacts nc
+               JOIN village_npcs n ON n.id=nc.npc_id WHERE n.village_id=?1
+             )",
+            [village],
+        )?;
+        db.execute(
+            "DELETE FROM village_npc_contacts WHERE npc_id IN (SELECT id FROM village_npcs WHERE village_id=?1)",
             [village],
         )?;
         db.execute(
@@ -926,7 +940,7 @@ pub(crate) fn choose_open_language(
     (picked_lang, variety)
 }
 
-fn choose_variety(config: &Registry, language_id: &str, lat: f64, lon: f64) -> String {
+pub(crate) fn choose_variety(config: &Registry, language_id: &str, lat: f64, lon: f64) -> String {
     let regions = config.world_regions();
     if let Some(nearest) = regions
         .regions
@@ -1401,12 +1415,15 @@ fn friend_at(
 /// Whether anybody at a place has told the learner about another one.
 fn has_told(db: &Connection, village: &str) -> Result<bool> {
     Ok(db.query_row(
-        "SELECT EXISTS(
-            SELECT 1 FROM place_marks m
-            JOIN turns t ON t.id=m.told_turn_id
-            JOIN conversations c ON c.id=t.conversation_id
-            JOIN village_npcs n ON n.contact_id=c.contact_id
-            WHERE m.kind='told' AND n.village_id=?1)",
+        &format!(
+            "SELECT EXISTS(
+                SELECT 1 FROM place_marks m
+                JOIN turns t ON t.id=m.told_turn_id
+                JOIN conversations c ON c.id=t.conversation_id
+                JOIN village_npcs n ON n.id={}
+                WHERE m.kind='told' AND n.village_id=?1)",
+            super::NPC_OF_CONTACT
+        ),
         [village],
         |r| r.get(0),
     )?)
@@ -1513,13 +1530,14 @@ fn settle_tips(db: &Connection, learner: &str, config: &Registry) -> Result<()> 
                      WHERE b.village_id=n.village_id AND b.slot_id=n.slot_id),
                     (SELECT MIN(m.created_at) FROM messages m WHERE m.conversation_id=c.id)
              FROM conversations c
-             JOIN village_npcs n ON n.contact_id=c.contact_id
+             JOIN village_npcs n ON n.id={npc}
              JOIN villages v ON v.id=n.village_id AND v.learner_id=?1 AND v.archived=0
              -- What was said before has been looked through already, and a guest is no neighbor of anybody around here.
              WHERE n.role<>'guest' AND EXISTS(SELECT 1 FROM turns t WHERE t.conversation_id=c.id
                             AND julianday('now')-julianday(t.created_at)<0.5)
              ORDER BY c.rowid ASC",
-            ans = visits::ANSWERED
+            ans = visits::ANSWERED,
+            npc = super::NPC_OF_CONTACT
         ))?
         .query_map([learner], |r| {
             Ok((
@@ -2175,13 +2193,18 @@ pub(crate) fn read_overland_snapshot(
                 let origin = match turn_id.as_deref() {
                     Some(tid) => db
                         .query_row(
-                            "SELECT v.name, v.globe_lat, v.globe_lon, v.language_id, v.variety_id
-                             FROM turns t
-                             JOIN conversations c ON c.id=t.conversation_id
-                             JOIN village_npcs n ON n.contact_id=c.contact_id
-                             JOIN villages v ON v.id=n.village_id
-                             WHERE t.id=?1
-                             LIMIT 1",
+                            &format!(
+                                "SELECT v.name, v.globe_lat, v.globe_lon, c.language_id,
+                                        COALESCE(json_extract(s.settings, '$.varietyId'), v.variety_id)
+                                 FROM turns t
+                                 JOIN conversations c ON c.id=t.conversation_id
+                                 LEFT JOIN conversation_settings s ON s.conversation_id=c.id
+                                 JOIN village_npcs n ON n.id={}
+                                 JOIN villages v ON v.id=n.village_id
+                                 WHERE t.id=?1
+                                 LIMIT 1",
+                                super::NPC_OF_CONTACT
+                            ),
                             [tid],
                             |r| {
                                 Ok(Origin {

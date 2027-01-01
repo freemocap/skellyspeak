@@ -391,3 +391,117 @@ fn a_villager_whose_building_lost_a_lot_conflict_leaves_the_town() {
         assert_eq!(on_cafe_lot, vec!["barista".to_owned()]);
     }
 }
+
+#[test]
+fn multilingual_npc_contacts_survive_join_across_devices() {
+    let dir = tempfile::tempdir().unwrap();
+    let pc = open_store(&dir, "pc-multi.sqlite3");
+    let mut phone = open_store(&dir, "phone-multi.sqlite3");
+    // Find a bundled city with 2+ open languages.
+    let (city_id, lang_a, lang_b) = pc
+        .config
+        .cities()
+        .cities
+        .iter()
+        .find_map(|city| {
+            let mut open = Vec::new();
+            for t in pc.config.tongues().heard_at(city.lat, city.lon) {
+                if let Some(lang) = crate::world::board::translators::tongue_code_to_language_id(
+                    &pc.config, &t.code,
+                ) && pc.config.world_regions().open(lang)
+                    && !open.contains(&lang.to_owned())
+                {
+                    open.push(lang.to_owned());
+                }
+            }
+            (open.len() >= 2).then(|| (city.id.clone(), open[0].clone(), open[1].clone()))
+        })
+        .expect("bundled cities include a multilingual overlap city");
+
+    let enter_multi = |store: &Store| {
+        overland::enter_place(
+            &store.connection,
+            &store.session_id,
+            &store.config,
+            EnterPlaceInput {
+                place_id: city_id.clone(),
+                language_id: Some(lang_a.clone()),
+                variety_id: None,
+                template_id: None,
+                name: None,
+                land: None,
+                coastal: None,
+                high: None,
+                sea_dx: None,
+                sea_dy: None,
+                sea_near: None,
+                sea_around: None,
+                river: None,
+            },
+        )
+        .unwrap()
+    };
+    let pc_entered = enter_multi(&pc);
+    let guide_id = pc_entered
+        .snapshot
+        .villages
+        .iter()
+        .find(|v| v.id == pc_entered.village_id)
+        .unwrap()
+        .npcs
+        .iter()
+        .find(|n| n.template_npc_id == "guide")
+        .unwrap()
+        .id
+        .clone();
+
+    // Talk to the guide in BOTH languages on PC.
+    crate::world::villagers::open_npc_conversation_with_options(
+        &pc.connection,
+        &pc.session_id,
+        &pc.config,
+        &pc_entered.village_id,
+        &guide_id,
+        false,
+        None,
+        false,
+        Some(&lang_a),
+    )
+    .unwrap();
+    crate::world::villagers::open_npc_conversation_with_options(
+        &pc.connection,
+        &pc.session_id,
+        &pc.config,
+        &pc_entered.village_id,
+        &guide_id,
+        false,
+        None,
+        false,
+        Some(&lang_b),
+    )
+    .unwrap();
+
+    // Export full compact save from PC and join into Phone (which has also entered the same city).
+    let _phone_entered = enter_multi(&phone);
+    let device = new_device();
+    let bytes = small::write(&pc, &Part::Everything, &device, "PC").unwrap();
+    let theirs = small::open(&bytes, &dir.path().join("pc-multi.skelly"), &pc.config).unwrap();
+    join(&mut phone, &theirs).unwrap();
+
+    let joined_langs: Vec<String> = phone
+        .connection
+        .prepare(
+            "SELECT nc.language_id FROM village_npc_contacts nc
+             JOIN village_npcs n ON n.id=nc.npc_id
+             WHERE n.template_npc_id='guide'
+             ORDER BY nc.language_id",
+        )
+        .unwrap()
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .collect::<rusqlite::Result<_>>()
+        .unwrap();
+    let mut expected = vec![lang_a, lang_b];
+    expected.sort();
+    assert_eq!(joined_langs, expected);
+}

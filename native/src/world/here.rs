@@ -115,9 +115,10 @@ impl Here {
                 "SELECT EXISTS(
                     SELECT 1 FROM turns t
                     JOIN conversations c ON c.id=t.conversation_id
-                    JOIN village_npcs n ON n.contact_id=c.contact_id
+                    JOIN village_npcs n ON n.id={}
                     WHERE n.village_id<>?1 AND {}
                 )",
+                super::NPC_OF_CONTACT,
                 visits::ANSWERED
             ),
             [village],
@@ -161,12 +162,13 @@ impl Here {
             .collect::<rusqlite::Result<Vec<(String, String)>>>()?;
         let people = live.iter().map(|(_, id)| details::number(config, id));
         let told = db
-            .prepare(
+            .prepare(&format!(
                 "SELECT n.slot_id,vv.scene_id FROM village_visits vv
                  JOIN conversations c ON c.id=vv.conversation_id
-                 JOIN village_npcs n ON n.contact_id=c.contact_id
+                 JOIN village_npcs n ON n.id={}
                  WHERE n.village_id=?1 AND n.role<>?2 AND vv.scene_id IS NOT NULL ORDER BY c.last_used DESC,c.id",
-            )?
+                super::NPC_OF_CONTACT
+            ))?
             .query_map([village, guests::GUEST], |r| Ok((r.get(0)?, r.get(1)?)))?
             .collect::<rusqlite::Result<Vec<(String, String)>>>()?;
         let authored_region = config.world_regions().region(&region_id).is_some();
@@ -232,5 +234,12 @@ impl Here {
     /// The option chosen for a wish, once there is one.
     pub fn decision(&self, wish: &str) -> Option<&Decision> {
         self.decided.iter().find(|decision| decision.wish == wish)
+    }
+
+    /// Returns a view of this village spoken in a specific `(language_id, variety_id)`, used when a
+    /// multilingual villager or café guest converses in a language other than `village.language_id`.
+    pub fn set_language(&mut self, language_id: &str, variety_id: &str) {
+        self.language = language_id.to_owned();
+        self.variety = variety_id.to_owned();
     }
 }

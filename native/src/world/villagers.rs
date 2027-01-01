@@ -27,13 +27,15 @@ struct Village {
     name: String,
     language_id: String,
     variety_id: String,
+    globe_lat: f64,
+    globe_lon: f64,
     seed: u32,
 }
 
 fn villages(db: &Connection, learner: &str) -> Result<Vec<Village>> {
     Ok(db
         .prepare(
-            "SELECT id,region_id,template_id,name,language_id,variety_id,seed
+            "SELECT id,region_id,template_id,name,language_id,variety_id,globe_lat,globe_lon,seed
              FROM villages WHERE learner_id=?1 AND archived=0
              ORDER BY created_at ASC, rowid ASC",
         )?
@@ -45,10 +47,64 @@ fn villages(db: &Connection, learner: &str) -> Result<Vec<Village>> {
                 name: r.get(3)?,
                 language_id: r.get(4)?,
                 variety_id: r.get(5)?,
-                seed: r.get(6)?,
+                globe_lat: r.get(6)?,
+                globe_lon: r.get(7)?,
+                seed: r.get(8)?,
             })
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?)
+}
+
+/// All open `(language_id, variety_id)` pairs a villager or café guest can converse in, derived
+/// purely from bundled configuration (`tongues.yaml`, `world-regions.yaml`, and language tags).
+/// Always puts the village's own `(village_language, village_variety)` first.
+pub(super) fn spoken_languages(
+    config: &Registry,
+    village_language: &str,
+    village_variety: &str,
+    lat: f64,
+    lon: f64,
+    icon: Option<&str>,
+    guest_region: Option<&str>,
+) -> Vec<(String, String)> {
+    let mut out = vec![(village_language.to_owned(), village_variety.to_owned())];
+    let mut seen = std::collections::BTreeSet::new();
+    seen.insert(village_language.to_owned());
+
+    if let Some(region_id) = guest_region {
+        if let Some(region) = config.world_regions().region(region_id)
+            && config.world_regions().open(&region.default_language)
+            && seen.insert(region.default_language.clone())
+        {
+            out.push((
+                region.default_language.clone(),
+                region.default_variety.clone(),
+            ));
+        }
+        return out;
+    }
+
+    if icon == Some("pole") || lat < -89.5 {
+        for lang in &config.world_regions().open_languages {
+            if seen.insert(lang.clone()) {
+                let variety = super::overland::choose_variety(config, lang, lat, lon);
+                out.push((lang.clone(), variety));
+            }
+        }
+        return out;
+    }
+
+    for tongue in config.tongues().heard_at(lat, lon) {
+        if let Some(lang) =
+            super::board::translators::tongue_code_to_language_id(config, &tongue.code)
+            && config.world_regions().open(lang)
+            && seen.insert(lang.to_owned())
+        {
+            let variety = super::overland::choose_variety(config, lang, lat, lon);
+            out.push((lang.to_owned(), variety));
+        }
+    }
+    out
 }
 
 pub(super) fn missing_content(kind: &str, id: &str) -> AppError {
@@ -311,7 +367,9 @@ pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Re
             .prepare(
                 "SELECT template_npc_id,role,display_name,personality_seed,look_json,voice,romanized_name,
                         EXISTS(
-                          SELECT 1 FROM conversations c WHERE c.contact_id=village_npcs.contact_id
+                          SELECT 1 FROM conversations c
+                          WHERE (c.contact_id=village_npcs.contact_id
+                                 OR c.contact_id IN (SELECT nc.contact_id FROM village_npc_contacts nc WHERE nc.npc_id=village_npcs.id))
                             AND (EXISTS(SELECT 1 FROM turns WHERE conversation_id=c.id)
                               OR EXISTS(SELECT 1 FROM conversation_openings WHERE conversation_id=c.id)))
                  FROM village_npcs WHERE village_id=?1",
@@ -394,7 +452,9 @@ pub(super) fn settle_in(db: &Connection, learner: &str, config: &Registry) -> Re
                        AND (role<>?1 OR display_name<>?2 OR personality_seed<>?3
                             OR look_json<>?4 OR voice<>?5 OR romanized_name<>?6)
                        AND NOT EXISTS(
-                         SELECT 1 FROM conversations c WHERE c.contact_id=village_npcs.contact_id
+                         SELECT 1 FROM conversations c
+                         WHERE (c.contact_id=village_npcs.contact_id
+                                OR c.contact_id IN (SELECT nc.contact_id FROM village_npc_contacts nc WHERE nc.npc_id=village_npcs.id))
                            AND (EXISTS(SELECT 1 FROM turns WHERE conversation_id=c.id)
                              OR EXISTS(SELECT 1 FROM conversation_openings WHERE conversation_id=c.id)))",
                     params![
@@ -520,15 +580,16 @@ fn settings(
     db: &Connection,
     config: &Registry,
     learner: &str,
-    village: &Village,
+    language_id: &str,
+    variety_id: &str,
     voice: &str,
     scene: &str,
 ) -> Result<PracticeSettings> {
-    let mut settings = usual(db, config, learner, &village.language_id)?;
+    let mut settings = usual(db, config, learner, language_id)?;
     settings.speech_voice = voice.to_owned();
-    settings.variety_id = village.variety_id.clone();
+    settings.variety_id = variety_id.to_owned();
     settings.direction = direction(scene);
-    config.validate_settings(&village.language_id, &settings)?;
+    config.validate_settings(language_id, &settings)?;
     Ok(settings)
 }
 
@@ -537,6 +598,7 @@ fn settings(
 fn details(
     config: &Registry,
     village: &Village,
+    target_language: &str,
     here: &Here,
     home: &str,
     template_npc_id: &str,
@@ -549,13 +611,20 @@ fn details(
         .villager(template_npc_id)
         .ok_or_else(|| missing_content("villager role", template_npc_id))?;
     let resident = resident(config, village, template_npc_id)?;
-    let romanized_name = if !stored_romanized_name.is_empty() {
+    let raw_romanized = if !stored_romanized_name.is_empty() {
         Some(stored_romanized_name.to_owned())
     } else {
         resident
             .romanized_name
             .clone()
             .filter(|_| resident.name == name)
+    };
+    let target_romanized = config.language(target_language)?.romanization.is_some();
+    let latin = raw_romanized.as_deref().unwrap_or(name);
+    let (persona_name, romanized_name) = if target_romanized {
+        (name.to_owned(), Some(latin.to_owned()))
+    } else {
+        (latin.to_owned(), None)
     };
     let (location, background, interests, custom_occupation) =
         if let Some(region) = config.world_regions().region(&village.region_id) {
@@ -632,7 +701,7 @@ fn details(
     // Somebody whom a place is known for is somebody else, whoever it is that tells about them.
     let occupation = custom_occupation.unwrap_or_else(|| villager.occupation.clone());
     Ok(PersonaDetails {
-        name: name.to_owned(),
+        name: persona_name,
         romanized_name,
         age: None,
         location,
@@ -709,12 +778,13 @@ pub fn open_npc_conversation(
     difficulty: Option<Difficulty>,
 ) -> Result<OpenNpcConversationResult> {
     open_npc_conversation_with_options(
-        db, session_id, config, village_id, npc_id, inside, difficulty, false,
+        db, session_id, config, village_id, npc_id, inside, difficulty, false, None,
     )
 }
 
 /// Like `open_npc_conversation`, with an optional `restart` flag that archives any open visit
-/// (preserving all turns, evidence, and earned awards) and begins a fresh conversation.
+/// (preserving all turns, evidence, and earned awards) and begins a fresh conversation, and an
+/// optional `language_id` to converse in one of the villager's or guest's spoken languages.
 #[allow(clippy::too_many_arguments)]
 pub fn open_npc_conversation_with_options(
     db: &Connection,
@@ -725,6 +795,7 @@ pub fn open_npc_conversation_with_options(
     inside: bool,
     difficulty: Option<Difficulty>,
     restart: bool,
+    language_id: Option<&str>,
 ) -> Result<OpenNpcConversationResult> {
     let learner = super::store::learner_id(db)?;
     settle_in(db, &learner, config)?;
@@ -732,9 +803,18 @@ pub fn open_npc_conversation_with_options(
         .into_iter()
         .find(|village| village.id == village_id)
         .ok_or_else(|| AppError::new(ErrorCode::NotFound, "That village could not be found."))?;
-    let here = Here::look(db, config, village_id)?;
+    let mut here = Here::look(db, config, village_id)?;
     guests::meet(db, config, &here, npc_id)?;
-    let (template_npc_id, role, name, personality, home, contact, stored_voice, stored_romanized): (
+    let (
+        template_npc_id,
+        role,
+        name,
+        personality,
+        home,
+        primary_contact,
+        stored_voice,
+        stored_romanized,
+    ): (
         String,
         String,
         String,
@@ -765,15 +845,49 @@ pub fn open_npc_conversation_with_options(
         )
         .optional()?
         .ok_or_else(|| AppError::new(ErrorCode::NotFound, "That villager could not be found."))?;
-    let guest = here.guest(&template_npc_id);
-    let details = match guest {
+    let guest = here.guest(&template_npc_id).cloned();
+    let spoken = spoken_languages(
+        config,
+        &village.language_id,
+        &village.variety_id,
+        village.globe_lat,
+        village.globe_lon,
+        here.icon.as_deref(),
+        guest.as_ref().map(|g| g.region.as_str()),
+    );
+    let (target_language, target_variety) =
+        match language_id.map(str::trim).filter(|s| !s.is_empty()) {
+            Some(asked) => {
+                if !config.world_regions().open(asked) {
+                    return Err(AppError::new(
+                        ErrorCode::Validation,
+                        "That language is not open for villages yet.",
+                    ));
+                }
+                spoken
+                    .iter()
+                    .find(|(lang, _)| lang == asked)
+                    .cloned()
+                    .ok_or_else(|| {
+                        AppError::new(
+                            ErrorCode::Validation,
+                            "That villager does not speak that language.",
+                        )
+                    })?
+            }
+            None => (village.language_id.clone(), village.variety_id.clone()),
+        };
+    here.set_language(&target_language, &target_variety);
+
+    let details = match &guest {
         Some(guest) => {
-            let language = config.language(&village.language_id)?;
+            let language = config.language(&target_language)?;
             guest.details(config, language.romanization.is_some())?
         }
         None => details(
             config,
             &village,
+            &target_language,
             &here,
             &home,
             &template_npc_id,
@@ -792,8 +906,39 @@ pub fn open_npc_conversation_with_options(
             .as_deref()
             .unwrap_or(SPEECH_VOICE)
     };
-    let contact_id = match contact {
+
+    let existing_for_lang: Option<String> = db
+        .query_row(
+            "SELECT c.id FROM village_npc_contacts nc
+             JOIN contacts c ON c.id=nc.contact_id AND c.archived=0
+             WHERE nc.npc_id=?1 AND nc.language_id=?2",
+            params![npc_id, target_language],
+            |r| r.get(0),
+        )
+        .optional()?;
+    let fallback_contact = if existing_for_lang.is_none() && target_language == village.language_id
+    {
+        primary_contact.as_ref().and_then(|cid| {
+            let matches: bool = db
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM contacts c JOIN personas p ON p.id=c.persona_id WHERE c.id=?1 AND p.language_id=?2)",
+                    params![cid, target_language],
+                    |r| r.get(0),
+                )
+                .unwrap_or(false);
+            matches.then(|| cid.clone())
+        })
+    } else {
+        None
+    };
+
+    let contact_id = match existing_for_lang.or(fallback_contact) {
         Some(contact) => {
+            db.execute(
+                "INSERT INTO village_npc_contacts(npc_id, language_id, contact_id)
+                 VALUES(?1,?2,?3) ON CONFLICT(npc_id, language_id) DO UPDATE SET contact_id=excluded.contact_id",
+                params![npc_id, target_language, contact],
+            )?;
             one_job(db, &contact, &details.occupation)?;
             contact
         }
@@ -802,13 +947,20 @@ pub fn open_npc_conversation_with_options(
                 db,
                 config,
                 &learner,
-                &village.language_id,
+                &target_language,
                 details.clone(),
             )?;
             db.execute(
-                "UPDATE village_npcs SET contact_id=?1 WHERE id=?2",
-                params![contact, npc_id],
+                "INSERT INTO village_npc_contacts(npc_id, language_id, contact_id)
+                 VALUES(?1,?2,?3) ON CONFLICT(npc_id, language_id) DO UPDATE SET contact_id=excluded.contact_id",
+                params![npc_id, target_language, contact],
             )?;
+            if target_language == village.language_id || primary_contact.is_none() {
+                db.execute(
+                    "UPDATE village_npcs SET contact_id=?1 WHERE id=?2",
+                    params![contact, npc_id],
+                )?;
+            }
             contact
         }
     };
@@ -861,12 +1013,14 @@ pub fn open_npc_conversation_with_options(
         |price| policy.effective_shop_price(price, true),
     );
     let scene = local(&here, &scene);
-    let scene = guest.map_or_else(|| scene.clone(), |guest| guest.fill(&scene));
+    let scene = guest
+        .as_ref()
+        .map_or_else(|| scene.clone(), |guest| guest.fill(&scene));
     let title = title(&details.name, &village.name, earlier);
     let spot = Spot {
         learner: &learner,
-        language: &village.language_id,
-        variety: &village.variety_id,
+        language: &target_language,
+        variety: &target_variety,
     };
     if let Some(level) = difficulty {
         pace::steer(db, config, spot, &pace::Steer::Stay { level })?;
@@ -874,21 +1028,29 @@ pub fn open_npc_conversation_with_options(
     let (conversation_id, started) = match current {
         Some(visit) => {
             if !visit.started && earlier == 0 {
-                update_partner(db, config, &village, &contact_id, &details)?;
+                update_partner(db, config, &target_language, &contact_id, &details)?;
             }
             let level = pace::now(db, config, spot, Some(&visit.conversation))?.level;
-            update_visit(db, &village, visit, &title, &scene, voice, level)?;
+            update_visit(db, &target_variety, visit, &title, &scene, voice, level)?;
             (visit.conversation.clone(), visit.started)
         }
         None => {
             let settings = PracticeSettings {
                 difficulty: pace::at_first(db, config, spot)?.level,
-                ..settings(db, config, &learner, &village, voice, &scene)?
+                ..settings(
+                    db,
+                    config,
+                    &learner,
+                    &target_language,
+                    &target_variety,
+                    voice,
+                    &scene,
+                )?
             };
             let conversation = crate::storage::store::create_conversation(
                 db,
                 &contact_id,
-                &village.language_id,
+                &target_language,
                 &title,
                 &settings,
             )?;
@@ -909,8 +1071,8 @@ pub fn open_npc_conversation_with_options(
         conversation_id,
         contact_id,
         npc_id: npc_id.to_string(),
-        language_id: village.language_id,
-        variety_id: village.variety_id,
+        language_id: target_language,
+        variety_id: target_variety,
         inside,
         started,
     })
@@ -919,14 +1081,11 @@ pub fn open_npc_conversation_with_options(
 fn update_partner(
     db: &Connection,
     config: &Registry,
-    village: &Village,
+    language_id: &str,
     contact: &str,
     details: &PersonaDetails,
 ) -> Result<()> {
-    crate::partners::persona::validate_for_language(
-        details,
-        &config.language(&village.language_id)?,
-    )?;
+    crate::partners::persona::validate_for_language(details, &config.language(language_id)?)?;
     db.execute(
         "UPDATE personas SET details=?1,revision=revision+1
          WHERE id=(SELECT persona_id FROM contacts WHERE id=?2) AND details<>?1",
@@ -955,7 +1114,7 @@ fn one_job(db: &Connection, contact: &str, occupation: &str) -> Result<()> {
 /// a level reached with somebody else is not lost by coming back to them.
 fn update_visit(
     db: &Connection,
-    village: &Village,
+    variety_id: &str,
     visit: &visits::Recorded,
     title: &str,
     scene: &str,
@@ -968,7 +1127,7 @@ fn update_visit(
         |r| r.get(0),
     )?;
     let mut settings: PracticeSettings = serde_json::from_str(&raw)?;
-    settings.variety_id = village.variety_id.clone();
+    settings.variety_id = variety_id.to_owned();
     settings.speech_voice = voice.to_owned();
     settings.difficulty = difficulty;
     if !visit.started {

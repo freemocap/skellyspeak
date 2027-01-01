@@ -321,12 +321,15 @@ impl Held {
     fn in_a_village(db: &Connection, conversation: &str) -> Result<Option<Self>> {
         Ok(db
             .query_row(
-                "SELECT v.learner_id,c.language_id,json_extract(s.settings,'$.varietyId')
-                 FROM conversations c
-                 JOIN conversation_settings s ON s.conversation_id=c.id
-                 JOIN village_npcs n ON n.contact_id=c.contact_id
-                 JOIN villages v ON v.id=n.village_id
-                 WHERE c.id=?1",
+                &format!(
+                    "SELECT v.learner_id,c.language_id,json_extract(s.settings,'$.varietyId')
+                     FROM conversations c
+                     JOIN conversation_settings s ON s.conversation_id=c.id
+                     JOIN village_npcs n ON n.id={}
+                     JOIN villages v ON v.id=n.village_id
+                     WHERE c.id=?1",
+                    super::NPC_OF_CONTACT
+                ),
                 [conversation],
                 |r| {
                     Ok(Self {
@@ -716,7 +719,10 @@ fn events(db: &Connection, spot: Spot<'_>) -> Result<Vec<PaceEvent>> {
         }
         talks[at].at = line.at;
     }
-    let with = "SELECT n.display_name FROM conversations c JOIN village_npcs n ON n.contact_id=c.contact_id WHERE c.id=?1";
+    let with = format!(
+        "SELECT n.display_name FROM conversations c JOIN village_npcs n ON n.id={} WHERE c.id=?1",
+        super::NPC_OF_CONTACT
+    );
     order
         .into_iter()
         .rev()
@@ -726,7 +732,7 @@ fn events(db: &Connection, spot: Spot<'_>) -> Result<Vec<PaceEvent>> {
                 Known::Talk(at) => {
                     let had = &talks[at];
                     PaceEvent::Talk {
-                        with: db.query_row(with, [&had.talk], |r| r.get(0)).optional()?,
+                        with: db.query_row(&with, [&had.talk], |r| r.get(0)).optional()?,
                         conversation_id: had.talk.clone(),
                         understanding: had.counts[0],
                         speaking: had.counts[1],

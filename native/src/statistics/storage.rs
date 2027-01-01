@@ -125,6 +125,7 @@ fn kind_of(table: &str) -> Option<Option<StorageKind>> {
         "villages"
         | "village_buildings"
         | "village_npcs"
+        | "village_npc_contacts"
         | "village_visits"
         | "village_inventory"
         | "village_wishes"

@@ -202,7 +202,11 @@ pub(super) fn remember(
             "INSERT INTO village_deeds(learner_id,village_id,npc_id,conversation_id,turn_id,kind,item_id,price,words,done_at)
              SELECT v.learner_id,v.id,n.id,?2,?3,?4,?5,?6,?7,
                     (SELECT done_at FROM village_deeds WHERE turn_id=?8 AND kind=?4 AND item_id=?5)
-             FROM village_npcs n JOIN villages v ON v.id=n.village_id WHERE n.contact_id=?1
+             FROM village_npcs n JOIN villages v ON v.id=n.village_id
+             WHERE n.id=COALESCE(
+                 (SELECT nc.npc_id FROM village_npc_contacts nc WHERE nc.contact_id=?1),
+                 (SELECT vn.id FROM village_npcs vn WHERE vn.contact_id=?1)
+             )
              ON CONFLICT(turn_id,kind,item_id) DO NOTHING",
             params![
                 contact,

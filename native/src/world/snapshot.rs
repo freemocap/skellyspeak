@@ -180,12 +180,184 @@ struct Held<'a> {
     at_first: pace::Now,
 }
 
+type PaceCache = HashMap<(String, String), (pace::Now, Option<Difficulty>, pace::PaceView)>;
+
+fn pace_for(
+    db: &Connection,
+    config: &Registry,
+    learner: &str,
+    language: &str,
+    variety: &str,
+    cache: &mut PaceCache,
+) -> Result<(pace::Now, Option<Difficulty>, pace::PaceView)> {
+    let key = (language.to_owned(), variety.to_owned());
+    if let Some(entry) = cache.get(&key) {
+        return Ok(entry.clone());
+    }
+    let spot = Spot {
+        learner,
+        language,
+        variety,
+    };
+    let now = pace::at_first(db, config, spot)?;
+    let next = if now.follows {
+        None
+    } else {
+        levels::next(db, config, learner, language, &now.level)?
+    };
+    let view = pace::view(db, config, spot)?;
+    cache.insert(key, (now.clone(), next.clone(), view.clone()));
+    Ok((now, next, view))
+}
+
+fn npc_contacts_map(
+    db: &Connection,
+    npc_id: &str,
+    fallback_contact: Option<&str>,
+    village_language: &str,
+) -> Result<HashMap<String, String>> {
+    let mut map: HashMap<String, String> = db
+        .prepare(
+            "SELECT nc.language_id, nc.contact_id
+             FROM village_npc_contacts nc
+             JOIN contacts c ON c.id=nc.contact_id AND c.archived=0
+             WHERE nc.npc_id=?1",
+        )?
+        .query_map([npc_id], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?;
+    if let Some(cid) = fallback_contact
+        && !map.contains_key(village_language)
+    {
+        let active: bool = db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM contacts c JOIN personas p ON p.id=c.persona_id WHERE c.id=?1 AND c.archived=0 AND p.language_id=?2)",
+            params![cid, village_language],
+            |r| r.get(0),
+        )?;
+        if active {
+            map.insert(village_language.to_owned(), cid.to_owned());
+        }
+    }
+    Ok(map)
+}
+
+fn last_used_language(
+    db: &Connection,
+    npc_id: &str,
+    spoken: &[(String, String)],
+) -> Result<Option<String>> {
+    let last: Option<String> = db
+        .query_row(
+            "SELECT c.language_id
+             FROM conversations c
+             WHERE c.archived=0
+               AND (c.contact_id=(SELECT contact_id FROM village_npcs WHERE id=?1)
+                    OR c.contact_id IN (SELECT nc.contact_id FROM village_npc_contacts nc WHERE nc.npc_id=?1))
+               AND (EXISTS(SELECT 1 FROM turns WHERE conversation_id=c.id)
+                    OR EXISTS(SELECT 1 FROM conversation_openings WHERE conversation_id=c.id))
+             ORDER BY c.last_used DESC, c.id LIMIT 1",
+            [npc_id],
+            |r| r.get(0),
+        )
+        .optional()?;
+    Ok(last.filter(|lang| spoken.iter().any(|(known, _)| known == lang)))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn read_spoken_languages(
+    db: &Connection,
+    config: &Registry,
+    learner: &str,
+    npc_id: &str,
+    who: visits::Who<'_>,
+    free: bool,
+    is_guest: bool,
+    spoken_pairs: &[(String, String)],
+    contacts_map: &HashMap<String, String>,
+    here: &mut Here,
+    cache: &mut PaceCache,
+) -> Result<(TalkView, Option<TalkView>, Vec<NpcLanguageView>, u32)> {
+    let orig_lang = here.language.clone();
+    let orig_var = here.variety.clone();
+    let mut primary_talk: Option<TalkView> = None;
+    let mut primary_room: Option<TalkView> = None;
+    let mut views = Vec::with_capacity(spoken_pairs.len());
+    let mut total_visits = 0u32;
+
+    for (idx, (lang_id, var_id)) in spoken_pairs.iter().enumerate() {
+        here.set_language(lang_id, var_id);
+        let lang_contact = contacts_map.get(lang_id).map(String::as_str);
+        let visits = lang_contact.map_or_else(
+            || Ok(Vec::new()),
+            |contact| visits::recorded(db, config, here, contact, who),
+        )?;
+        let lang_visits_count = visits::had(&visits, None);
+        total_visits = total_visits.saturating_add(lang_visits_count);
+        let (at_first, _, pace_view) = pace_for(db, config, learner, lang_id, var_id, cache)?;
+        let held = Held {
+            config,
+            spot: Spot {
+                learner,
+                language: lang_id,
+                variety: var_id,
+            },
+            at_first,
+        };
+        let telling = Telling::new(config, here, who.id, who.home, &visits)?;
+        let (talk, room) = if is_guest {
+            let playing = telling.next_anywhere(true)?;
+            let usual = visits::length(config, GUEST, Some(&playing.scene.id));
+            let talk = read_talk(db, &telling, &playing, &visits, &held, Some(usual))?;
+            (talk.clone(), Some(talk))
+        } else {
+            let read = |playing: &Playing<'_>| {
+                let usual = free.then(|| visits::length(config, who.role, Some(&playing.scene.id)));
+                read_talk(db, &telling, playing, &visits, &held, usual)
+            };
+            let talk = read(&telling.next_anywhere(false)?)?;
+            let room = telling
+                .next(true)
+                .filter(|playing| playing.inside)
+                .map(|playing| read(&playing))
+                .transpose()?;
+            (talk, room)
+        };
+        views.push(NpcLanguageView {
+            language_id: lang_id.clone(),
+            variety_id: var_id.clone(),
+            contact_id: lang_contact.map(str::to_owned),
+            open: talk.open,
+            room_open: room.as_ref().is_some_and(|r| r.open),
+            level: talk.level.clone(),
+            asks: talk.asks,
+            room_level: room.as_ref().map(|r| r.level.clone()),
+            room_asks: room.as_ref().map(|r| r.asks),
+            first_line: talk.first_line.clone(),
+            room_first_line: room.as_ref().and_then(|r| r.first_line.clone()),
+            pace: pace_view,
+            visits: lang_visits_count,
+        });
+        if idx == 0 {
+            primary_talk = Some(talk);
+            primary_room = room;
+        }
+    }
+    here.set_language(&orig_lang, &orig_var);
+    let talk = primary_talk.ok_or_else(|| {
+        AppError::new(
+            ErrorCode::Storage,
+            format!("Villager '{npc_id}' has no spoken languages."),
+        )
+    })?;
+    Ok((talk, primary_room, views, total_visits))
+}
+
 fn read_npcs(
     db: &Connection,
     config: &Registry,
+    learner: &str,
     village: &VillageView,
-    here: &Here,
-    held: &Held<'_>,
+    here: &mut Here,
+    cache: &mut PaceCache,
 ) -> Result<Vec<VillageNpcView>> {
     let resident = |villager: &str| {
         config
@@ -227,6 +399,15 @@ fn read_npcs(
             ))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
+    let spoken_pairs = villagers::spoken_languages(
+        config,
+        &village.language_id,
+        &village.variety_id,
+        village.globe_lat,
+        village.globe_lon,
+        here.icon.as_deref(),
+        None,
+    );
     let mut npcs = Vec::with_capacity(rows.len());
     for (
         id,
@@ -257,28 +438,27 @@ fn read_npcs(
                 .clone()
                 .filter(|_| person.name == display_name)
         };
-        let own = here.place(&slot_id);
+        let free = here.place(&slot_id).is_some_and(|place| !place.closed());
         let who = visits::Who {
             role: &role,
             id: &template_npc_id,
             home: &slot_id,
         };
-        let visits = contact_id.as_deref().map_or_else(
-            || Ok(Vec::new()),
-            |contact| visits::recorded(db, config, here, contact, who),
+        let contacts_map = npc_contacts_map(db, &id, contact_id.as_deref(), &village.language_id)?;
+        let last_language_id = last_used_language(db, &id, &spoken_pairs)?;
+        let (talk, room, spoken_languages, total_visits) = read_spoken_languages(
+            db,
+            config,
+            learner,
+            &id,
+            who,
+            free,
+            false,
+            &spoken_pairs,
+            &contacts_map,
+            here,
+            cache,
         )?;
-        let telling = Telling::new(config, here, &template_npc_id, &slot_id, &visits)?;
-        let free = own.is_some_and(|place| !place.closed());
-        let read = |playing: &Playing<'_>| {
-            let usual = free.then(|| visits::length(config, &role, Some(&playing.scene.id)));
-            read_talk(db, &telling, playing, &visits, held, usual)
-        };
-        let talk = read(&telling.next_anywhere(false)?)?;
-        let room = telling
-            .next(true)
-            .filter(|playing| playing.inside)
-            .map(|playing| read(&playing))
-            .transpose()?;
         let undecided = config
             .stories()
             .wish_of(&template_npc_id)
@@ -296,7 +476,9 @@ fn read_npcs(
             story_hooks,
             last_visited_at,
             look,
-            visits: visits::had(&visits, None),
+            visits: total_visits,
+            spoken_languages,
+            last_language_id,
             slot_id,
             role,
             personality_seed,
@@ -314,67 +496,91 @@ fn read_npcs(
 fn read_guests(
     db: &Connection,
     config: &Registry,
+    learner: &str,
     village: &VillageView,
-    here: &Here,
-    held: &Held<'_>,
+    here: &mut Here,
+    cache: &mut PaceCache,
 ) -> Result<Vec<VillageNpcView>> {
     let cafe = here
         .places
         .iter()
         .find(|place| place.role == LocationRole::Cafe);
-    let Some(home) = cafe.map(|place| place.slot.as_str()) else {
+    let Some(home) = cafe.map(|place| place.slot.clone()) else {
         return Ok(Vec::new());
     };
     let per_heart = config.behavioral_shaping().growth.friendship_xp_per_heart;
-    let there = here.guests.iter().filter(|guest| guest.seat.is_some());
-    there
-        .map(|guest| {
-            let id = guests::id(&village.id, &guest.person);
-            let met: Option<(Option<String>, u32, Option<String>)> = db
-                .query_row(
-                    "SELECT contact_id,friendship_xp,last_visited_at FROM village_npcs WHERE id=?1",
-                    [&id],
-                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
-                )
-                .optional()?;
-            let (contact_id, friendship_xp, last_visited_at) = met.unwrap_or_default();
-            let who = visits::Who {
-                role: GUEST,
-                id: &guest.person,
-                home,
-            };
-            let visits = contact_id.as_deref().map_or_else(
-                || Ok(Vec::new()),
-                |contact| visits::recorded(db, config, here, contact, who),
-            )?;
-            let telling = Telling::new(config, here, &guest.person, home, &visits)?;
-            let playing = telling.next_anywhere(true)?;
-            let usual = visits::length(config, GUEST, Some(&playing.scene.id));
-            let talk = read_talk(db, &telling, &playing, &visits, held, Some(usual))?;
-            Ok(VillageNpcView {
-                slot_id: home.to_owned(),
-                template_npc_id: guest.person.clone(),
-                role: GUEST.to_owned(),
-                guest: guest.view(),
-                display_name: guest.name.clone(),
-                romanized_name: guest.romanized_name.clone(),
-                look: guest.look.clone(),
-                personality_seed: String::new(),
-                contact_id,
-                friendship_xp,
-                hearts: friendship_xp / per_heart,
-                free: true,
-                room: Some(talk.clone()),
-                talk,
-                asks: false,
-                clears: None,
-                story_hooks: Vec::new(),
-                last_visited_at,
-                visits: visits::had(&visits, None),
-                id,
-            })
-        })
-        .collect()
+    let there: Vec<_> = here
+        .guests
+        .iter()
+        .filter(|guest| guest.seat.is_some())
+        .cloned()
+        .collect();
+    let mut out = Vec::with_capacity(there.len());
+    for guest in there {
+        let id = guests::id(&village.id, &guest.person);
+        let met: Option<(Option<String>, u32, Option<String>)> = db
+            .query_row(
+                "SELECT contact_id,friendship_xp,last_visited_at FROM village_npcs WHERE id=?1",
+                [&id],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .optional()?;
+        let (contact_id, friendship_xp, last_visited_at) = met.unwrap_or_default();
+        let spoken_pairs = villagers::spoken_languages(
+            config,
+            &village.language_id,
+            &village.variety_id,
+            village.globe_lat,
+            village.globe_lon,
+            here.icon.as_deref(),
+            Some(&guest.region),
+        );
+        let contacts_map = npc_contacts_map(db, &id, contact_id.as_deref(), &village.language_id)?;
+        let last_language_id = last_used_language(db, &id, &spoken_pairs)?;
+        let who = visits::Who {
+            role: GUEST,
+            id: &guest.person,
+            home: &home,
+        };
+        let (talk, room, spoken_languages, total_visits) = read_spoken_languages(
+            db,
+            config,
+            learner,
+            &id,
+            who,
+            true,
+            true,
+            &spoken_pairs,
+            &contacts_map,
+            here,
+            cache,
+        )?;
+        out.push(VillageNpcView {
+            slot_id: home.clone(),
+            template_npc_id: guest.person.clone(),
+            role: GUEST.to_owned(),
+            guest: guest.view(),
+            display_name: guest.name.clone(),
+            romanized_name: guest.romanized_name.clone(),
+            look: guest.look.clone(),
+            personality_seed: String::new(),
+            contact_id,
+            friendship_xp,
+            hearts: friendship_xp / per_heart,
+            free: true,
+            room,
+            talk,
+            asks: false,
+            clears: None,
+            story_hooks: Vec::new(),
+            last_visited_at,
+            visits: total_visits,
+            spoken_languages,
+            last_language_id,
+            id,
+        });
+    }
+    Ok(out)
 }
 
 fn read_villages(db: &Connection, learner: &str, config: &Registry) -> Result<Vec<VillageView>> {
@@ -441,10 +647,9 @@ fn read_villages(db: &Connection, learner: &str, config: &Registry) -> Result<Ve
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     // Villages where the same is spoken share all of this.
-    let mut spoken: HashMap<(String, String), (pace::Now, Option<Difficulty>, pace::PaceView)> =
-        HashMap::new();
+    let mut spoken: PaceCache = HashMap::new();
     for village in &mut villages {
-        let here = Here::look(db, config, &village.id)?;
+        let mut here = Here::look(db, config, &village.id)?;
         // What somebody at a sight talks about stands beside them. Out in the wild that is decided once, with the flag;
         // here everybody tells what has been told least, until they have begun.
         if here.kind == "sight" {
@@ -468,34 +673,19 @@ fn read_villages(db: &Connection, learner: &str, config: &Registry) -> Result<Ve
                 option: decision.option.clone(),
             })
             .collect();
-        let (language, variety) = (village.language_id.clone(), village.variety_id.clone());
-        let spot = Spot {
+        let (now, next, view) = pace_for(
+            db,
+            config,
             learner,
-            language: &language,
-            variety: &variety,
-        };
-        let key = (language.clone(), variety.clone());
-        if !spoken.contains_key(&key) {
-            let now = pace::at_first(db, config, spot)?;
-            // Whoever is followed is not asked whether it may be harder: it gets harder.
-            let next = if now.follows {
-                None
-            } else {
-                levels::next(db, config, learner, &language, &now.level)?
-            };
-            spoken.insert(key.clone(), (now, next, pace::view(db, config, spot)?));
-        }
-        let (now, next, view) = spoken[&key].clone();
-        village.difficulty = now.level.clone();
+            &village.language_id,
+            &village.variety_id,
+            &mut spoken,
+        )?;
+        village.difficulty = now.level;
         village.next_difficulty = next;
         village.pace = view;
-        let held = Held {
-            config,
-            spot,
-            at_first: now,
-        };
-        let guests = read_guests(db, config, village, &here, &held)?;
-        village.npcs = read_npcs(db, config, village, &here, &held)?;
+        let guests = read_guests(db, config, learner, village, &mut here, &mut spoken)?;
+        village.npcs = read_npcs(db, config, learner, village, &mut here, &mut spoken)?;
         village.npcs.extend(guests);
     }
     Ok(villages)

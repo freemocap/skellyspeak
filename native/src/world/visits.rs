@@ -180,17 +180,20 @@ pub(super) fn finished(
     replies: u32,
 ) -> Result<bool> {
     let (stuck, rescue, scene): (bool, bool, Option<String>) = db.query_row(
-        "SELECT b.tier=0 OR COALESCE(last.created_at>=(SELECT MIN(created_at) FROM messages WHERE conversation_id=c.id),0),
-                (b.tier>0 AND COALESCE(last.conversation_id=c.id,0)) OR EXISTS(
-                  SELECT 1 FROM currency_ledger l WHERE l.source_kind='bonus_drop' AND l.source_id='visit:'||c.id),
-                (SELECT v.scene_id FROM village_visits v WHERE v.conversation_id=c.id)
-         FROM conversations c
-         JOIN village_npcs n ON n.contact_id=c.contact_id
-         JOIN village_buildings b ON b.village_id=n.village_id AND b.slot_id=n.slot_id
-         LEFT JOIN village_dewdrops last ON last.sequence=(
-           SELECT MAX(d.sequence) FROM village_dewdrops d
-           WHERE d.village_id=n.village_id AND d.slot_id=n.slot_id)
-         WHERE c.id=?1",
+        &format!(
+            "SELECT b.tier=0 OR COALESCE(last.created_at>=(SELECT MIN(created_at) FROM messages WHERE conversation_id=c.id),0),
+                    (b.tier>0 AND COALESCE(last.conversation_id=c.id,0)) OR EXISTS(
+                      SELECT 1 FROM currency_ledger l WHERE l.source_kind='bonus_drop' AND l.source_id='visit:'||c.id),
+                    (SELECT v.scene_id FROM village_visits v WHERE v.conversation_id=c.id)
+             FROM conversations c
+             JOIN village_npcs n ON n.id={}
+             JOIN village_buildings b ON b.village_id=n.village_id AND b.slot_id=n.slot_id
+             LEFT JOIN village_dewdrops last ON last.sequence=(
+               SELECT MAX(d.sequence) FROM village_dewdrops d
+               WHERE d.village_id=n.village_id AND d.slot_id=n.slot_id)
+             WHERE c.id=?1",
+            super::NPC_OF_CONTACT
+        ),
         [conversation],
         |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
     )?;
@@ -236,7 +239,8 @@ pub(crate) fn first_line(
     let Some(villager) = villager(db, &conversation.contact_id)? else {
         return Ok(None);
     };
-    let here = Here::look(db, config, &villager.village)?;
+    let mut here = Here::look(db, config, &villager.village)?;
+    here.set_language(&conversation.language_id, &conversation.settings.variety_id);
     let visits = recorded(db, config, &here, &conversation.contact_id, villager.who())?;
     let telling = Telling::new(config, &here, &villager.id, &villager.home, &visits)?;
     let playing = telling.during(&conversation.id)?;
@@ -317,7 +321,11 @@ pub(super) fn villager(db: &Connection, contact: &str) -> Result<Option<Villager
     Ok(db
         .query_row(
             "SELECT role,friendship_xp,village_id,template_npc_id,slot_id,display_name
-             FROM village_npcs WHERE contact_id=?1",
+             FROM village_npcs
+             WHERE id=COALESCE(
+                 (SELECT nc.npc_id FROM village_npc_contacts nc WHERE nc.contact_id=?1),
+                 (SELECT vn.id FROM village_npcs vn WHERE vn.contact_id=?1)
+             )",
             [contact],
             |r| {
                 Ok(Villager {
@@ -348,7 +356,23 @@ pub(crate) fn for_turn(
     let Some(villager) = villager(db, contact)? else {
         return Ok(None);
     };
-    let here = Here::look(db, config, &villager.village)?;
+    let mut here = Here::look(db, config, &villager.village)?;
+    let spoken: Option<(String, Option<String>)> = db
+        .query_row(
+            "SELECT c.language_id, json_extract(s.settings, '$.varietyId')
+             FROM conversations c
+             LEFT JOIN conversation_settings s ON s.conversation_id=c.id
+             WHERE c.id=?1",
+            [conversation],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()?;
+    if let Some((lang_id, var_id)) = spoken {
+        let variety = var_id
+            .filter(|v| !v.is_empty())
+            .unwrap_or_else(|| here.variety.clone());
+        here.set_language(&lang_id, &variety);
+    }
     let visits = recorded(db, config, &here, contact, villager.who())?;
     let telling = Telling::new(config, &here, &villager.id, &villager.home, &visits)?;
     let mut playing = telling.during(conversation)?;

@@ -24,6 +24,7 @@ mod joining;
 mod knowing;
 mod levels;
 mod lifting;
+mod multilingual;
 mod neighbors;
 mod overland;
 mod pacing;

@@ -135,14 +135,15 @@ fn settle_visits(db: &Connection, learner: &str, config: &Registry) -> Result<()
                     json_extract(s.settings,'$.difficulty')
              FROM conversations c
              JOIN conversation_settings s ON s.conversation_id=c.id
-             JOIN village_npcs n ON n.contact_id=c.contact_id
+             JOIN village_npcs n ON n.id={}
              JOIN villages v ON v.id=n.village_id AND v.learner_id=?1
              WHERE NOT EXISTS(
                SELECT 1 FROM currency_ledger l
                WHERE l.learner_id=?1 AND l.source_kind='bonus_drop' AND l.source_id='visit:'||c.id
                  AND l.reason='favor_completed')
              ORDER BY c.rowid",
-            visits::ANSWERED
+            visits::ANSWERED,
+            super::NPC_OF_CONTACT
         ))?
         .query_map([learner], |r| {
             Ok((
@@ -212,13 +213,14 @@ fn settle_messages(db: &Connection, learner: &str, config: &Registry, from: &str
                     COALESCE(json_extract(t.context,'$.input.missed'),0)>0
              FROM turns t
              JOIN conversations c ON c.id=t.conversation_id
-             LEFT JOIN village_npcs n ON n.contact_id=c.contact_id
+             LEFT JOIN village_npcs n ON n.id={}
              WHERE t.created_at>=?2 AND {}
                AND EXISTS(SELECT 1 FROM messages m WHERE m.turn_id=t.id AND m.role='user')
                AND NOT EXISTS(
                  SELECT 1 FROM currency_ledger l
                  WHERE l.learner_id=?1 AND l.source_kind='turn' AND l.source_id=t.id AND l.reason='favor_completed')
              ORDER BY t.rowid",
+            super::NPC_OF_CONTACT,
             visits::ANSWERED
         ))?
         .query_map(params![learner, from], |r| {
@@ -298,7 +300,7 @@ fn settle_messages(db: &Connection, learner: &str, config: &Registry, from: &str
 fn settle_practice(db: &Connection, learner: &str, config: &Registry, from: &str) -> Result<()> {
     let rewards = &config.behavioral_shaping().economy_rewards;
     let done = db
-        .prepare(
+        .prepare(&format!(
             "WITH takes AS (
                SELECT a.id,ROW_NUMBER() OVER (
                  PARTITION BY COALESCE(t.drill_item_id,a.source_id),date(a.created_at,'localtime','-4 hours') ORDER BY a.rowid) AS nth
@@ -310,7 +312,7 @@ fn settle_practice(db: &Connection, learner: &str, config: &Registry, from: &str
              SELECT a.dimension,a.source_id,n.id,n.village_id
              FROM effort_awards a
              LEFT JOIN conversations c ON c.id=a.conversation_id
-             LEFT JOIN village_npcs n ON n.contact_id=c.contact_id
+             LEFT JOIN village_npcs n ON n.id={}
              WHERE a.created_at>=?2
                AND (a.dimension IN ('revisions_sent','explorations')
                     OR (a.dimension='bot' AND a.source_id LIKE 'inspection:%')
@@ -321,7 +323,8 @@ fn settle_practice(db: &Connection, learner: &str, config: &Registry, from: &str
                    AND l.source_id=CASE a.dimension WHEN 'revisions_sent' THEN a.source_id ELSE a.dimension||':'||a.source_id END
                    AND l.reason=CASE a.dimension WHEN 'revisions_sent' THEN 'self_repair' ELSE 'favor_completed' END)
              ORDER BY a.rowid",
-        )?
+            super::NPC_OF_CONTACT
+        ))?
         .query_map(params![learner, from, rewards.paid_takes_per_line_a_day], |r| {
             Ok((
                 r.get::<_, String>(0)?,

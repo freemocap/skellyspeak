@@ -62,9 +62,10 @@ impl Teller {
                                AND EXISTS(SELECT 1 FROM turns t WHERE t.conversation_id=before.id AND {}))
                      FROM village_dewdrops d
                      JOIN conversations c ON c.id=d.conversation_id
-                     JOIN village_npcs n ON n.contact_id=c.contact_id
+                     JOIN village_npcs n ON n.id={}
                      WHERE d.village_id=?1 ORDER BY d.sequence DESC LIMIT 1",
-                    visits::ANSWERED
+                    visits::ANSWERED,
+                    super::NPC_OF_CONTACT
                 ),
                 [village],
                 |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get(2)?)),

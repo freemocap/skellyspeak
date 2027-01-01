@@ -347,7 +347,7 @@ fn gifts(db: &Connection, config: &Registry, contact: &str) -> Result<Option<Str
         db,
         config,
         "gift",
-        "d.npc_id=(SELECT id FROM village_npcs WHERE contact_id=?2)",
+        "d.npc_id=COALESCE((SELECT nc.npc_id FROM village_npc_contacts nc WHERE nc.contact_id=?2),(SELECT vn.id FROM village_npcs vn WHERE vn.contact_id=?2))",
         contact,
     )?;
     let words = &config.conversation_prompt().visit.facts;

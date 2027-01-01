@@ -189,6 +189,42 @@ pub struct GuestView {
     pub region_id: String,
 }
 
+/// Resolves any contact of a villager (primary or secondary language) back to `village_npcs.id`
+/// for queries joining from `conversations c`.
+pub(super) const NPC_OF_CONTACT: &str = "COALESCE(\
+    (SELECT nc.npc_id FROM village_npc_contacts nc WHERE nc.contact_id=c.contact_id),\
+    (SELECT vn.id FROM village_npcs vn WHERE vn.contact_id=c.contact_id)\
+)";
+
+/// One language a villager or café guest can converse in, with that language's current pacing and
+/// open-conversation state.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct NpcLanguageView {
+    pub language_id: String,
+    pub variety_id: String,
+    /// The conversation partner record for this villager in this language, once met in it.
+    pub contact_id: Option<String>,
+    /// Something was said and the outdoor visit in this language is not over.
+    pub open: bool,
+    /// Something was said and the indoor visit in this language is not over.
+    pub room_open: bool,
+    /// Difficulty level for the next or ongoing outdoor talk in this language.
+    pub level: Difficulty,
+    pub asks: Asks,
+    /// Difficulty level for the next or ongoing indoor talk in this language, when they have a room.
+    pub room_level: Option<Difficulty>,
+    pub room_asks: Option<Asks>,
+    /// Written first line for an unstarted outdoor visit in this language, if any.
+    pub first_line: Option<String>,
+    /// Written first line for an unstarted indoor visit in this language, if any.
+    pub room_first_line: Option<String>,
+    /// Where the learner stands in this language and variety.
+    pub pace: pace::PaceView,
+    /// Conversations with this villager in this language that got as far as a reply.
+    pub visits: u32,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 pub struct VillageNpcView {
@@ -221,6 +257,10 @@ pub struct VillageNpcView {
     pub last_visited_at: Option<String>,
     /// Conversations with them that got as far as a reply.
     pub visits: u32,
+    /// Languages this villager or café guest can converse in (village language first).
+    pub spoken_languages: Vec<NpcLanguageView>,
+    /// The language most recently used with this villager, if any.
+    pub last_language_id: Option<String>,
 }
 
 /// One thing that was decided, and that can be seen in the village.

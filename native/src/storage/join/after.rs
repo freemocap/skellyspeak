@@ -399,6 +399,10 @@ fn prune_displaced_villagers(tx: &Connection, learner_id: &str, config: &Registr
             if let Some(cid) = &contact_id {
                 tx.execute("UPDATE contacts SET archived=1 WHERE id=?1", [cid])?;
             }
+            tx.execute(
+                "UPDATE contacts SET archived=1 WHERE id IN (SELECT contact_id FROM village_npc_contacts WHERE npc_id=?1)",
+                [&npc_id],
+            )?;
             let has_evidence: bool = tx.query_row(
                 "SELECT EXISTS(SELECT 1 FROM village_dewdrops WHERE npc_id=?1)
                      OR EXISTS(SELECT 1 FROM village_deeds WHERE npc_id=?1)

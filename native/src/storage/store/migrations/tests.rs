@@ -1209,6 +1209,93 @@ fn the_square_v97_begins_empty_keeps_everything_and_rolls_back() {
 }
 
 #[test]
+fn multilingual_npc_contacts_v98_backfills_and_rolls_back() {
+    assert_eq!(
+        include_str!("v98_npc_contacts.sql").replace("\r\n", "\n"),
+        include_str!("../../schemas/npc_contacts.sql").replace("\r\n", "\n")
+    );
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("v97-multilingual.sqlite3");
+    let mut db = at(&path, 97);
+    let details = serde_json::to_string(&PersonaDetails {
+        name: "Mateo".into(),
+        romanized_name: None,
+        age: None,
+        location: "Oaxaca".into(),
+        occupation: "Neighbor".into(),
+        background: "Lives in Oaxaca.".into(),
+        current_situation: String::new(),
+        interests: vec![],
+        opinions: vec![],
+        interesting_facts: vec![],
+        favorite_books: vec![],
+        favorite_movies: vec![],
+        manner: "Warm".into(),
+        quirks: vec![],
+        vibe: vec!["☕".into(), "🌿".into()],
+    })
+    .unwrap();
+    db.execute(
+        "INSERT INTO personas(id,learner_id,language_id,revision,details)
+         SELECT 'p-es',id,'spanish',1,?1 FROM learner",
+        [&details],
+    )
+    .unwrap();
+    db.execute_batch(
+        "INSERT INTO contacts(id,learner_id,persona_id,archived,revision)
+         SELECT 'c-es',id,'p-es',0,1 FROM learner;
+         INSERT INTO villages(id,learner_id,region_id,template_id,name,language_id,variety_id,globe_lat,globe_lon)
+         SELECT 'v-home',id,'oaxaca-valley','cozy-crossroads','Oaxaca','spanish','spanish-mexico',17.07,-96.72 FROM learner;
+         INSERT INTO village_npcs(id,village_id,slot_id,template_npc_id,role,display_name,personality_seed,contact_id,friendship_xp)
+         VALUES('npc-mateo','v-home','central-plaza','greeter-neighbor','neighbor','Mateo','warm','c-es',40);
+         INSERT INTO village_npcs(id,village_id,slot_id,template_npc_id,role,display_name,personality_seed,contact_id,friendship_xp)
+         VALUES('npc-unmet','v-home','shop','shopkeeper','shopkeeper','Rosa','kind',NULL,0);",
+    )
+    .unwrap();
+    let kept = [
+        "learner",
+        "personas",
+        "contacts",
+        "villages",
+        "village_npcs",
+    ];
+    let before = kept.map(|table| rows(&db, table));
+
+    // Rollback on failure leaves format 97 untouched.
+    let refused = |_: &Connection| Err(AppError::new(ErrorCode::Storage, "injected"));
+    assert!(run_chain(&mut db, 97, 98, &STEPS[..53], refused).is_err());
+    assert_eq!(version(&db), 97);
+    assert!(
+        db.prepare("SELECT npc_id FROM village_npc_contacts")
+            .is_err()
+    );
+    assert_eq!(kept.map(|table| rows(&db, table)), before);
+
+    // Upgrade to 98 backfills existing contacts and preserves every row.
+    run_chain(&mut db, 97, 98, &STEPS[..53], v98_npc_contacts::validate).unwrap();
+    assert_eq!(version(&db), 98);
+    assert_eq!(kept.map(|table| rows(&db, table)), before);
+
+    let backfilled: Vec<(String, String, String)> = db
+        .prepare("SELECT npc_id, language_id, contact_id FROM village_npc_contacts ORDER BY npc_id, language_id")
+        .unwrap()
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+        .unwrap()
+        .collect::<rusqlite::Result<_>>()
+        .unwrap();
+    assert_eq!(
+        backfilled,
+        vec![("npc-mateo".into(), "spanish".into(), "c-es".into())]
+    );
+    drop(db);
+
+    // Reopening via Store::open is idempotent and passes full schema equivalence.
+    let reopened = Store::open(&path).unwrap();
+    assert_eq!(version(&reopened.connection), SCHEMA_VERSION);
+    validate_current_schema(&reopened.connection).unwrap();
+}
+
+#[test]
 fn only_what_travels_counts_as_a_change() {
     let dir = tempfile::tempdir().unwrap();
     let store = Store::open(&dir.path().join("sync-triggers.sqlite3")).unwrap();
