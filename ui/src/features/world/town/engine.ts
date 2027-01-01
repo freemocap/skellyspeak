@@ -646,6 +646,16 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
     if (running && request === 0 && pause === 0) { before = performance.now(); lastDraw = 0; request = requestAnimationFrame(tick) }
     if (!running) { cancelAnimationFrame(request); clearTimeout(pause); request = pause = 0 }
   }
+  /** Wakes the loop immediately from calm pacing so newly pinned labels or user actions paint on the next frame. */
+  const wake = () => {
+    calm = false
+    lastDraw = 0
+    if (pause !== 0) {
+      clearTimeout(pause)
+      pause = 0
+      if (active && scenery !== null && !document.hidden && focused && request === 0) request = requestAnimationFrame(tick)
+    }
+  }
   const onBlur = () => { focused = false; held.clear(); run() }
   const onFocus = () => { focused = true; run() }
   document.addEventListener('visibilitychange', run)
@@ -838,11 +848,12 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
       marvel = null
       if (!goTo(target)) return
       errand = target
+      wake()
       if (!unasked) events.walking()
     },
-    join(target) { if (goTo(target)) joining = target },
+    join(target) { if (goTo(target)) { joining = target; wake() } },
     interact() { if (nearby && !company) engine.approach(nearby) },
-    point(target, look = false) { pointed = target; watched = look ? target : null; if (look) marvel = null },
+    point(target, look = false) { pointed = target; watched = look ? target : null; if (look) marvel = null; wake() },
     attend(target, over = NOTHING_COVERED) {
       if (target && target.id !== company?.id) looked = null
       // Nobody says hello to somebody they have just been talking with.
@@ -854,8 +865,9 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
       held.clear()
       if (target?.kind === 'villager') { const entry = folk.find(person => person.id === target.id); if (entry) entry.mood = 'held' }
       if (!target) release()
+      wake()
     },
-    speak(who) { speaking = who },
+    speak(who) { speaking = who; wake() },
     hearts(villagerId) {
       const at = placeOf({ kind: 'villager', id: villagerId })
       if (at) for (let index = 0; index < 5; index += 1) toss('heart', { x: at.x + (random() - 0.5) * 16, y: at.y - 26 - random() * 6 }, { x: (random() - 0.5) * 16, y: -20 - random() * 16 }, 1.1 + random() * 0.6)
@@ -875,12 +887,14 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
     },
     pin(target, element) {
       pins.set(keyOf(target), element, () => target.kind === 'villager' ? placeOf(target) : scenery?.signs.get(target.id))
+      if (element) wake()
     },
     pinHero(element) {
       pins.set(HERO, element, () => {
         const other = company && placeOf(company)
         return { x: hero.x, y: hero.y, leans: other && other.x < hero.x ? 'right' : 'left' }
       })
+      if (element) wake()
     },
     seen() {
       if (!scenery || scenery.indoors) return null
