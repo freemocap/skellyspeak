@@ -601,6 +601,7 @@ pub(crate) async fn upgrade_building(
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub(crate) async fn open_npc_conversation(
     state: State<'_>,
     session_id: String,
