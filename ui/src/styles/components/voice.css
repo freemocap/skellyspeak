@@ -23,8 +23,8 @@
   background: var(--field); border: var(--border-width) solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-input);
   transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
-.voice-panel[data-phase='recording'] .voice-face { border-color: var(--recording-mark); box-shadow: 0 0 0 var(--border-width-strong) var(--recording-glow); }
-.voice-panel[data-phase='working'] .voice-face { opacity: 0.7; }
+:is(.voice-panel, .voice-field)[data-phase='recording'] .voice-face { border-color: var(--recording-mark); box-shadow: 0 0 0 var(--border-width-strong) var(--recording-glow); }
+:is(.voice-panel, .voice-field)[data-phase='working'] .voice-face { opacity: 0.7; }
 .voice-face:focus-within { border-color: var(--interaction-mark); }
 /* A draft lies over the stream it was made of. */
 .voice-face > * { grid-area: 1 / 1; min-width: 0; }
@@ -134,6 +134,32 @@
 .voice-panel:has(.voice-send:not(:disabled)) .voice-pad:not([data-live='true']) { background: var(--chrome); color: var(--ink-2); }
 .voice-pad:disabled { opacity: 0.45; cursor: default; }
 
+/* A box to write in that can be spoken into (components/media/VoiceField.tsx), and the pad's small sister beside it.
+   The picture of what is said is as high here as in the recorder, so the box grows while somebody speaks. The key
+   stays at the foot, where it was pressed. */
+.voice-field { position: relative; display: flex; align-items: flex-end; gap: var(--space-3); min-width: 0; }
+.voice-field[data-pad='start'] { flex-direction: row-reverse; }
+.voice-field > :is(.voice-written, .voice-face) { flex: 1; min-width: 0; }
+.voice-written { display: flex; align-items: flex-end; gap: var(--space-3); }
+.voice-written[hidden] { display: none; }
+.voice-written > textarea { flex: 1; min-width: 0; }
+.voice-field > .voice-face { height: 5.5rem; }
+/* Away from the edge where new sound comes in, which the frequency labels occupy as well. */
+.voice-field[data-time='ltr'] .voice-discard-recording { left: var(--space-3); }
+.voice-field[data-time='rtl'] .voice-discard-recording { right: var(--space-3); }
+.voice-key {
+  flex: none; display: grid; place-items: center; width: var(--control-height); height: var(--control-height); padding: 0;
+  border: var(--border-width) solid var(--edge); border-radius: var(--radius-md); box-shadow: var(--shadow-sm);
+  background: var(--interaction-fill); color: var(--ink-on-interaction); cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.voice-key:hover:not(:disabled, [data-live='true']) { background: var(--interaction-fill-hover); }
+/* With words in the box, sending them is the next thing to press. */
+.voice-field:has(textarea:not(:placeholder-shown)) .voice-key:not([data-live='true']) { background: var(--chrome); color: var(--ink-2); }
+.voice-key[data-live='true'] { background: var(--recording-fill); color: var(--ink-on-fill); animation: voice-live var(--dur-loop) steps(4) infinite; }
+.voice-key:disabled { opacity: 0.45; cursor: default; }
+.voice-unheard { margin: 0; color: var(--ink-2); font-size: var(--type-ui); }
+
 /* Keep recording actions on one row: the settings button, the microphone lamp,
    device selection in the remaining space, then the owner's controls. The row
    serves the pad, so it stays quiet: text and icons with no outline of their
@@ -221,7 +247,7 @@
 }
 @keyframes voice-blink { 50% { opacity: 0.35; } }
 @keyframes voice-soon-in { from { opacity: 0; transform: translateY(var(--space-2)); } }
-:where(:root[data-motion="reduced"]) .voice-pad[data-live='true'], :where(:root[data-motion="reduced"]) .voice-dot, :where(:root[data-motion="reduced"]) .voice-soon, :where(:root[data-motion="reduced"]) .voice-face-notice, :where(:root[data-motion="reduced"]) .voice-face-card { animation: none; }
+:where(:root[data-motion="reduced"]) .voice-pad[data-live='true'], :where(:root[data-motion="reduced"]) .voice-key[data-live='true'], :where(:root[data-motion="reduced"]) .voice-dot, :where(:root[data-motion="reduced"]) .voice-soon, :where(:root[data-motion="reduced"]) .voice-face-notice, :where(:root[data-motion="reduced"]) .voice-face-card { animation: none; }
 
 /* Compact and narrow: the same grid, smaller. */
 @media (max-width: 860px) {
@@ -251,6 +277,7 @@
 @media (pointer: coarse) {
   .voice-mini, .voice-switch, .voice-modes button, .voice-lamp-pill { min-height: var(--touch-target); }
   .voice-mini-icon { width: var(--touch-target); }
+  .voice-key { width: var(--touch-target); height: var(--touch-target); }
   .voice-microphone select { height: var(--touch-target); min-height: var(--touch-target); }
   .voice-microphone .microphone-row > .btn { width: var(--touch-target); min-height: var(--touch-target); }
 }

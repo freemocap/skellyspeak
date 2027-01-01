@@ -6,7 +6,7 @@
  *
  * Query: title (as the app starts: on the whole globe), beginning, signedout, villages=a,b, tiers=cafe:1,shop:2, cleared=cafe:3, wishes=cat:black, asleep, coins, language, locale, palette=cool, dark, still, pace=ms,
  * way=picked (or typed, built), level=absolute_zero, stands=2,1 (how much they follow and how much they can say), nolines, words=many,
- * cards (phrases in Practice already), takes=5 (how often the first of them has been said), heard=text (what the microphone hears, whatever is said), take=1.5 (for how many seconds somebody speaks),
+ * cards (phrases in Practice already), takes=5 (how often the first of them has been said), heard=text (what the microphone hears, whatever is said), asked=text (what it hears when the coach is spoken to), take=1.5 (for how many seconds somebody speaks),
  * told=city-damascus (the place that somebody in the first village has told about),
  * instead=gym (what stands where the garden is; lot for an empty one), equipment=bag,speed_bag and rounds=3 (what stands in the gym, and how many rounds there were),
  * step=3 and shifts=1 (how long orders in the café are, and how many shifts there were), grown=2.4 and many=40 (how far things in the
@@ -70,7 +70,7 @@ const workspace = createWorkspaceStandIn({
 const practice = createPracticeStandIn({ cards: query.has('cards'), takes: Number(query.get('takes') ?? 0) })
 const recording = (recordings as unknown as AudioInspection[])[0], { spectrogram } = recording
 const spoken = query.has('take') ? { ...recording, spectrogram: { ...spectrogram, bins: spectrogram.bins.slice(0, Math.round(Number(query.get('take')) / spectrogram.frameSeconds)) } } : recording
-const microphone = createMicrophoneStandIn(spoken, query.get('heard') ?? 'Hola', (owner, recording, mode) => owner.kind === 'drillItem' && !query.has('heard') ? garden.spoken(owner.id, recording, mode) ?? gym.spoken(owner.id, recording, mode) : null)
+const microphone = createMicrophoneStandIn(spoken, query.get('heard') ?? 'Hola', (owner, recording, mode) => owner.kind === 'coach' ? { seen: spoken, text: query.get('asked') ?? 'Why do you say it like that?' } : owner.kind === 'drillItem' && !query.has('heard') ? garden.spoken(owner.id, recording, mode) ?? gym.spoken(owner.id, recording, mode) : null)
 
 if (query.has('way')) localStorage.setItem('skellyspeak:answer-ways', JSON.stringify({ used: [query.get('way')], hidden: [] })); else localStorage.removeItem('skellyspeak:answer-ways')
 const unanswered = new Set<string>()

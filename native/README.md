@@ -581,7 +581,7 @@ chunks still commit individually; metadata-only capture events skip cache prunin
 and new blob bytes trigger eviction only when the shared capacity is exceeded.
 Hidden server processing changes are not discovered by local request identity.
 
-`speech/recording/voice.rs` retains per-recording inspection, Chat/Drill ownership,
+`speech/recording/voice.rs` retains per-recording inspection, ownership,
 Drill reliability assessment and publication. A recording captures its workspace
 before asynchronous work. Duplicate submission of its ID cannot create another
 product attempt. A removed owner cannot receive a late result, while submitted
@@ -654,8 +654,13 @@ database and `drill-audio`; explicit Factory Reset removes both. Persisted forma
 ### Transcription boundary
 
 `ai/audio.rs` owns the provider-neutral request, language identity, result and
-outcome. Recording resolves language and recognizer context from a conversation or
-Drill item owner, and captures execution settings once. A recognizer leaves out what it was told beforehand, so a line
+outcome. Recording resolves language and recognizer context from its owner, and
+captures execution settings once. An owner is a conversation, a Drill item or the
+coach (`speech/recording/owner.rs`), and anything else that is to be spoken into
+becomes one more: it says where the receipt belongs and in which language it is
+heard. The coach is heard in the language that it explains in, and its recognizer
+is told nothing else ([measured](../docs/notes/coach-voice-input-2027-01-01.md)).
+A recognizer leaves out what it was told beforehand, so a line
 is told whole or not at all, a talk its last sentences, and the single words where several lines are said in one go
 ([measured](../docs/notes/town-game-transition/48-what-a-recognizer-is-told.md)). `ai/transport/` owns language conversion, prompting,
 provider HTTP formats and response decoding. Fluency analysis consumes normalized

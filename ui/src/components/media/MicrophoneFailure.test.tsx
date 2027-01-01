@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
+import { AiRetryContext } from '../feedback/AiRetry'
 import { MicrophoneFailure } from './MicrophoneFailure'
 
 const shown = (failure: unknown, retry = false) => {
@@ -21,6 +22,13 @@ it('offers signing in again when that is what ran out, whether or not a take was
   expect(screen.getByRole('alert')).toHaveTextContent("You've been signed out")
   fireEvent.click(screen.getByRole('button', { name: 'Sign in with Google' }))
   expect(onSignIn).toHaveBeenCalledOnce()
+})
+
+it('has nothing to send again unless a take was kept, whatever can be tried again around it', () => {
+  const again = vi.fn()
+  render(<AiRetryContext value={again}><MicrophoneFailure failure={new Error('The microphone would not start.')} busy={false} onRecordAgain={vi.fn()} onUseDefault={vi.fn()} onSignIn={vi.fn()} /></AiRetryContext>)
+  expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull()
+  expect(screen.getByRole('button', { name: 'Record again' })).toBeEnabled()
 })
 
 it('otherwise offers another try', () => {

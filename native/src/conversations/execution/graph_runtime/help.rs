@@ -20,6 +20,30 @@ fn rejected() -> AppError {
         "This assistance is unavailable for the current message.",
     )
 }
+/// What a step of a run was given, for another run of the same step. A port that may stay empty is left out if it did: a
+/// server of one's own can be asked without a key. Otherwise it names the first port that has nothing.
+pub(super) fn given(
+    engine: &DurableEngine,
+    run: &str,
+    node: &str,
+    ports: &Ports,
+    reader: &mut impl RecordStore,
+) -> Result<std::result::Result<Values, String>> {
+    let mut inputs = Values::new();
+    for (port, kind) in ports {
+        match engine
+            .read_node_input(run, node, port, reader)
+            .map_err(error)?
+        {
+            Some(value) => {
+                inputs.insert(port.clone(), value);
+            }
+            None if kind.optional => {}
+            None => return Ok(Err(port.clone())),
+        }
+    }
+    Ok(Ok(inputs))
+}
 impl Runtime {
     pub fn resolve_gloss_retry(
         &self,
@@ -66,16 +90,9 @@ impl Runtime {
                 return Err(rejected());
             }
 
-            let mut inputs = Values::new();
-            for port in crate::language::gloss_graph::inputs().keys() {
-                inputs.insert(
-                    port.clone(),
-                    engine
-                        .read_node_input(&run, &node, port, &mut reader)
-                        .map_err(error)?
-                        .ok_or_else(rejected)?,
-                );
-            }
+            let ports = crate::language::gloss_graph::inputs();
+            let inputs =
+                given(engine, &run, &node, &ports, &mut reader)?.map_err(|_| rejected())?;
             let current: Option<String> = db.query_row("SELECT run_id FROM graph_helper_requests WHERE message_id=?1 AND operation=?2 ORDER BY rowid DESC LIMIT 1",params![source.id,serde_json::to_string(&contract)?],|r|r.get(0)).optional()?;
             if current.as_ref().is_some_and(|latest| latest != &run) {
                 return Err(rejected());

@@ -205,7 +205,7 @@ fn start_from(
         )?
     };
     let visit = match &owner {
-        RecordingOwner::Conversation(_) => None,
+        RecordingOwner::Conversation(_) | RecordingOwner::Coach(_) => None,
         RecordingOwner::DrillItem(item) => Some(crate::drill::sessions::active_visit(
             &store.connection,
             item,
@@ -517,10 +517,10 @@ pub(super) async fn transcribe(
     // Looking at the sound takes about as long as sending it off, and nobody has to wait for it to do that.
     // Whatever is no sound at all is not sent.
     crate::speech::analysis::audio_inspection::readable(&wav)?;
-    let inspecting = tauri::async_runtime::spawn({
+    let inspecting = recording.owner.looked_at().then(|| {
         let state = state.clone();
         let (wav, id, owner) = (wav.clone(), recording.id.clone(), recording.owner.clone());
-        async move { state.inspect_audio(wav, id, owner).await }
+        tauri::async_runtime::spawn(async move { state.inspect_audio(wav, id, owner).await })
     });
     {
         let mut store = state.lock()?;
@@ -583,10 +583,11 @@ pub(super) async fn transcribe(
     }
     // Only Practice judges by the picture of a sound. In a talk the words do not wait for it.
     let practice = matches!(recording.owner, RecordingOwner::DrillItem(_));
-    let (early, late) = if practice || result.is_err() {
-        (Some(last_take::looked_at(inspecting).await), None)
-    } else {
-        (None, Some(inspecting))
+    let (early, late) = match inspecting {
+        Some(looking) if practice || result.is_err() => {
+            (Some(last_take::looked_at(looking).await), None)
+        }
+        late => (None, late),
     };
     let early = match early.transpose() {
         Ok(inspection) => inspection,

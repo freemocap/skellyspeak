@@ -36,6 +36,9 @@
   color: var(--ink); font-family: var(--font-sans); font-size: var(--type-body); padding: var(--space-4) var(--space-6);
 }
 
+.coach-input-row > .voice-field { flex: 1; }
+.coach-chat-footer > .voice-unheard { padding: var(--space-4) var(--space-8); }
+
 .coach-input:focus { border-color: var(--interaction-ink); outline: none; box-shadow: var(--shadow-input), 0 0 0 var(--border-width) var(--interaction-tint); }
 
 .coach-send {
@@ -228,4 +231,7 @@
 /* The reply card is the insert target and the under-bubble links are secondary,
    so only the primary composer controls take the full touch size. */
 @media (pointer: coarse) { .mic, .send, .coach-send { min-width: var(--touch-target); min-height: var(--touch-target); } }
-.feedback-context textarea.field { display: block; width: 100%; margin-top: var(--space-3); resize: vertical; }
+/* The box is at the top of what follows it, so it grows downwards and its key stays at its first line. */
+.feedback-context > .voice-field { align-items: flex-start; margin-top: var(--space-3); }
+.feedback-context > .voice-unheard { margin-top: var(--space-3); }
+.feedback-context textarea.field { resize: vertical; }

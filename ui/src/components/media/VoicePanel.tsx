@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { useI18n } from '../localization/i18n'
 import { MicrophoneLamp } from './MicrophoneLamp'
 import { PadArrow } from './PadArrow'
+import { VoiceFace } from './VoiceFace'
 import { MicrophoneCheckStart } from './MicrophoneCheck'
 import type { MicrophoneHealth } from '../../domain/audio/microphone-health'
+import { microphoneHeld, onVoices } from '../../platform/audio/speech'
 import { useMicrophonePresence } from '../../platform/audio/useMicrophonePresence'
 import { ActivityIndicator } from '../feedback/ActivityIndicator'
 import { ToolbarIcon } from '../controls/ToolbarIcon'
@@ -96,9 +98,11 @@ export function VoicePanel({ simple = false, settingsOpen: asked, onSettings, la
   const [checkAtOnce, setCheckAtOnce] = useState(false)
   const openSettings = (runCheck = false) => { setCheckAtOnce(runCheck); setSettingsOpen(true) }
   const closeSettings = () => { setSettingsOpen(false); setCheckAtOnce(false) }
-  const elapsed = useElapsed(recording)
   const reading = useUiDirection()
   const presence = useMicrophonePresence(device, recording)
+  // One recording at a time in the whole app: while another recorder has the microphone, this one waits.
+  const held = useSyncExternalStore(onVoices, microphoneHeld, () => false)
+  const blocked = pad.disabled || (held && phase === 'ready' && !pad.goesOn)
   const padSide = layout?.padSide ?? (reading === 'rtl' ? 'left' : 'right')
   // Grid areas follow the reading direction, so the physical side becomes start or end.
   const padAt = (padSide === 'right') === (reading === 'ltr') ? 'end' : 'start'
@@ -126,7 +130,6 @@ export function VoicePanel({ simple = false, settingsOpen: asked, onSettings, la
   }
   const modeName = { tap: tr('Tap to record'), hold: tr('Hold to talk'), auto: tr('Auto') }
   const modeShort = { tap: tr('Tap'), hold: tr('Hold'), auto: tr('Auto') }
-  const seconds = Math.floor(elapsed)
 
   const modes = <div className="voice-modes" role="radiogroup" aria-label={tr('Recording mode')}>
     {MODES.map(option => {
@@ -138,11 +141,6 @@ export function VoicePanel({ simple = false, settingsOpen: asked, onSettings, la
     {soon && <span className="voice-soon" role="status">{tr('Coming soon')}</span>}
   </div>
 
-  const taking = recording && <>
-    <span className="voice-chip"><span className="voice-dot" aria-hidden="true" />{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>
-    {onDiscard && <button type="button" className="voice-discard-recording" onClick={onDiscard}
-      aria-label={tr('Discard recording')} title={tr('Discard recording without transcribing')}><ToolbarIcon name="trash" size={15} /></button>}
-  </>
   const own = <>
     <button type="button" className="voice-mini voice-mini-icon" aria-label={tr('Recording settings')} title={tr('Recording settings')}
       aria-haspopup="dialog" aria-expanded={settingsOpen} onClick={() => openSettings()}><ToolbarIcon name="settings" size={15} /></button>
@@ -151,12 +149,9 @@ export function VoicePanel({ simple = false, settingsOpen: asked, onSettings, la
 
   return <section className={['voice-panel', className].filter(Boolean).join(' ')} data-simple={simple || undefined} data-phase={phase} data-mode={mode} data-pad={padAt} data-pad-side={padSide} aria-label={label}>
     <div className="voice-grid">
-      <div className="voice-face" title={faceTitle}>
-        {face ?? (phase === 'ready' && !pad.disabled && <div className="voice-prompt" aria-hidden={prompt ? undefined : true}><PadArrow />{prompt && <span className="voice-prompt-text">{prompt}</span>}</div>)}
-        {/* The lamp announces the full sentence, so the band is for sight only. */}
-        {recording && health?.signal === 'quiet' && <div className="voice-face-notice" aria-hidden="true">{tr('No sound: check mute, or move closer')}</div>}
-        {taking}
-      </div>
+      <VoiceFace recording={recording} quiet={health?.signal === 'quiet'} title={faceTitle} onDiscard={onDiscard}>
+        {face ?? (phase === 'ready' && !blocked && <div className="voice-prompt" aria-hidden={prompt ? undefined : true}><PadArrow />{prompt && <span className="voice-prompt-text">{prompt}</span>}</div>)}
+      </VoiceFace>
       {/* Over the face as its own grid item, so the shallow phone face does not clip it. */}
       {!recording && silentTake && <div className="voice-face-card">
         <p role="status">{tr('Nothing heard')}</p>
@@ -164,7 +159,7 @@ export function VoicePanel({ simple = false, settingsOpen: asked, onSettings, la
         <button type="button" className="voice-face-card-close" aria-label={tr('Dismiss')} title={tr('Dismiss')} onClick={onDismissSilentTake}><ToolbarIcon name="close" size={14} /></button>
       </div>}
       <button type="button" className="voice-pad" data-live={recording} aria-pressed={recording} aria-busy={phase === 'preparing' || phase === 'working'} aria-label={starting ? tr('Starting…') : pad.label} title={pad.title ?? pad.label}
-        disabled={pad.disabled} {...padEvents}>
+        disabled={blocked} {...padEvents}>
         {phase === 'preparing' || phase === 'working' ? <ActivityIndicator label={phase === 'preparing' ? tr('Starting…') : tr('Transcribing…')} compact announce={false} /> : <ToolbarIcon name={pad.goesOn === 'holds' ? 'pause' : pad.goesOn ? 'play' : 'mic'} size={30} />}
       </button>
       <div className="voice-controls one-row">
@@ -201,18 +196,4 @@ function Choice<T extends string>({ label, value, options, onChange }: {
     <span className="voice-choice-label">{label}</span>
     <SegmentedChoice label={label} value={value} options={options} onChange={onChange} />
   </div>
-}
-
-/** Seconds since recording began, for the chip in the stream. */
-function useElapsed(running: boolean): number {
-  const [elapsed, setElapsed] = useState(0)
-  const began = useRef(0)
-  useEffect(() => {
-    if (!running) return
-    began.current = performance.now()
-    setElapsed(0)
-    const timer = setInterval(() => setElapsed((performance.now() - began.current) / 1000), 250)
-    return () => clearInterval(timer)
-  }, [running])
-  return elapsed
 }

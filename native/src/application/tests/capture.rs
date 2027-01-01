@@ -26,6 +26,7 @@ fn an_unknown_owner_is_refused_before_the_microphone_opens() {
     for owner in [
         RecordingOwner::DrillItem("missing".into()),
         RecordingOwner::Conversation("missing".into()),
+        RecordingOwner::Coach("missing".into()),
     ] {
         assert!(start_capture(&state, owner).is_err());
         assert!(state.capture.lock().unwrap().is_none());

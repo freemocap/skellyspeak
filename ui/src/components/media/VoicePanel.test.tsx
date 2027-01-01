@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { VoicePanel } from './VoicePanel'
 import { I18nProvider } from '../localization/i18n'
+import { beginCapture, endCapture } from '../../platform/audio/speech'
 const list = vi.hoisted(() => vi.fn())
 const invoke = vi.hoisted(() => vi.fn())
 vi.mock('../../platform/audio/microphones', () => ({ listMicrophones: list }))
@@ -80,6 +81,24 @@ it('offers the check over the face after a silent recording and starts it in Rec
   const dialog = screen.getByRole('dialog', { name: 'Recording settings' })
   await waitFor(() => expect(invoke).toHaveBeenCalledWith('microphone_test_start', { testId: expect.any(String), device: null }))
   expect(within(dialog).getByRole('button', { name: 'Stop' })).toBeInTheDocument()
+})
+
+it('waits while another recorder has the microphone, but not with what does not record', () => {
+  const { container, rerender } = render(panel())
+  const pad = () => container.querySelector('.voice-pad'), arrow = () => container.querySelector('.voice-arrow')
+  let other!: object
+  act(() => { other = beginCapture() })
+  expect(pad()).toBeDisabled()
+  expect(arrow()).toBeNull()
+  // A press that only leads on needs no microphone, and nobody is kept from ending their own recording.
+  rerender(panel({ pad: { label: 'Go on', disabled: false, goesOn: true, action: { kind: 'press', onPress: () => {} } } }))
+  expect(pad()).toBeEnabled()
+  rerender(panel({ phase: 'recording' }))
+  expect(pad()).toBeEnabled()
+  rerender(panel())
+  act(() => endCapture(other))
+  expect(pad()).toBeEnabled()
+  expect(arrow()).toBeInTheDocument()
 })
 
 it('lets the learner dismiss the silent-recording card, and hides it while recording', () => {

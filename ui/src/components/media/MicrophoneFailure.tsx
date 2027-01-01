@@ -22,7 +22,8 @@ export function MicrophoneFailure({ failure, busy, onRetry, onRecordAgain, onUse
   const { kind } = useFriendlyError(failure)
   const [action, run] = kind === 'missing-microphone' ? [tr("Use the system's microphone"), onUseDefault]
     : kind === 'signed-out' ? [tr('Sign in with Google'), onSignIn] : [tr('Record again'), onRecordAgain]
-  return <ErrorNotice error={failure} onRetry={onRetry}>
+  // Beside a message, what goes for the message is no way to try this again.
+  return <ErrorNotice error={failure} onRetry={onRetry ?? null}>
     {errorMessage(failure)}
     <ResponseDetails value={failure} />
     {(!onRetry || kind === 'signed-out') && <button type="button" className="btn" disabled={busy} onClick={run}>{action}</button>}

@@ -101,6 +101,13 @@ export const SCREENS: Record<string, { words: Each; messages?: Each; records?: t
   difficulty: { words: { phone: 100, desktop: 138 } },
   chat: { words: { phone: 48, desktop: 60 } },
   'chat with ideas': { words: { phone: 65, desktop: 90 } },
+  // The coach can be spoken to since 1 January 2027. This is what its screens had then, with a little room.
+  coach: { words: { phone: 14, desktop: 38 } },
+  'coach while recording': { words: { phone: 16, desktop: 40 }, records: true },
+  'coach with a question': { words: { phone: 22, desktop: 45 } },
+  'coach with an answer': { words: { phone: 30, desktop: 56 } },
+  feedback: { words: { phone: 38, desktop: 38 } },
+  'feedback while recording': { words: { phone: 40, desktop: 40 }, records: true },
   'practice at first': { words: { phone: 70, desktop: 126 } },
   'practice with cards': { words: { phone: 37, desktop: 74 } },
   practice: { words: { phone: 18, desktop: 54 } },

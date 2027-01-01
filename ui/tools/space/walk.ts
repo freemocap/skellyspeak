@@ -340,8 +340,58 @@ async function pages({ tab, open, press, take }: Walker): Promise<void> {
   await take('settings')
 }
 
+/** The coach is spoken to like everybody else: with a question beside the chat, and with what a message was meant to say. */
+async function coach({ tab, open, press, take }: Walker): Promise<void> {
+  await open(VILLAGE)
+  await tab.until('document.querySelector(".town-hud")', 'the village')
+  await press('.destination[data-place=chat]')
+  await tab.until('document.querySelector(".start-conversation-button:not(:disabled)")', 'the beginning of a chat')
+  await press('.start-conversation-button')
+  await tab.until('document.querySelector(".msg.bot") && document.querySelector(".voice-pad:not(:disabled)")', 'their first words')
+  await press('.voice-pad')
+  await tab.until('document.querySelector(".voice-pad[data-live=true]")', 'the recorder')
+  await tab.sleep(600)
+  await press('.voice-pad')
+  await tab.until('document.querySelector(".voice-send:not(:disabled)")', 'what was said')
+  await press('.voice-send')
+  await tab.until('document.querySelectorAll(".msg.bot").length > 1', 'an answer')
+  // On a phone the coach lies over the chat, and beside it on a desktop.
+  await press('.chat-coach')
+  const key = '.coach-input-row .voice-key'
+  await tab.until(`document.querySelector("${key}:not(:disabled)")`, 'the coach')
+  await tab.sleep(900)
+  await take('coach')
+  await press(key)
+  await tab.until('document.querySelector(".coach-input-row .voice-face .inspection-spectrogram")', 'the picture of a question')
+  await tab.sleep(1500)
+  await take('coach while recording')
+  await press(key)
+  await tab.until('document.querySelector(".coach-input")?.value && document.querySelector(".coach-send:not(:disabled)")', 'the question')
+  await tab.sleep(300)
+  await take('coach with a question')
+  await press('.coach-send')
+  await tab.until('document.querySelector(".coach-msg.coach")', 'the answer of the coach')
+  await tab.sleep(300)
+  await take('coach with an answer')
+  await tab.run('document.querySelector(".mobile-coach .coach-collapse")?.click()')
+  await tab.sleep(600)
+  // Where there is little room the key for it is behind the one for everything else.
+  const about = '.chat .msg.me .message-tools-icon[aria-haspopup=dialog], .message-tools-item[aria-haspopup=dialog]'
+  if (!await tab.run(`Boolean(document.querySelector('${about}'))`)) await press('.chat .msg.me .message-tools-more')
+  await tab.until(`document.querySelector('${about}')`, 'the tools of a message')
+  await press(about)
+  await tab.until('document.querySelector("dialog .feedback-context .voice-key:not(:disabled)")', 'what the coach says about a message')
+  await tab.run('document.querySelector(".feedback-context").scrollIntoView({ block: "center" })')
+  await tab.sleep(300)
+  await take('feedback')
+  await press('.feedback-context .voice-key')
+  await tab.until('document.querySelector(".feedback-context .voice-face .inspection-spectrogram")', 'the picture of a note')
+  await tab.sleep(1500)
+  await take('feedback while recording')
+}
+
 /** Every part begins by itself, so each of them can be walked alone. */
-export const PARTS: Record<string, (walker: Walker) => Promise<void>> = { beginning, map, talks, village, bar, bag, speed, garden, café, square, pages }
+export const PARTS: Record<string, (walker: Walker) => Promise<void>> = { beginning, map, talks, village, bar, bag, speed, garden, café, square, pages, coach }
 
 /** Walks through these parts of the app, or through all of it. */
 export async function walk(tab: Tab, address: string, locale: string, take: Walker['take'], only: readonly string[] = Object.keys(PARTS)): Promise<void> {

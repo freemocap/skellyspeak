@@ -759,32 +759,86 @@ async fn cache_write_failure_retains_provider_metadata_and_admission_failure_is_
     assert_eq!(app.lock().unwrap().profile().unwrap().global.attempts, 1);
 }
 
+#[tokio::test]
+async fn the_coach_is_asked_in_its_language_and_the_last_message_can_still_be_heard() {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let (url, ready, release, worker) = server_on(listener.try_clone().unwrap(), reply());
+    let (_dir, app, recording, input) = setup(&url);
+    let request = |id: &str, owner: fn(String) -> RecordingOwner| {
+        let mut store = app.lock().unwrap();
+        store.prepare_chat().unwrap();
+        let owner = owner(store.snapshot().unwrap().conversations[0].id.clone());
+        let scope = owner.scope(&store).unwrap();
+        Transcription {
+            id: id.into(),
+            owner,
+            visit: None,
+            language: scope.language,
+            context: scope.context,
+            ..recording.clone()
+        }
+    };
+    let gate = async {
+        ready.await.unwrap();
+        release.send(()).unwrap();
+    };
+    let message = request("message", RecordingOwner::Conversation);
+    let (said, ()) = tokio::join!(transcribe(app.clone(), message, input.wav.clone()), gate);
+    assert_eq!(said.unwrap().text, "Hola");
+    let heard = String::from_utf8_lossy(&worker.join().unwrap()).into_owned();
+    assert!(heard.contains("name=\"language\"\r\n\r\nes\r\n"));
+
+    // The same sound is asked for once more, because it is to be understood in another language.
+    let (_, ready, release, worker) = server_on(listener, reply());
+    let question = request("question", RecordingOwner::Coach);
+    let owner = question.owner.clone();
+    let gate = async {
+        ready.await.unwrap();
+        release.send(()).unwrap();
+    };
+    let (asked, ()) = tokio::join!(transcribe(app.clone(), question, input.wav.clone()), gate);
+    let asked = asked.unwrap();
+    assert_eq!((&asked.owner, asked.text.as_str()), (&owner, "Hola"));
+    let heard = String::from_utf8_lossy(&worker.join().unwrap()).into_owned();
+    assert!(heard.contains("name=\"language\"\r\n\r\nen\r\n"));
+    assert!(!heard.contains("name=\"prompt\""));
+
+    let seen = last_take::inspect(&app, "message").await.unwrap();
+    assert_eq!(seen.inspection.recording_id, "message");
+    let error = last_take::inspect(&app, "question").await.unwrap_err();
+    assert_eq!(error.code, ErrorCode::NotFound);
+}
+
 fn carries(request: &[u8], wav: &[u8]) -> bool {
     request.windows(wav.len()).any(|window| window == wav)
 }
 
 #[tokio::test]
 async fn a_failed_take_is_held_and_retried_with_its_audio_as_a_new_attempt() {
-    failed_take_retry(false).await;
+    failed_take_retry(None).await;
 }
 
 #[tokio::test]
 async fn conversation_failed_take_retries_through_native_execution() {
-    failed_take_retry(true).await;
+    failed_take_retry(Some(RecordingOwner::Conversation)).await;
 }
 
-async fn failed_take_retry(conversation: bool) {
+#[tokio::test]
+async fn a_question_to_the_coach_that_failed_is_sent_again_as_it_was_said() {
+    failed_take_retry(Some(RecordingOwner::Coach)).await;
+}
+
+async fn failed_take_retry(talk: Option<fn(String) -> RecordingOwner>) {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let (url, ready, release, worker) = server_on(
         listener.try_clone().unwrap(),
         json!({"request_id":"failed-recognition","text":3}),
     );
     let (_dir, app, mut recording, input) = setup(&url);
-    if conversation {
+    if let Some(owner) = talk {
         let mut store = app.lock().unwrap();
         store.prepare_chat().unwrap();
-        recording.owner =
-            RecordingOwner::Conversation(store.snapshot().unwrap().conversations[0].id.clone());
+        recording.owner = owner(store.snapshot().unwrap().conversations[0].id.clone());
         recording.visit = None;
     }
     let gate = async {

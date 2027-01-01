@@ -1,4 +1,4 @@
-//! One recording implementation, two owners: a conversation and a drill item.
+//! One recording implementation for everything that is spoken into: a conversation, a drill item and the coach.
 use super::RecordingOwner;
 use crate::ai::connections::access::ResolvedTarget;
 use crate::model::*;
@@ -77,6 +77,52 @@ fn a_drill_item_supplies_its_own_language_and_the_line_being_repeated() {
     let unknown = RecordingOwner::DrillItem("missing".into());
     assert!(unknown.scope(&store).is_err());
     assert!(!unknown.available(&store.connection).unwrap());
+}
+
+#[test]
+fn the_coach_is_heard_in_the_language_that_it_explains_in() {
+    let (_dir, store, conversation, _item, _target) = setup();
+    let coach = RecordingOwner::Coach(conversation.id().into());
+    let chat = conversation.scope(&store).unwrap();
+    let asked = coach.scope(&store).unwrap();
+    assert_eq!(chat.language.language_id, "spanish");
+    assert_eq!(
+        (
+            asked.language.language_id.as_str(),
+            asked.language.language_tag.as_str()
+        ),
+        ("english", "en")
+    );
+    // Its recognizer is chosen for that language as well, and it is told nothing beforehand.
+    assert_eq!(asked.language_context.language_id, "english");
+    assert_eq!(asked.context, None);
+    // Whoever has everything explained in another language asks in that one.
+    store.connection.execute("UPDATE conversation_settings SET settings=json_set(settings,'$.explanationLanguage','german','$.explanationVarietyId','german-germany')", []).unwrap();
+    let asked = coach.scope(&store).unwrap();
+    assert_eq!(asked.language.language_tag, "de");
+    assert_eq!(asked.language.variety_id, "german-germany");
+    let gone = RecordingOwner::Coach("missing".into());
+    assert!(gone.scope(&store).is_err());
+    assert!(!gone.available(&store.connection).unwrap());
+}
+
+#[test]
+fn what_the_coach_is_told_is_on_record_with_its_conversation() {
+    let (_dir, mut store, conversation, item, target) = setup();
+    let coach = RecordingOwner::Coach(conversation.id().into());
+    store.begin_transcription("asked", &coach, &target).unwrap();
+    let words = store.finish_transcription("asked", &coach, &target, Ok("Why is that?".into()));
+    assert_eq!(words.unwrap(), "Why is that?");
+    for owner in [&coach, &conversation] {
+        let receipts = views(&store.connection, owner).unwrap();
+        assert_eq!(
+            (receipts.len(), receipts[0].id.as_str()),
+            (1, "asked"),
+            "{owner:?}"
+        );
+        assert_eq!(receipts[0].state, "succeeded");
+    }
+    assert!(views(&store.connection, &item).unwrap().is_empty());
 }
 
 #[test]

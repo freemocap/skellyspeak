@@ -34,6 +34,14 @@ const CONNECTION: ConnectionConfig = {
   assessmentAdapter: 'jev_choice', route: 'hosted', signedIn: true, email: '', revision: 1, configured: true, standardModel: 'fixture/standard', fastModel: 'fixture/fast',
   audio: { transcription: { model: 'fixture/transcription' }, speech: { model: 'fixture/speech' } }, paused: false,
 }
+/** What comes of looking at a message: one small mistake, and everybody has understood it. */
+const FOUND: Record<'assessment' | 'coaching', Partial<ChatMessage>> = {
+  assessment: { assessmentState: 'succeeded', conversationFeedback: { grammar: null, conversation: null, answers: {
+    grammar: { choice: 'local_errors', confidence: 0.65, probabilities: { acceptable: 0.1, local_errors: 0.7, major_errors: 0.15, insufficient_evidence: 0.05 } },
+    understandability: { choice: 'understandable', confidence: 0.8, probabilities: { understandable: 0.8, needs_clarification: 0.1, unrecoverable: 0.05, insufficient_evidence: 0.05 } },
+  } } },
+  coaching: { feedbackState: 'succeeded', feedback: { issues: [], corrections: [], notes: ['A word is missing.'], meaningRecovered: 'full', items: [], candidatesSent: 1, itemsReturned: 1 } },
+}
 const refuse = (message: string): never => { throw { code: 'validation', message, retryable: false } }
 
 export interface WorkspaceStandIn {
@@ -259,6 +267,25 @@ export function createWorkspaceStandIn({ world = createWorldStandIn(), language:
         const { learner } = snapshot
         snapshot = { ...snapshot, revision: snapshot.revision + 1, learner: { ...learner, name: action.name, preferences: action.preferences, revision: learner.revision + 1 } }
         return learner.id
+      }
+      // The coach finds the same in every message, says the same to every question, and keeps what a message was meant to say.
+      case 'requestMessageHelp': {
+        const [id] = [...chats].find(([, { messages }]) => messages.some(message => message.id === action.messageId)) ?? refuse('That message could not be found.')
+        const found = action.help === 'assessment' || action.help === 'coaching' ? FOUND[action.help] : refuse(`The stand-in has no ${action.help}.`)
+        setTimeout(() => publish(id, { messages: chat(id).messages.map(message => message.id === action.messageId ? { ...message, ...found } : message) }), pace)
+        return id
+      }
+      case 'askCoach': {
+        const { conversationId: id, text } = action, turnId = fresh('turn')
+        const told = (role: 'user' | 'assistant', words: string) => [...chat(id).coachMessages, say(id, turnId, role, words).at(-1)!]
+        publish(id, { coachMessages: told('user', text), turns: [turn(turnId, 'pending', 'coach'), ...chat(id).turns] })
+        setTimeout(() => publish(id, { coachMessages: told('assistant', 'That is how everybody says it.'), turns: at(id, turnId, 'succeeded') }), pace)
+        return turnId
+      }
+      case 'reassessFeedback': {
+        const [id, { messages }] = [...chats].find(([, { turns }]) => turns.some(entry => entry.id === action.turnId)) ?? refuse('That message could not be found.')
+        publish(id, { messages: messages.map(message => message.turnId === action.turnId && message.role === 'user' ? { ...message, feedbackContext: action.note } : message) })
+        return action.turnId
       }
       default: return refuse(`The stand-in does not carry out ${action.kind}.`)
     }

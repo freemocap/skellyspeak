@@ -1,11 +1,13 @@
 //! Reassessment captures a learner note in a fresh invocation of shared feedback.
 use super::*;
 use crate::learning::coaching::feedback_graph;
-fn unavailable() -> AppError {
+/// `path` says what that was found by, for whoever reads the details.
+fn unavailable(path: &str) -> AppError {
     AppError::new(
         ErrorCode::Conflict,
         "Message feedback is unavailable or still running.",
     )
+    .with_diagnostics(serde_json::json!({"stage": "feedback_context", "path": path}))
 }
 impl Runtime {
     pub fn resolve_feedback_context(
@@ -33,35 +35,33 @@ impl Runtime {
         let contract = feedback_graph::operation_contract();
         let mut request = self
             .resolve_help(db, &message, &contract, false)?
-            .ok_or_else(unavailable)?;
-        let engine = self.engines.get(&request.engine).ok_or_else(unavailable)?;
+            .ok_or_else(|| unavailable("feedback"))?;
+        let engine = self
+            .engines
+            .get(&request.engine)
+            .ok_or_else(|| unavailable("engine"))?;
         let view = engine.inspect(&request.run).map_err(error)?;
+        let state = &view.nodes[&request.node];
         if !matches!(
-            view.nodes[&request.node],
+            state,
             Disposition::Adopted | Disposition::Failed | Disposition::Unknown
         ) {
-            return Err(unavailable());
+            return Err(unavailable(&format!("state.{state:?}").to_lowercase()));
         }
         let mut reader = graph_store::BorrowedReadStore::new(db, self.partition(&request.engine)?)
             .map_err(error)?;
-        let mut inputs = Values::new();
-        for port in feedback_graph::inputs().keys() {
-            inputs.insert(
-                port.clone(),
-                engine
-                    .read_node_input(&request.run, &request.node, port, &mut reader)
-                    .map_err(error)?
-                    .ok_or_else(unavailable)?,
-            );
-        }
+        let ports = feedback_graph::inputs();
+        let mut inputs =
+            super::help::given(engine, &request.run, &request.node, &ports, &mut reader)?
+                .map_err(|port| unavailable(&format!("inputs.{port}")))?;
         let context = inputs
             .get_mut("context")
             .and_then(serde_json::Value::as_object_mut)
-            .ok_or_else(unavailable)?;
+            .ok_or_else(|| unavailable("inputs.context"))?;
         context.insert("feedbackContext".into(), serde_json::json!(note));
         let captured = feedback_graph::decode(&inputs).map_err(error)?;
         if captured.source != request.source {
-            return Err(unavailable());
+            return Err(unavailable("inputs.source"));
         }
         super::super::admit_network_work(db, self, 1)?;
         request.fresh = Some(super::helper_requests::Fresh {

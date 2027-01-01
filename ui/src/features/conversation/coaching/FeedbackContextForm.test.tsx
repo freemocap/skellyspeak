@@ -20,7 +20,7 @@ it('shows the saved note and blocks duplicate requests during assessment', () =>
   render(<FeedbackContextForm saved="I meant yesterday." reviewing onSubmit={vi.fn()} />)
   expect(screen.getByRole('textbox')).toHaveValue('I meant yesterday.')
   expect(screen.getByRole('button', { name: 'Reassess with context' })).toBeDisabled()
-  expect(screen.getByRole('status')).toBeVisible()
+  expect(screen.getByText('The coach is reviewing this message.')).toBeVisible()
 })
 
 it('keeps context entry visible and expands it on focus', () => {

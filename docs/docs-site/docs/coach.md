@@ -10,8 +10,8 @@ The coach helps you understand and improve your language while the conversation 
 ## Ask a question
 
 1. Open **Coach** while viewing the conversation you want to discuss.
-2. Enter a question under **Ask the coach…**, such as “Why is this word used here?” or “How could I make my last reply more polite?”
-3. Select **Send to coach** and wait for the answer.
+2. Ask under **Ask the coach…**, such as “Why is this word used here?” or “How could I make my last reply more polite?” Type it, or press the microphone, say it in the language you read explanations in, and press again to stop. You can quote words of the language you are learning.
+3. Select **Send to coach** and wait for the answer. With **Auto-send** on, a spoken question is sent as soon as it is transcribed.
 4. Ask a follow-up if the explanation does not address what you meant.
 
 The coach uses saved context from this conversation. Choose the right conversation before asking about a past exchange. A coach question is separate from a message to your conversation partner.
@@ -22,7 +22,7 @@ Open **Coach** feedback on one of your messages to inspect what was observed. Fe
 
 When a correction changes only part of a sentence, the app can show the changed words first. Expand **Full original and suggestion** to compare the complete text. A suggestion is model-generated advice and can be wrong; compare it with the context you intended.
 
-If the meaning was unclear, use the feedback's context controls to clarify your intent. “No correction identified” is different from a missing, pending or failed review.
+If the meaning was unclear, type or say what you meant under **Add context**, then select **Reassess with context**. “No correction identified” is different from a missing, pending or failed review.
 
 ## Try a revision
 

@@ -149,17 +149,18 @@ async fn native_feedback_context_publishes_fresh_receipts_and_preserves_disclosu
     let message = pending.messages.iter().find(|m| m.id == source).unwrap();
     assert_eq!(message.feedback_context.as_deref(), Some(note));
     assert!(message.feedback.is_none());
-    assert!(
-        store
-            .execute(command(
-                &store,
-                Action::ReassessFeedback {
-                    turn_id: turn.clone(),
-                    note: "Another note".into()
-                }
-            ))
-            .is_err()
-    );
+    let busy = store
+        .execute(command(
+            &store,
+            Action::ReassessFeedback {
+                turn_id: turn.clone(),
+                note: "Another note".into(),
+            },
+        ))
+        .unwrap_err();
+    let found = busy.diagnostics.unwrap();
+    assert_eq!(found["stage"], "feedback_context");
+    assert!(found["path"].as_str().unwrap().starts_with("state."));
     assert_eq!(drain(&mut store, &mut requests, Some(note), false).await, 1);
     assert_eq!(
         crate::learning::effort::read(&store.connection, "spanish")
@@ -320,6 +321,34 @@ async fn native_feedback_context_publishes_fresh_receipts_and_preserves_disclosu
             ))
             .is_err()
     );
+}
+
+#[tokio::test]
+async fn a_server_that_needs_no_key_looks_at_a_message_again_as_well() {
+    let (_dir, mut store, conversation) = setup();
+    store.connection.execute("UPDATE learner SET preferences=json_set(preferences,'$.execution.reading','on_demand','$.execution.assessment','on_demand','$.execution.replyBrief','on_demand')",[]).unwrap();
+    store.connection.execute("UPDATE ai_config SET route='custom',custom_config=json_set(custom_config,'$.baseUrl','http://127.0.0.1:9/v1','$.bearerAuth',json('false'))",[]).unwrap();
+    let turn = store
+        .execute(send(&store, &conversation))
+        .unwrap()
+        .entity_id;
+    let mut requests = bind(&store);
+    assert_eq!(drain(&mut store, &mut requests, None, false).await, 1);
+    let note = "I meant yesterday, not today.";
+    store
+        .execute(command(
+            &store,
+            Action::ReassessFeedback {
+                turn_id: turn,
+                note: note.into(),
+            },
+        ))
+        .unwrap();
+    assert_eq!(drain(&mut store, &mut requests, Some(note), false).await, 1);
+    let talk = store.conversation_snapshot(&conversation, None).unwrap();
+    let message = talk.messages.iter().find(|m| m.role == "user").unwrap();
+    assert_eq!(message.feedback_context.as_deref(), Some(note));
+    assert_eq!(message.feedback_state.as_deref(), Some("succeeded"));
 }
 
 #[tokio::test]

@@ -3,6 +3,9 @@ import { ResponseDetails } from '../../../components/feedback/ResponseDetails'
 import { ErrorNotice } from '../../../components/feedback/ErrorNotice'
 import { CoachChatLayout, type CoachChatLayoutHandle } from './CoachChatLayout'
 import { CoachPanelTabs } from './CoachPanelTabs'
+import { useCoachVoice, withWords } from './useCoachVoice'
+import { VoiceField } from '../../../components/media/VoiceField'
+import { useSettingsStore } from '../../../state/settings/settings'
 import { useI18n } from '../../../components/localization/i18n'
 import { ErrorDetails } from '../../../components/feedback/ErrorDetails'
 import { ActivityIndicator } from '../../../components/feedback/ActivityIndicator'
@@ -14,7 +17,9 @@ import { useConversationSnapshot } from '../session/useConversationSnapshot'
 import { type AnalysedTurn } from '../reading/AnalysisContent'
 import { Markdown } from '../../../components/reading/Markdown'
 
-export function CoachAnalysisPanel({ chatId, targetLanguageName, conversationBusy, tab, onTab, draftQuestion, onDraftConsumed, autoSendDraft = false, revealRequest = 0, coachingContent, onCollapse }: {
+export function CoachAnalysisPanel({ visible = true, chatId, targetLanguageName, conversationBusy, tab, onTab, draftQuestion, onDraftConsumed, autoSendDraft = false, revealRequest = 0, coachingContent, onCollapse }: {
+  /** It can be seen. What somebody was saying is let go of when it cannot. */
+  visible?: boolean
   revealRequest?: number
   autoSendDraft?: boolean
   onCollapse?: () => void
@@ -84,6 +89,13 @@ export function CoachAnalysisPanel({ chatId, targetLanguageName, conversationBus
     if (autoSendDraft) void ask(draftQuestion)
   }, [draftQuestion, autoSendDraft, busy, conversationBusy, currentSnapshot, onDraftConsumed])
   const draft = (question: string): void => { setInput(question); inputRef.current?.focus() }
+  // What is said here goes the way of everything that is said: at once, if that is how messages are sent, or into the box.
+  const autoSend = useSettingsStore(state => state.settings?.auto_send ?? false)
+  const voice = useCoachVoice(visible && tab === 'coaching' ? chatId : null, (words, sure) => {
+    const question = withWords(input, words)
+    setInput(question)
+    if (autoSend && sure) void ask(question)
+  })
   const coachDock = <CoachChatLayout ref={chatLayoutRef} hidden={tab !== 'coaching'} content={tab === 'coaching' && coachingContent}
     onExpand={() => { if (threadRef.current) threadRef.current.scrollTop = threadRef.current.scrollHeight }}
     thread={<div className="coach-thread" ref={threadRef} aria-label={tr("Coach conversation")} aria-live="polite">
@@ -96,14 +108,17 @@ export function CoachAnalysisPanel({ chatId, targetLanguageName, conversationBus
     {(error || executionError) && <ErrorDetails onRetry={async () => {
       if (executionError && lastCoachTurn) await executeAction(await readWorkspace(), {kind:'controlTurn', turnId:lastCoachTurn.id, control:'retry'})
       else await ask()
-    }} label={tr("Coach")} errorKey={`${lastCoachTurn?.id}:${error || executionError}`}>{error || executionError}</ErrorDetails>}</>}
+    }} label={tr("Coach")} errorKey={`${lastCoachTurn?.id}:${error || executionError}`}>{error || executionError}</ErrorDetails>}
+    {voice.trouble}</>}
     composer={<form className="coach-input-row" onSubmit={event => { event.preventDefault(); void ask() }}>
-      <textarea ref={inputRef} className="coach-input" rows={2} onKeyDown={event => {
-        if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.keyCode !== 229) {
-          event.preventDefault(); event.currentTarget.form?.requestSubmit()
-        }
-      }} value={input} onChange={event => setInput(event.target.value)} placeholder={tr("Ask the coach…")} aria-label={tr("Message your coach")} disabled={!isTauri || busy} />
-      <button type="submit" className="coach-send" aria-label={tr("Send to coach")} disabled={!currentSnapshot || !input.trim() || busy || conversationBusy}>↑</button>
+      <VoiceField mic={voice.mic} label={tr('Say your question')} sends={autoSend} disabled={!isTauri || !currentSnapshot || busy}>
+        <textarea ref={inputRef} className="coach-input" rows={2} onKeyDown={event => {
+          if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.keyCode !== 229) {
+            event.preventDefault(); event.currentTarget.form?.requestSubmit()
+          }
+        }} value={input} onChange={event => { setInput(event.target.value); voice.forget() }} placeholder={tr("Ask the coach…")} aria-label={tr("Message your coach")} disabled={!isTauri || busy} />
+        <button type="submit" className="coach-send" aria-label={tr("Send to coach")} disabled={!currentSnapshot || !input.trim() || busy || conversationBusy}>↑</button>
+      </VoiceField>
     </form>}
   />
   return <>

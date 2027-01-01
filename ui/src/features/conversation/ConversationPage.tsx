@@ -5,7 +5,7 @@ import { ConversationErrorScope } from './reading/ConversationErrorScope'
 import { ConversationReadingProvider } from './reading/ConversationReadingProvider'
 import { useLookedUp } from './reading/useLookedUp'
 import { LookingUpContext } from '../../components/reading/looking-up'
-import { interruptSpeech } from '../../platform/audio/speech'
+import { interruptSpeech, microphoneHeld, onVoices } from '../../platform/audio/speech'
 import { ConversationDirectionSettings } from './session/ConversationDirectionSettings'
 import type { CoachControl, ConversationStartConfig } from '../../generated/contracts'
 import { AskCoachContext } from '../../components/learning/AskCoachButton'
@@ -54,7 +54,7 @@ import { AiStatus } from './composer/AiStatus'
 import { TurnReplyHelp } from './composer/TurnReplyHelp'
 import { useSkillNavigationStore } from '../../state/navigation/skill-navigation'
 import { aiTraySlot } from '../../state/navigation/ai-tray'
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 import { openOverlay } from '../../domain/input/back'
 import { noteFault } from '../../platform/diagnostics/faults'
 import { dropGardenSeed } from '../../platform/ipc/garden'
@@ -84,7 +84,8 @@ import { ResizeHandle, useStoredSize } from '../../components/layout/ResizeHandl
 import { useUiDirection } from '../../components/localization/useUiDirection'
 import { MicrophoneSelector } from '../../components/media/MicrophoneSelector'
 import { MicrophoneCheck } from '../../components/media/MicrophoneCheck'
-import { MicrophoneFailure } from '../../components/media/MicrophoneFailure'
+import { pressVoiceKey } from '../../components/media/VoiceField'
+import { RecordingFailure } from './speech/RecordingFailure'
 import { EditFeedback } from './coaching/EditFeedback'
 import { ConversationTurn, type TurnActions } from './messages/ConversationTurn'
 import type { TurnShape } from './messages/TurnView'
@@ -210,8 +211,6 @@ export default function ConversationPage({
   const [editRevision, setEditRevision] = useState<number | null>(null)
   const [revisionConfirmation, setRevisionConfirmation] = useState<{ text: string; input: InputEvidence; revision: number; exchangeCount: number } | null>(null)
   const connection = useSessionStore((state) => state.connection)
-  const signingIn = useSessionStore((state) => state.signingIn)
-  const startHostedSignIn = useSessionStore((state) => state.startHostedSignIn)
   const settings = useSettingsStore((state) => state.settings)
   // Bumped when a settings **write** lands. Switching conversations reloads the
   // record without bumping it: a different scope is not a settings change.
@@ -600,7 +599,7 @@ export default function ConversationPage({
       if (!hasMod && inField) return
       if (combo === shortcuts.mic) {
         e.preventDefault()
-        toggleMicRef.current()
+        if (!pressVoiceKey(target)) toggleMicRef.current()
       } else if (combo === shortcuts.panel) {
         e.preventDefault()
         toggleBreakRef.current()
@@ -716,7 +715,9 @@ export default function ConversationPage({
     else pending.release(take.recordingId, 'transcribing')
   }, [takeKey])
   const takeFailed = take?.state === 'failed' ? take : null
-  const speech = useMessageSpeech(snapshot, currentChatId, Boolean(settings?.auto_speak), active, voiceSpeed(settings), (settings?.master_volume ?? 100) * (settings?.voice_volume ?? 100) / 10000, mic.recording || mic.transcribing, nearby)
+  // Somebody speaks, into this recorder or to the coach, and nobody talks into that.
+  const quiet = useSyncExternalStore(onVoices, microphoneHeld, () => false) || mic.recording || mic.transcribing
+  const speech = useMessageSpeech(snapshot, currentChatId, Boolean(settings?.auto_speak), active, voiceSpeed(settings), (settings?.master_volume ?? 100) * (settings?.voice_volume ?? 100) / 10000, quiet, nearby)
   stopSpeechRef.current = () => { speech.stop(); interruptSpeech() }
   // Between an answer and its first sound they are about to speak, and nobody turns away from them.
   const voicing = speech.phase === 'preparing' || speech.phase === 'buffering'
@@ -805,7 +806,7 @@ export default function ConversationPage({
   const beginning = ['absolute_zero', 'beginner'].includes(details.conversation?.settings.difficulty ?? '')
   const shownHelp = useShownHelp({ meanings: beginning, sounds: showRomanization && (beginning || settings?.always_romanize === true) })
   const helpSwitches = <HelpSwitches shown={shownHelp} onShow={showLineHelp} letters={showRomanization} />
-  const microphoneBusy = !settings || mic.starting || mic.recording || mic.transcribing
+  const microphoneBusy = !settings || mic.starting || quiet
   const { way } = answering
   // The switches for what stands with a line are there as long as there are lines: one to read aloud, those the answer is
   // made of, or those that were unfolded. While what was heard waits to be sent, there are none.
@@ -834,9 +835,7 @@ export default function ConversationPage({
           {editingTurn && !acceptedEditSource && <EditFeedback onControl={editingTurn.turnId ? control => coachControl(editingTurn.turnId!, control) : undefined} key={editingTurn.id} decision={editingTurn.coachDecision} feedback={editingTurn.coach} error={editingTurn.coachError} reviewing={reviewing.has(editingTurn.id)} />}
           {/* A failed take offers Retry, which sends its audio again; its message's
               bubble shows it when Auto-send had sent it. */}
-          {mic.failure != null && !(takeFailed && pendingMessage?.key === takeFailed.recordingId) && <MicrophoneFailure failure={mic.failure} busy={mic.recording || mic.transcribing || signingIn}
-            onRetry={takeFailed ? () => mic.retry(takeFailed.recordingId) : undefined} onRecordAgain={toggleMic} onSignIn={() => void startHostedSignIn()}
-            onUseDefault={() => void useSettingsStore.getState().update(current => ({ ...current, microphone_device_id: null }), 'Changing microphone').then(() => toggleMicRef.current())} />}
+          {!(takeFailed && pendingMessage?.key === takeFailed.recordingId) && <RecordingFailure mic={mic} onRecord={toggleMic} />}
           {/* Help that is open lies over the whole width, above the answer. Its top edge is a grip. */}
           <div className="composer-help" ref={setHelpPlace} data-sized={replyHelpHeight === null ? undefined : ''}
             style={replyHelpHeight === null ? undefined : { '--reply-help-height': `${Math.round(replyHelpHeight)}px` } as CSSProperties}>
@@ -884,7 +883,6 @@ export default function ConversationPage({
   }
   const [act] = useState(() => Object.fromEntries((Object.keys(handlers.current!) as (keyof TurnActions)[])
     .map(name => [name, (...args: unknown[]) => (handlers.current![name] as (...args: unknown[]) => unknown)(...args)])) as unknown as TurnActions)
-  const quiet = mic.recording || mic.transcribing
   const renderTurn = (turn: typeof activeTurns[number], onlySide?: 'user' | 'assistant') => {
     const messageId = turn.assistant?.messageId, own = Boolean(messageId) && speech.messageId === messageId, retained = messageId && speech.retained?.audio.messageId === messageId ? speech.retained : null
     return <ConversationTurn key={onlySide ? `message:${onlySide}:${turn.turnId ?? turn.id}` : turn.turnId ? turnDisplayKeys.get(turn.turnId) : turn.id}
@@ -918,6 +916,7 @@ export default function ConversationPage({
 
         {/* Private coaching and message assessment, from when somebody first looks. */}
         {currentChatId && coachSeen.current && <CoachAnalysisPanel
+          visible={active && (isMobile ? coachCovers : breakOpen)}
           targetLanguageName={targetLanguage ? translatedName(tr.locale, targetLanguage.name) : ''}
           key={`${currentChatId}:${settings?.target_language}:${settings?.native_language}:${threadReload}`}
           coachingContent={<>{selectedTurn && renderTurn(selectedTurn, selectedSide)}{selectedTurn && selectedSide === 'assistant' ? <AnalysisContent showMessages={false} replyHelp={replyHelp(selectedTurn, true)} partnerOnly requestOnOpen={false} key={selectedTurn.turnId} turn={selectedTurn} conversationId={snapshot?.conversationId} onAsk={askCoach} nativeLanguageName={nativeLanguageName} showRomanization={showRomanization} rtl={rtl} /> : <>
@@ -1039,7 +1038,7 @@ export default function ConversationPage({
         onCreate={createPersona} onClose={() => setNewPersonaOpen(false)} />}
       {editingPersona && <PersonaProfileDialog key={editingPersona.id} persona={editingPersona} language={targetLanguageLabel(editingPersona.languageId)} romanized={Boolean(languageFor(editingPersona.languageId)?.romanization)} onSave={details.savePersona} onNewPersona={() => { setEditingPersonaId(null); setNewPersonaOpen(true) }} onClose={() => setEditingPersonaId(null)} />}
       {inspectionOpen && spoken?.seen && <TranscriptionInspector key={spoken.recordingId} result={spoken.seen}
-        rate={voiceSpeed(settings)} volume={(settings?.master_volume ?? 100) * (settings?.voice_volume ?? 100) / 10000} enabled={!mic.recording && !mic.transcribing}
+        rate={voiceSpeed(settings)} volume={(settings?.master_volume ?? 100) * (settings?.voice_volume ?? 100) / 10000} enabled={!quiet}
         onClose={() => setInspectionOpen(false)} />}
       {revisionConfirmation && <DetailDialog title={tr("Revise earlier message")} onClose={() => setRevisionConfirmation(null)}>
         <p>{tr("This revision removes ")}{revisionConfirmation.exchangeCount} {tr(" later turns. Coach history is kept.")}</p>

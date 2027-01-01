@@ -96,7 +96,7 @@ const LOOK = `(() => {
   })
   // The lines somebody picks from are all of one size, and so are their boxes.
   const uneven = [...new Set([...on.querySelectorAll('.pick-line')].map(e => { const text = [...e.querySelectorAll('[data-speech-source]')].map(part => getComputedStyle(part).fontSize); return [...new Set(text), Math.round(e.getBoundingClientRect().height)].join(' ') }))]
-  const talk = document.querySelector('.conversation-holder.visiting'), stream = talk?.querySelector('.stream'), recorder = (talk ?? document.querySelector('.gym'))?.querySelector('.voice-grid'), face = recorder?.querySelector('.voice-face').getBoundingClientRect()
+  const talk = document.querySelector('.conversation-holder.visiting'), stream = talk?.querySelector('.stream'), recorder = on.querySelector('.voice-field:not([data-phase=ready])') ?? (talk ?? document.querySelector('.gym'))?.querySelector('.voice-grid'), face = recorder?.querySelector('.voice-face').getBoundingClientRect()
   return { rows, covered, broken, outOfBox, cut: lying, uneven: uneven.length > 1 ? uneven : [], words: texts.reduce((sum, { words }) => sum + words, 0), texts, picture: face ? { height: face.height, share: face.width / recorder.getBoundingClientRect().width } : null, messages: stream ? stream.getBoundingClientRect().height / talk.getBoundingClientRect().height : null, over: document.documentElement.scrollWidth - innerWidth }
 })()`
 
