@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: marathi-teaching-cantonese-2026-12-28
+language: marathi
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: >-
+      講一個人做到啲乜，馬拉地文將主動詞嘅 `-ऊ` 形式配 `शकतो / शकते / शकतात`（「可以／識得」），後面個詞尾會跟主語變化。
+    examples:
+      - text: मी मराठी थोडेफार वाचू शकतो.
+        meaning: >-
+          意思係「我睇得明少少馬拉地文」。`मी` 係我，`थोडेफार` 係少少，`वाचू` 係讀嘅詞幹，`शकतो` 係能夠（男性講法）。
+        note: >-
+          **改一改。** 女性會講 `शकते`。講做唔到就用 `शकत नाही`：`मी ते वाचू शकत नाही.`。
+
+
+          **試吓。** 以女性身分講你識游水，用 `पोहू` 同 `शकते`。答案：`मी पोहू शकते.`。
+  - subskill_id: permission
+    explanation: >-
+      問一件事准唔准做，可以用 `मी ... का?` 配 `-ऊ` 動詞形式，清楚徵求對方同意。
+    examples:
+      - text: मी इथे थोडा वेळ बसू का?
+        meaning: >-
+          意思係「我可唔可以喺度坐一陣？」`मी इथे` 係我喺呢度，`थोडा वेळ` 係一陣，`बसू का` 禮貌問可唔可以坐。
+        note: >-
+          **比較。** `इथे बसण्याची परवानगी नाही` 明確表示唔准坐。`मी इथे बसू शकतो` 只係講能力，唔係問准唔准。
+
+
+          **試吓。** 問可唔可以入嚟，用 `आत येऊ का`。答案：`मी आत येऊ का?`。
+  - subskill_id: obligation
+    explanation: >-
+      講必須要做嘅事，馬拉地文將人放喺與格 `मला`（「對我嚟講」），再將 `-आवे` 形式嘅動詞配 `लागते`（「必須」）或將來式 `लागेल`（「一定要」）。
+    examples:
+      - text: मला उद्या सकाळी लवकर निघावे लागेल.
+        meaning: >-
+          意思係「我聽朝要早啲出發」。`मला` 係對我嚟講，`उद्या सकाळी लवकर` 係聽朝早啲，`निघावे लागेल` 表示到時必須出發。
+        note: >-
+          **比較。** `मला लवकर निघायचे आहे` 係自己想早啲走，而 `निघावे लागेल` 強調客觀需要或者責任。
+
+
+          **試吓。** 講你今日一定要做完份工，用 `आज काम पूर्ण करावे लागेल`。答案：`मला आज काम पूर्ण करावे लागेल.`。
+  - subskill_id: possibility
+    explanation: >-
+      `कदाचित`（「可能」）配 `-ऊ शकतो / शकते` 表示件事有機會發生，但未肯定。
+    examples:
+      - text: आज संध्याकाळी कदाचित पाऊस पडू शकतो.
+        meaning: >-
+          意思係「今晚可能會落雨」。`आज संध्याकाळी` 係今晚，`कदाचित` 係可能，`पाऊस पडू शकतो` 係可能會落雨。
+        note: >-
+          **比較。** `आज पाऊस पडत आहे` 係講而家落緊雨。`पाऊस नक्की पडेल` 係肯定會落雨，唔係只講可能性。
+
+
+          **試吓。** 講班車可能會遲到，用 `गाडीला उशीर होऊ शकतो`。答案：`कदाचित गाडीला उशीर होऊ शकतो.`。
+  - subskill_id: certainty
+    explanation: >-
+      `मला खात्री आहे की`（「我肯定……」）同 `नक्कीच`（「一定」）用嚟表達好有把握。
+    examples:
+      - text: मला खात्री आहे की ती वेळेवर पोहोचेल.
+        meaning: >-
+          意思係「我肯定佢會準時到」。`मला खात्री आहे` 係我好肯定，`की` 連接子句，`ती वेळेवर पोहोचेल` 係佢會準時到。
+        note: >-
+          **比較。** `ती वेळेवर पोहोचू शकते` 只係話有可能準時到。加上 `खात्री आहे` 就表達明確信心。
+
+
+          **試吓。** 講你肯定佢會嚟，用 `तो नक्की येईल`。答案：`मला खात्री आहे की तो नक्की येईल.`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

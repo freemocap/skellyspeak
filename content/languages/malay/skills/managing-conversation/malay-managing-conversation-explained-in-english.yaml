@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: malay-teaching-english-2026-12-28
+language: malay
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: Malay greetings shift with the time of day, and pairing a greeting with `apa
+      khabar?` opens a conversation smoothly. When leaving, a short farewell plus a warm wish ends
+      the exchange clearly.
+    examples:
+      - text: Selamat pagi! Apa khabar hari ini?
+        meaning: “Good morning! How are you today?” `Selamat pagi` is good morning, `apa khabar`
+          is how are you (literally what news), and `hari ini` is today.
+        note: >-
+          **Adapt it.** Switch `pagi` to `petang` for afternoon or `malam` for evening. To close,
+          say `Jumpa lagi, hati-hati di jalan` (“See you again, take care on the road”).
+
+
+          **Try it.** Greet someone in the evening (`selamat malam`). Answer: `Selamat malam! Apa
+          khabar hari ini?`. Only the time word changes.
+  - subskill_id: acknowledging
+    explanation: Short listener responses show you are following without stealing the floor. `Oh,
+      begitu` registers new information smoothly, and adding `faham` confirms understanding.
+    examples:
+      - text: Oh, begitu. Sekarang saya faham, terima kasih.
+        meaning: “Oh, I see. Now I understand, thank you.” `Oh, begitu` is oh, like that / I see,
+          `sekarang` is now, `saya faham` is I understand, and `terima kasih` is thank you.
+        note: >-
+          **Compare.** `Baiklah` (“Alright then”) accepts a plan or instruction, whereas `Oh,
+          begitu` simply takes in an explanation.
+
+
+          **Try it.** Acknowledge that you understand the route (`jalan itu`). Answer: `Oh, begitu.
+          Sekarang saya faham jalan itu, terima kasih`. Add the noun after `faham`.
+  - subskill_id: clarification
+    explanation: When speech is too fast or unclear, starting with `maaf` softens the interruption
+      and `boleh` asks politely for repetition or slower speed.
+    examples:
+      - text: Maaf, boleh cakap perlahan sedikit?
+        meaning: “Sorry, could you speak a little more slowly?” `Maaf` is sorry, `boleh` is can,
+          `cakap` is speak, and `perlahan sedikit` is a little slowly.
+        note: >-
+          **Adapt it.** `Maaf, boleh ulang sekali lagi?` asks the speaker to repeat once more.
+          `Apa maksud perkataan ini?` asks what a specific word means.
+
+
+          **Try it.** Ask someone to repeat that sentence (`ayat itu`), using `ulang`. Answer:
+          `Maaf, boleh ulang ayat itu?`. Replace `cakap perlahan sedikit`.
+  - subskill_id: rephrasing
+    explanation: If your listener looks puzzled, `maksud saya` (what I mean is) signals that you
+      are going to put the same idea in simpler or clearer words.
+    examples:
+      - text: Maksud saya, kita jumpa di pintu depan stesen.
+        meaning: “What I mean is, we’ll meet at the front entrance of the station.” `Maksud saya`
+          is my meaning / what I mean, `kita jumpa` is we meet, and `di pintu depan stesen` is at
+          the front door of the station.
+        note: >-
+          **Compare.** `Dengan kata lain` (“In other words”) works in more formal explanations,
+          while `maksud saya` fits everyday conversation.
+
+
+          **Try it.** Rephrase to say you will meet near the ticket counter (`berdekatan kaunter
+          tiket`). Answer: `Maksud saya, kita jumpa berdekatan kaunter tiket`. Swap only the place.
+  - subskill_id: correcting_misunderstanding
+    explanation: Malay uses `bukan` (not) before nouns and whole ideas like `itu` (that), rather
+      than `tidak`. Putting `bukan itu maksud saya` first clears up the mix-up before stating the
+      right detail.
+    examples:
+      - text: Eh, bukan itu maksud saya. Saya kata hari Khamis, bukan Selasa.
+        meaning: “Oh, that’s not what I meant. I said Thursday, not Tuesday.” `Bukan itu maksud
+          saya` is that is not my meaning, `saya kata` is I said, and `hari Khamis, bukan Selasa`
+          is Thursday, not Tuesday.
+        note: >-
+          **Compare.** Use `bukan` to negate nouns and contrasts (`bukan Selasa`, `bukan itu`),
+          and `tidak` to negate verbs and adjectives (`tidak datang`, `tidak jauh`).
+
+
+          **Try it.** Correct the time to eight o’clock (`pukul lapan`), not nine (`sembilan`).
+          Answer: `Eh, bukan itu maksud saya. Saya kata pukul lapan, bukan sembilan`. Swap the two
+          times.
+  - subskill_id: turns_topics
+    explanation: >-
+      `Bercakap tentang itu` bridges smoothly from what was just mentioned to a related
+      topic without sounding abrupt.
+    examples:
+      - text: Bercakap tentang itu, awak sudah beli tiket bas?
+        meaning: “Speaking of that, have you bought the bus ticket yet?” `Bercakap tentang itu` is
+          speaking of that, `sudah` is already, and `beli tiket bas` is buy a bus ticket.
+        note: >-
+          **Adapt it.** `Sebelum saya terlupa` (“Before I forget”) opens a fresh side topic that is
+          not linked to the previous sentence.
+
+
+          **Try it.** Shift the topic to ask whether they have booked the hotel (`tempah hotel`).
+          Answer: `Bercakap tentang itu, awak sudah tempah hotel?`. Keep the bridge and swap the
+          action.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

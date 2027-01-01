@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: marathi-skills-2026-12-28
+language: marathi
+skill_id: coordinating_action
+guidance: >-
+  Identify requests, offers or invitations, suggestions, commitments, acceptance or refusal, and
+  negotiation of shared plans in Marathi. Polite imperatives such as कृपया खिडकी बंद करा and
+  question requests such as तुम्ही खिडकी बंद कराल का? ask the listener to act; mismatched address
+  levels (mixing तू with plural verb forms) or bare statements like खिडकी बंद आहे do not make a
+  request on their own. मी मदत करू का? offers the speaker's action and आमच्याबरोबर याल का? invites
+  the listener. आपण बागेत बसू या proposes a joint step using inclusive आपण and the hortative -ऊ या.
+  मी तिकिटे आणीन undertakes a task when a group is dividing work, whereas उद्या पाऊस पडेल only
+  predicts. माफ करा, उद्या मला वेळ नाही declines an invitation, while धन्यवाद alone may merely
+  acknowledge. मंगळवारी जमणार नाही, बुधवारी भेटू या? revises an existing plan once another day is
+  on the table. Accept तुम्ही, आपण or तू forms that fit the relationship, and accept minor nasal
+  or vowel-length spelling slips if the coordinating move is clear.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

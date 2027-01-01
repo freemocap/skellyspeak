@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: latvian-teaching-english-2026-12-28
+language: latvian
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: To introduce a colleague, `tā ir` points to a woman and `tas ir` points to a man.
+      The possessive `mana` and the noun `kolēģe` both match her gender.
+    examples:
+      - text: Tā ir mana kolēģe Ilze.
+        meaning: "“This is my colleague Ilze.” `Tā` is this (feminine), `ir` is is, `mana kolēģe` is
+          my female colleague, and the name comes last. You can also put the name first: `Ilze ir
+          mana kolēģe`."
+        note: >-
+          **Adapt it.** `Tas ir mans kolēģis Māris` introduces a man: `tas` replaces `tā`, `mans`
+          replaces `mana`, and `kolēģis` replaces `kolēģe`.
+
+
+          **Try it.** Introduce your female colleague Līga. Answer: `Tā ir mana kolēģe Līga.`. Only
+          the name changes.
+  - subskill_id: qualities_states
+    explanation: Before leaving a room, you check whether the windows are open. `Ir` stays the same
+      for singular and plural, while the describing word matches the noun’s gender and number.
+    examples:
+      - text: Logi ir atvērti.
+        meaning: “The windows are open.” `Logi` is the masculine plural of `logs`, window, `ir` is
+          are, and `atvērti` carries the masculine plural ending `-i`.
+        note: >-
+          **Adapt it.** `Logs ir atvērts` is one window. `Logi ir aizvērti` says they are closed.
+          For feminine plural `durvis`, door, the ending is `-as`: `Durvis ir atvērtas`.
+
+
+          **Try it.** Say that the shop, `veikals`, is open, using masculine singular `atvērts`.
+          Answer: `Veikals ir atvērts.`. The describing word matches the singular noun.
+  - subskill_id: location_movement
+    explanation: When someone asks for the pharmacy, place it beside a landmark they know. `Blakus`
+      means next to, and the noun after it takes the dative ending.
+    examples:
+      - text: Aptieka ir blakus stacijai.
+        meaning: “The pharmacy is next to the station.” `Aptieka` is the pharmacy and `ir` says
+          where it is. `Stacijai` is the dative of `stacija`, station, required after `blakus`.
+        note: >-
+          **Compare.** `Es eju uz staciju` says you are going to the station (`uz` plus accusative),
+          while `Es esmu stacijā` says you are there, using the long locative ending `-ā` with no
+          preposition.
+
+
+          **Try it.** Put the pharmacy next to the museum, dative `muzejam`. Answer: `Aptieka ir
+          blakus muzejam.`. Replace only the landmark.
+  - subskill_id: possession_relations
+    explanation: "Latvian has no everyday verb “to have”. Instead, put the owner in the dative case
+      and use `ir`, is: literally “to my sister is a sewing machine”."
+    examples:
+      - text: Manai māsai ir šujmašīna.
+        meaning: “My sister has a sewing machine.” `Manai māsai` is to my sister (dative of `mana
+          māsa`), `ir` is is, and `šujmašīna`, sewing machine, stays in the nominative.
+        note: >-
+          **Compare.** `Manai māsai nav šujmašīnas` says she does not have one: `nav` switches the
+          thing to genitive `šujmašīnas`. `Tā ir manas māsas šujmašīna` says whose it is.
+
+
+          **Try it.** Say that your brother has a sewing machine, with dative `manam brālim`.
+          Answer: `Manam brālim ir šujmašīna.`. Only the owner changes.
+  - subskill_id: quantity_comparison
+    explanation: Counted items use nominative plural after numbers like four, while `desmit`, ten,
+      traditionally takes genitive plural. To compare two things, add `-āks` or `-āka` and link
+      them with `nekā`, than.
+    examples:
+      - text: Mums ir četri krēsli. Šis krēsls ir vieglāks nekā tie.
+        meaning: “We have four chairs. This chair is lighter than those.” `Mums ir četri krēsli`
+          uses dative `mums` plus `ir` for we have. `Vieglāks` is lighter (masculine for `krēsls`),
+          and `nekā tie` is than those.
+        note: >-
+          **Adapt it.** `Mums ir desmit krēslu` is ten chairs, with genitive plural `krēslu`.
+          `Vieglāks par tiem` says the same thing using `par` plus dative plural.
+
+
+          **Try it.** Say that this chair is heavier than those, with `smagāks`. Answer: `Šis krēsls
+          ir smagāks nekā tie.`. Only the comparative adjective changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

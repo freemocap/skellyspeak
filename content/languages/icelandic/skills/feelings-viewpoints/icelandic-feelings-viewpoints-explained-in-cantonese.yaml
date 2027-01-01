@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: icelandic-teaching-cantonese-2026-12-28
+language: icelandic
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 冰島文講自然嘅願望會用 `mig langar að`（我想），主語用賓格 `mig`，動詞固定係 `langar`。如果係具體計劃，就轉用 `ég
+      ætla að`（我打算）。
+    examples:
+      - text: Mig langar að læra að elda fisk.
+        meaning: 意思係「我想學煮魚。」`Mig` 係我（賓格主語），`langar` 係想，`að læra` 係去學，`að elda` 係煮，`fisk` 係魚（賓格）。
+        note: >-
+          **比較。** `Ég ætla að elda fisk í kvöld` 係講今晚嘅明確打算。`Ég vil læra íslensku` 用 `vil`
+          配唔帶 `að` 嘅不定式，語氣堅定啲。
+
+
+          **試吓。** 講你想學冰島文（`íslensku`）。答案：`Mig langar að læra íslensku.`。
+  - subskill_id: preferences
+    explanation: 喺兩樣嘢之間講偏愛，將 `frekar`（寧願／鍾意多啲）放喺你揀嗰樣前面，再用 `en`（多過）帶出另一樣。
+    examples:
+      - text: Ég vil frekar te en kaffi á kvöldin.
+        meaning: 意思係「夜晚我鍾意飲茶多過飲咖啡。」`Ég vil frekar` 係我寧願要，`te` 係茶，`en` 係多過，`kaffi` 係咖啡，`á
+          kvöldin` 係夜晚（平時）。
+        note: >-
+          **比較。** `Mér finnst te gott` 只係講你覺得茶好飲，冇比較兩樣嘢。`Ég vil frekar ganga en taka strætó`
+          用來比較兩個動作。
+
+
+          **試吓。** 講朝早（`á morgnana`）你鍾意水（`vatn`）多過果汁（`safa`）。答案：`Ég vil frekar vatn en safa á
+          morgnana.`。
+  - subskill_id: emotions
+    explanation: 冰島文表語形容詞要跟講嘢嘅人嘅陰陽性變化：`ánægð`（陰性）同 `ánægður`（陽性）都係開心／滿意。
+    examples:
+      - text: Ég er mjög ánægð með árangurinn.
+        meaning: 意思係「我對個結果好滿意。」`Ég er` 係我係，`mjög` 係好，`ánægð` 係滿意／開心（陰性；男士用 `ánægður`），`með
+          árangurinn` 係對個結果。
+        note: >-
+          **改一改。** 男士講 `Ég er mjög ánægður með árangurinn.`。講整體感覺可以用與格句型 `Mér líður vel`（我感覺唔錯）。
+
+
+          **試吓。** 講你今日（`í dag`）好攰（陰性 `þreytt`／陽性 `þreyttur`）。答案：`Ég er mjög þreytt í dag.`（或者
+          `þreyttur`）。
+  - subskill_id: opinions
+    explanation: "`Mér finnst`（我覺得）係冰島文日常講個人意見最常用嘅句式。主語用與格（`mér`、`þér`、`okkur`），動詞保持 `finnst`。"
+    examples:
+      - text: Mér finnst þessi hugmynd vera mjög góð.
+        meaning: 意思係「我覺得呢個主意好好。」`Mér finnst` 係我覺得，`þessi hugmynd` 係呢個主意（陰性），`vera` 係「係」（呢度可以省去），`mjög
+          góð` 係好好。
+        note: >-
+          **比較。** `Mér finnst þessi hugmynd mjög góð` 省去 `vera` 一樣自然。`Ég held að...`
+          就係估測一件事實，而唔係講個人品味或者評價。
+
+
+          **試吓。** 講你覺得呢本書（`þessi bók`，陰性）好好。答案：`Mér finnst þessi bók mjög góð.`。
+  - subskill_id: agreement_disagreement
+    explanation: "`Sammála`（同意）同 `ósammála`（唔同意）唔會隨陰陽性或單複數變化，而你同意或唔同意嘅對象要用與格（`þér`）。"
+    examples:
+      - text: Ég er sammála þér í þessu, en ég hef smá efasemdir.
+        meaning: 意思係「呢點我同意你，但係我有少少疑問。」`Ég er sammála þér` 係我同意你，`í þessu` 係喺呢件事上，`en` 係但係，`ég
+          hef smá efasemdir` 係我有少少疑問。
+        note: >-
+          **比較。** `Ég er ósammála þér` 直接講唔同意。`Ég er ekki alveg sammála` 就緩和啲，即係「我唔係完全同意」。
+
+
+          **試吓。** 喺 `sammála` 前面加 `alveg`（完全），講你完全同意朋友。答案：`Ég er alveg sammála þér.`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

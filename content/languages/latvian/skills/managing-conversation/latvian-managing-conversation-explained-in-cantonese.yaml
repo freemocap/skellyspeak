@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: latvian-teaching-cantonese-2026-12-28
+language: latvian
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 問問題之前，先打招呼同問對方有冇時間。`Labdien` 係日間標準問候，`jums ir` 係禮貌講法「你有」（字面係對你有）。
+    examples:
+      - text: Labdien, vai jums ir brīva minūte?
+        meaning: 意思係「你好，你有冇一分鐘得閒？」`Labdien` 係你好，`vai jums ir` 係禮貌問你有冇，`brīva minūte` 係空閒嘅一分鐘。
+        note: >-
+          **改一改。** 同朋友講可以用 `Sveiki, vai tev ir brīva minūte?`。想親切咁結束對話，可以講 `Paldies par
+          sarunu, uz tikšanos!`（多謝同我傾計，遲啲見）。
+
+
+          **試吓。** 用朋友之間嘅講法問有冇一分鐘。答案：`Sveiki, vai tev ir brīva minūte?`。將 `Labdien` 換
+          `Sveiki`，`jums` 換 `tev`。
+  - subskill_id: acknowledging
+    explanation: 確認自己聽明，對方就唔使再重複。`Sapratu` 係我明白咗，`ka`（話）前面要加逗號。
+    examples:
+      - text: Sapratu, paldies, ka pateici.
+        meaning: 意思係「明白，多謝你同我講」。`Sapratu` 係我明白咗，`paldies` 係多謝，`ka` 係連詞，`pateici` 係你講咗，對一個朋友用嘅過去式。
+        note: >-
+          **比較。** `Skaidrs` 係清楚，回應更簡短。`Es klausos` 表示你聽緊，適合對方仲講緊嗰陣用。
+
+
+          **試吓。** 多謝朋友寫信／寫訊息話你知，用 `uzrakstīji`。答案：`Sapratu, paldies, ka uzrakstīji.`。只換最後一個動詞。
+  - subskill_id: clarification
+    explanation: 對方講得太快，就直接請佢慢啲重複一次。`Atvainojiet` 係有禮貌嘅唔好意思，`lēnāk` 係慢啲。
+    examples:
+      - text: Atvainojiet, vai jūs varat atkārtot lēnāk?
+        meaning: 意思係「唔好意思，你可唔可以慢啲再講一次？」`Atvainojiet` 係唔好意思（禮貌），`vai jūs varat` 係你可以嗎，`atkārtot`
+          係重複，`lēnāk` 係慢啲。
+        note: >-
+          **改一改。** 同朋友講用 `Atvaino, vai tu vari atkārtot lēnāk?`。想問一個字嘅意思，可以問 `Ko nozīmē šis
+          vārds?`（呢個字係乜意思？）。
+
+
+          **試吓。** 禮貌咁請對方大聲啲重複，用 `skaļāk`。答案：`Atvainojiet, vai jūs varat atkārtot skaļāk?`。只換最後一個字。
+  - subskill_id: rephrasing
+    explanation: 見到聽嘅人好似唔太確定，換個簡單講法會有幫助。`Citiem vārdiem sakot` 係換句話講，提示你用另一種講法表達同一個意思。
+    examples:
+      - text: Citiem vārdiem sakot, mums jāierodas agrāk.
+        meaning: 意思係「換句話講，我哋必須早啲到」。`Citiem vārdiem sakot` 係換句話講，`mums jāierodas` 係我哋必須到達（與格加
+          `jā-`），`agrāk` 係早啲。
+        note: >-
+          **比較。** `Es domāju, ka mēs sāksim agrāk` 直接講明自己意思，`ka` 前面加逗號。
+
+
+          **試吓。** 改講我哋必須早啲出發，用 `jāizbrauc`。答案：`Citiem vārdiem sakot, mums jāizbrauc agrāk.`。只換
+          `jā-` 動詞。
+  - subskill_id: correcting_misunderstanding
+    explanation: 想清清楚楚糾正誤會，一句過否定錯嗰樣再講啱嗰樣。拉脫維亞文用 `nevis ... bet ...`（唔係……而係……）做直接對比。
+    examples:
+      - text: Nē, es domāju nevis otrdienu, bet ceturtdienu.
+        meaning: 意思係「唔係，我指嘅唔係星期二，而係星期四」。`Es domāju` 係我嘅意思係，`nevis ... bet ...` 對比兩日，`otrdienu`
+          係星期二，`ceturtdienu` 係星期四。
+        note: >-
+          **比較。** `Atvaino, es neprecīzi pateicu` 先承認自己講得唔夠準再糾正。淨係講 `Nē` 只話對方錯，冇幫手改正。
+
+
+          **試吓。** 將星期一 `pirmdienu` 改做星期三 `trešdienu`。答案：`Nē, es domāju nevis pirmdienu, bet
+          trešdienu.`。保持 `nevis ..., bet ...` 句型。
+  - subskill_id: turns_topics
+    explanation: 開頭加個轉話題詞，等對方知道你要講另一件事。`Starp citu` 係順帶一提，好自然咁帶出新話題。
+    examples:
+      - text: Starp citu, vai tu jau redzēji jauno grafiku?
+        meaning: 意思係「順帶一提，你睇咗新時間表未？」`Starp citu` 係順帶一提，`vai tu jau redzēji` 係你已經睇咗未，`jauno
+          grafiku` 係新時間表。
+        note: >-
+          **比較。** `Atgriežoties pie mūsu plāna` 係帶返去之前嘅話題，而唔係開新話題。
+
+
+          **試吓。** 問對方睇咗新信未，用 `jauno vēstuli`。答案：`Starp citu, vai tu jau redzēji jauno
+          vēstuli?`。只換受詞短語。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

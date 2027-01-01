@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: lithuanian-teaching-cantonese-2026-12-28
+language: lithuanian
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 講自己嘅目標嗰陣，`noriu` 係我想，後面嘅動詞保持原形 `-ti`。詞尾 `-u` 已經表明係講緊自己。
+    examples:
+      - text: Noriu išmokti kepti duoną.
+        meaning: 意思係「我想學焗麵包」。`Noriu` 係我想，`išmokti` 係學識，`kepti` 係焗，`duoną` 係做受詞嘅麵包，原形係 `duona`。
+        note: >-
+          **比較。** `Norėčiau išmokti kepti duoną` 用條件式，語氣柔和啲。`Planuoju kepti duoną` 講具體計劃，唔只係願望。
+
+
+          **試吓。** 講你想學游水，用 `plaukti`。答案：`Noriu išmokti plaukti.`。保留頭兩個動詞，換最後個動作。
+  - subskill_id: preferences
+    explanation: 講你鍾意一樣嘢多過另一樣，立陶宛文用 `man patinka`（令我鍾意）加 `labiau`（多啲），再用 `nei` 引出第二個選擇。
+    examples:
+      - text: Man labiau patinka arbata nei kava.
+        meaning: 意思係「我鍾意茶多過咖啡」。`Man` 係對我嚟講，`labiau` 係多啲，`patinka` 係鍾意。`Arbata` 同 `kava` 喺 `nei`
+          兩邊都保持主格原形。
+        note: >-
+          **比較。** `Mėgstu arbatą` 淨係話鍾意茶，冇比較。`Geriau gersiu arbatą` 係當下嘅決定。
+
+
+          **試吓。** 講你鍾意水 `vanduo` 多過果汁 `sultys`。答案：`Man labiau patinka vanduo nei sultys.`。兩個名詞都保持原形。
+  - subskill_id: emotions
+    explanation: 你同朋友講見到佢好開心。`Džiaugiuosi` 係我好高興，詞尾 `-si` 係呢個動詞嘅一部分。`kad`（話）前面要加逗號。
+    examples:
+      - text: Labai džiaugiuosi, kad atėjai.
+        meaning: 意思係「我好開心你嚟咗」。`Labai` 係好，`džiaugiuosi` 係我高興，`kad` 係連詞，`atėjai` 係你嚟咗，對一個朋友用嘅過去式。
+        note: >-
+          **改一改。** `Labai džiaugiuosi, kad atėjote` 係對幾個人或者有禮貌咁講。講攰嘅時候形容詞要分男女：女士講 `Esu
+          pavargusi`，男士講 `Esu pavargęs`。
+
+
+          **試吓。** 講你好開心佢打電話嚟，用 `paskambinai`。答案：`Labai džiaugiuosi, kad paskambinai.`。只換最後一個動詞。
+  - subskill_id: opinions
+    explanation: 講明係自己睇法，就留返空間畀人討論。`Mano nuomone` 係我認為，後面嘅形容詞要配合名詞嘅陰陽性。
+    examples:
+      - text: Mano nuomone, ši knyga yra per ilga.
+        meaning: 意思係「我認為呢本書太長」。`Mano nuomone` 標明個人睇法，`ši knyga` 係呢本書，`per ilga` 係太長，詞尾 `-a` 配合陰性詞
+          `knyga`。
+        note: >-
+          **比較。** `Manau, kad ši knyga yra per ilga` 用動詞「我諗」，`kad` 前面加逗號。`Ši knyga yra ilga`
+          只係客觀描述，冇標明係意見。
+
+
+          **試吓。** 講呢套戲 `šis filmas` 太長，用陽性 `per ilgas`。答案：`Mano nuomone, šis filmas yra per
+          ilgas.`。`šis` 同 `ilgas` 都要配合陽性名詞。
+  - subskill_id: agreement_disagreement
+    explanation: 你可以同意對方嘅觀點，同時加上實際限制。`Sutinku` 係我同意，`su tavimi` 係同你，逗號後面用 `bet` 引出轉折。
+    examples:
+      - text: Sutinku su tavimi, bet turime paskubėti.
+        meaning: 意思係「我同意你，但係我哋要快啲」。`Sutinku` 係我同意，`su tavimi` 係同你，`turime` 係我哋必須，`paskubėti` 係快啲。
+        note: >-
+          **比較。** `Visiškai sutinku` 係完全同意。`Nesutinku, nes laiko dar yra` 係唔同意並畀理由，`ne-` 直接黐喺
+          `sutinku` 前面。
+
+
+          **試吓。** 同意但係話我哋要等吓，用 `palaukti`。答案：`Sutinku su tavimi, bet turime palaukti.`。只換最後一個動詞。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: icelandic-skills-2026-12-28
+language: icelandic
+skill_id: managing_conversation
+guidance: Evaluate openings and closings, acknowledging, asking for clarification, rephrasing,
+  correcting misunderstandings and managing turns or topics. Halló, hæ or góðan daginn opens
+  naturally, and bless or sjáumst á morgun closes cleanly; note that góðan daginn is accusative by
+  fixed idiom. Ég skil, takk fyrir útskýringuna acknowledges clearly without committing to a
+  proposal. Fyrirgefðu, geturðu endurtekið það hægar? requests repetition or slower speech
+  politely. Með öðrum orðum (in other words) or þú meinar þá að... rephrases to confirm shared
+  understanding. Fyrirgefðu, ég átti ekki við það; ég átti við þriðjudaginn repairs a
+  misunderstanding without blame (eiga við = mean). Áður en við hættum, má ég spyrja þig um...
+  manages topic shifts cleanly. Accept everyday informal and neutral greetings according to
+  setting, and do not penalize short backchannels such as já, einmitt or ókei when they sustain
+  conversation flow.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: kazakh-skills-2026-12-28
+language: kazakh
+skill_id: information_exchange
+guidance: Identify questions seeking information, direct answers, fact checks, and helpful added
+  detail. Пойыз сағат нешеде кетеді? asks for a specific time without adding a yes-no particle
+  ма/ме. Adding ма/ме to a wh-question is ungrammatical in standard Kazakh. Пойыз сағат жетіде
+  екінші жолдан кетеді answers the question directly and adds useful detail. Бұл дүкен жексенбіде
+  ашық па? checks a fact with the separate question particle па after the voiceless stop қ, and
+  олай емес пе? or солай ма? seeks confirmation. Accept compact answers that omit repeated
+  elements when the conversation context makes them clear, and distinguish bare yes/no answers from
+  answers that supply concrete identifying or practical details.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: armenian-skills-2026-12-28
+language: armenian
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, commitments, acceptance or refusal,
+  and revisions of shared plans. Կարո՞ղ ես փակել պատուհանը։ makes a clear request using կարող եմ +
+  infinitive, while կարո՞ղ եք uses polite/plural address. Ուզո՞ւմ ես մեզ հետ արհեստանոց գալ։ invites
+  another person, and արի մի քիչ հանգստանանք այգում։ proposes a shared action with արի / եկեք plus
+  the first-person plural subjunctive. Ես կբերեմ վրձինները բոլորի համար։ undertakes a share of a
+  group task with the կ- future, whereas վաղը անձրև կգա։ merely predicts. Շնորհակալություն, բայց
+  վաղը չեմ կարող գալ։ declines clearly, while շնորհակալություն alone only thanks. Կարո՞ղ ենք
+  հանդիպումը տեղափոխել շաբաթ օրը։ negotiates a change once another day does not work. Check person
+  consistency between informal դու and polite դուք, Armenian punctuation (՞ on the questioned word
+  and final ։), and do not count a plain weather or schedule forecast as a commitment without
+  shared-task context.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

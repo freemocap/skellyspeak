@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: nepali-teaching-english-2026-12-28
+language: nepali
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: >-
+      To say what you can do, pair the `-न` infinitive with `सक्छु` (“I can”) or its negative
+      `सक्दिनँ` (“I cannot”).
+    examples:
+      - text: म नेपाली अलिअलि पढ्न सक्छु।
+        meaning: >-
+          “I can read Nepali a little.” `म` is I, `अलिअलि` is a little, `पढ्न` is to read, and
+          `सक्छु` is I can.
+        note: >-
+          **Adapt it.** To say you cannot, replace `सक्छु` with `सक्दिनँ`: `म त्यो पढ्न सक्दिनँ।`.
+
+
+          **Try it.** Say you can swim, using `पौडी खेल्न`. Answer: `म पौडी खेल्न सक्छु।`.
+  - subskill_id: permission
+    explanation: >-
+      To ask whether something is permitted, Nepali commonly pairs the `-न` infinitive with
+      `मिल्छ?` (“is it alright / allowed?”) or `पाइन्छ?` (“is it permitted?”).
+    examples:
+      - text: म यहाँ एकछिन बस्न मिल्छ?
+        meaning: >-
+          “May I sit here for a moment?” `यहाँ एकछिन` is here for a moment, `बस्न` is to sit, and
+          `मिल्छ` asks whether it is permissible.
+        note: >-
+          **Compare.** `यहाँ बस्न पाइँदैन` clearly says sitting here is not allowed. `म यहाँ बस्न
+          सक्छु` states ability rather than asking permission.
+
+
+          **Try it.** Ask permission to come inside, using `भित्र आउन`. Answer: `म भित्र आउन मिल्छ?`.
+  - subskill_id: obligation
+    explanation: >-
+      Attach `-पर्छ` directly to the `-नु` form of a verb (`जानुपर्छ`, `गर्नुपर्छ`) to say that an
+      action is necessary or required.
+    examples:
+      - text: मैले भोलि बिहानै निस्कनुपर्छ।
+        meaning: >-
+          “I have to leave early tomorrow morning.” `मैले` is I (agent), `भोलि बिहानै` is early
+          tomorrow morning, and `निस्कनुपर्छ` means must leave.
+        note: >-
+          **Compare.** `म भोलि निस्कन चाहन्छु` states a wish, whereas `निस्कनुपर्छ` expresses an
+          obligation. For “must not”, use `-नुहुँदैन`.
+
+
+          **Try it.** Say you have to finish work today, using `आज काम सिध्याउनुपर्छ`. Answer: `मैले
+          आज काम सिध्याउनुपर्छ।`.
+  - subskill_id: possibility
+    explanation: >-
+      `सायद` (“perhaps / maybe”) paired with `-न सक्छ` (“may / can”) signals that something might
+      happen without treating it as certain.
+    examples:
+      - text: आज बेलुका सायद पानी पर्न सक्छ।
+        meaning: >-
+          “It might rain this evening.” `आज बेलुका` is this evening, `सायद` is maybe, and `पानी
+          पर्न सक्छ` means rain may fall.
+        note: >-
+          **Compare.** `आज पानी पर्दै छ` reports rain falling now. `पानी पक्कै पर्छ` claims
+          certainty rather than possibility.
+
+
+          **Try it.** Say the bus might be late, using `बस ढिलो हुन सक्छ`. Answer: `सायद बस ढिलो
+          हुन सक्छ।`.
+  - subskill_id: certainty
+    explanation: >-
+      `मलाई विश्वास छ कि` (“I am sure that”) and `पक्कै` (“definitely”) express strong confidence
+      in an outcome.
+    examples:
+      - text: मलाई विश्वास छ कि उनी पक्कै समयमै आइपुग्छिन्।
+        meaning: >-
+          “I am sure that she will definitely arrive on time.” `मलाई विश्वास छ` is I have
+          confidence, `पक्कै` is definitely, and `समयमै आइपुग्छिन्` is she arrives right on time.
+        note: >-
+          **Compare.** `उनी समयमै आइपुग्न सक्छिन्` only leaves the possibility open, while `पक्कै`
+          signals high certainty.
+
+
+          **Try it.** Say you are sure he will come, using `ऊ पक्कै आउँछ`. Answer: `मलाई विश्वास छ
+          कि ऊ पक्कै आउँछ।`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

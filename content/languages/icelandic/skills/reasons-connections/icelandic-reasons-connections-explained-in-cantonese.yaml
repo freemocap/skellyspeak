@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: icelandic-teaching-cantonese-2026-12-28
+language: icelandic
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: 用完整子句解釋原因，日常用 `af því að`，正式少少用 `vegna þess að`。如果後面淨係接一個名詞而唔係子句，就用 `vegna`
+      加屬格。
+    examples:
+      - text: Við vorum inni af því að vindurinn var mjög sterkur.
+        meaning: 意思係「我哋留咗喺室內，因為陣風好大。」`Við vorum inni` 係我哋喺室內，`af því að` 係因為，`vindurinn`
+          係風，`var mjög sterkur` 係好大。
+        note: >-
+          **比較。** `Við vorum inni vegna vindsins` 用 `vegna` 配屬格 `vindsins`（因為陣風），唔使第二個動詞。
+
+
+          **試吓。** 換個原因：因為當時落緊雨（`af því að það var að rigna`）。答案：`Við vorum inni af því að það
+          var að rigna.`。
+  - subskill_id: consequences
+    explanation: "`Þess vegna`（因此／所以）連接原因同結果，佢放喺子句第一位，會將動詞拉去第二位（V2）。"
+    examples:
+      - text: Ferjunni var aflýst; þess vegna tókum við strætó.
+        meaning: 意思係「渡輪取消咗；所以我哋搭巴士。」`Ferjunni var aflýst` 係渡輪取消咗（`aflýsa` 配與格 `ferjunni`），`þess
+          vegna` 係因此，`tókum við strætó` 係我哋搭巴士（V2 倒裝）。
+        note: >-
+          **比較。** `Ferjunni var aflýst, svo við tókum strætó` 用 `svo`（所以），保持主語加動詞語序（`við
+          tókum`）。`Síðan`（跟住）只係講時間先後。
+
+
+          **試吓。** 講我哋遲咗（`Við vorum sein`），所以行得好快（`þess vegna gengum við hratt`）。答案：`Við vorum
+          sein; þess vegna gengum við hratt.`。
+  - subskill_id: conditions
+    explanation: "`Ef`（如果）帶出條件子句。當 `ef` 子句放喺句首，佢佔咗成句嘅第一位，所以主句直接由動詞開始（`förum við`）。"
+    examples:
+      - text: Ef veðrið verður gott förum við í sund.
+        meaning: 意思係「如果天氣好，我哋就去游水。」`Ef` 係如果，`veðrið verður gott` 係天氣好，`förum við í sund`
+          係我哋去泳池游水。
+        note: >-
+          **比較。** 如果將主句放前面就唔使倒裝：`Við förum í sund ef veðrið verður gott.`。講假設情況會轉用過去虛擬式（`Ef
+          veðrið væri gott færum við í sund`）。
+
+
+          **試吓。** 講如果你有時間（`Ef þú hefur tíma`），打畀我（`hringdu í mig`）。答案：`Ef þú hefur tíma,
+          hringdu í mig.`。
+  - subskill_id: contrast
+    explanation: "`Þótt`（雖然）用來連起兩件相反嘅事，後面動詞通常要用虛擬式（`væri` 而唔係 `var`）。同 `ef` 一樣，`þótt`
+      子句放前面嗰陣，主句要倒裝（`skemmtum við okkur`）。"
+    examples:
+      - text: Þótt ferðin væri löng skemmtum við okkur mjög vel.
+        meaning: 意思係「雖然旅程好長，但我哋玩得好開心。」`Þótt` 係雖然，`ferðin væri löng` 係旅程長（虛擬式 `væri`），`skemmtum
+          við okkur mjög vel` 係我哋玩得好盡興。
+        note: >-
+          **比較。** `Ferðin var löng, en við skemmtum okkur mjög vel` 用 `en`（但係）連起兩個主句，動詞用普通直陳式
+          `var`。
+
+
+          **試吓。** 對比間舖頭細（`Þótt búðin væri lítil`），但乜都有（`var allt til þar`）。答案：`Þótt búðin
+          væri lítil var allt til þar.`。
+  - subskill_id: supporting_claims
+    explanation: 用實例撐住概括說法會更具體。`Til dæmis`（例如）放喺第一位，跟住動詞放第二位（`selur hún`）。
+    examples:
+      - text: Búðin selur staðbundnar vörur; til dæmis selur hún heimagerðan ost og rabarbarasultu.
+        meaning: 意思係「間舖頭賣本地貨；例如賣自家製芝士同大黃果醬。」`Staðbundnar vörur` 係本地貨，`til dæmis` 係例如，`selur
+          hún` 係佢賣（陰性 `hún` 指 `búðin`），`heimagerðan ost og rabarbarasultu` 係自家製芝士同大黃果醬（賓格）。
+        note: >-
+          **比較。** `Reyndar` 或者 `í raun`（其實／事實上）係用確實事實補強說法，而唔止係舉一個例。
+
+
+          **試吓。** 撐住「間舖頭賣新鮮麵包（`nýtt brauð`）」嘅講法，舉黑麥包同小圓包（`rúgbrauð og bollur`）做例子。答案：`Búðin
+          selur nýtt brauð; til dæmis selur hún rúgbrauð og bollur.`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

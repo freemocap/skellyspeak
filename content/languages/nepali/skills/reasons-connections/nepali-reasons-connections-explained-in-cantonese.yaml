@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: nepali-teaching-cantonese-2026-12-28
+language: nepali
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: >-
+      `किनभने`（「因為」）用嚟將結果同解釋原因嘅完整子句連埋一齊。
+    examples:
+      - text: हामी घरमै बस्यौँ, किनभने बाहिर ठूलो पानी पर्दै थियो।
+        meaning: >-
+          意思係「我哋留咗喺屋企，因為出面落緊大雨」。`हामी घरमै बस्यौँ` 係我哋留喺屋企，`किनभने` 係因為，`बाहिर ठूलो पानी पर्दै थियो`
+          講原因。
+        note: >-
+          **改一改。** 簡短講名詞原因可以用 `-को कारणले`：`पानीको कारणले हामी घरमै बस्यौँ।`（「因為落雨，我哋留喺屋企」）。
+
+
+          **試吓。** 講你留喺屋企因為好攰，用 `म धेरै थाकेको थिएँ`。答案：`म घरमै बसेँ, किनभने म धेरै थाकेको थिएँ।`。
+  - subskill_id: consequences
+    explanation: >-
+      `त्यसैले`（「所以」）先交代原因，再喺後半句引出隨之而來嘅結果。
+    examples:
+      - text: मूल बाटो बन्द थियो, त्यसैले हामी अर्को बाटो गयौँ।
+        meaning: >-
+          意思係「大路封咗，所以我哋行咗另一條路」。`मूल बाटो बन्द थियो` 講原因，`त्यसैले` 係所以，`हामी अर्को बाटो गयौँ` 講結果。
+        note: >-
+          **比較。** 用 `किनभने` 係先結果後原因；用 `त्यसैले` 就先原因後結果。
+
+
+          **試吓。** 講你遲咗，所以搭咗的士（`म ढिलो भएको थिएँ`、`मैले ट्याक्सी लिएँ`）。答案：`म ढिलो भएको थिएँ, त्यसैले मैले ट्याक्सी लिएँ।`。
+  - subskill_id: conditions
+    explanation: >-
+      尼泊爾文將 `भने`（「如果……嘅話」）放喺條件子句末尾。句首可以加上 `यदि` 令結構更清楚，但單用 `भने` 都已經夠。
+    examples:
+      - text: यदि भोलि समय मिल्यो भने, हामी पक्कै भेट्छौँ।
+        meaning: >-
+          意思係「如果聽日有時間，我哋一定見面」。`यदि ... भने` 包住條件 `भोलि समय मिल्यो`，後面 `हामी पक्कै भेट्छौँ` 係結果。
+        note: >-
+          **比較。** `भोलि समय मिल्छ र हामी भेट्छौँ` 只係用「同埋」連住兩件事，冇講明條件關係。
+
+
+          **試吓。** 講如果落雨（`पानी पर्यो भने`），我哋就留喺室內（`हामी भित्रै बस्छौँ`）。答案：`यदि पानी पर्यो भने, हामी भित्रै बस्छौँ।`。
+  - subskill_id: contrast
+    explanation: >-
+      `तर`（「但係」）直接對比兩個事實；`-ए पनि`（「就算……都」）強調即使有前面個情況，後面依然成立。
+    examples:
+      - text: यो पसल सानो छ, तर यहाँ सबै कुरा ताजा पाइन्छ।
+        meaning: >-
+          意思係「呢間舖頭細，但係呢度咩都新鮮」。`यो पसल सानो छ` 設下對比，`तर` 轉去正面重點。
+        note: >-
+          **改一改。** 用 `-ए पनि`：`यो पसल सानो भए पनि यहाँ सबै कुरा ताजा पाइन्छ।`（「就算呢間舖細，呢度咩都新鮮」）。
+
+
+          **試吓。** 對比條路長（`यो बाटो लामो छ`）但好靜（`तर यो शान्त छ`）。答案：`यो बाटो लामो छ, तर यो शान्त छ।`。
+  - subskill_id: supporting_claims
+    explanation: >-
+      想支持自己嘅建議，講出判斷之後即刻用 `किनभने` 補上具體理由，等對方有根據可以考慮。
+    examples:
+      - text: बिहानको बस चढ्नु राम्रो हुन्छ, किनभने त्यति बेला बाटोमा भीड कम हुन्छ।
+        meaning: >-
+          意思係「搭朝早班巴士會好啲，因為嗰陣條路少人同少車啲」。前半句係建議，`किनभने` 後面提供具體理據。
+        note: >-
+          **比較。** 淨係講 `बिहानको बस राम्रो हुन्छ` 只係得個意見，冇畀理由。
+
+
+          **試吓。** 支持行路去（`हिँडेर जानु राम्रो हुन्छ`），因為天氣好（`किनभने मौसम राम्रो छ`）。答案：`हिँडेर जानु राम्रो हुन्छ, किनभने मौसम राम्रो छ।`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

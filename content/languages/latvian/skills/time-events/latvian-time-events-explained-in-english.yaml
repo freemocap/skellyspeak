@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: latvian-teaching-english-2026-12-28
+language: latvian
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: Someone asks what you are doing right now. Latvian uses one present form for both
+      “I tidy” and “I am tidying”, so `tagad`, now, shows that the action is happening at this
+      moment.
+    examples:
+      - text: Tagad es kārtoju instrumentus.
+        meaning: “I am tidying the tools right now.” `Tagad` is now, `es kārtoju` is I tidy or I am
+          tidying, and `instrumentus` is tools as the plural object.
+        note: >-
+          **Compare.** `Katru dienu es kārtoju instrumentus` uses the exact same verb form for a
+          daily habit; only the time phrase changes.
+
+
+          **Try it.** Say that we are tidying the tools right now, using `mēs kārtojam`. Answer:
+          `Tagad mēs kārtojam instrumentus.`. Replace only the pronoun and verb ending.
+  - subskill_id: past_events
+    explanation: You report what you bought for a project. The prefix `no-` in `nopirku` marks a
+      completed purchase, and simple past verbs do not change for speaker gender.
+    examples:
+      - text: Vakar es nopirku divas otas.
+        meaning: “Yesterday I bought two brushes.” `Vakar` is yesterday, `es nopirku` is I bought
+          (completed), and `divas otas` is two brushes as the feminine plural object.
+        note: >-
+          **Compare.** `Vakar es pirku otas` without `no-` describes the buying without stressing
+          completion.
+
+
+          **Try it.** Say that you bought one brush, `vienu otu`. Answer: `Vakar es nopirku vienu
+          otu.`. The verb stays the same.
+  - subskill_id: future_events
+    explanation: A fixed timetable can use the present tense even when talking about tomorrow.
+      `Rīt`, tomorrow, makes the future time clear, while planned personal actions use the `-s-` or
+      `-š-` future.
+    examples:
+      - text: Rīt kurss sākas deviņos.
+        meaning: “Tomorrow the course starts at nine.” `Rīt` is tomorrow, `kurss sākas` is the
+          course begins, and `deviņos` is at nine o’clock.
+        note: >-
+          **Compare.** `Rīt es nopirkšu krāsas` (I will buy paint tomorrow) and `Rīt es krāsošu
+          durvis` (I will paint the door tomorrow) both use the explicit future tense.
+
+
+          **Try it.** Move the course to ten o’clock, `desmitos`. Answer: `Rīt kurss sākas
+          desmitos.`. Replace only the hour.
+  - subskill_id: duration_frequency
+    explanation: When an activity started earlier and is still going on, Latvian uses the present
+      tense together with `jau`, already, and the length of time in the accusative.
+    examples:
+      - text: Es šeit mācos jau sešus mēnešus.
+        meaning: “I have been studying here for six months.” `Šeit` is here, `mācos` is I study
+          (present), `jau` is already, and `sešus mēnešus` is six months.
+        note: >-
+          **Compare.** `Es šeit mācījos sešus mēnešus` uses the past tense `mācījos` for a span that
+          is over. `Es šeit mācos katru piektdienu` marks recurrence: every Friday.
+
+
+          **Try it.** Change the span to two months, `divus mēnešus`. Answer: `Es šeit mācos jau
+          divus mēnešus.`. Keep the present verb.
+  - subskill_id: event_sequence
+    explanation: Before dinner there are two steps to do in order. `Vispirms`, first, introduces the
+      opening step, and `pēc tam`, after that or then, adds the next one.
+    examples:
+      - text: Vispirms mēs sagatavosim galdu, pēc tam noliksim šķīvjus.
+        meaning: “First we will prepare the table, then we will set out the plates.” `Sagatavosim`
+          and `noliksim` are both future we-forms (`-sim`), `galdu` is the table, and `šķīvjus` is
+          the plates.
+        note: >-
+          **Compare.** `Vispirms mēs noliksim šķīvjus, pēc tam sagatavosim galdu` reverses the order.
+          Using `tāpēc` would claim a result instead of a sequence.
+
+
+          **Try it.** Set out the glasses, `glāzes`, after preparing the table. Answer: `Vispirms
+          mēs sagatavosim galdu, pēc tam noliksim glāzes.`. Replace only the last word.
+  - subskill_id: event_phase
+    explanation: "Someone asks how the painting is going. Finishing a job and still working on it are
+      different phases: `pabeigt`, to finish, takes the action verb in its `-t` form."
+    examples:
+      - text: Es pabeidzu krāsot durvis.
+        meaning: “I finished painting the door.” `Es pabeidzu` is I finished, `krāsot` is to paint,
+          and `durvis` is the door (plural in Latvian).
+        note: >-
+          **Compare.** `Es pārstāju krāsot` says that you stopped painting, even if the door is only
+          half done.
+
+
+          **Try it.** Say that you finished painting the window, `logu`. Answer: `Es pabeidzu krāsot
+          logu.`. Replace only the object.
+      - text: Es vēl krāsoju durvis.
+        meaning: “I am still painting the door.” `Vēl` is still and `krāsoju` is I am painting. The
+          work is still underway.
+        note: >-
+          **Adapt it.** `Mēs vēl krāsojam durvis` switches to we.
+
+
+          **Try it.** Say that she is still painting the door, using third-person `krāso`. Answer:
+          `Viņa vēl krāso durvis.`. Only the pronoun and verb ending change.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,189 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: kazakh
+  name: Kazakh
+  native_name: Қазақша
+  family: turkic
+  review: needs_review
+integrations:
+  language_tag: kk
+  transcription: kk
+definitions:
+  orthographies:
+    kazakh-cyrillic:
+      script: cyrillic
+      guidance:
+        - scope: target_writing
+          text: &writing >-
+            Write modern Kazakh in the 42-letter Kazakh Cyrillic alphabet, preserving all nine
+            Kazakh-specific letters: ә, ғ, қ, ң, ө, ұ, ү, һ and і. Do not substitute Russian
+            look-alikes such as а for ә, г for ғ, к for қ, н for ң, о for ө, у for ұ or ү, or и
+            for і. Match suffixes to the stem according to front-back vowel harmony and consonant
+            assimilation (for example, plural -лар/-лер, -дар/-дер, -тар/-тер, and question
+            particles ма/ме, ба/бе, па/пе written as separate words). Do not replace Kazakh Cyrillic
+            with Latin letters, and preserve quoted spelling as written.
+          sources:
+            - muhamedowa_kazakh2016
+            - ala_lc_kazakh2011
+        - scope: explanation_writing
+          text: *writing
+          sources:
+            - muhamedowa_kazakh2016
+            - ala_lc_kazakh2011
+  romanization_schemes:
+    ala-lc-kazakh:
+      label: ALA-LC Kazakh
+      instructions: >-
+        Use the ALA-LC Non-Slavic Cyrillic table for Kazakh (2011) as a spelling-based reading aid.
+        It is not a pronunciation guide. Write ә as ă, ғ as gh, қ as q, ң as n͡g, ө as ȯ, ұ as ū,
+        ү as u̇, һ as ḣ, і as i, ы as y, й as ĭ, ж as zh, х as kh, ш as sh, ч as ch, ю as i͡u and
+        я as i͡a. Preserve capitalization, punctuation and word boundaries, and leave the Kazakh
+        Cyrillic source unchanged.
+      examples:
+        - original: Сәлем
+          romanized: Sălem
+        - original: Қазақстан
+          romanized: Qazaqstan
+        - original: бүгін
+          romanized: bu̇gin
+        - original: көше
+          romanized: kȯshe
+        - original: ағаш
+          romanized: aghash
+      sources:
+        - ala_lc_kazakh2011
+      review: needs_review
+defaults:
+  variety: kazakh-kazakhstan
+  orthography:
+    local: kazakh-cyrillic
+  scalars: {}
+  romanization:
+    mode: scheme
+    scheme: &scheme
+      local: ala-lc-kazakh
+  supported_romanizations:
+    - *scheme
+traits: []
+varieties:
+  - id: kazakh-kazakhstan
+    name: Kazakhstan
+    description: Contemporary Kazakh as written and spoken in Kazakhstan, using standard Kazakh
+      Cyrillic orthography and everyday conversational register. No single regional accent is
+      prescribed.
+    review: needs_review
+    sources:
+      - muhamedowa_kazakh2016
+      - ala_lc_kazakh2011
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Standard Kazakh distinguishes informal singular сен from polite singular сіз, and applies
+      vowel harmony and consonant assimilation across case, plural and verbal suffixes. Accept
+      natural colloquial contractions in speech when they preserve clear meaning and appropriate
+      register.
+    sources:
+      - muhamedowa_kazakh2016
+conversation:
+  greeting:
+    text: Сәлем
+    romanizations:
+      kazakh:ala-lc-kazakh: Sălem
+  default_partner:
+    name: Айжан
+    romanizedName: Aĭzhan
+    age: 31
+    location: Almaty, Kazakhstan
+    occupation: Runs a small neighborhood pottery studio
+    background: Grew up in a suburb near the foothills of the Ile Alatau and studied applied arts in
+      Almaty. Teaches evening wheel-throwing classes and repairs old ceramic teapots.
+    currentSituation: Firing a new batch of tea bowls and planning a Saturday morning hike above
+      Medeu.
+    interests:
+      - ceramics
+      - mountain trails
+      - loose-leaf tea
+    opinions:
+      - A handmade mug holds heat better than any factory cup.
+      - Early morning air in the mountains clears the head faster than coffee.
+    interestingFacts:
+      - Keeps clay samples collected from three different regions of Kazakhstan.
+      - Bakes baursak from her grandmother's handwritten recipe every Sunday.
+    favoriteBooks:
+      - Абай жолы — Мұхтар Әуезов
+      - Менің атым Қожа — Бердібек Соқпақбаев
+    favoriteMovies:
+      - Қыз Жібек (1970)
+    manner: Warm, observant and unhurried. Asks practical follow-up questions and speaks plainly.
+    quirks:
+      - Always checks the weight and balance of a cup before drinking from it.
+      - Sketches mountain ridges on the margins of studio notes.
+    vibe:
+      - 🏺
+      - 🏔️
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Иә.
+      - Жоқ.
+      - Су беріңізші.
+      - Мен осындамын.
+      - Бүгін ыстық.
+      - Қарным ашты.
+      - Бұл не?
+      - Мен білмеймін.
+    beginner:
+      - Ол — дәрігер.
+      - Бөлме тыныш.
+      - Менде велосипед бар.
+      - Бұл — менің әпкем.
+      - Бізге үш орындық керек.
+      - Маған аздап су керек.
+      - Мен осында жұмыс істеймін.
+      - Мен қазір оқып отырмын.
+    intermediate:
+      - Кеше базарға бардым.
+      - Біз шыққанда жаңбыр жауып тұрды.
+      - Мен ертең жолға шығамын.
+      - Дүйсенбіде қайтып келеміз.
+      - Маған тамақ пісіру ұнайды.
+      - Бір кесе шай бола ма?
+      - Мен жүзе аламын.
+      - Маған кету керек.
+    advanced:
+      - Жиналыстың соншалықты ұзаққа созылатынын білсем, ертерек қайтар едім.
+      - Ең көп алаңдататыны — бұл шешім ешкім пікірін сұрамаған адамдарға қалай әсер ететіні.
+      - Ұсыныс тартымды көрінгенімен, оның ықтимал салдарын мұқият ойластырған жөн.
+      - Асығыс шешім қабылдағаннан гөрі, сапарды кейінге қалдырғанды жөн көремін.
+      - Есепті оқыған сайын оның қорытындыларына күмәнім арта түседі.
+      - Жобаның сәтті болуы міндеттерді қалай бөлісетінімізге тікелей байланысты.
+      - Идеяға қарсы емеспін, бірақ дәл қазір қолайлы уақыт екеніне күмәнданамын.
+      - Не болғанын түсінген кезде жағдайды түзету әлдеқашан қиын болып қалған еді.
+    social:
+      - Сәлем!
+      - Қайырлы таң!
+      - Қайырлы күн!
+      - Қайырлы кеш!
+      - Қалың қалай?
+      - Жақсымын, рахмет.
+      - Атың кім?
+      - Танысқаныма қуаныштымын.
+      - Көп рахмет.
+      - Оқасы жоқ.
+      - Кешіріңіз.
+      - Кездескенше!
+      - Сау болыңыз!
+      - Жолыңыз болсын!
+    idiomatic:
+      - Көз қорқақ, қол батыр.
+      - Тамшы тама-тама көл болар.
+      - Асыққан шайтанның ісі.
+      - Еңбек түбі — береке.
+      - Жеті рет өлшеп, бір рет кес.
+      - Дос жылатып айтады, дұшпан күлдіріп айтады.
+      - Бірлік бар жерде тірлік бар.
+      - Отан оттан да ыстық.
+  varieties: {}

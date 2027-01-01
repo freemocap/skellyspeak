@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: maltese-teaching-english-2026-12-28
+language: maltese
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: Maltese does not need a present-tense verb for “is”. Pointing to someone or
+      something pairs `dan` (this, masculine) or `din` (this, feminine) with the pronoun `hu` or
+      `hi` before the name or role.
+    examples:
+      - text: Din hi oħti Maria; hi għalliema.
+        meaning: "“This is my sister Maria; she is a teacher.” `Din` is this (feminine), `hi` is she /
+          is, `oħti` is my sister (with `-i` attached for my), and `għalliema` is a female teacher."
+        note: >-
+          **Adapt it.** For a man, switch to masculine: `Dan hu ħija Pawlu; hu għalliem.` (`ħija`
+          is my brother, `għalliem` is a male teacher).
+
+
+          **Try it.** Introduce your mother, `ommi`, who is a doctor, `tabiba`. Answer: `Din hi
+          ommi; hi tabiba.`.
+  - subskill_id: qualities_states
+    explanation: Adjectives follow the noun and agree in gender and number. Feminine singular
+      adjectives usually end in `-a`, matching feminine nouns like `kamra` (room).
+    examples:
+      - text: Il-kamra hi kbira u mdawla, imma ftit kiesħa.
+        meaning: "“The room is large and bright, but a little cold.” `Il-kamra` is the room, `kbira`
+          is large, `mdawla` is bright, `imma` is but, and `ftit kiesħa` is a little cold."
+        note: >-
+          **Compare.** With a masculine noun like `il-ħanut` (the shop), the adjectives drop the
+          feminine ending: `Il-ħanut hu kbir u mdawwal, imma ftit kiesaħ.`.
+
+
+          **Try it.** Say the house, `id-dar` (feminine), is small, `żgħira`, and quiet, `kwieta`.
+          Answer: `Id-dar hi żgħira u kwieta.`.
+  - subskill_id: location_movement
+    explanation: "Prepositions in Maltese fuse with the definite article `il-`: `fi` + `il-` becomes
+      `fil-`, and before sun consonants it assimilates, so `fi` + `is-suq` becomes `fis-suq`.
+      `Immur` (I go) pairs with `sa` (up to) or `lejn` (towards) for movement."
+    examples:
+      - text: Il-forn qiegħed ħdejn il-pjazza; issa sejjer hemm.
+        meaning: "“The bakery is next to the square; I'm heading there now.” `Qiegħed` (feminine
+          `qiegħda`) marks where something is located, `ħdejn` is next to, and `sejjer` (feminine
+          `sejra`) means on the way / going."
+        note: >-
+          **Adapt it.** A woman says `issa sejra hemm`. To name a destination directly, say `Sejjer
+          sal-port` (I'm heading down to the harbour).
+
+
+          **Try it.** Say the pharmacy, `l-ispiżerija` (feminine, `qiegħda`), is next to the bank,
+          `il-bank`. Answer: `L-ispiżerija qiegħda ħdejn il-bank.`.
+  - subskill_id: possession_relations
+    explanation: "Maltese expresses “have” with `għand-` plus a person suffix: `għandi` (I have),
+      `għandek` (you have), `għandu` (he has), `għandha` (she has). Negation wraps it as `ma
+      għandix` or `m'għandix`."
+    examples:
+      - text: Għandi żewġt iħbieb li joqogħdu l-Belt.
+        meaning: "“I have two friends who live in Valletta.” `Għandi` is I have, `żewġt iħbieb` is two
+          friends, `li joqogħdu` is who live, and `l-Belt` (literally the City) is everyday Maltese
+          for Valletta."
+        note: >-
+          **Compare.** `M'għandix karozza` means I don't have a car. For belonging with nouns, use
+          `ta'`: `id-dar ta' oħti` (my sister's house).
+
+
+          **Try it.** Say you have a bicycle, `rota`, and no car, `karozza`. Answer: `Għandi rota,
+          imma m'għandix karozza.`.
+  - subskill_id: quantity_comparison
+    explanation: To compare two things, Maltese uses either a built-in comparative adjective like
+      `akbar` (bigger) or `aktar` / `iktar` (more) before a regular adjective, followed by `minn`
+      (than).
+    examples:
+      - text: Din it-triq hi itwal minn dik, imma aktar kwieta.
+        meaning: "“This road is longer than that one, but quieter.” `It-triq` (road) is feminine,
+          so it takes `din` (this), `dik` (that) and `kwieta` (quiet). `Itwal` is longer (from
+          `twil`), `minn dik` is than that one, and `aktar kwieta` is quieter."
+        note: >-
+          **Compare.** Short synthetic comparatives like `itwal` (longer) and `akbar` (bigger) keep
+          the same form for both genders, while `aktar` / `iktar` + adjective keeps normal gender
+          agreement. `Ħafna` means a lot / many, and `ftit` means a little / few.
+
+
+          **Try it.** Compare two bags using `akbar minn` (bigger than): `Din il-borża hi akbar
+          minn dik.`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

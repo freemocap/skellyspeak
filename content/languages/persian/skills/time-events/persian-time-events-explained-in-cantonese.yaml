@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: persian-teaching-cantonese-2026-12-28
+language: persian
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: >-
+      想強調而家呢一刻做緊嘅動作，日常波斯文會喺 `می‌-` 現在式動詞前面加 `دارم`（「正在」），兩個動詞都要跟主語加詞尾。
+    examples:
+      - text: "الان دارم شام درست می‌کنم."
+        meaning: >-
+          意思係「我而家煮緊晚飯」。`الان` 係而家，`دارم` 標示進行緊，`شام` 係晚飯，`درست می‌کنم` 係我煮。
+        note: >-
+          **比較。** `هر شب شام درست می‌کنم` 唔加 `دارم`，講嘅係每晚習慣。
+
+
+          **試吓。** 講你而家睇緊書，用 `کتاب می‌خوانم`。答案：`الان دارم کتاب می‌خوانم.`。
+  - subskill_id: past_events
+    explanation: >-
+      簡單過去式直接喺過去詞幹後面加人稱詞尾（`-م、-ی、∅、-یم、-ید、-ند`），唔加 `می‌-`；第三身單數（`نوشت`「寫咗」）唔使加詞尾。
+    examples:
+      - text: "او دیروز برای مادربزرگش نامه نوشت."
+        meaning: >-
+          意思係「佢尋日寫咗封信畀嫲嫲／婆婆」。`دیروز` 係尋日，`برای مادربزرگش` 係畀佢嫲嫲／婆婆，`نامه` 係信，`نوشت`
+          係簡單過去式「寫咗」。
+        note: >-
+          **改一改。** 「我寫咗」加 `-م`：`من دیروز نامه نوشتم.`。「我哋寫咗」加 `-یم`：`ما نوشتیم.`。
+
+
+          **試吓。** 講你尋日睇咗本書，用 `من`、`کتاب` 同 `خواندم`。答案：`من دیروز کتاب خواندم.`。
+  - subskill_id: future_events
+    explanation: >-
+      日常波斯文講將來計劃，最自然係用未來時間詞好似 `ماه آینده`（「下個月」）配 `می‌-` 現在式動詞。
+    examples:
+      - text: "ماه آینده به اصفهان می‌رویم."
+        meaning: >-
+          意思係「我哋下個月會去伊斯法罕」。`ماه آینده` 係下個月，`به اصفهان` 係去伊斯法罕，`می‌رویم` 係我哋去／會去。
+        note: >-
+          **改一改。** 正式書面或者新聞亦會用 `خواهیم رفت`（`ماه آینده به اصفهان خواهیم رفت.`）。
+
+
+          **試吓。** 講我哋聽日去設拉子，用 `فردا` 同 `به شیراز`。答案：`فردا به شیراز می‌رویم.`。
+  - subskill_id: duration_frequency
+    explanation: >-
+      講持續時間用 `از`（「由……起」）同時長 `دو ساعت`（「兩個鐘」）；講頻率用 `هر روز`（「每日」）或者 `گاهی`（「有時」）。
+    examples:
+      - text: "هر روز از ساعت شش صبح دو ساعت درس می‌خوانم."
+        meaning: >-
+          意思係「我每日朝早六點開始溫習兩個鐘」。`هر روز` 係每日，`از ساعت شش صبح` 係由朝早六點起，`دو ساعت` 係兩個鐘。
+        note: >-
+          **比較。** `گاهی درس می‌خوانم` 講頻率（「有時」），而 `دو ساعت` 講每次做幾耐。
+
+
+          **試吓。** 講你每日朝早散步一個鐘，用 `هر صبح یک ساعت پیاده‌روی می‌کنم`。答案：`هر صبح یک ساعت پیاده‌روی می‌کنم.`。
+  - subskill_id: event_sequence
+    explanation: >-
+      用 `اول ... و بعد`（「先……然後」）或者 `بعد از اینکه`（「……之後」），就可以清楚交代先後次序。
+    examples:
+      - text: "اول شام خوردیم و بعد به پیاده‌روی رفتیم."
+        meaning: >-
+          意思係「我哋先食晚飯，然後去散步」。`اول` 標示第一件事 `شام خوردیم`，`و بعد` 引出跟住發生嘅 `به پیاده‌روی رفتیم`。
+        note: >-
+          **改一改。** 亦可以用 `بعد از شام`（「晚飯之後」）開頭：`بعد از شام به پیاده‌روی رفتیم.`。
+
+
+          **試吓。** 講我哋先飲茶（`اول چای خوردیم`），然後出發（`و بعد حرکت کردیم`）。答案：`اول چای خوردیم و بعد حرکت
+          کردیم.`。
+  - subskill_id: event_phase
+    explanation: >-
+      波斯文用 `شروع کرده‌ام`（「我開始咗」）、`هنوز`（「仲未／仲喺度」）同 `تمام نشده است`（「未完成」）講明事情去到邊個階段。
+    examples:
+      - text: "کار را شروع کرده‌ام، ولی هنوز تمام نشده است."
+        meaning: >-
+          意思係「我開始咗份工，但係仲未完成」。`شروع کرده‌ام` 標示開始，`هنوز` 係仲未，`تمام نشده است` 表示未完。
+        note: >-
+          **比較。** `کار تمام شد` 報告已經完成，`کار هنوز ادامه دارد` 係話仲進行緊。
+
+
+          **試吓。** 講個會開始咗（`جلسه شروع شده است`）但仲未完（`ولی هنوز تمام نشده است`）。答案：`جلسه شروع شده است، ولی هنوز
+          تمام نشده است.`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: kazakh-teaching-english-2026-12-28
+language: kazakh
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: Kazakh greetings and farewells immediately signal politeness level. `Сәлем` works
+      with friends and peers, while `сәлеметсіз бе?` is standard with strangers or elders. Similarly,
+      `сау бол` is informal goodbye and `сау болыңыз` is polite.
+    examples:
+      - text: Сәлеметсіз бе! Уақытыңыз болса, бір сұрақ қойсам бола ма?
+        meaning: “Hello! If you have time, may I ask a question?” `Сәлеметсіз бе` is a polite
+          greeting. `Уақытыңыз болса` means if you have time. `Бір сұрақ қойсам бола ма?` asks
+          politely to ask a question.
+        note: >-
+          **Adapt it.** To close politely, say `Көп рахмет, сау болыңыз!` (Thank you very much,
+          goodbye!). With a friend, `Сәлем! Кездескенше!` works naturally.
+
+
+          **Try it.** Open an informal chat with a friend: `Сәлем, қалың қалай?`. Answer: `Сәлем,
+          қалың қалай?` (Hi, how are you?).
+  - subskill_id: acknowledging
+    explanation: Showing that you heard and understood keeps a conversation flowing. `Түсіндім`
+      (I understood) uses the past tense `-ді-` plus `-м`, and `жарайды` (alright / okay) confirms
+      that you accept what was said.
+    examples:
+      - text: Түсіндім, рахмет. Бәрі анық.
+        meaning: “Got it, thank you. Everything is clear.” `Түсіндім` is I understood. `Бәрі` means
+          everything, and `анық` means clear.
+        note: >-
+          **Compare.** `Иә, тыңдап тұрмын` ("Yes, I’m listening") signals attention while the other
+          person is still speaking.
+
+
+          **Try it.** Acknowledge an instruction with `жарайды` (okay). Answer: `Жарайды, түсіндім`.
+  - subskill_id: clarification
+    explanation: Asking someone to repeat or speak more slowly keeps you in the conversation without
+      guessing. `Кешіріңіз` (excuse me, polite) softens the interruption, and `баяуырақ` adds the
+      comparative `-ырақ` to `баяу` (slow).
+    examples:
+      - text: Кешіріңіз, баяуырақ қайталай аласыз ба?
+        meaning: “Excuse me, could you repeat that more slowly?” `Баяуырақ` means more slowly.
+          `Қайталай аласыз ба?` asks politely whether you can repeat.
+        note: >-
+          **Compare.** To ask about one specific word, say `Бұл сөз нені білдіреді?` (What does
+          this word mean?).
+
+
+          **Try it.** Ask a friend informally by changing `кешіріңіз` to `кешір` and `аласыз` to
+          `аласың`. Answer: `Кешір, баяуырақ қайталай аласың ба?`.
+  - subskill_id: rephrasing
+    explanation: When your first phrasing does not land, signaling a fresh attempt helps the
+      listener reset. `Басқаша айтқанда` (put differently) and `яғни` (that is) mark that you are
+      explaining the same point in simpler words.
+    examples:
+      - text: Басқаша айтқанда, бізге қосымша бір күн керек.
+        meaning: “In other words, we need one extra day.” `Басқаша айтқанда` literally means when
+          said differently. `Қосымша бір күн` is one additional day.
+        note: >-
+          **Compare.** `Оңайырақ айтсам` ("if I say it more simply") works well when simplifying a
+          technical point.
+
+
+          **Try it.** Rephrase to say you need a larger room, `үлкенірек бөлме`. Answer: `Басқаша
+          айтқанда, бізге үлкенірек бөлме керек`.
+  - subskill_id: correcting_misunderstanding
+    explanation: To clear up a mix-up politely, state what you did not mean and immediately supply
+      what you did mean. `Оны емес` (not that) contrasts cleanly with the intended item before the
+      verb `айттым` (I meant / said).
+    examples:
+      - text: Жоқ, мен дүйсенбіні емес, сейсенбіні айттым.
+        meaning: “No, I didn’t mean Monday, I meant Tuesday.” `Дүйсенбіні` and `сейсенбіні` are both
+          in the accusative case (`-ні`). `Емес` negates the first option.
+        note: >-
+          **Compare.** Adding `кешіріңіз, мен дұрыс түсіндірмедім` ("sorry, I didn’t explain
+          clearly") takes gentle responsibility when smoothing over confusion.
+
+
+          **Try it.** Correct "five" (`бесті`) to "six" (`алтыны`). Answer: `Жоқ, мен бесті емес,
+          алтыны айттым`.
+  - subskill_id: turns_topics
+    explanation: Discourse markers show when you are changing the subject or returning to an earlier
+      point. `Айтпақшы` (by the way) introduces a related topic naturally without sounding abrupt.
+    examples:
+      - text: Айтпақшы, сенбідегі кездесу туралы сөйлесейікші.
+        meaning: “By the way, let’s talk about Saturday’s meeting.” `Айтпақшы` is by the way.
+          `Сенбідегі кездесу` is the meeting on Saturday (`-дегі` turns a time/place into a
+          modifier). `Сөйлесейікші` is let's talk (softened with `-ші`).
+        note: >-
+          **Compare.** To hold your turn briefly, say `Бір минут, ойымды аяқтайын` (One minute, let
+          me finish my thought).
+
+
+          **Try it.** Bring up the trip, `сапар туралы`. Answer: `Айтпақшы, сапар туралы
+          сөйлесейікші`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

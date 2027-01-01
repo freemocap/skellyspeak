@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: georgian-teaching-english-2026-12-28
+language: georgian
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: Personal ability uses the experiencer verb `შემიძლია` (I can, `შეგიძლია` you can,
+      `შეუძლია` he/she can) with either a verbal noun (like `საუბარი`, speaking) or an optative
+      verb. Georgian also expresses "cannot" directly by putting `ვერ` before a verb.
+    examples:
+      - text: ქართულად თავისუფლად საუბარი შემიძლია.
+        meaning: “I can speak Georgian fluently.” `ქართულად` means in Georgian. `თავისუფლად` is
+          freely / fluently. `საუბარი` is speaking. `შემიძლია` is I can.
+        note: >-
+          **Compare.** `ვერ ვსაუბრობ` ("I cannot speak") uses `ვერ`, whereas `არ ვსაუბრობ` means "I
+          do not speak".
+
+
+          **Try it.** Say you can swim (`ცურვა`). Answer: `ცურვა შემიძლია.`.
+  - subskill_id: permission
+    explanation: Impersonal `შეიძლება` (it is allowed / may one) asks or grants permission without
+      changing for person. Negating it with `არ შეიძლება` means it is forbidden.
+    examples:
+      - text: აქ სურათის გადაღება შეიძლება?
+        meaning: “Is it allowed to take a photo here?” `აქ` is here. `სურათის გადაღება` is taking a
+          photo. `შეიძლება` asks whether it is permitted.
+        note: >-
+          **Compare.** `კი, შეიძლება.` grants permission, and `აქ არ შეიძლება.` says it is not
+          permitted here.
+
+
+          **Try it.** Ask if sitting here (`აქ დაჯდომა`) is allowed. Answer: `აქ დაჯდომა შეიძლება?`.
+  - subskill_id: obligation
+    explanation: Obligation uses the invariant word `უნდა` (must / have to) followed by a
+      conjugated optative verb that shows who has to act—here `ავდგე` (that I get up).
+    examples:
+      - text: ხვალ დილით ადრე უნდა ავდგე.
+        meaning: “Tomorrow morning I have to get up early.” `ხვალ დილით` is tomorrow morning. `ადრე`
+          is early. `უნდა ავდგე` means I must get up.
+        note: >-
+          **Compare.** `არ უნდა ავდგე` means I must not get up, whereas `არ მჭირდება ადგომა` says I
+          do not need to get up.
+
+
+          **Try it.** Say you must finish work today, using `დღეს საქმე დავასრულო`. Answer: `დღეს
+          საქმე უნდა დავასრულო.`.
+  - subskill_id: possibility
+    explanation: Impersonal `შეიძლება` paired with an optative verb expresses "might / may". Words
+      like `ალბათ` (probably) can adjust the likelihood further.
+    examples:
+      - text: საღამოს შეიძლება წვიმა მოვიდეს.
+        meaning: “In the evening it might rain.” `საღამოს` is in the evening. `შეიძლება` is
+          may/might. `წვიმა მოვიდეს` literally says rain may come (optative).
+        note: >-
+          **Compare.** `საღამოს იწვიმებს.` states rain as a plain prediction without hedging.
+
+
+          **Try it.** Say the train (`მატარებელმა`) might be late (`დააგვიანოს`). Answer:
+          `შეიძლება მატარებელმა დააგვიანოს.`.
+  - subskill_id: certainty
+    explanation: State certainty with `დარწმუნებული ვარ, რომ` (I am sure that) or adverbs such as
+      `აუცილებლად` (definitely) and `რა თქმა უნდა` (of course).
+    examples:
+      - text: დარწმუნებული ვარ, რომ ის დროულად მოვა.
+        meaning: “I am sure that he/she will arrive on time.” `დარწმუნებული ვარ` is I am certain.
+          `რომ` is that. `დროულად` is on time. `მოვა` is will come.
+        note: >-
+          **Compare.** Put `არ` before `ვარ` to express doubt: `დარწმუნებული არ ვარ, რომ მოვა.`.
+
+
+          **Try it.** Say you are sure she will help (`დაგვეხმარება`). Answer: `დარწმუნებული ვარ,
+          რომ ის დაგვეხმარება.`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

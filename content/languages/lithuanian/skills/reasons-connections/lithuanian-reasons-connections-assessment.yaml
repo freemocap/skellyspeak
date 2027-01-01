@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: lithuanian-skills-2026-12-28
+language: lithuanian
+skill_id: reasons_connections
+guidance: Evaluate causes or reasons, consequences, conditions, contrast, and claims backed by
+  evidence or examples. Likome namuose, nes visą vakarą lijo links a cause with nes, and dėl lietaus
+  gives a nominal reason with the genitive. Traukinys vėlavo, todėl atvykome vėliau expresses a
+  result; do not confuse a time connector such as paskui with a consequence. Jei rytoj bus saulėta,
+  važiuosime prie jūros uses future tense in both clauses for an open future condition, while jei
+  turėčiau laiko, važiuočiau uses the conditional for a hypothetical one. Nors kelias buvo ilgas,
+  mes nepavargome and bet both express contrast; a missing comma before nes, todėl or bet is a
+  punctuation slip and does not erase a clear logical link. Ši vieta yra rami, pavyzdžiui, čia
+  beveik nėra automobilių supports a claim with an example. Two unmarked sentences side by side do
+  not demonstrate an explicit connector unless context makes the relation clear.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

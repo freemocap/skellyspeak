@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: armenian-teaching-cantonese-2026-12-28
+language: armenian
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 講自己想做乜，東亞美尼亞文用 `ուզում եմ`（我想）配 `-ել` 或者 `-ալ` 結尾嘅不定式。否定嗰陣，`չեմ` 會移到 `ուզում` 前面（`չեմ ուզում`）。
+    examples:
+      - text: Այս տարի ուզում եմ ավելի լավ հայերեն սովորել։
+        meaning: 意思係「今年我想將亞美尼亞文學得好啲」。`Այս տարի` 係今年。`Ուզում եմ` 係我想。`Ավելի լավ` 係更好。`Հայերեն սովորել` 係學亞美尼亞文。
+        note: >-
+          **比較。** `Պատրաստվում եմ ամռանը սարեր գնալ։`（「我打算夏天去行山」）表達更確定嘅計劃。
+
+
+          **試吓。** 講你想睇書（`գիրք կարդալ`）。答案：`Ուզում եմ գիրք կարդալ։`。
+  - subskill_id: preferences
+    explanation: 表達偏好可以用 `նախընտրում եմ`（我偏好）或者 `ավելի շատ եմ սիրում`（我更鍾意），冇咁鍾意嗰樣加從格 `-ից`（比……）。
+    examples:
+      - text: Ես սուրճից ավելի շատ թեյ եմ սիրում։
+        meaning: 意思係「比起咖啡，我更鍾意茶」。`Սուրճից` 係比咖啡（從格 `-ից`）。`Ավելի շատ` 係更多。`Թեյ եմ սիրում` 係我鍾意茶，`եմ` 緊跟喺強調嘅 `թեյ` 後面。
+        note: >-
+          **比較。** `Թեյ եմ խմում։` 只係講自己飲緊茶，冇比較偏好。
+
+
+          **試吓。** 講你鍾意冬天（`ձմեռ`）多過夏天（`ամռանից`）。答案：`Ես ամռանից ավելի շատ ձմեռ եմ սիրում։`。
+  - subskill_id: emotions
+    explanation: 講感受常用形容詞配現在式助動詞 `եմ`（係）。`Շատ`（好）擺喺形容詞前面，原因可以用不定式或者 `որ`（因為／見到）子句連接。
+    examples:
+      - text: Շատ ուրախ եմ, որ նորից հանդիպեցինք։
+        meaning: 意思係「好開心我哋又再見面」。`Շատ ուրախ եմ` 係我好開心。`Որ` 係因為、見到。`Նորից` 係再次。`Հանդիպեցինք` 係我哋見咗面。
+        note: >-
+          **比較。** `Հոգնած եմ։`（我好攰）同 `մտահոգված եմ։`（我好擔心）都係同樣嘅形容詞加 `եմ` 結構。
+
+
+          **試吓。** 講好高興（`ուրախ եմ`）見到你（`քեզ տեսնելու համար`）。答案：`Շատ ուրախ եմ քեզ տեսնելու համար։`。
+  - subskill_id: opinions
+    explanation: 用 `Իմ կարծիքով՝`（依我睇）起頭，可以清楚標示係個人觀點。書寫時喺短語後面加亞美尼亞文停頓符號 `՝`。
+    examples:
+      - text: Իմ կարծիքով՝ սա շատ արդյունավետ որոշում է։
+        meaning: 意思係「依我睇，呢個係好有效嘅決定」。`Իմ կարծիքով` 係以我嘅意見（工具格 `-ով`）。`Սա` 係呢個。`Արդյունավետ` 係有效，`որոշում` 係決定。
+        note: >-
+          **比較。** `Կարծում եմ, որ...`（「我覺得……」）用動詞 `կարծել` 代替名詞短語 `իմ կարծիքով`。
+
+
+          **試吓。** 講你認為呢本書好睇（`այս գիրքը հետաքրքիր է`）。答案：`Իմ կարծիքով՝ այս գիրքը հետաքրքիր է։`。
+  - subskill_id: agreement_disagreement
+    explanation: "`Համաձայն եմ`（我同意）同 `համաձայն չեմ`（我唔同意）配 `քեզ հետ`（同你，熟人）或者 `ձեզ հետ`（同你，敬稱）。加 `բայց`（但係）可以自然咁補充保留意見。"
+    examples:
+      - text: Լիովին համաձայն եմ քեզ հետ, բայց չպետք է շտապենք։
+        meaning: 意思係「我完全同意你，但係我哋唔應該急」。`Լիովին` 係完全。`Համաձայն եմ քեզ հետ` 係我同意你。`Չպետք է շտապենք` 係我哋唔應該趕急。
+        note: >-
+          **比較。** `Համաձայն չեմ այս մտքի հետ։`（「我唔同意呢個諗法」）可以平靜而清楚咁表達反對。
+
+
+          **試吓。** 用敬稱 `ձեզ հետ` 表示完全同意。答案：`Լիովին համաձայն եմ ձեզ հետ։`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: georgian-teaching-cantonese-2026-12-28
+language: georgian
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 格魯吉亞文冇不定式，所以請朋友閂窗嗰陣，`შეგიძლია`（你可以）同 `დახურო`（你閂，願望式）兩個動詞都要顯示人稱。加句 `თუ შეიძლება`（唔該）就更有禮貌。
+    examples:
+      - text: შეგიძლია ფანჯარა დახურო, თუ შეიძლება?
+        meaning: 意思係「唔該，你可唔可以閂窗？」`შეგიძლია` 係你可以（熟人形式）。`ფანჯარა` 係窗。`დახურო` 係你閂（願望式）。`თუ შეიძლება` 係唔該（字面係如果可以）。
+        note: >-
+          **改一改。** 敬稱或者對幾個人講，兩個動詞都加 `-თ`：`შეგიძლიათ ფანჯარა დახუროთ, თუ შეიძლება?`。直接命令係 `დახურე
+          ფანჯარა`。
+
+
+          **試吓。** 請朋友開（`გააღო`）門（`კარი`）。答案：`შეგიძლია კარი გააღო, თუ შეიძლება?`。
+  - subskill_id: offers_invitations
+    explanation: 邀請人可以用 `გინდა`（你想唔想，熟人形式），後面跟願望式動詞（`წამოხვიდე`，你一齊嚟）。唔使疑問助詞，靠語調上揚就變成問句。
+    examples:
+      - text: გინდა ჩვენთან ერთად სახელოსნოში წამოხვიდე?
+        meaning: 意思係「你想唔想同我哋一齊去工作坊？」`ჩვენთან ერთად` 係同我哋一齊。`სახელოსნოში` 係去工作坊（`-ში`）。`წამოხვიდე` 係你一齊嚟。
+        note: >-
+          **比較。** `უნდა წამოხვიდე` 話你一定要嚟，唔係邀請。敬稱兩個動詞都轉複數：`გინდათ ... წამოხვიდეთ?`。
+
+
+          **試吓。** 請朋友去公園（`პარკში`）。答案：`გინდა ჩვენთან ერთად პარკში წამოხვიდე?`。
+  - subskill_id: suggestions
+    explanation: 提議大家一齊做件事，開頭用 `მოდი`（不如、嚟啦），後面跟 `-ოთ` 結尾嘅第一人稱複數願望式（`დავისვენოთ`，不如我哋休息）。
+    examples:
+      - text: მოდი, ბაღში ცოტა დავისვენოთ.
+        meaning: 意思係「不如我哋喺花園休息一陣」。`მოდი` 係不如。`ბაღში` 係喺花園。`ცოტა` 係少少。`დავისვენოთ` 係我哋休息。
+        note: >-
+          **比較。** `უნდა დავისვენოთ` 話我哋需要休息，`მოდი, დავისვენოთ` 就係一齊商量。對幾個人講亦可以用 `მოდით`。
+
+
+          **試吓。** 提議飲咖啡（`ყავა დავლიოთ`）。答案：`მოდი, ყავა დავლიოთ.`。
+  - subskill_id: commitments
+    explanation: 格魯吉亞文靠喺動詞詞幹前面加方向前綴（例如 `მო-`）構成將來式。將 `მე`（我）放喺動詞前面，就強調由自己負責呢部分。
+    examples:
+      - text: ფუნჯებს ყველასთვის მე მოვიტან.
+        meaning: 意思係「啲畫筆由我帶畀大家」。`ფუნჯებს` 係畫筆（複數與格）。`ყველასთვის` 係畀大家（`-თვის`）。`მე მოვიტან` 係我會帶。
+        note: >-
+          **比較。** `ყოველ კვირას მომაქვს` 講每星期習慣，唔係新承諾。加 `გპირდები`（「我應承你」）就更明確。
+
+
+          **試吓。** 應承帶顏料（`საღებავებს`）。答案：`საღებავებს ყველასთვის მე მოვიტან.`。
+  - subskill_id: accepting_declining
+    explanation: 格魯吉亞文會分開「我唔會」（`არ`）同「我唔能夠」（`ვერ`）。禮貌推卻邀請時，先講 `მადლობა` 多謝，再用 `ვერ მოვალ`（我嚟唔到），表明係唔得閒而唔係唔想嚟。
+    examples:
+      - text: მადლობა, მაგრამ ხვალ ვერ მოვალ.
+        meaning: 意思係「多謝，但係我聽日嚟唔到」。`მადლობა` 係多謝。`მაგრამ` 係但係。`ხვალ` 係聽日。`ვერ მოვალ` 係我嚟唔到。
+        note: >-
+          **比較。** `კი, სიამოვნებით!`（「好呀，好樂意！」）係熱情接受。如果講 `არ მოვალ` 就聽落似直接拒絕（「我唔會嚟」）。
+
+
+          **試吓。** 推掉星期五（`პარასკევს`）。答案：`მადლობა, მაგრამ პარასკევს ვერ მოვალ.`。
+  - subskill_id: negotiating_plans
+    explanation: 星期五唔得，先講明冇空，再用 `შეიძლება`（可唔可以）配「我哋」願望式（`გადავიტანოთ`，我哋改期）提議新日子。
+    examples:
+      - text: პარასკევს არ მცალია. შეიძლება შეხვედრა შაბათს გადავიტანოთ?
+        meaning: 意思係「我星期五冇空。可唔可以將會面改到星期六？」`არ მცალია` 係我冇時間。`შეხვედრა` 係會面。`შაბათს` 係星期六。`გადავიტანოთ` 係我哋改期。
+        note: >-
+          **比較。** `შეხვედრა შაბათს არის` 係宣布日期而冇商量。淨係講 `არ მცალია` 就冇提出替代方案。
+
+
+          **試吓。** 提議星期日（`კვირას`）。答案：`პარასკევს არ მცალია. შეიძლება შეხვედრა კვირას გადავიტანოთ?`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

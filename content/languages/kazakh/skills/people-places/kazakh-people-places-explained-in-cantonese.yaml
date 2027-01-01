@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: kazakh-teaching-cantonese-2026-12-28
+language: kazakh
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 哈薩克文喺第三人稱現在式唔使加「係」呢個動詞，書面通常用破折號隔開兩個名詞或者代詞同名詞。第一、二人稱就將人稱字尾（`-мын/-мін`、`-сың/-сің`）直接加喺名詞後面。
+    examples:
+      - text: Бұл — менің досым Арман, ол сәулетші.
+        meaning: 意思係「呢位係我朋友阿爾曼，佢係建築師」。`Менің досым` 係我朋友（`-ым` 領屬字尾）。`Ол` 可以指男或者女（哈薩克文冇語法性別）。`Сәулетші` 係建築師。
+        note: >-
+          **改一改。** 介紹自己可以加 `-мын/-мін`：`Мен сәулетшімін`（我係建築師）。否定加 `емес`：`Ол дәрігер емес`。
+
+
+          **試吓。** 介紹你家姐（`әпкем`）係老師（`мұғалім`）。答案：`Бұл — менің әпкем, ол мұғалім`。
+  - subskill_id: qualities_states
+    explanation: 哈薩克文形容詞唔會跟性別或者單複數變化，擺喺名詞前面定句尾都係原形。用 `әрі`（又……又……）或者 `және` 連接兩個特徵好順暢。
+    examples:
+      - text: Бұл бөлме өте жарық әрі тыныш.
+        meaning: 意思係「呢間房好光猛又好靜」。`Бұл бөлме` 係呢間房。`Өте жарық` 係好光猛。`Тыныш` 係安靜。
+        note: >-
+          **比較。** 放喺名詞前面修飾，形容詞排先：`жарық бөлме`（一間光猛嘅房）。
+
+
+          **試吓。** 形容一間溫暖（`жылы`）又乾淨（`таза`）嘅屋（`үй`）。答案：`Бұл үй өте жылы әрі таза`。
+  - subskill_id: location_movement
+    explanation: 哈薩克文靠格字尾表示位置同方向：`-да/-де/-та/-те` 係「喺……」，`-ға/-ге/-қа/-ке` 係「去……」，`-дан/-ден/-тан/-тен` 係「由……」。`қасында`（喺旁邊）呢類方位詞要接喺屬格名詞後面。
+    examples:
+      - text: Кітапхана вокзалдың қасында, оған жаяу барамыз.
+        meaning: 意思係「圖書館喺火車站隔離，我哋行路去」。`Вокзалдың қасында` 係火車站隔離（屬格 `-дың` 加 `қасында`）。`Оған` 係去嗰度。`Жаяу барамыз`
+          係我哋行路去。
+        note: >-
+          **比較。** `Вокзалдан келеміз` 用 `-дан` 表示由火車站過嚟（「我哋由火車站返嚟」）。
+
+
+          **試吓。** 講咖啡店（`дәмхана`）喺公園隔離（`саябақтың қасында`）。答案：`Дәмхана саябақтың қасында`。
+  - subskill_id: possession_relations
+    explanation: 講擁有某樣嘢，哈薩克文用 `бар`（有）或者 `жоқ`（冇）。可以用 `менде ... бар`（我呢度有……），亦可以喺物件加領屬字尾（`менің ...-ым бар`）。
+    examples:
+      - text: Менің екі інім және бір кішкентай итім бар.
+        meaning: 意思係「我有兩個細佬同埋一隻細狗」。`Інім` 係我細佬（哈薩克文數字後面嘅名詞用單數）。`Итім` 係我隻狗。`Бар` 係有。
+        note: >-
+          **比較。** `Екі`（兩個）後面名詞保持單數（`екі інім` 唔使加複數）。話自己冇車：`Менің көлігім жоқ`。
+
+
+          **試吓。** 講你有一個家姐（`бір әпкем`）同兩本書（`екі кітабым`）。答案：`Менің бір әпкем және екі кітабым бар`。
+  - subskill_id: quantity_comparison
+    explanation: 作比較嗰陣，被比較對象用從格（`-дан/-ден/-тан/-тен`，即係「比……」），形容詞加比較級字尾 `-(ы)рақ/-(і)рек`。
+    examples:
+      - text: Алматы қыста Астанадан жылырақ.
+        meaning: 意思係「阿拉木圖冬天比阿斯塔納暖啲」。`Қыста` 係冬天。`Астанадан` 係比阿斯塔納（從格 `-дан`）。`Жылырақ` 係暖啲（`жылы` 加 `-рақ`）。
+        note: >-
+          **比較。** 最高級（「最暖」）喺形容詞原形前面加 `ең`：`ең жылы қала`（最暖嘅城市）。
+
+
+          **試吓。** 講呢條街（`бұл көше`）比嗰條街（`ана көшеден`）闊啲（`кеңірек`）。答案：`Бұл көше ана көшеден кеңірек`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

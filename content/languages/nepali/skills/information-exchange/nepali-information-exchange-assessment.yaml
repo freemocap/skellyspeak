@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: nepali-skills-2026-12-28
+language: nepali
+skill_id: information_exchange
+guidance: >-
+  Identify information questions, direct answers, fact checks, and helpful added detail in Nepali.
+  Content questions place question words such as कहाँ (where), कहिले (when), को (who), के (what)
+  and कति (how much/many) directly before the verb, as in बसपार्क कहाँ छ? and गाडी कहिले छुट्छ?.
+  Yes-no checks rely on rising intonation or tag confirmations such as होइन र? or कि? (यो बस
+  स्टेशनमा रोकिन्छ? / यो ठीक हो, होइन र?). Answers supply the asked fact in the same pre-verbal
+  slot, and useful_detail adds a concrete landmark, time or condition that helps the listener act
+  (हो, तर मूल ढोकाको बाहिर रोकिन्छ). A bare हो or होइन alone does not demonstrate useful_detail.
+  Accept natural Nepali word order and polite तपाईं or familiar तिमी verb forms.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

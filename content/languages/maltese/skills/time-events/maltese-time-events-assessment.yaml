@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: maltese-skills-2026-12-28
+language: maltese
+skill_id: time_events
+guidance: Evaluate present and habitual events, past and future reference, duration or frequency,
+  event sequence and event phase. Maltese distinguishes ongoing present with qed (or qiegħed/qiegħda)
+  + imperfect, as in Issa qed nirranġa l-għodda, from general or habitual imperfect without qed, as
+  in Kull filgħodu nixrob kafè. Past completed events use the perfect (Ilbieraħ xtrajt żewġ
+  pniezel), while past ongoing or habitual states use kien + qed / imperfect. Future reference uses
+  se or ser + imperfect (Għada se nixtri ż-żebgħa), or the present with an explicit future time
+  expression for schedules. Duration continuing into the present uses ilni / ilek / ilu / ilha +
+  time + imperfect (Ilni sitt xhur naħdem hawn), whereas finished past duration uses the perfect
+  with għal. Sequence uses l-ewwel (first), imbagħad (then) and fl-aħħar (finally) without claiming
+  causality. Event phase distinguishes bdejt (started), għadni (still) and lestejt / spiċċajt
+  (finished). Accept both se and ser, and do not penalize omitted subject pronouns.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

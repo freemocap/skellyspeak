@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: maltese-teaching-cantonese-2026-12-28
+language: maltese
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 馬耳他文嘅疑問詞放喺句首。`X'ħin`（幾點）由 `xi`（乜嘢）同 `ħin`（時間）縮合而成，用來問準確時間。
+    examples:
+      - text: X'ħin titlaq il-karozza tal-linja?
+        meaning: 意思係「巴士幾點開？」`X'ħin` 係幾點，`titlaq` 係開出（陰性，配合 `karozza`），`il-karozza tal-linja` 係巴士。
+        note: >-
+          **比較。** `Fejn tieqaf il-karozza tal-linja?` 用 `fejn`（邊度）問喺邊度停。`Kemm jiswa l-biljett?`
+          問張飛幾多錢。
+
+
+          **試吓。** 問渡輪（`il-lanċa`，陰性）幾點開。答案：`X'ħin titlaq il-lanċa?`。保留 `x'ħin titlaq`，只換名詞。
+  - subskill_id: answering_information
+    explanation: 直接回答會先講重點，省返問題已經講明嘅部分。馬耳他文講時間會將 `fi`（喺）同鐘數前面嘅定冠詞合埋。
+    examples:
+      - text: Titlaq fit-tmienja u nofs mill-pjazza.
+        meaning: 意思係「八點半喺廣場開。」`Titlaq` 係開出，`fit-tmienja u nofs` 係喺八點半，`mill-pjazza` 由 `minn`（由）同
+          `il-pjazza`（廣場）合埋。
+        note: >-
+          **改一改。** 如果對方已經問咗幾點開，簡短答 `Fit-tmienja u nofs` 已經好自然同完整。
+
+
+          **試吓。** 答九點（`fid-disgħa`）由港口（`mill-port`）開。答案：`Titlaq fid-disgħa mill-port.`。
+  - subskill_id: checking_facts
+    explanation: 想再確認一件你覺得係真嘅事，可以直接講個句子，再喺句尾加 `hux?`（係咪？），語序唔使改。
+    examples:
+      - text: Il-ħanut jiftaħ fid-disgħa, hux?
+        meaning: 意思係「間舖頭九點開門，係咪？」`Il-ħanut` 係舖頭，`jiftaħ` 係開門（陽性），`fid-disgħa` 係九點，`hux?` 用來確認。
+        note: >-
+          **比較。** `Il-ħanut jiftaħ fid-disgħa?` 淨係用升調就係普通是非題，冇暗示你覺得係。
+
+
+          **試吓。** 確認銀行（`il-bank`，陽性）係咪八點半（`fit-tmienja u nofs`）開。答案：`Il-bank jiftaħ fit-tmienja u
+          nofs, hux?`。
+  - subskill_id: useful_detail
+    explanation: 補多一個清晰地標或者特徵，可以省卻追問。馬耳他文形容詞放喺名詞後面；名詞帶定冠詞嗰陣，形容詞都要跟住加定冠詞。
+    examples:
+      - text: Il-bieb l-aħdar ħdejn il-forn hu d-daħla.
+        meaning: 意思係「麵包舖隔離嗰道綠色門就係入口。」`Il-bieb l-aħdar` 係嗰道綠色門（名詞同形容詞都有定冠詞），`ħdejn il-forn`
+          係麵包舖隔離，`hu` 係「係」，`id-daħla` 係入口。
+        note: >-
+          **比較。** `Bieb aħdar` 係一道綠色門（兩個字都冇冠詞）。一旦名詞定指（`il-bieb`），形容詞都要一致（`l-aħdar`）。
+
+
+          **試吓。** 形容藥房（`l-ispiżerija`）隔離嗰道藍色門（`il-bieb il-blu`）。答案：`Il-bieb il-blu ħdejn
+          l-ispiżerija hu d-daħla.`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

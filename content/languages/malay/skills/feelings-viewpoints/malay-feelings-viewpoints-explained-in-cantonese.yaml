@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: malay-teaching-cantonese-2026-12-28
+language: malay
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 想講自己想做或者打算做乜，喺動作前面直接放 `nak`（正式啲用 `hendak`）就得。馬來文唔使喺 `nak` 同動詞中間加連接詞。
+    examples:
+      - text: Saya nak belajar memandu tahun ini.
+        meaning: 意思係「我今年想學揸車」。`Saya` 係我，`nak` 係想，`belajar` 係學，`memandu` 係揸車，`tahun ini`
+          係今年。
+        note: >-
+          **改一改。** `Saya bercadang untuk belajar memandu tahun ini` 聽落更有計劃同正式，意思係「我打算今年學揸車」。
+
+
+          **試吓。** 用 `memasak` 講你今年想學煮飯。答案：`Saya nak belajar memasak tahun ini`。只換第二個動詞。
+  - subskill_id: preferences
+    explanation: >-
+      `Lebih suka` 係「更鍾意」，`daripada` 引出冇咁鍾意嗰樣。將兩個選擇放喺同一句，偏好就一目了然。
+    examples:
+      - text: Saya lebih suka teh tarik daripada kopi.
+        meaning: 意思係「比起咖啡，我更鍾意拉茶」。`Lebih suka` 係更鍾意，`teh tarik` 係拉茶，`daripada` 係比起，`kopi`
+          係咖啡。
+        note: >-
+          **比較。** `Saya suka teh tarik` 只係講鍾意，冇比較。`Saya tidak suka kopi` 就直接話唔鍾意咖啡，唔係排先後。
+
+
+          **試吓。** 講你鍾意踩單車（`berbasikal`）多過揸車（`memandu kereta`）。答案：`Saya lebih suka berbasikal
+          daripada memandu kereta`。保留 `lebih suka ... daripada`。
+  - subskill_id: emotions
+    explanation: 馬來文可以直接喺主語後面講情緒，加唔加 `rasa`（覺得）都得。`Seronok` 係馬來西亞常用字，形容開心、好玩、好過癮。
+    examples:
+      - text: Saya rasa sangat seronok dapat jumpa awak lagi.
+        meaning: 意思係「可以再見到你，我覺得好開心」。`Rasa` 係覺得，`sangat` 係好，`seronok` 係開心，`dapat` 係可以、有機會，`jumpa
+          awak lagi` 係再見你。
+        note: >-
+          **比較。** `Saya risau` 係我擔心，`saya letih` 係我攰。省咗 `rasa`（`Saya sangat seronok`）一樣好自然。
+
+
+          **試吓。** 用 `gementar` 同 `tentang esok` 講你對聽日覺得緊張。答案：`Saya rasa gementar tentang
+          esok`。換情緒詞同原因。
+  - subskill_id: opinions
+    explanation: >-
+      `Pada pendapat saya` 講明後面係你個人睇法，而唔係鐵一般事實。日常傾偈通常簡化做 `saya rasa`，即係「我覺得」。
+    examples:
+      - text: Pada pendapat saya, kedai itu terlalu bising.
+        meaning: 意思係「以我睇法，嗰間舖頭太嘈」。`Pada pendapat saya` 係以我嘅意見，`kedai itu` 係嗰間舖，`terlalu`
+          係太，`bising` 係嘈。
+        note: >-
+          **比較。** `Kedai itu terlalu bising` 直接下判斷，冇緩和語氣。`Saya rasa kedai itu terlalu bising`
+          就口語啲。
+
+
+          **試吓。** 講以你睇法，呢本書（`buku ini`）好有趣（`sangat menarik`）。答案：`Pada pendapat saya, buku ini
+          sangat menarik`。保留開頭句型。
+  - subskill_id: agreement_disagreement
+    explanation: >-
+      `Kurang setuju` 字面係「冇咁同意」，係馬來西亞馬來文入面有禮貌咁反對嘅常用講法。後面加 `kerana`（因為）交代理由，就唔會顯得硬碰硬。
+    examples:
+      - text: Saya kurang setuju kerana masanya terlalu singkat.
+        meaning: 意思係「我唔太同意，因為時間太短」。`Kurang setuju` 係唔太同意，`kerana` 係因為，`masanya` 係個時間（`-nya`
+          指明嗰個），`terlalu singkat` 係太短。
+        note: >-
+          **比較。** `Saya setuju dengan awak` 係清楚表示同意。`Saya tidak setuju` 比 `kurang setuju`
+          更直接、語氣更重。
+
+
+          **試吓。** 禮貌表示唔太同意，因為價錢（`harganya`）太貴（`terlalu mahal`）。答案：`Saya kurang setuju kerana
+          harganya terlalu mahal`。只換 `kerana` 後面嘅部分。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

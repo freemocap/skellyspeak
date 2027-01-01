@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: armenian-skills-2026-12-28
+language: armenian
+skill_id: time_events
+guidance: Identify present, past and future events, duration and frequency, event sequence, and
+  event phase (starting, continuing, finishing). Հիմա նամակ եմ գրում։ marks present ongoing or
+  habitual action with -ում + present auxiliary (եմ/ես/է), while անցյալ երեկո գրադարան գնացի։
+  marks completed past with the aorist (vs imperfect -ում էի for ongoing past). Վաղը առավոտյան
+  Երևան եմ մեկնելու։ marks planned future with -ելու + auxiliary (or կ- future for intention or
+  prediction). Երեք տարի շարունակ and հաճախ express duration and frequency. Նախ ... հետո ... orders
+  steps, and սկսեցինք / դեռ աշխատում ենք / ավարտեցինք marks event phase. Verify correct auxiliary
+  placement next to the focused constituent and accurate distinction between aorist and imperfect.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

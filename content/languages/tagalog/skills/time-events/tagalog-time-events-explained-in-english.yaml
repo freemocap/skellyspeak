@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: tagalog-teaching-english-2026-12-28
+language: tagalog
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: Tagalog shows an ongoing action directly inside the verb by combining `nag-` with
+      a repeated first syllable of the root (`basa` → `nagbabasa`). `Ngayon` (now) anchors it to
+      the moment.
+    examples:
+      - text: Nagbabasa siya ng diyaryo sa balkonahe ngayon.
+        meaning: “She is reading the newspaper on the balcony right now.” `Nagbabasa` is is
+          reading, `siya` is she or he, `ng diyaryo` is a newspaper, `sa balkonahe` is on the
+          balcony, and `ngayon` is now.
+        note: >-
+          **Adapt it.** The same ongoing pattern builds any `mag-` verb: `luto` (cook) becomes
+          `nagluluto` (is cooking).
+
+
+          **Try it.** Say they are cooking dinner (`ng hapunan`) in the kitchen (`sa kusina`)
+          right now. Answer: `Nagluluto siya ng hapunan sa kusina ngayon`.
+  - subskill_id: past_events
+    explanation: For a completed action, `mag-` verbs take `nag-` without repeating the root
+      syllable (`nagbasa`), and `-um-` verbs insert `-um-` right after the first consonant
+      (`punta` → `pumunta`).
+    examples:
+      - text: Kahapon, pumunta kami sa museo sa sentro ng lungsod.
+        meaning: “Yesterday, we went to the museum in the city centre.” `Kahapon` is yesterday,
+          `pumunta` is went, `kami` is we, and `sa museo sa sentro ng lungsod` is to the museum in
+          the city centre.
+        note: >-
+          **Compare.** Adding `na` after a completed verb highlights completion: `Kumain na ako`
+          (“I have already eaten”), while `Hindi pa ako kumakain` means I haven’t eaten yet.
+
+
+          **Try it.** Say you visited (`bumisita`) your aunt (`sa tita ko`) last week (`noong
+          nakaraang linggo`). Answer: `Noong nakaraang linggo, bumisita ako sa tita ko`.
+  - subskill_id: future_events
+    explanation: Repeating the first syllable of the root without `n-` or `-um-` marks a future
+      action (`punta` → `pupunta`; `magluto` → `magluluto`).
+    examples:
+      - text: Sa susunod na linggo, pupunta ako sa Batangas para sa trabaho.
+        meaning: “Next week, I will go to Batangas for work.” `Sa susunod na linggo` is next week,
+          `pupunta ako` is I will go, `sa Batangas` is to Batangas, and `para sa trabaho` is for
+          work.
+        note: >-
+          **Compare.** Compare the three aspects of `punta` side by side: `pumunta` (went),
+          `pumupunta` (is going / goes), `pupunta` (will go).
+
+
+          **Try it.** Say you will start (`magsisimula`) a new class (`ng bagong klase`) tomorrow
+          (`bukas`). Answer: `Bukas, magsisimula ako ng bagong klase`.
+  - subskill_id: duration_frequency
+    explanation: Use `nang` before a length of time (`nang tatlong taon`, for three years), and
+      use `tuwing` (every) or reduplicated `araw-araw` (every day) for regular habits.
+    examples:
+      - text: Tumira ako sa Lipa nang tatlong taon.
+        meaning: “I lived in Lipa for three years.” `Tumira ako` is I lived, `sa Lipa` is in Lipa,
+          and `nang tatlong taon` is for three years.
+        note: >-
+          **Compare.** For routines, pair the ongoing verb form with `araw-araw` or `tuwing`:
+          `Naglalakad ako sa parke araw-araw` (“I walk in the park every day”).
+
+
+          **Try it.** Say you worked (`nagtrabaho`) in Manila (`sa Maynila`) for two months (`nang
+          dalawang buwan`). Answer: `Nagtrabaho ako sa Maynila nang dalawang buwan`.
+  - subskill_id: event_sequence
+    explanation: >-
+      `Una` (first) and `pagkatapos` (afterwards, or conversational `tapos`) put
+      completed steps into a clean timeline.
+    examples:
+      - text: Una, bumili kami ng tiket, pagkatapos sumakay kami sa barko.
+        meaning: “First, we bought tickets, then we boarded the ferry.” `Una` is first, `bumili`
+          is bought, `ng tiket` is tickets, `pagkatapos` is afterwards, and `sumakay kami sa
+          barko` is we boarded the boat.
+        note: >-
+          **Adapt it.** In everyday conversation, `tapos` often shortens `pagkatapos` without
+          changing the order of events.
+
+
+          **Try it.** Sequence two steps: first drink coffee (`uminom kami ng kape`), then walk to
+          the office (`naglakad kami papunta sa opisina`). Answer: `Una, uminom kami ng kape,
+          pagkatapos naglakad kami papunta sa opisina`.
+  - subskill_id: event_phase
+    explanation: >-
+      Tagalog has a dedicated “just happened” form: `ka-` plus the repeated first
+      syllable of the root plus `lang` (`tigil` → `katitigil lang`, just stopped). Meanwhile, `pa`
+      means still.
+    examples:
+      - text: Katitigil lang ng ulan, pero basa pa ang kalsada.
+        meaning: “The rain has just stopped, but the road is still wet.” `Katitigil lang` is just
+          stopped, `ng ulan` is the rain, `pero` is but, and `basa pa ang kalsada` is the road is
+          still wet.
+        note: >-
+          **Compare.** `Tumigil na ang ulan` says the rain has stopped; `Katitigil lang ng ulan`
+          means it stopped only moments ago.
+
+
+          **Try it.** Say the class has just started (`kasisimula lang ng klase`) and students are
+          still arriving (`dumarating pa ang mga estudyante`). Answer: `Kasisimula lang ng klase,
+          at dumarating pa ang mga estudyante`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

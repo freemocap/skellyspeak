@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: kazakh-teaching-english-2026-12-28
+language: kazakh
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: In the third person present, Kazakh links a subject to a noun without a verb "is".
+      In writing, a dash often separates two nouns or a pronoun and a noun. First and second person
+      attach personal endings (`-мын/-мін`, `-сың/-сің`) directly to the noun.
+    examples:
+      - text: Бұл — менің досым Арман, ол сәулетші.
+        meaning: “This is my friend Arman; he is an architect.” `Менің досым` is my friend (`-ым`
+          possessive). `Ол` means he or she (Kazakh has no grammatical gender). `Сәулетші` is
+          architect.
+        note: >-
+          **Adapt it.** To introduce yourself, add `-мын/-мін`: `Мен сәулетшімін` (I am an
+          architect). To negate, add `емес`: `Ол дәрігер емес`.
+
+
+          **Try it.** Introduce your sister (`әпкем`) who is a teacher (`мұғалім`). Answer: `Бұл —
+          менің әпкем, ол мұғалім`.
+  - subskill_id: qualities_states
+    explanation: Adjectives in Kazakh do not change for gender or number, whether before a noun or
+      at the end of a sentence. Use `әрі` (and / both... and) or `және` to join two qualities cleanly.
+    examples:
+      - text: Бұл бөлме өте жарық әрі тыныш.
+        meaning: “This room is very bright and quiet.” `Бұл бөлме` is this room. `Өте жарық` is very
+          bright. `Тыныш` is quiet.
+        note: >-
+          **Compare.** Before a noun, the order is adjective first: `жарық бөлме` (a bright room).
+
+
+          **Try it.** Describe a warm (`жылы`) and clean (`таза`) house (`үй`). Answer: `Бұл үй өте
+          жылы әрі таза`.
+  - subskill_id: location_movement
+    explanation: >-
+      Kazakh marks place and direction with case endings: `-да/-де/-та/-те` for "in/at",
+      `-ға/-ге/-қа/-ке` for "to/toward", and `-дан/-ден/-тан/-тен` for "from". Spatial nouns like
+      `қасында` (next to) follow a genitive noun.
+    examples:
+      - text: Кітапхана вокзалдың қасында, оған жаяу барамыз.
+        meaning: “The library is next to the station; we walk there.” `Вокзалдың қасында` means next
+          to the station (`-дың` genitive + `қасында`). `Оған` is to it. `Жаяу барамыз` means we go
+          on foot.
+        note: >-
+          **Compare.** `Вокзалдан келеміз` uses `-дан` to show movement away from the station ("we
+          are coming from the station").
+
+
+          **Try it.** Say the cafe (`дәмхана`) is next to the park (`саябақтың қасында`). Answer:
+          `Дәмхана саябақтың қасында`.
+  - subskill_id: possession_relations
+    explanation: To say someone has something, Kazakh pairs a possessor with `бар` (exists) or `жоқ`
+      (does not exist). You can use `менде ... бар` (at me there is...) or a possessive ending on
+      the owned noun (`менің ...-ым бар`).
+    examples:
+      - text: Менің екі інім және бір кішкентай итім бар.
+        meaning: “I have two younger brothers and one small dog.” `Інім` is my younger brother
+          (singular noun after a number in Kazakh). `Итім` is my dog. `Бар` means there is / I have.
+        note: >-
+          **Compare.** After numbers like `екі` (two), Kazakh keeps the noun singular (`екі інім`,
+          not plural). To say you have no car, say `Менің көлігім жоқ`.
+
+
+          **Try it.** Say you have one sister (`бір әпкем`) and two books (`екі кітабым`). Answer:
+          `Менің бір әпкем және екі кітабым бар`.
+  - subskill_id: quantity_comparison
+    explanation: Comparisons place the standard of comparison in the ablative case (`-дан/-ден/-тан/-тен`,
+      "than") and add the comparative suffix `-(ы)рақ/-(і)рек` to the adjective.
+    examples:
+      - text: Алматы қыста Астанадан жылырақ.
+        meaning: “Almaty is warmer than Astana in winter.” `Қыста` is in winter. `Астанадан` means
+          than Astana (ablative `-дан`). `Жылырақ` is warmer (`жылы` + `-рақ`).
+        note: >-
+          **Compare.** For the superlative ("the warmest"), place `ең` before the base adjective:
+          `ең жылы қала` (the warmest city).
+
+
+          **Try it.** Say this street (`бұл көше`) is wider (`кеңірек`) than that street (`ана
+          көшеден`). Answer: `Бұл көше ана көшеден кеңірек`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

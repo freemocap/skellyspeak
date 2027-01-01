@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: nepali-skills-2026-12-28
+language: nepali
+skill_id: people_places
+guidance: >-
+  Identify naming and identification, qualities and states, location and movement, possession and
+  relationships, and quantity or comparison in Nepali. Nepali distinguishes the identificational
+  copula हो / हुनुहुन्छ (उहाँ मेरो साथी हुनुहुन्छ) from the locational/attributive copula छ / छन्
+  (यो कोठा ठूलो र शान्त छ; चाबी टेबलमा छ). Postpositions attach directly to nouns (टेबलमा on the
+  table, बजारबाट from the market, मसँग with me). Alienable possession uses -सँग + छ (मसँग दुइटा
+  किताब छन्), while family relationships often use genitive मेरो/मेरी + छ/हुनुहुन्छ. Comparisons
+  attach भन्दा to the standard of comparison (यो घर त्यो घरभन्दा अग्लो छ). Note classifier-like
+  -वटा / -जना on numerals (दुइटा किताब, दुई जना साथी). Confusing हो and छ is a core Nepali grammar
+  signal, though minor agreement slips should not erase an otherwise clear description.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

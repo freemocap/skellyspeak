@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: malay-skills-2026-12-28
+language: malay
+skill_id: managing_conversation
+guidance: Identify conversation openings and closings, acknowledgements, clarification requests,
+  rephrasing, repair of misunderstandings, and topic or turn transitions. Selamat pagi, apa khabar?
+  opens naturally and Jumpa lagi, hati-hati di jalan closes warmly. Faham, terima kasih or Oh,
+  begitu acknowledges what the partner said. Maaf, boleh ulang sekali lagi? or Apa maksud perkataan
+  itu? seeks clarification. Maksud saya, kita jumpa di pintu depan rephrases for clarity, while
+  Eh, bukan itu maksud saya; saya kata hari Khamis corrects a misunderstanding. By contrast,
+  Ngomong-ngomong is Indonesian rather than Malaysian; look for Malaysian transitions like Bercakap
+  tentang itu or Sambil itu or Sebenarnya. Accept discourse particles such as lah, ya and oh when
+  they fit the register.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

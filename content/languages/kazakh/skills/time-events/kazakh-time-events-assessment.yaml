@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: kazakh-skills-2026-12-28
+language: kazakh
+skill_id: time_events
+guidance: Identify present, past and future events, duration and frequency, sequence of events, and
+  event phase (starting, continuing, finishing). Мен қазір хат жазып отырмын marks an ongoing
+  present action using the converb -(ы)п plus a posture auxiliary (отыр, тұр, жүр, жатыр), whereas
+  мен күн сайын оқимын expresses a habit with -а/-е/-й. Кеше кітапханаға бардым marks definite
+  past with -ды/-ді/-ты/-ті, while ертең Алматыға ұшамын marks a scheduled future event. Үш жыл
+  бойы or жиі expresses duration and frequency. Алдымен ... содан кейін ... orders events, and
+  жұмысты бастадым / әлі істеп жатырмын / аяқтадым marks event phase. Check that ongoing present
+  posture auxiliaries fit the action and that past and present-future personal endings are not mixed
+  (e.g. -дым for past vs -мын for present-future).
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

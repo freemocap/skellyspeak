@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: armenian-skills-2026-12-28
+language: armenian
+skill_id: feelings_viewpoints
+guidance: Identify desires and intentions, preferences, emotions, opinions, and agreement or
+  disagreement. Ուզում եմ հայերեն սովորել։ states a desire with ուզում եմ + infinitive, and
+  պատրաստվում եմ ամռանը սարեր գնալ։ states an intention. Ես սուրճից շատ թեյ եմ նախընտրում։ or ավելի
+  շատ սիրում եմ compares preferences using the ablative -ից. Այսօր շատ ուրախ եմ։ names an emotion.
+  Իմ կարծիքով՝ սա լավ որոշում է։ frames an opinion with իմ կարծիքով and the bout punctuation mark
+  (՝). Համաձայն եմ քեզ հետ։ agrees, while համաձայն չեմ disagrees (with negative auxiliary չեմ).
+  Check that negative auxiliaries precede participles (չեմ ուզում, չեմ սիրում) and that opinion
+  markers are distinguished from bare statements of fact.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

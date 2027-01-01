@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: nepali-teaching-english-2026-12-28
+language: nepali
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: >-
+      `किनभने` (“because”) joins an outcome to the full clause that explains why it happened.
+    examples:
+      - text: हामी घरमै बस्यौँ, किनभने बाहिर ठूलो पानी पर्दै थियो।
+        meaning: >-
+          “We stayed right at home because it was raining heavily outside.” `हामी घरमै बस्यौँ` is
+          we stayed at home, `किनभने` is because, and `बाहिर ठूलो पानी पर्दै थियो` gives the
+          reason.
+        note: >-
+          **Adapt it.** For a short cause phrase, you can use `-को कारणले`: `पानीको कारणले हामी
+          घरमै बस्यौँ।` (“Because of the rain, we stayed home.”).
+
+
+          **Try it.** Say you stayed home because you were tired, using `म धेरै थाकेको थिएँ`.
+          Answer: `म घरमै बसेँ, किनभने म धेरै थाकेको थिएँ।`.
+  - subskill_id: consequences
+    explanation: >-
+      `त्यसैले` (“therefore / so”) states the cause first and introduces the resulting action right
+      after.
+    examples:
+      - text: मूल बाटो बन्द थियो, त्यसैले हामी अर्को बाटो गयौँ।
+        meaning: >-
+          “The main road was closed, so we went by another road.” `मूल बाटो बन्द थियो` gives the
+          cause, `त्यसैले` is so, and `हामी अर्को बाटो गयौँ` gives the result.
+        note: >-
+          **Compare.** With `किनभने`, the result comes first; with `त्यसैले`, the cause comes
+          first and the consequence follows.
+
+
+          **Try it.** Say you were late, so you took a taxi (`म ढिलो भएको थिएँ`, `मैले ट्याक्सी
+          लिएँ`). Answer: `म ढिलो भएको थिएँ, त्यसैले मैले ट्याक्सी लिएँ।`.
+  - subskill_id: conditions
+    explanation: >-
+      In Nepali, `भने` stands at the end of the condition clause to mean “if”. You may also open
+      with `यदि` for extra clarity, though `भने` alone does the work.
+    examples:
+      - text: यदि भोलि समय मिल्यो भने, हामी पक्कै भेट्छौँ।
+        meaning: >-
+          “If there is time tomorrow, we will definitely meet.” `यदि ... भने` frames the condition
+          `भोलि समय मिल्यो`, and `हामी पक्कै भेट्छौँ` states the result.
+        note: >-
+          **Compare.** `भोलि समय मिल्छ र हामी भेट्छौँ` joins two statements with “and” rather than
+          making one depend on the other.
+
+
+          **Try it.** Say if it rains (`पानी पर्यो भने`), we will stay inside (`हामी भित्रै बस्छौँ`).
+          Answer: `यदि पानी पर्यो भने, हामी भित्रै बस्छौँ।`.
+  - subskill_id: contrast
+    explanation: >-
+      `तर` (“but”) sets two facts in direct contrast, while `-ए पनि` (“even though”) shows that
+      the second point holds despite the first.
+    examples:
+      - text: यो पसल सानो छ, तर यहाँ सबै कुरा ताजा पाइन्छ।
+        meaning: >-
+          “This shop is small, but everything here is fresh.” `यो पसल सानो छ` sets up the
+          expectation, and `तर` introduces the contrasting positive fact.
+        note: >-
+          **Adapt it.** Using `-ए पनि`: `यो पसल सानो भए पनि यहाँ सबै कुरा ताजा पाइन्छ।` (“Even
+          though this shop is small, everything here is fresh.”).
+
+
+          **Try it.** Contrast a long road (`यो बाटो लामो छ`) with it being quiet (`तर यो शान्त छ`).
+          Answer: `यो बाटो लामो छ, तर यो शान्त छ।`.
+  - subskill_id: supporting_claims
+    explanation: >-
+      To back up a recommendation, state your judgment and connect it right away to a concrete
+      reason with `किनभने`.
+    examples:
+      - text: बिहानको बस चढ्नु राम्रो हुन्छ, किनभने त्यति बेला बाटोमा भीड कम हुन्छ।
+        meaning: >-
+          “Taking the morning bus is better, because there is less traffic on the road at that
+          time.” The first clause states the claim, and the `किनभने` clause gives concrete support.
+        note: >-
+          **Compare.** `बिहानको बस राम्रो हुन्छ` only states an opinion without giving any reason
+          your partner can evaluate.
+
+
+          **Try it.** Support going on foot (`हिँडेर जानु राम्रो हुन्छ`) because the weather is
+          nice (`किनभने मौसम राम्रो छ`). Answer: `हिँडेर जानु राम्रो हुन्छ, किनभने मौसम राम्रो छ।`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

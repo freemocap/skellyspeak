@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: kazakh-teaching-cantonese-2026-12-28
+language: kazakh
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 哈薩克文嘅特指問句會將疑問詞放喺答案原本嘅位置，通常緊貼喺動詞前面。句入面已經有 `қайда`（邊度）或者 `сағат нешеде`（幾點）呢類疑問詞嗰陣，唔好再加 `ма/ме/ба/бе/па/пе`。
+    examples:
+      - text: Пойыз сағат нешеде кетеді?
+        meaning: 意思係「班火車幾點開？」`Пойыз` 係火車。`Сағат нешеде` 係幾點鐘（`неше` 幾多加方位格 `-де`）。`Кетеді` 係離開。
+        note: >-
+          **改一改。** 將 `сағат нешеде` 換成 `қайдан`（由邊度），就可以問邊個月台或者邊度開出：`Пойыз қайдан кетеді?`。
+
+
+          **試吓。** 用 `автобус`（巴士）同 `келеді`（到站）問巴士幾點到。答案：`Автобус сағат нешеде келеді?`。
+  - subskill_id: answering_information
+    explanation: 直接回答嗰陣，將新資料放返去疑問詞原本嘅位置，即係動詞前面。想講清楚可以重複主語，大家都知亦可以省去。
+    examples:
+      - text: Пойыз сағат жетіде кетеді.
+        meaning: 意思係「班火車七點開」。`Сағат жетіде` 將 `жеті`（七）加方位格 `-де`，表示喺七點。
+        note: >-
+          **比較。** 緊接問題直接答 `Сағат жетіде` 好自然。加 `таңертең`（朝早）可以避免誤會。
+
+
+          **試吓。** 答九點開，用 `тоғызда`。答案：`Пойыз сағат тоғызда кетеді`。
+  - subskill_id: checking_facts
+    explanation: 是非題會喺句尾加獨立嘅疑問助詞。助詞要同時配合元音和諧同前一個字嘅尾音：清輔音 `қ` 後面要用 `па`。
+    examples:
+      - text: Бұл дүкен жексенбіде ашық па?
+        meaning: 意思係「呢間舖頭星期日開唔開門？」`Бұл дүкен` 係呢間舖頭。`Жексенбіде` 係星期日。`Ашық` 係開門，`па` 係疑問助詞。
+        note: >-
+          **比較。** `Бұл дүкен жексенбіде ашық, солай ма?`（「……星期日開門，係咪呀？」）用嚟確認自己本身嘅推測。
+
+
+          **試吓。** 問博物館（`мұражай`）星期一（`дүйсенбіде`）開唔開。答案：`Мұражай дүйсенбіде ашық па?`。
+  - subskill_id: useful_detail
+    explanation: 順手補充多一個實用細節——好似月台、入口或者關門時間——往往可以慳返對方再追問。哈薩克文可以喺句尾動詞前面順暢咁加上呢啲細節。
+    examples:
+      - text: Дүкен ашық, бірақ бүгін сағат алтыда жабылады.
+        meaning: 意思係「舖頭有開，但係今日六點關門」。`Дүкен ашық` 先答問題。`Бірақ` 引出額外限制。`Сағат алтыда жабылады` 講明關門時間。
+        note: >-
+          **比較。** 淨係答 `Иә, ашық` 冇錯，但補埋關門時間對對方安排行程好有用。
+
+
+          **試吓。** 講今日五點（`бесте`）關門。答案：`Дүкен ашық, бірақ бүгін сағат бесте жабылады`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

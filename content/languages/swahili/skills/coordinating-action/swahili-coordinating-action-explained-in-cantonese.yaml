@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swahili-teaching-cantonese-2026-12-28
+language: swahili
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: >-
+      `Unaweza` 將 `u-`（你）、`-na-`（現在式）同 `weza`（可以）合做一個字，後面跟 `ku-` 不定式動詞，就可以有禮貌咁請人幫手。加
+      `tafadhali`（唔該）會更客氣。
+    examples:
+      - text: Unaweza kufunga dirisha, tafadhali?
+        meaning: 意思係「唔該，你可唔可以閂窗？」`Unaweza` 係你可以，`kufunga` 係閂，`dirisha` 係窗，`tafadhali`
+          係唔該。
+        note: >-
+          **改一改。** 對幾個人講，將 `u-` 轉做 `m-`：`Mnaweza kufunga dirisha, tafadhali?`。用虛擬式字尾 `-e`
+          講 `Naomba ufunge dirisha`（「麻煩你閂窗」）語氣更溫和有禮。
+
+
+          **試吓。** 用 `kufungua` 同 `mlango` 請人開門。答案：`Unaweza kufungua mlango,
+          tafadhali?`。保留 `Unaweza`，換動詞同名詞。
+  - subskill_id: offers_invitations
+    explanation: >-
+      `Ungependa`（「你想唔想」，帶條件標記 `-nge-`）邀請人嗰陣唔會畀壓力。`Nasi` 係 `na sisi`（同我哋）嘅簡縮形式。
+    examples:
+      - text: Ungependa kuja nasi sokoni?
+        meaning: 意思係「你想唔想同我哋一齊去街市？」`Ungependa` 係你願唔願意、想唔想，`kuja` 係嚟，`nasi` 係同我哋，`sokoni`
+          係去街市（`soko` + `-ni`）。
+        note: >-
+          **比較。** `Lazima uje nasi` 話你一定要同我哋嚟，唔係邀請。`Utakuja nasi?` 就直接問你會唔會一齊嚟。
+
+
+          **試吓。** 請朋友去花園／公園，用 `bustanini`。答案：`Ungependa kuja nasi bustanini?`。只換地方。
+  - subskill_id: suggestions
+    explanation: 講「不如我哋……」，斯瓦希里文會省走時態前綴，動詞前面加 `tu-`（我哋），字尾 `-a` 改做 `-e`（`kupumzika` →
+      `tupumzike`）。前面加 `hebu` 語氣更親切。
+    examples:
+      - text: Hebu tupumzike kidogo bustanini.
+        meaning: 意思係「不如我哋喺花園休息一陣」。`Hebu` 係不如、嚟啦，`tupumzike` 係我哋休息，`kidogo` 係少少、一陣，`bustanini`
+          係喺花園。
+        note: >-
+          **比較。** `Lazima tupumzike` 係我哋一定要休息；`Tunaweza kupumzika` 係我哋可以休息，留返選擇空間。
+
+
+          **試吓。** 提議飲茶（`kunywa chai` → `tunywe chai`）。答案：`Hebu tunywe chai`。保留 `hebu`，用
+          `tu-...-e` 形式。
+  - subskill_id: commitments
+    explanation: 前綴 `ni-`（我）加 `-ta-`（將來式）合做一個將來動詞（`nitaleta`，我會帶）。前面加多一個 `mimi`（我），就強調係你負責呢項工作。
+    examples:
+      - text: Mimi nitaleta brashi kwa wote.
+        meaning: 意思係「我會帶畫筆畀大家」。`Mimi` 係我（強調），`nitaleta` 係我會帶，`brashi` 係畫筆，`kwa wote`
+          係畀所有人。
+        note: >-
+          **比較。** `Ninaleta brashi kila wiki` 講每個禮拜嘅習慣，唔係新承諾。`Ninaahidi kuleta brashi`
+          就明確應承。
+
+
+          **試吓。** 負責帶油漆（`rangi`）。答案：`Mimi nitaleta rangi kwa wote`。只換物件。
+  - subskill_id: accepting_declining
+    explanation: 先講 `asante`（多謝），再加 `lakini`（但係），用否定將來前綴 `si-` + `-ta-`（`sitaweza`，我唔可以），就禮貌又清楚咁推辭。
+    examples:
+      - text: Asante, lakini kesho sitaweza kuja.
+        meaning: 意思係「多謝，但係我聽日嚟唔到」。`Asante` 係多謝，`lakini` 係但係，`kesho` 係聽日，`sitaweza`
+          係我唔會做到，`kuja` 係嚟。
+        note: >-
+          **比較。** `Ndiyo, kwa furaha!` 係好樂意答應。`Sitaki kuja` 係「我唔想嚟」，語氣硬好多。
+
+
+          **試吓。** 推掉星期五（`Ijumaa`）。答案：`Asante, lakini Ijumaa sitaweza kuja`。只換日子。
+  - subskill_id: negotiating_plans
+    explanation: 先用 `siwezi`（我唔得）講明邊日唔得，再用 `tunaweza`（我哋可唔可以）提議改去另一日。
+    examples:
+      - text: Ijumaa siwezi. Tunaweza kuhamisha mkutano hadi Jumamosi?
+        meaning: 意思係「星期五我唔得。我哋可唔可以將個會改到星期六？」`Siwezi` 係我唔得，`tunaweza` 係我哋可以，`kuhamisha`
+          係調動，`mkutano` 係會議，`hadi Jumamosi` 係去到星期六。
+        note: >-
+          **比較。** `Mkutano ni Jumamosi` 淨係宣布日期，冇商量。淨係講 `Siwezi` 就冇提出其他辦法。
+
+
+          **試吓。** 提議改到星期日（`Jumapili`）。答案：`Ijumaa siwezi. Tunaweza kuhamisha mkutano hadi
+          Jumapili?`。只換新日子。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

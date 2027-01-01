@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: persian-skills-2026-12-28
+language: persian
+skill_id: information_exchange
+guidance: >-
+  Identify information questions, direct answers, fact checks, and helpful added detail in
+  Persian. Content questions place question words such as کجا (where), کی (when), چه کسی (who),
+  چه / چی (what) and چقدر / چند (how much/many) in their natural pre-verbal slot, as in ایستگاه
+  کجاست؟ and قطار کی حرکت می‌کند؟. Yes-no fact checks rely on rising intonation, optional آیا at
+  the start, or tag checks like درست است؟ (این اتوبوس در ایستگاه توقف می‌کند؟). Direct answers
+  supply the requested fact cleanly, and useful_detail adds a concrete landmark, time or condition
+  that helps the listener act (بله، ولی بیرون درِ اصلی توقف می‌کند). A bare بله or نه does not
+  demonstrate useful_detail. Accept both written and conversational forms (e.g. چه کسی / کی،
+  اینجاست / اینجا است).
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

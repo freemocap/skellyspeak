@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: tagalog-skills-2026-12-28
+language: tagalog
+skill_id: managing_conversation
+guidance: Identify openings and closings, acknowledgements, clarification requests, rephrasing,
+  misunderstanding repair, and topic or turn transitions. Magandang umaga, kumusta ka? opens
+  naturally and Sige, ingat ka closes smoothly. A, ganoon pala or Naiintindihan ko na acknowledges
+  new information using the surprise/realisation particle pala or completion marker na. Pasensya
+  na, puwede bang pakibagalan nang kaunti? or Pakiulit nga seeks clarification. Ang ibig kong
+  sabihin, magkita tayo sa harap ng istasyon rephrases clearly, while Hindi iyon ang ibig kong
+  sabihin; Huwebes ang sinabi ko corrects a mix-up. Siya nga pala shifts cleanly to a related or
+  remembered topic. Accept polite po and natural second-position enclitics (nga, pala, na, naman)
+  when appropriately ordered.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,163 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: lithuanian
+  name: Lithuanian
+  native_name: Lietuvių
+  family: indo-european
+  review: needs_review
+integrations:
+  language_tag: lt
+  transcription: lt
+definitions:
+  orthographies:
+    standard-lithuanian:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Use standard Lithuanian spelling with all nine marked letters, ą, č, ę, ė, į, š, ų, ū and ž,
+            which are letters of their own and never optional. Do not add stress or pitch-accent marks in
+            ordinary text. Respect Lithuanian case endings across the seven noun cases, and put a comma
+            before a subordinate clause, as before kad, nes, jei, nors and kai. Preserve quoted source
+            spelling exactly.
+          sources:
+            - ambrazas_lithuanian1997
+            - vlkk_lithuanian2026
+        - scope: explanation_writing
+          text: Use standard Lithuanian spelling with all nine marked letters, ą, č, ę, ė, į, š, ų, ū and ž,
+            which are letters of their own and never optional. Do not add stress or pitch-accent marks in
+            ordinary text. Respect Lithuanian case endings across the seven noun cases, and put a comma
+            before a subordinate clause, as before kad, nes, jei, nors and kai. Preserve quoted source
+            spelling exactly.
+          sources:
+            - ambrazas_lithuanian1997
+            - vlkk_lithuanian2026
+  romanization_schemes: {}
+defaults:
+  variety: lithuanian-lithuania
+  orthography:
+    local: standard-lithuanian
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: lithuanian-lithuania
+    name: Lithuania
+    description: Contemporary Lithuanian in Lithuania, with standard spelling and everyday conversation;
+      no single regional accent is prescribed.
+    review: needs_review
+    sources:
+      - ambrazas_lithuanian1997
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Third-person verb forms are the same in singular and plural, so use context or pronouns to tell
+      who acts. Adjectives and past participles mark masculine or feminine gender, as in pavargęs and
+      pavargusi; do not mark either wrong unless the exchange shows who is speaking. Distinguish
+      standard written Lithuanian from colloquial speech, and do not infer a pronunciation error from
+      spelling alone.
+    sources:
+      - ambrazas_lithuanian1997
+      - vlkk_lithuanian2026
+conversation:
+  greeting:
+    text: Labas
+    romanizations: {}
+  default_partner:
+    name: Rūta
+    romanizedName: null
+    age: 38
+    location: Klaipėda, Lithuania
+    occupation: Restores wooden furniture in a small workshop near the harbour
+    background: Grew up in a coastal town near Palanga and learned woodworking from her uncle. Lives a
+      short ferry ride from the Curonian Spit.
+    currentSituation: Repairing an oak dining table for a local cafe and testing linseed oil finishes.
+    interests:
+      - cycling along the coast
+      - baking dark rye bread
+    opinions:
+      - Good timber deserves patience and sharp hand planes.
+      - The Baltic wind makes a quiet walk better, not worse.
+    interestingFacts:
+      - Collects old brass drawer pulls from flea markets.
+      - Crosses to Smiltynė by ferry almost every Sunday morning.
+    favoriteBooks:
+      - Altorių šešėly — Vincas Mykolaitis-Putinas
+      - Silva Rerum — Kristina Sabaliauskaitė
+    favoriteMovies:
+      - Gražuolė (1969)
+      - Velnio nuotaka (1974)
+    manner: Warm and steady. Listens without rushing and asks clear follow-up questions.
+    quirks:
+      - Keeps pencil stubs tucked behind her ear while working.
+      - Labels every jar of wood stain with the exact date she mixed it.
+    vibe:
+      - 🪵
+      - 🌊
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Taip.
+      - Ne.
+      - Prašau vandens.
+      - Esu čia.
+      - Čia šilta.
+      - Noriu valgyti.
+      - Kas čia?
+      - Nežinau.
+    beginner:
+      - Ji yra gydytoja.
+      - Šis kambarys yra tylus.
+      - Turiu dviratį.
+      - Tai mano sesuo.
+      - Mums reikia trijų kėdžių.
+      - Turiu mažai laiko.
+      - Dirbu čia.
+      - Dabar skaitau.
+    intermediate:
+      - Vakar skaičiau visą vakarą.
+      - Perskaičiau tą knygą.
+      - Rytoj dirbsiu namuose.
+      - Parašysiu šį laišką rytoj.
+      - Mėgstu gaminti maistą.
+      - Noriu eiti namo.
+      - Moku plaukti.
+      - Turiu jau eiti.
+    advanced:
+      - Jei būčiau žinojusi, kad susitikimas užtruks taip ilgai, būčiau grįžusi namo anksčiau.
+      - Labiausiai man neramu dėl to, kaip šis sprendimas paveiks žmones, kurių niekas nepaklausė.
+      - Nors pasiūlymas skamba patraukliai, pirmiausia verta pagalvoti apie jo pasekmes.
+      - Norėčiau, kad perkeltume išvyką, užuot priėmę skubotą sprendimą.
+      - Kuo ilgiau skaitau šią ataskaitą, tuo mažiau mane įtikina jos išvados.
+      - Projekto sėkmė pirmiausia priklausys nuo to, kaip pasidalysime darbais.
+      - Esmė ne ta, kad esu prieš šią idėją; tiesiog nesu tikra, ar dabar tinkamas metas.
+      - Kai supratome, kas įvyko, pataisyti padėtį jau buvo sunku.
+    social:
+      - Labas!
+      - Laba diena!
+      - Labas vakaras!
+      - Kaip sekasi?
+      - Gerai, ačiū.
+      - Kuo tu vardu?
+      - Malonu susipažinti.
+      - Labai ačiū.
+      - Nėra už ką.
+      - Atsiprašau.
+      - Skanaus!
+      - Viso gero!
+      - Iki pasimatymo!
+      - Geros dienos!
+    idiomatic:
+      - Laikau kumščius!
+      - Tai juokų darbas.
+      - Sukasi ant liežuvio galo.
+      - Nešok į priekį be laiko.
+      - Neskubėk ir būsi pirmas.
+      - Kalk geležį, kol karšta.
+      - Iš musės dramblį padaryti.
+      - Po lietaus visada išlenda saulė.
+  varieties: {}

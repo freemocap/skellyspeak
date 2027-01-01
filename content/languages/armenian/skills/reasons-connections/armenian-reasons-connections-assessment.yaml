@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: armenian-skills-2026-12-28
+language: armenian
+skill_id: reasons_connections
+guidance: Identify causes and reasons, consequences, conditions, contrast, and claims supported by
+  examples or evidence. Այսօր տանը մնացինք, որովհետև ուժեղ անձրև էր գալիս։ introduces a reason with
+  որովհետև or քանի որ. Ճանապարհին խցանում էր, այդ պատճառով մի քիչ ուշացանք։ connects cause to result
+  with այդ պատճառով or ուստի. Եթե ժամանակ ունես, երեկոյան թեյ խմենք։ expresses a condition with եթե.
+  Թեև ճանապարհը երկար էր, ուղևորությունը շատ հետաքրքիր անցավ։ expresses concession with թեև / չնայած
+  (or բայց for coordinate contrast). Օրինակ՝ introduces a concrete example supporting a claim.
+  Verify that two clauses joined only by և / ու are not over-credited as causal or contrastive
+  links without an explicit connector.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

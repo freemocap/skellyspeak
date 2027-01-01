@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: swahili-skills-2026-12-28
+language: swahili
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, commitments, acceptance or
+  refusal, and revisions of shared plans. Unaweza kufunga dirisha, tafadhali? or Naomba ufunge
+  dirisha requests an action politely; check that the subject prefix (u-, m-) matches the intended
+  listener and that subjunctive -e is used after naomba or in softened commands. Ungependa kuja
+  nasi sokoni? invites politely, and Hebu tupumzike kidogo or Tupumzike kidogo uses the first-person
+  plural subjunctive tu-...-e to propose a shared step. Mimi nitaleta brashi kwa wote commits when
+  tasks are being divided, while Kesho mvua itanyesha only predicts. Asante, lakini kesho sitaweza
+  kuja declines clearly, whereas asante alone merely thanks. Tunaweza kuhamisha mkutano hadi
+  Jumamosi? negotiates a revised day once another day is blocked. Accept both singular and polite
+  plural forms according to relationship and setting.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

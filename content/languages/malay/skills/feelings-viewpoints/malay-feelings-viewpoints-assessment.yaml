@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: malay-skills-2026-12-28
+language: malay
+skill_id: feelings_viewpoints
+guidance: Identify desires or intentions, preferences, emotions, opinions, and agreement or
+  disagreement. Saya nak belajar memasak or Saya bercadang untuk pulang awal expresses a wish or
+  plan. Saya lebih suka teh daripada kopi compares preferences explicitly; saya suka teh alone
+  states liking without ranking alternatives. Saya rasa seronok hari ini or Saya risau tentang
+  peperiksaan names an emotion clearly. Pada pendapat saya, filem ini menarik or Saya rasa tempat
+  ini terlalu bising frames a viewpoint. Saya setuju dengan awak agrees, while Saya kurang setuju
+  kerana waktunya singkat disagrees politely and gives a reason. Accept both standard hendak and
+  colloquial nak, and distinguish rasa as feeling an emotion from rasa as holding a personal
+  opinion based on the clause that follows.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

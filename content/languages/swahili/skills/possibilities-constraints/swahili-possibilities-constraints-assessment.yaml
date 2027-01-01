@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: swahili-skills-2026-12-28
+language: swahili
+skill_id: possibilities_constraints
+guidance: Identify ability, permission, obligation or necessity, possibility, and certainty or
+  doubt. Ninaweza kutengeneza baiskeli or Ninajua kuogelea expresses ability or learned skill,
+  with negative siwezi / sijui. Ninaweza kuweka mkoba hapa? or Naomba ruhusa kuingia asks
+  permission; Unaweza kukaa hapa grants it and Hairuhusiwi or Usiweke mkoba hapa forbids using the
+  negative subjunctive -si-...-e. Lazima tufike kituoni kabla ya saa mbili or Inabidi tuondoke
+  mapema expresses obligation using the subjunctive -e, while Huna haja ya kuleta mwavuli removes
+  obligation. Labda mvua itanyesha alasiri signals possibility. Nina hakika duka hilo bado liko
+  wazi marks certainty, whereas Sina hakika expresses doubt. Check subjunctive -e after lazima and
+  negative subjunctive usi-/msi- in prohibitions.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

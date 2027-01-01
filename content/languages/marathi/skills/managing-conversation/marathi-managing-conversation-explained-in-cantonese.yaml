@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: marathi-teaching-cantonese-2026-12-28
+language: marathi
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: >-
+      馬拉地文道別嗰陣，大家通常會講下次再見或者先走一步，而唔係突然結束。`पुन्हा भेटू या` 係好親切嘅收尾。
+    examples:
+      - text: छान गप्पा झाल्या. आता मी निघतो, पुन्हा भेटू या.
+        meaning: >-
+          意思係「傾得好開心。我而家走先喇，下次再見」。`छान गप्पा झाल्या` 係傾得好好，`आता मी निघतो` 係我而家出發走喇（男性講法），`पुन्हा
+          भेटू या` 係下次再見。
+        note: >-
+          **改一改。** 女性會講 `आता मी निघते`。禮貌開場可以用 `नमस्कार, तुम्ही कसे आहात?`。
+
+
+          **試吓。** 以女性身分道別講而家走先。答案：`आता मी निघते, पुन्हा भेटू या.`。
+  - subskill_id: acknowledging
+    explanation: >-
+      簡短回應好似 `हो, समजले`，可以話畀對方知你有聽到同明白，方便繼續傾落去。
+    examples:
+      - text: हो, मला नीट समजले, धन्यवाद.
+        meaning: >-
+          意思係「係，我好明白喇，多謝」。`मला नीट समजले` 字面係「對我嚟講清楚明白咗」，`धन्यवाद` 表示多謝。
+        note: >-
+          **比較。** `ठीक आहे` 係比較輕鬆咁話「好呀」。`नाही समजले` 就代表唔明白，需要再解釋。
+
+
+          **試吓。** 簡短回應「好，明白」，用 `ठीक आहे`。答案：`ठीक आहे, समजले.`。
+  - subskill_id: clarification
+    explanation: >-
+      對方講得太快或者有唔明嘅字，用 `कृपया पुन्हा सांगाल का?` 可以禮貌咁請對方重複，唔會打斷氣氛。
+    examples:
+      - text: माफ करा, कृपया ते पुन्हा हळू सांगाल का?
+        meaning: >-
+          意思係「唔好意思，可唔可以慢慢再講一次？」`माफ करा` 放輕插嘴嘅語氣，`पुन्हा` 係再一次，`हळू` 係慢啲，`सांगाल का` 係禮貌問可唔可以講。
+        note: >-
+          **改一改。** 想問某個字嘅意思，可以講 `या शब्दाचा अर्थ काय आहे?`（「呢個字點解？」）。
+
+
+          **試吓。** 請對方慢慢重複個名，將 `ते` 換成 `नाव`。答案：`माफ करा, कृपया नाव पुन्हा हळू सांगाल का?`。
+  - subskill_id: rephrasing
+    explanation: >-
+      `म्हणजे`（「即係話」）提醒對方你準備用更簡單嘅字眼，再講一次同一個意思。
+    examples:
+      - text: म्हणजे, आपल्याला सातच्या आधी पोहोचावे लागेल.
+        meaning: >-
+          意思係「即係話，我哋七點之前要到」。`म्हणजे` 承接前面嘅話，`सातच्या आधी` 係七點之前，`पोहोचावे लागेल` 係一定要到。
+        note: >-
+          **比較。** 淨係大聲重複同一句唔算換講法。`सोप्या शब्दांत सांगायचे तर`（「簡單啲講」）都可以引出重述。
+
+
+          **試吓。** 換個講法話八點之前要出發，用 `आठच्या आधी निघावे लागेल`。答案：`म्हणजे, आपल्याला आठच्या आधी निघावे लागेल.`。
+  - subskill_id: correcting_misunderstanding
+    explanation: >-
+      如果對方聽錯咗你嘅意思，用 `माझे म्हणणे तसे नव्हते`（「我唔係嗰個意思」）平靜澄清，再即刻補上你想講嘅嘢。
+    examples:
+      - text: नाही, माझे म्हणणे तसे नव्हते; मला उद्याची बैठक म्हणायची होती.
+        meaning: >-
+          意思係「唔係，我唔係嗰個意思；我係講聽日個會」。`माझे म्हणणे तसे नव्हते` 先清除誤會，`मला ... म्हणायचे होते` 交代原意。
+        note: >-
+          **比較。** `तुम्ही चुकीचे ऐकले`（「你聽錯」）似責怪對方，`माझे म्हणणे तसे नव्हते` 就友善得多。
+
+
+          **試吓。** 澄清你係講星期二個會，用 `मंगळवारची बैठक`。答案：`नाही, माझे म्हणणे तसे नव्हते; मला मंगळवारची बैठक म्हणायची होती.`。
+  - subskill_id: turns_topics
+    explanation: >-
+      用 `एक मिनिट`（「等一等」）或者 `आणखी एक गोष्ट`（「仲有一件事」），可以順暢接過話頭或者轉去新話題。
+    examples:
+      - text: आणखी एक गोष्ट, आपण प्रवासाबद्दल बोलू या का?
+        meaning: >-
+          意思係「仲有一件事，不如我哋傾吓個旅行？」`आणखी एक गोष्ट` 自然引入新話題，`प्रवासाबद्दल बोलू या का` 提議傾旅行。
+        note: >-
+          **比較。** `त्याआधी एक विचारू का?`（「喺嗰樣之前可唔可以問句嘢？」）可以攞返發言權而唔使完全轉題。
+
+
+          **試吓。** 轉去傾食嘢，用 `जेवणाबद्दल`。答案：`आणखी एक गोष्ट, आपण जेवणाबद्दल बोलू या का?`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

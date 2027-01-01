@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: georgian-teaching-english-2026-12-28
+language: georgian
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: To explain why something happened, Georgian links the reason clause with `რადგან`
+      (because / since) or `იმიტომ, რომ` (for the reason that). `რადგან` can sit either between
+      the clauses or at the start of the sentence.
+    examples:
+      - text: დღეს სახლში დავრჩით, რადგან ძლიერი წვიმა იყო.
+        meaning: “Today we stayed home because there was heavy rain.” `სახლში დავრჩით` is we stayed
+          at home. `რადგან` is because. `ძლიერი წვიმა იყო` means it was heavy rain.
+        note: >-
+          **Adapt it.** Reason first: `რადგან ძლიერი წვიმა იყო, დღეს სახლში დავრჩით.`.
+
+
+          **Try it.** Explain you stayed home because you were tired (`დაღლილი ვიყავი`). Answer:
+          `დღეს სახლში დავრჩი, რადგან დაღლილი ვიყავი.`.
+  - subskill_id: consequences
+    explanation: To lead from a cause to its result, open the second clause with `ამიტომ`
+      (therefore / so) right after a comma.
+    examples:
+      - text: ქუჩაში საცობი იყო, ამიტომ ცოტა დავაგვიანეთ.
+        meaning: “There was a traffic jam on the street, so we arrived a bit late.” `საცობი` is
+          traffic jam. `ამიტომ` is therefore / so. `ცოტა დავაგვიანეთ` means we were slightly late.
+        note: >-
+          **Compare.** `შესაბამისად` ("accordingly") fills the same slot in more formal speech.
+
+
+          **Try it.** Connect "it got cold" (`აგრილდა`) with "so I put on a coat" (`პალტო ჩავიცვი`).
+          Answer: `აგრილდა, ამიტომ პალტო ჩავიცვი.`.
+  - subskill_id: conditions
+    explanation: Real present or future conditions open with `თუ` (if) followed by a normal
+      present or future verb, leading into a suggestion, plan or consequence in the main clause.
+    examples:
+      - text: თუ დრო გაქვს, საღამოს ჩაი დავლიოთ.
+        meaning: “If you have time, let’s drink tea in the evening.” `თუ` is if. `დრო გაქვს` is you
+          have time (informal). `საღამოს ჩაი დავლიოთ` is let's drink tea in the evening.
+        note: >-
+          **Compare.** For polite address, change `გაქვს` to `გაქვთ`. Unreal conditions use `რომ`
+          instead of `თუ` (`დრო რომ მქონოდა`, if I had time).
+
+
+          **Try it.** Say "if the weather is good (`თუ კარგი ამინდი იქნება`), we will go to the park
+          (`პარკში წავალთ`)". Answer: `თუ კარგი ამინდი იქნება, პარკში წავალთ.`.
+  - subskill_id: contrast
+    explanation: Pair two opposing points with `მაგრამ` (but), or open with `მიუხედავად იმისა,
+      რომ` (despite the fact that / although) to concede one point before the main claim.
+    examples:
+      - text: მიუხედავად იმისა, რომ გზა გრძელი იყო, მგზავრობა ძალიან საინტერესო გამოდგა.
+        meaning: “Although the road was long, the trip turned out very interesting.” `მიუხედავად
+          იმისა, რომ` means although / despite the fact that. `გამოდგა` means turned out to be.
+        note: >-
+          **Compare.** In everyday conversation, `მაგრამ` gives a shorter version: `გზა გრძელი
+          იყო, მაგრამ მგზავრობა ძალიან საინტერესო გამოდგა.`.
+
+
+          **Try it.** Contrast "the room is small" (`ოთახი პატარაა`) with "it is very cozy" (`ძალიან
+          მყუდროა`) using `მაგრამ`. Answer: `ოთახი პატარაა, მაგრამ ძალიან მყუდროა.`.
+  - subskill_id: supporting_claims
+    explanation: Support a claim with a concrete detail using `მაგალითად` (for example), set off
+      with commas.
+    examples:
+      - text: ეს უბანი ძალიან მოსახერხებელია; მაგალითად, სკოლა და მაღაზია ახლოს არის.
+        meaning: “This neighborhood is very convenient; for example, a school and a shop are
+          nearby.” `უბანი` is neighborhood. `მოსახერხებელია` is is convenient. `მაგალითად` is for
+          example. `ახლოს არის` means are nearby.
+        note: >-
+          **Compare.** Notice Georgian uses singular `არის` (is) with inanimate plural or paired
+          subjects like `სკოლა და მაღაზია`.
+
+
+          **Try it.** Illustrate with the park (`პარკი`) and bus stop (`გაჩერება`). Answer: `ეს
+          უბანი ძალიან მოსახერხებელია; მაგალითად, პარკი და გაჩერება ახლოს არის.`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: lithuanian-teaching-english-2026-12-28
+language: lithuanian
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: To ask when something opens, put the question phrase at the start. `Kelintą
+      valandą` asks at which hour, so the listener knows you want a clock time rather than a day.
+    examples:
+      - text: Kelintą valandą atsidaro biblioteka?
+        meaning: “What time does the library open?” `Kelintą valandą` is at what time, `atsidaro` is
+          opens, and `biblioteka` is the library.
+        note: >-
+          **Adapt it.** `Kur yra biblioteka?` asks where it is, and `Kada atsidaro biblioteka?`
+          asks more broadly when it opens.
+
+
+          **Try it.** Ask what time the shop opens, with `parduotuvė`. Answer: `Kelintą valandą
+          atsidaro parduotuvė?`. Only the place changes.
+  - subskill_id: answering_information
+    explanation: A clock time in an answer uses the same ordinal pattern as the question. `Devintą
+      valandą` means at nine o’clock, and `ryte` adds in the morning.
+    examples:
+      - text: Biblioteka atsidaro devintą valandą ryte.
+        meaning: “The library opens at nine in the morning.” `Devintą` is ninth, `valandą` is hour,
+          and `ryte` is the locative of `rytas`, morning.
+        note: >-
+          **Compare.** Right after a question, `Devintą valandą` works on its own. `Biblioteka
+          šiandien uždaryta` gives a different answer: closed today.
+
+
+          **Try it.** Say that it opens at ten in the morning, with `dešimtą valandą`. Answer:
+          `Biblioteka atsidaro dešimtą valandą ryte.`. Only the hour changes.
+  - subskill_id: checking_facts
+    explanation: Before boarding a train, check one specific fact rather than asking an open
+      question. `Ar` turns a statement into a yes-or-no question without reordering the sentence.
+    examples:
+      - text: Ar šis traukinys važiuoja į Kauną?
+        meaning: “Does this train go to Kaunas?” `Ar` marks the yes-or-no question, `šis traukinys`
+          is this train, `važiuoja` is goes, and `į Kauną` is to Kaunas.
+        note: >-
+          **Compare.** `Šis traukinys važiuoja į Kauną, tiesa?` states what you think and checks it
+          with `tiesa?`, right? `Į kurį miestą važiuoja šis traukinys?` asks an open question.
+
+
+          **Try it.** Check whether the train goes to Vilnius, `į Vilnių`. Answer: `Ar šis
+          traukinys važiuoja į Vilnių?`. Replace only the destination.
+  - subskill_id: useful_detail
+    explanation: A bare direction can leave someone searching. Adding a visible landmark after
+      `šalia`, next to, narrows the spot down; `šalia` takes the genitive case.
+    examples:
+      - text: Įėjimas yra iš kiemo pusės, šalia mėlynų durų.
+        meaning: “The entrance is from the courtyard side, next to the blue door.” `Įėjimas` is the
+          entrance, `iš kiemo pusės` is from the courtyard side, and `šalia mėlynų durų` is next to
+          the blue door, where `durys`, door, is plural in Lithuanian.
+        note: >-
+          **Compare.** `Įėjimas yra iš kiemo pusės` gives the side of the building without the
+          landmark.
+
+
+          **Try it.** Put the entrance next to the green door, `žalių durų`. Answer: `Įėjimas yra iš
+          kiemo pusės, šalia žalių durų.`. Only the color word changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

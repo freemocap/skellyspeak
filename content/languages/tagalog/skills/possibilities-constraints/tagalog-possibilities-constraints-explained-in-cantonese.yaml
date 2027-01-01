@@ -1,0 +1,93 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: tagalog-teaching-cantonese-2026-12-28
+language: tagalog
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 塔加洛文將實際應付能力（`kaya`，做得到）同學返嚟嘅技能（`marunong`，識做）分開。`Kaya` 配 `ko` 加 `-ng`（`kong`），`marunong`
+      配 `ako` 加 `-ng`（`akong`）。
+    examples:
+      - text: Kaya kong mag-ayos ng bisikleta nang mag-isa.
+        meaning: 意思係「我可以自己一個人整返好架單車」。`Kaya kong` 係我做得到，`mag-ayos` 係修理，`ng bisikleta`
+          係單車，`nang mag-isa` 係自己一個人。
+        note: >-
+          **比較。** `Marunong akong lumangoy` 係「我識游水」（學返嚟嘅技能）。留意 `mag-ayos` 同 `mag-isa`
+          元音字根前面嘅連字號。
+
+
+          **試吓。** 用 `marunong akong` 講你識講塔加洛文（`magsalita ng Tagalog`）。答案：`Marunong akong
+          magsalita ng Tagalog`。
+  - subskill_id: permission
+    explanation: >-
+      `Puwede ba` 問准唔准許，`puwede` 畀准許，而 `bawal`（禁止）或者 `huwag`（唔好）就講明唔准。
+    examples:
+      - text: Puwede ba akong maglagay ng bag sa silyang ito?
+        meaning: 意思係「我可唔可以放個袋喺呢張凳度？」`Puwede ba akong` 係我可唔可以（`ako` + `-ng`），`maglagay`
+          係放，`ng bag` 係袋，`sa silyang ito` 係喺呢張凳。
+        note: >-
+          **比較。** `Puwede kang umupo rito` 係准許（「你可以坐呢度」）。`Bawal maglagay ng bag dito`
+          係規定（「呢度唔准放袋」）。
+
+
+          **試吓。** 問可唔可以開窗（`magbukas ng bintana`）。答案：`Puwede ba akong magbukas ng
+          bintana?`。
+  - subskill_id: obligation
+    explanation: >-
+      `Kailangan`（需要、一定要）配 `ng` 組代詞，好似 `natin`（包括你我嘅我哋）加連接尾 `-ng`（`nating`）。否定用
+      `hindi kailangan` 就係「唔使」。
+    examples:
+      - text: Kailangan nating makarating sa istasyon bago mag-alas-otso.
+        meaning: 意思係「我哋要喺八點前去到車站」。`Kailangan nating` 係我哋需要，`makarating` 係去到，`bago
+          mag-alas-otso` 係八點前。
+        note: >-
+          **比較。** `Hindi mo kailangang magdala ng payong` 係「你唔使帶遮」，而 `Huwag kang magdala ng
+          payong` 係叫人「唔好帶遮」。
+
+
+          **試吓。** 講我哋今日（`ngayon`）要完成呢份工（`tapusin ang trabahong ito`）。答案：`Kailangan
+          nating tapusin ang trabahong ito ngayon`。
+  - subskill_id: possibility
+    explanation: 句首放 `baka` 表示「可能」、「或者」，後面跟基本形或者將來形動詞，講出未定嘅可能性。
+    examples:
+      - text: Baka umulan nang malakas mamayang hapon.
+        meaning: 意思係「晏晝可能會落大雨」。`Baka` 係可能，`umulan` 係落雨，`nang malakas` 係好大（副詞用 `nang`），`mamayang
+          hapon` 係今日下晝。
+        note: >-
+          **改一改。** `Baka mahuli siya nang kaunti` 係「佢可能會遲少少」。
+
+
+          **試吓。** 講間舖（`ang tindahan`）可能已經關門（`sarado na`）。答案：`Baka sarado na ang
+          tindahan`。`Baka` 放最前。
+  - subskill_id: certainty
+    explanation: >-
+      `Sigurado`（肯定）後面透過 `ako` 加 `-ng`（`Sigurado akong`）連去成個從句。前面加 `hindi` 就係老實講「唔肯定」。
+    examples:
+      - text: Sigurado akong bukas ang tindahang iyon hanggang gabi.
+        meaning: 意思係「我肯定嗰間舖開到夜晚」。`Sigurado akong` 係我肯定，`bukas` 係開門，`ang tindahang iyon`
+          係嗰間舖，`hanggang gabi` 係到夜晚。
+        note: >-
+          **比較。** `Hindi ako sigurado kung bukas ang tindahang iyon` 用 `kung`（係咪）表示唔確定。
+
+
+          **試吓。** 講你肯定佢（`siya`）已經到咗（`dumating na`）。答案：`Sigurado akong dumating na
+          siya`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

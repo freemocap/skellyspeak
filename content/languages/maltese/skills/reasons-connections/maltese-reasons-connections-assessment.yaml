@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: maltese-skills-2026-12-28
+language: maltese
+skill_id: reasons_connections
+guidance: Evaluate stating causes or reasons, consequences, conditions, contrast and supporting
+  claims. Għax (because) introduces a finite clause giving a reason, while minħabba (because of)
+  takes a noun phrase; accept both where structurally appropriate. Allura and għalhekk mark
+  consequences (so / therefore), while mela often marks conversational inference. Open conditions
+  use jekk + imperfect or perfect, whereas counterfactual conditions use kieku + past / kien
+  constructions; verify that the condition matches real vs. hypothetical meaning. Contrast uses
+  imma (but), għalkemm (although) or minkejja (despite), and supporting claims use pereżempju (for
+  example) or fil-fatt (in fact) to link evidence back to a point. Do not treat a bare sequence
+  with u (and) or imbagħad (then) as a stated cause or consequence without supporting markers.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

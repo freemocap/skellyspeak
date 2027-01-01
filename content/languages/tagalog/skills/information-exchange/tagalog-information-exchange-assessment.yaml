@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: tagalog-skills-2026-12-28
+language: tagalog
+skill_id: information_exchange
+guidance: Identify information questions, direct answers, fact checks, and identifying details.
+  Kailan aalis ang susunod na bus? and Nasaan ang post office? seek specific facts with fronted
+  interrogatives (kailan, saan, nasaan, ano, sino, ilan). Aalis ang susunod na bus nang alas-nuwebe
+  ng umaga answers directly, distinguishing adverbial nang before clock times from possessive ng.
+  Bukas ba ang opisinang ito tuwing Sabado? or Bukas ang opisinang ito tuwing Sabado, di ba? checks
+  a fact naturally. Ang asul na kotse na nakaparada sa tabi ng botika narrows down a referent using
+  the linker na or -ng. Note the distinction between saan (where an action happens) and nasaan
+  (where something is located).
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: armenian-teaching-cantonese-2026-12-28
+language: armenian
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 請朋友幫手，東亞美尼亞文用 `կարող ես`（你可以）配 `-ել` 或者 `-ալ` 結尾嘅不定式。亞美尼亞文問號 `՞` 放喺 `կարող` 重音元音後面，句尾用亞美尼亞文句號 `։`。
+    examples:
+      - text: Կարո՞ղ ես փակել պատուհանը, խնդրեմ։
+        meaning: 意思係「唔該，你可唔可以閂窗？」`Կարո՞ղ ես` 係「你可以嗎？」（熟人形式）。`Փակել` 係閂。`Պատուհանը` 係「隻窗」（`-ը` 係定冠詞）。`Խնդրեմ`
+          係唔該。
+        note: >-
+          **改一改。** 敬稱或者對幾個人講，將 `ես` 改做 `եք`：`Կարո՞ղ եք փակել պատուհանը, խնդրեմ։`。直接命令係 `Փակիր պատուհանը,
+          խնդրեմ։`。
+
+
+          **試吓。** 請朋友開（`բացել`）門（`դուռը`）。答案：`Կարո՞ղ ես բացել դուռը, խնդրեմ։`。
+  - subskill_id: offers_invitations
+    explanation: 邀請係問對方想唔想一齊。`Ուզո՞ւմ ես` 將問號 `՞` 放喺 `ուզում`（想）嘅重音元音後面，再接不定式 `գալ`（嚟）。
+    examples:
+      - text: Ուզո՞ւմ ես մեզ հետ արհեստանոց գալ։
+        meaning: 意思係「你想唔想同我哋一齊嚟工作坊？」`Մեզ հետ` 係同我哋一齊。`Արհեստանոց` 係工作坊。`Գալ` 係嚟。
+        note: >-
+          **比較。** `Պետք է գաս` 話你一定要嚟，唔係邀請。敬稱用 `Ուզո՞ւմ եք`。
+
+
+          **試吓。** 請朋友去公園（`այգի`）。答案：`Ուզո՞ւմ ես մեզ հետ այգի գալ։`。
+  - subskill_id: suggestions
+    explanation: 提議大家一齊做件事，開頭用 `արի`（對一個朋友）或者 `եկեք`（對幾個人或者有禮貌講），後面跟 `-նք` 結尾嘅「我哋」虛擬式動詞。
+    examples:
+      - text: Արի մի քիչ հանգստանանք այգում։
+        meaning: 意思係「不如我哋喺花園休息一陣」。`Արի` 係不如、嚟啦。`Մի քիչ` 係少少。`Հանգստանանք` 係我哋休息。`Այգում` 係喺花園（方位格 `-ում`）。
+        note: >-
+          **比較。** `Պետք է հանգստանանք` 係話必須休息，唔係輕鬆提議。對一班人講將 `արի` 改做 `եկեք`。
+
+
+          **試吓。** 提議飲咖啡（`սուրճ խմենք`）。答案：`Արի սուրճ խմենք։`。
+  - subskill_id: commitments
+    explanation: 分工嗰陣，喺動詞前面加 `կ-` 可以表達明確承諾或者樂意去做（「我會帶」）。句首加埋 `ես`（我）強調由自己負責。
+    examples:
+      - text: Ես կբերեմ վրձինները բոլորի համար։
+        meaning: 意思係「我會帶畫筆畀大家」。`Կբերեմ` 係我會帶。`Վրձինները` 係啲畫筆（複數 `-ներ` 加定冠詞 `-ը`）。`Բոլորի համար` 係畀所有人。
+        note: >-
+          **比較。** `Ամեն շաբաթ բերում եմ` 講每星期習慣，唔係新承諾。加 `խոստանում եմ` 就明確應承。
+
+
+          **試吓。** 應承帶顏料（`ներկերը`）。答案：`Ես կբերեմ ներկերը բոլորի համար։`。
+  - subskill_id: accepting_declining
+    explanation: 禮貌拒絕要先多謝，再用 `չեմ կարող`（我唔可以）。留意否定前綴 `չ-` 直接黐喺助動詞 `եմ` 前面，而且會移到 `կարող` 之前。
+    examples:
+      - text: Շնորհակալություն, բայց վաղը չեմ կարող գալ։
+        meaning: 意思係「多謝，但係我聽日嚟唔到」。`Շնորհակալություն` 係多謝。`Բայց` 係但係。`Վաղը` 係聽日。`Չեմ կարող գալ` 係我嚟唔到。
+        note: >-
+          **比較。** `Այո՛, մեծ սիրով։`（「好呀，好樂意！」）係熱情接受。`Չեմ ուզում գալ` 係唔想嚟，語氣生硬啲。
+
+
+          **試吓。** 推掉星期五（`ուրբաթ օրը`）。答案：`Շնորհակալություն, բայց ուրբաթ օրը չեմ կարող գալ։`。
+  - subskill_id: negotiating_plans
+    explanation: 原定日子唔得，先交代撞期，再用 `Կարո՞ղ ենք`（「我哋可唔可以……？」）提議另一個日子。
+    examples:
+      - text: Ուրբաթ օրը զբաղված եմ։ Կարո՞ղ ենք հանդիպումը տեղափոխել շաբաթ օրը։
+        meaning: 意思係「我星期五唔得閒。我哋可唔可以將會面改到星期六？」`Զբաղված եմ` 係我好忙。`Հանդիպումը` 係個會面。`Տեղափոխել` 係改期、調動。`Շաբաթ օրը`
+          係星期六。
+        note: >-
+          **比較。** `Հանդիպումը շաբաթ օրն է։` 係宣布日期而冇問人。淨係講 `զբաղված եմ` 就會令計劃停滯。
+
+
+          **試吓。** 提議星期日（`կիրակի օրը`）。答案：`Ուրբաթ օրը զբաղված եմ։ Կարո՞ղ ենք հանդիպումը տեղափոխել կիրակի օրը։`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

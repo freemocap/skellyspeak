@@ -25,7 +25,7 @@ fn explicit_coverage_reports_exact_missing_paths_and_blocks_release() {
     let c = load(&files).unwrap();
     assert_eq!(c.definitions.len(), 8);
     assert_eq!(c.coverage().subskills, 42);
-    assert_eq!(c.languages.len(), 40);
+    assert_eq!(c.languages.len(), 53);
     let coverage = c.coverage();
     let editions = c.guide_policy.bundled_explanation_languages.len();
     let total = c.definitions.len() * (editions + c.languages.len() + c.languages.len() * editions);

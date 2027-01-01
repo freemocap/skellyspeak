@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: armenian-teaching-english-2026-12-28
+language: armenian
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: In Eastern Armenian content questions, the question mark `՞` goes on the stressed
+      vowel of the question word, and the auxiliary (`է`, `ես`, `են`) immediately follows that
+      question word rather than staying after the verb participle.
+    examples:
+      - text: Ժամը քանիսի՞ն է գնացքը մեկնում։
+        meaning: “What time does the train leave?” `Ժամը քանիսի՞ն` asks at what hour. `Է` (is)
+          attaches right after the question word. `Գնացքը` is the train, and `մեկնում` is leaving.
+        note: >-
+          **Adapt it.** Ask where the train leaves from by using `որտեղի՞ց` (from where): `Որտեղի՞ց
+          է գնացքը մեկնում։`.
+
+
+          **Try it.** Ask what time the bus (`ավտոբուսը`) arrives (`հասնում`). Answer: `Ժամը
+          քանիսի՞ն է ավտոբուսը հասնում։`.
+  - subskill_id: answering_information
+    explanation: When answering, place the new information right before the auxiliary (`է`) or
+      after the verb. Repeating the subject is optional when both speakers know what is being
+      discussed.
+    examples:
+      - text: Գնացքը մեկնում է ժամը յոթին։
+        meaning: “The train leaves at seven o’clock.” `Մեկնում է` is leaves. `Ժամը յոթին` means at
+          seven o'clock (`յոթ` + dative-definite `-ին`).
+        note: >-
+          **Compare.** A concise reply `Ժամը յոթին։` is natural right after the question. Adding
+          `առավոտյան` (in the morning) removes ambiguity.
+
+
+          **Try it.** Answer that it leaves at nine (`ինին`). Answer: `Գնացքը մեկնում է ժամը
+          ինին։`.
+  - subskill_id: checking_facts
+    explanation: Yes-no questions in Armenian do not need a separate question word. Place the
+      question mark `՞` on the stressed vowel of the word you want to check—here `բաց` (open)—and
+      raise your voice on that word in speech.
+    examples:
+      - text: Այս խանութը կիրակի օրը բա՞ց է։
+        meaning: “Is this shop open on Sunday?” `Այս խանութը` is this shop. `Կիրակի օրը` is on
+          Sunday. `Բա՞ց է` asks whether it is open.
+        note: >-
+          **Compare.** Moving `՞` to `կիրակի՞` shifts the focus to "is it on Sunday (rather than
+          another day)?".
+
+
+          **Try it.** Ask if the museum (`թանգարանը`) is open on Monday (`երկուշաբթի օրը`). Answer:
+          `Թանգարանը երկուշաբթի օրը բա՞ց է։`.
+  - subskill_id: useful_detail
+    explanation: Adding one relevant fact—such as a closing time or entrance—makes a brief answer
+      much more helpful. `Բայց` (but) introduces a practical limit smoothly.
+    examples:
+      - text: Խանութը բաց է, բայց այսօր ժամը վեցին փակվում է։
+        meaning: “The shop is open, but today it closes at six.” `Բաց է` is open. `Այսօր` is
+          today. `Ժամը վեցին` is at six. `Փակվում է` means closes.
+        note: >-
+          **Compare.** Saying only `Այո՛, բաց է։` answers literally, whereas adding the closing
+          hour saves the listener a wasted trip.
+
+
+          **Try it.** Say it closes at five (`հինգին`). Answer: `Խանութը բաց է, բայց այսօր ժամը
+          հինգին փակվում է։`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: tagalog-teaching-cantonese-2026-12-28
+language: tagalog
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 塔加洛文用 `magandang`（美好嘅）配早午晚，再加 `kumusta ka?` 就可以親切開場。道別嗰陣講 `ingat ka`（小心啲），收尾好自然。
+    examples:
+      - text: Magandang umaga! Kumusta ka ngayon?
+        meaning: 意思係「早晨！今日好嗎？」`Magandang umaga` 係早晨，`kumusta ka` 係你好嗎，`ngayon` 係今日、而家。
+        note: >-
+          **改一改。** 下晝換 `hapon`，夜晚換 `gabi`，對長輩加 `po`（`Magandang umaga po! Kumusta po
+          kayo?`）。道別可以講 `Sige, ingat ka!`。
+
+
+          **試吓。** 夜晚同人打招呼，用 `gabi`。答案：`Magandang gabi! Kumusta ka ngayon?`。只換時段字。
+  - subskill_id: acknowledging
+    explanation: 語氣詞 `pala` 表達「哦，原來係咁！」，表示啱啱接收到新資料。加個 `na`（已經、而家）就確認自己明咗。
+    examples:
+      - text: A, ganoon pala. Naiintindihan ko na, salamat.
+        meaning: 意思係「哦，原來係咁。我而家明喇，多謝」。`Ganoon pala` 係原來係咁，`naiintindihan ko na` 係我而家明喇，`salamat`
+          係多謝。
+        note: >-
+          **比較。** 確認安排或者指示嗰陣，用 `Sige, malinaw na`（「好呀，清楚晒」）好合適。
+
+
+          **試吓。** 表示你明咗路線方向（`ang direksiyon`）。答案：`A, ganoon pala. Naiintindihan ko na ang
+          direksiyon, salamat`。
+  - subskill_id: clarification
+    explanation: 用 `Pasensya na` 開頭緩和打斷，動詞加 `paki-` 有禮貌咁請對方講慢啲或者重複。留意「少少」前面係副詞用嘅 `nang
+      kaunti`。
+    examples:
+      - text: Pasensya na, puwede bang pakibagalan nang kaunti?
+        meaning: 意思係「唔好意思，可唔可以講慢少少？」`Pasensya na` 係唔好意思，`puwede bang` 係可唔可以，`pakibagalan`
+          係唔該放慢，`nang kaunti` 係少少。
+        note: >-
+          **改一改。** `Pakiulit nga po` 有禮貌咁請對方再講一次；`Ano ang ibig sabihin ng salitang ito?`
+          問某個字點解。
+
+
+          **試吓。** 用 `pakiulit` 請對方重複嗰句（`ang pangungusap na iyon`）。答案：`Pasensya na, puwede
+          bang pakiulit ang pangungusap na iyon?`。
+  - subskill_id: rephrasing
+    explanation: >-
+      `Ang ibig kong sabihin`（「我嘅意思係」）清楚話畀對方聽，你要換個更易明嘅講法再講一次。
+    examples:
+      - text: Ang ibig kong sabihin, magkita tayo sa harap ng istasyon.
+        meaning: 意思係「我意思係，我哋喺車站門口見」。`Ang ibig kong sabihin` 係我意思係，`magkita tayo`
+          係我哋見面，`sa harap ng istasyon` 係喺車站前面。
+        note: >-
+          **比較。** `Sa madaling salita`（「簡單嚟講」）用來總結長解釋；`ang ibig kong sabihin` 用來講清某個細節。
+
+
+          **試吓。** 換個講法話喺賣飛處附近（`malapit sa bilihan ng tiket`）見。答案：`Ang ibig kong sabihin,
+          magkita tayo malapit sa bilihan ng tiket`。
+  - subskill_id: correcting_misunderstanding
+    explanation: 先講 `Hindi iyon ang ibig kong sabihin`（「我唔係嗰個意思」）澄清，再用 `hindi` 對比啱同錯嘅資料。
+    examples:
+      - text: Hindi iyon ang ibig kong sabihin. Huwebes ang sinabi ko, hindi Martes.
+        meaning: 意思係「我唔係嗰個意思。我講嘅係星期四，唔係星期二」。`Hindi iyon` 係唔係嗰個，`Huwebes ang sinabi ko`
+          係我講係星期四，`hindi Martes` 係唔係星期二。
+        note: >-
+          **改一改。** 將 `Huwebes` 放最前，可以清楚突出更正咗嘅日子。
+
+
+          **試吓。** 更正時間做八點（`alas-otso`），唔係九點（`alas-nuwebe`）。答案：`Hindi iyon ang ibig kong
+          sabihin. Alas-otso ang sinabi ko, hindi alas-nuwebe`。
+  - subskill_id: turns_topics
+    explanation: >-
+      `Siya nga pala`（「講開又講」、「對唔住插句嘴」）係塔加洛文日常轉去相關話題或者啱啱諗起嘅事嘅常用語。
+    examples:
+      - text: Siya nga pala, nakabili ka na ba ng tiket sa bus?
+        meaning: 意思係「講開又講，你買咗巴士飛未呀？」`Siya nga pala` 係講開又講，`nakabili ka na ba` 係你買咗未，`ng
+          tiket sa bus` 係巴士飛。
+        note: >-
+          **比較。** 留意動詞後面助詞次序：短代詞 `ka` 排最先，跟住 `na`（已經），最後係疑問詞 `ba`。
+
+
+          **試吓。** 轉話題問對方訂咗房未（`nakapagpareserba ... ng kuwarto`）。答案：`Siya nga pala,
+          nakapagpareserba ka na ba ng kuwarto?`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

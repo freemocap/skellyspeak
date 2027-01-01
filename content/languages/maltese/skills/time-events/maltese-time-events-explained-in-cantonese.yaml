@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: maltese-teaching-cantonese-2026-12-28
+language: maltese
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: 想講明動作係而家做緊而唔係日常習慣，馬耳他文會喺未完成式動詞前面直接加 `qed`。無論邊個人稱，`qed` 都唔會變。
+    examples:
+      - text: Issa qed nirranġa l-għodda.
+        meaning: 意思係「我而家執緊啲工具。」`Issa` 係而家，`qed` 表示進行緊，`nirranġa` 係我執拾，`l-għodda` 係啲工具。
+        note: >-
+          **比較。** `Kull jum nirranġa l-għodda` 唔加 `qed`，講每日嘅習慣。
+
+
+          **試吓。** 講我哋而家執緊啲工具，將 `nirranġa` 轉做 `nirranġaw`。答案：`Issa qed nirranġaw l-għodda.`。
+  - subskill_id: past_events
+    explanation: 講已經做完嘅過去事件，馬耳他文用完成式，動詞字尾顯示人稱（`-t` 代表我或者單數你）。
+    examples:
+      - text: Ilbieraħ xtrajt żewġ pniezel mill-ħanut.
+        meaning: 意思係「尋日我喺舖頭買咗兩支畫筆。」`Ilbieraħ` 係尋日，`xtrajt` 係我買咗，`żewġ pniezel` 係兩支畫筆，`mill-ħanut`
+          係喺間舖頭。
+        note: >-
+          **比較。** `Ilbieraħ kont qed nixtri` 用 `kont qed` 講過去當時買緊嘢。留意 `xtrajt` 男女講都係同一個字。
+
+
+          **試吓。** 講我哋尋日買咗兩支畫筆，將 `xtrajt` 轉做 `xtrajna`。答案：`Ilbieraħ xtrajna żewġ pniezel
+          mill-ħanut.`。
+  - subskill_id: future_events
+    explanation: 喺未完成式動詞前面加 `se`（或者 `ser`），就清楚指將來。同 `qed` 一樣，`se` 唔會隨人稱或者單複數變化。
+    examples:
+      - text: Għada se nixtri ż-żebgħa filgħodu.
+        meaning: 意思係「聽日朝早我會去買油漆。」`Għada` 係聽日，`se nixtri` 係我會買，`iż-żebgħa` 係油漆，`filgħodu` 係朝早。
+        note: >-
+          **比較。** 講固定時間表亦可以淨係用未完成式配時間詞：`Għada l-kors jibda fid-disgħa`（聽日個課程九點開始）。
+
+
+          **試吓。** 講我哋聽日朝早會買油漆，將 `nixtri` 轉做 `nixtru`。答案：`Għada se nixtru ż-żebgħa filgħodu.`。
+  - subskill_id: duration_frequency
+    explanation: 講由以前持續到而家嘅時間，馬耳他文會用特別結構 `il-` 加人稱字尾（我係 `ilni`、我哋係 `ilna`），再加時間長短同未完成式動詞。
+    examples:
+      - text: Ilni sitt xhur naħdem hawn.
+        meaning: 意思係「我喺度做咗六個月嘢（到而家仲做緊）。」`Ilni` 係對我來講已經過咗……，`sitt xhur` 係六個月，`naħdem`
+          係我返工，`hawn` 係呢度。
+        note: >-
+          **比較。** `Ħdimt hawn għal sitt xhur` 用完成式，指嗰六個月已經完咗。講頻率用 `kull`（每）：`Naħdem hawn kull
+          Ġimgħa`（我每個星期五喺度返工）。
+
+
+          **試吓。** 講你喺度做咗兩年（`sentejn`）到而家。答案：`Ilni sentejn naħdem hawn.`。
+  - subskill_id: event_sequence
+    explanation: 排清楚步驟先後，用 `l-ewwel`（首先）同 `imbagħad`（跟住）。呢兩個詞只係講次序，唔代表因果。
+    examples:
+      - text: L-ewwel inħejju l-mejda, imbagħad inpoġġu l-platti.
+        meaning: 意思係「首先我哋執好張枱，跟住放啲碟。」`L-ewwel` 係首先，`inħejju` 係我哋準備，`il-mejda` 係張枱，`imbagħad`
+          係跟住，`inpoġġu l-platti` 係我哋擺啲碟。
+        note: >-
+          **比較。** 如果將 `imbagħad` 換做 `allura`（所以），第二步就會變成結果而唔止係下一步。
+
+
+          **試吓。** 第二步改做擺啲杯（`it-tazzi`）。答案：`L-ewwel inħejju l-mejda, imbagħad inpoġġu t-tazzi.`。
+  - subskill_id: event_phase
+    explanation: 講清楚件事做完未，大家合作就唔會亂。`Lestejt`（我做完咗）表示完成，`għadni`（我仲……）表示仲進行緊。
+    examples:
+      - text: Lestejt niżbogħ il-bieb.
+        meaning: 意思係「我油完道門喇。」`Lestejt` 係我完成咗，`niżbogħ` 係我油油，`il-bieb` 係道門。
+        note: >-
+          **比較。** `Waqqaft niżbogħ` 係我停咗唔油，道門可能仲未油完。
+
+
+          **試吓。** 講你油完隻窗（`it-tieqa`）。答案：`Lestejt niżbogħ it-tieqa.`。
+      - text: Għadni qed niżbogħ il-bieb.
+        meaning: 意思係「我仲油緊道門。」`Għadni` 係我仲，`qed niżbogħ` 係油緊，`il-bieb` 係道門。
+        note: >-
+          **改一改。** 講「我哋仲油緊」，將 `għadni` 轉做 `għadna`，`niżbogħ` 轉做 `niżbgħu`：`Għadna qed niżbgħu
+          il-bieb.`。
+
+
+          **試吓。** 講佢（女）仲油緊道門，用 `għadha qed tiżbogħ`。答案：`Għadha qed tiżbogħ il-bieb.`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

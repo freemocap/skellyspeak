@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: malay-skills-2026-12-28
+language: malay
+skill_id: possibilities_constraints
+guidance: Identify ability, permission, obligation or necessity, possibility, and certainty or
+  doubt. Saya boleh bercakap bahasa Melayu or Dia pandai memasak expresses ability; distinguish
+  boleh used for permission (Awak boleh masuk sekarang) from boleh used for capability by context.
+  Saya mesti hantar laporan ini hari ini or Kita perlu bertolak awal marks obligation or necessity,
+  while tidak perlu removes obligation and jangan or dilarang forbids. Mungkin petang ini akan
+  hujan signals possibility. Saya pasti dia sudah sampai or Tentu kedai itu sudah tutup marks
+  high certainty, whereas saya tidak pasti expresses doubt. Note that Malaysian Malay uses boleh
+  broadly for both ability and permission where Indonesian often separates bisa and boleh.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

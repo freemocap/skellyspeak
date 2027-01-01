@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: lithuanian-teaching-cantonese-2026-12-28
+language: lithuanian
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 想問幾點開門，將疑問短語放喺句首。`Kelintą valandą` 係問幾點鐘，對方就知道你想知具體時間，唔係問邊一日。
+    examples:
+      - text: Kelintą valandą atsidaro biblioteka?
+        meaning: 意思係「圖書館幾點開門？」`Kelintą valandą` 係幾點鐘，`atsidaro` 係開門，`biblioteka` 係圖書館。
+        note: >-
+          **改一改。** `Kur yra biblioteka?` 問佢喺邊度，`Kada atsidaro biblioteka?` 就廣泛啲問幾時開。
+
+
+          **試吓。** 問舖頭 `parduotuvė` 幾點開門。答案：`Kelintą valandą atsidaro parduotuvė?`。只換地方。
+  - subskill_id: answering_information
+    explanation: 回答鐘點嗰陣，同問句一樣用序數形式。`Devintą valandą` 係九點鐘，`ryte` 補充係朝早。
+    examples:
+      - text: Biblioteka atsidaro devintą valandą ryte.
+        meaning: 意思係「圖書館朝早九點開門」。`Devintą` 係第九，`valandą` 係小時，`ryte` 係 `rytas`（朝早）嘅地點格。
+        note: >-
+          **比較。** 剛問完時間，淨係答 `Devintą valandą` 都得。`Biblioteka šiandien uždaryta` 就答今日閂門。
+
+
+          **試吓。** 講朝早十點開門，用 `dešimtą valandą`。答案：`Biblioteka atsidaro dešimtą valandą ryte.`。只換鐘點。
+  - subskill_id: checking_facts
+    explanation: 上火車之前核實一個具體事實，唔係問開放問題。`Ar` 將陳述句變成是非問句，句子語序唔使調。
+    examples:
+      - text: Ar šis traukinys važiuoja į Kauną?
+        meaning: 意思係「呢架火車去唔去考納斯？」`Ar` 標示是非問句，`šis traukinys` 係呢架火車，`važiuoja` 係行駛，`į Kauną` 係去考納斯。
+        note: >-
+          **比較。** `Šis traukinys važiuoja į Kauną, tiesa?` 先講自己嘅理解，再用 `tiesa?`（係咪？）核實。`Į kurį
+          miestą važiuoja šis traukinys?` 係開放式問題。
+
+
+          **試吓。** 核實架火車去唔去維爾紐斯，用 `į Vilnių`。答案：`Ar šis traukinys važiuoja į Vilnių?`。只換目的地。
+  - subskill_id: useful_detail
+    explanation: 齋講方向有時會令對方搵唔到。用 `šalia`（隔離）加個顯眼地標就會清楚得多；`šalia` 後面要配屬格。
+    examples:
+      - text: Įėjimas yra iš kiemo pusės, šalia mėlynų durų.
+        meaning: 意思係「入口喺中庭嗰邊，藍色門隔離」。`Įėjimas` 係入口，`iš kiemo pusės` 係中庭嗰邊，`šalia mėlynų durų`
+          係藍色門隔離；立陶宛文嘅 `durys`（門）永遠係複數。
+        note: >-
+          **比較。** `Įėjimas yra iš kiemo pusės` 淨係講喺邊一邊，冇提地標。
+
+
+          **試吓。** 講入口喺綠色門隔離，用 `žalių durų`。答案：`Įėjimas yra iš kiemo pusės, šalia žalių
+          durų.`。只換顏色詞。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

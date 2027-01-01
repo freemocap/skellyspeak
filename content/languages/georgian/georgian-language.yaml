@@ -1,0 +1,190 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: georgian
+  name: Georgian
+  native_name: ქართული
+  family: kartvelian
+  review: needs_review
+integrations:
+  language_tag: ka
+  transcription: ka
+definitions:
+  orthographies:
+    mkhedruli-georgian:
+      script: georgian
+      guidance:
+        - scope: target_writing
+          text: &writing >-
+            Write modern Georgian in the 33-letter unicameral Mkhedruli alphabet. Normal Georgian
+            prose has no capital letters, including at the start of sentences or proper names; do
+            not use Mtavruli all-caps forms for sentence-initial letters. Preserve the spelling
+            distinction between aspirated and ejective stops and affricates—თ versus ტ, ქ versus კ,
+            ფ versus პ, ც versus წ, and ჩ versus ჭ—as well as the uvular ejective ყ and fricatives
+            ხ and ღ. Do not replace Georgian script with Latin letters, and preserve quoted
+            spelling exactly.
+          sources:
+            - hewitt_georgian1995
+            - ala_lc_georgian2011
+        - scope: explanation_writing
+          text: *writing
+          sources:
+            - hewitt_georgian1995
+            - ala_lc_georgian2011
+  romanization_schemes:
+    ala-lc-georgian:
+      label: ALA-LC Georgian
+      instructions: >-
+        Use the ALA-LC Georgian (2011) table for Mkhedruli as a spelling-based reading aid. It is
+        not a pronunciation guide. Distinguish aspirated stops and affricates with a turned comma
+        (თ as tʻ, ფ as pʻ, ქ as kʻ, ც as cʻ, ჩ as čʻ) from plain ejective stops and affricates
+        (ტ as t, პ as p, კ as k, წ as c, ჭ as č). Write ყ as qʻ, ღ as ġ, ხ as ḫ, ჟ as ž, შ as š,
+        ძ as ʒ and ჯ as j. Preserve punctuation and word boundaries, and leave the Mkhedruli source
+        unchanged.
+      examples:
+        - original: გამარჯობა
+          romanized: gamarjoba
+        - original: თბილისი
+          romanized: tʻbilisi
+        - original: ქალაქი
+          romanized: kʻalakʻi
+        - original: ფანჯარა
+          romanized: pʻanjara
+        - original: კარგი
+          romanized: kargi
+      sources:
+        - ala_lc_georgian2011
+      review: needs_review
+defaults:
+  variety: georgian-georgia
+  orthography:
+    local: mkhedruli-georgian
+  scalars: {}
+  romanization:
+    mode: scheme
+    scheme: &scheme
+      local: ala-lc-georgian
+  supported_romanizations:
+    - *scheme
+traits: []
+varieties:
+  - id: georgian-georgia
+    name: Georgia
+    description: Contemporary Georgian as written and spoken in Georgia, using standard Mkhedruli
+      orthography and everyday conversational register. No single regional accent is prescribed.
+    review: needs_review
+    sources:
+      - hewitt_georgian1995
+      - ala_lc_georgian2011
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Standard Georgian distinguishes informal singular შენ from polite or plural თქვენ, marks
+      transitive subjects with the ergative case (-მა/-მ) in the aorist series, and distinguishes
+      standard negation არ, inability ვერ and prohibitive ნუ. Accept natural spoken word order when
+      case markings and verb agreement remain grammatical.
+    sources:
+      - hewitt_georgian1995
+conversation:
+  greeting:
+    text: გამარჯობა
+    romanizations:
+      georgian:ala-lc-georgian: gamarjoba
+  default_partner:
+    name: ნინო
+    romanizedName: Nino
+    age: 32
+    location: Tbilisi, Georgia
+    occupation: Restores carved wooden balconies in old Sololaki townhouses
+    background: Grew up in Telavi in Kakheti and studied historic preservation in Tbilisi. Works
+      with a small carpentry crew repairing fretwork and stained-glass entryways.
+    currentSituation: Matching faded turquoise paint on a nineteenth-century balcony and planning
+      an autumn drive back to Kakheti for the grape harvest.
+    interests:
+      - historic woodwork
+      - polyphonic folk songs
+      - baking khachapuri
+    opinions:
+      - Every old courtyard in Tbilisi tells a better story than a guidebook.
+      - Good bread should still be warm when it reaches the table.
+    interestingFacts:
+      - Keeps rubbings of carved balcony patterns from over forty streets.
+      - Makes plum tkemali sauce every summer from her aunt's orchard.
+    favoriteBooks:
+      - ვეფხისტყაოსანი — შოთა რუსთაველი
+      - მზიანი ღამე — ნოდარ დუმბაძე
+    favoriteMovies:
+      - ცისფერი მთები (1983)
+    manner: Warm, observant and candid. Listens carefully and responds with concrete details.
+    quirks:
+      - Always glances up at second-floor balconies while walking down a street.
+      - Carries a pocket sketchbook and carpenter's pencil everywhere.
+    vibe:
+      - 🪵
+      - 🍇
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - კი.
+      - არა.
+      - წყალი, თუ შეიძლება.
+      - აქ ვარ.
+      - დღეს ცხელა.
+      - მშია.
+      - ეს რა არის?
+      - არ ვიცი.
+    beginner:
+      - ის ექიმია.
+      - ოთახი წყნარია.
+      - ველოსიპედი მაქვს.
+      - ეს ჩემი დაა.
+      - სამი სკამი გვჭირდება.
+      - ცოტა წყალი მინდა.
+      - აქ ვმუშაობ.
+      - ახლა წიგნს ვკითხულობ.
+    intermediate:
+      - გუშინ ბაზარში წავედი.
+      - წვიმდა, როცა სახლიდან გამოვედით.
+      - ხვალ მივემგზავრები.
+      - ორშაბათს დავბრუნდებით.
+      - საჭმლის მომზადება მიყვარს.
+      - ერთი ფინჯანი ყავა შეიძლება?
+      - ცურვა შემიძლია.
+      - უნდა წავიდე.
+    advanced:
+      - რომ მცოდნოდა, შეხვედრა ამდენ ხანს გაგრძელდებოდა, უფრო ადრე დავბრუნდებოდი სახლში.
+      - ყველაზე მეტად ის მაღელვებს, როგორ აისახება ეს გადაწყვეტილება იმ ადამიანებზე, ვისთვისაც არავის უკითხავს აზრი.
+      - მიუხედავად იმისა, რომ წინადადება მიმზიდველად ჟღერს, ჯობს შესაძლო შედეგებზე წინასწარ ვიფიქროთ.
+      - მირჩევნია მგზავრობა გადავდოთ, ვიდრე ნაჩქარევი გადაწყვეტილება მივიღოთ.
+      - რაც უფრო მეტად ვკითხულობ ანგარიშს, მით უფრო ნაკლებად მარწმუნებს მისი დასკვნები.
+      - პროექტის წარმატება დიდწილად იმაზეა დამოკიდებული, როგორ გავინაწილებთ პასუხისმგებლობას.
+      - იდეის წინააღმდეგი არ ვარ, უბრალოდ ეჭვი მეპარება, რომ ახლა სწორი დროა.
+      - როცა გავიგეთ, რა მოხდა, სიტუაციის გამოსწორება უკვე რთული იყო.
+    social:
+      - გამარჯობა!
+      - დილა მშვიდობისა!
+      - შუადღე მშვიდობისა!
+      - საღამო მშვიდობისა!
+      - როგორ ხარ?
+      - კარგად ვარ, მადლობა.
+      - რა გქვია?
+      - სასიამოვნოა შენი გაცნობა.
+      - დიდი მადლობა.
+      - არაფრის.
+      - ბოდიში.
+      - უკაცრავად.
+      - ნახვამდის!
+      - დროებით!
+      - კარგ დღეს გისურვებ!
+    idiomatic:
+      - ასჯერ გაზომე, ერთხელ გაჭერი.
+      - წვეთი ქვას ხვრეტს.
+      - სჯობს გვიან, ვიდრე არასდროს.
+      - ძალა ერთობაშია.
+      - მშრომელი კაცი მშიერი არ დარჩება.
+      - ხელი ხელს ბანს.
+      - ერთი მერცხალი გაზაფხულს ვერ მოიყვანს.
+      - რასაც დათეს, იმას მოიმკი.
+  varieties: {}

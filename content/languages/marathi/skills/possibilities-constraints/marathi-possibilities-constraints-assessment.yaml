@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: marathi-skills-2026-12-28
+language: marathi
+skill_id: possibilities_constraints
+guidance: >-
+  Identify ability, permission, obligation, possibility, and certainty in Marathi. Ability uses
+  the -ऊ stem plus शकणे (मी मराठी बोलू शकतो, ती गाडी चालवू शकते) or dative येणे for learned skills
+  (मला पोहता येते). Permission uses परवानगी आहे, चालेल का? or मी आत येऊ का?. Obligation uses
+  dative subject with -आवे लागते / -आयला हवे (मला उद्या लवकर निघावे लागेल). Possibility uses
+  कदाचित with future or शकते (आज संध्याकाळी पाऊस पडू शकतो), while certainty uses नक्कीच or खात्री
+  आहे (तो नक्की येईल, मला खात्री आहे). Distinguish ability from permission and obligation from
+  mere desire (मला जायचे आहे). Accept either शकणे or -ता येणे for ability when context fits.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

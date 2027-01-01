@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swahili-teaching-cantonese-2026-12-28
+language: swahili
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: >-
+      `Ninataka`（我想）由 `ni-`（我）、`-na-`（現在式）同 `taka`（想）組成，後面直接跟 `ku-` 不定式動詞。`Kujifunza`
+      入面嘅 `-ji-` 係反身標記（「教自己」，即係學）。
+    examples:
+      - text: Ninataka kujifunza kuendesha gari mwaka huu.
+        meaning: 意思係「我今年想學揸車」。`Ninataka` 係我想，`kujifunza` 係學，`kuendesha gari` 係揸車，`mwaka
+          huu` 係今年。
+        note: >-
+          **改一改。** 將 `taka` 換成 `panga`（計劃），`Ninapanga kujifunza kuendesha gari mwaka huu`
+          聽落更有打算。
+
+
+          **試吓。** 講你今年想學煮飯（`kupika`）。答案：`Ninataka kujifunza kupika mwaka huu`。只換第二個不定式。
+  - subskill_id: preferences
+    explanation: >-
+      `Ninapenda ... zaidi kuliko` 係「鍾意……多過……」，一句就排清楚兩個選擇嘅先後。
+    examples:
+      - text: Ninapenda chai zaidi kuliko kahawa.
+        meaning: 意思係「比起咖啡，我更鍾意茶」。`Ninapenda` 係我鍾意，`chai` 係茶，`zaidi kuliko` 係多過，`kahawa`
+          係咖啡。
+        note: >-
+          **比較。** `Ninapenda chai` 只係話鍾意茶，冇比較。否定現在式用 `si-` 加字尾 `-i`：`Sipendi kahawa`
+          （「我唔鍾意咖啡」）。
+
+
+          **試吓。** 講你鍾意踩單車（`kuendesha baiskeli`）多過揸車（`kuendesha gari`）。答案：`Ninapenda
+          kuendesha baiskeli zaidi kuliko kuendesha gari`。
+  - subskill_id: emotions
+    explanation: 斯瓦希里文可以用情緒動詞（`ninafurahi`，我開心），亦可以用 `nina`（我有）配情緒名詞（`nina wasiwasi`，我擔心）。
+    examples:
+      - text: Ninafurahi sana kukuona tena.
+        meaning: 意思係「好開心再見到你」。`Ninafurahi` 係我開心，`sana` 係好、非常，`kukuona` 係見你（不定式 `ku-` +
+          賓語「你」`-ku-` + `ona` 見），`tena` 係再次。
+        note: >-
+          **比較。** 留意 `kukuona` 入面第二個 `-ku-` 係賓語「你」。講擔心就用 `Nina wasiwasi`。
+
+
+          **試吓。** 講你擔心（`nina wasiwasi`）聽日（`kuhusu kesho`）。答案：`Nina wasiwasi kuhusu
+          kesho`。
+  - subskill_id: opinions
+    explanation: >-
+      `Kwa maoni yangu`（「以我意見」）講明後面係你個人睇法。留意 `duka hilo` 屬於第 5 類名詞，所以動詞配搭用
+      `lina`（佢有）。
+    examples:
+      - text: Kwa maoni yangu, duka hilo lina kelele sana.
+        meaning: 意思係「以我睇法，嗰間舖太嘈」。`Kwa maoni yangu` 係以我嘅意見，`duka hilo` 係嗰間舖，`lina`
+          係佢有，`kelele sana` 係好大聲、好嘈。
+        note: >-
+          **比較。** `Ninafikiri duka hilo lina kelele sana` 用「我覺得」，口語啲。
+
+
+          **試吓。** 講以你睇法，呢本書（`kitabu hiki`）好好睇（`ni kizuri sana`）。答案：`Kwa maoni yangu,
+          kitabu hiki ni kizuri sana`。
+  - subskill_id: agreement_disagreement
+    explanation: >-
+      `Kubaliana`（彼此同意）喺否定現在式變做 `sikubaliani`（`si-` 加字尾 `-i`）。加個 `kabisa`（完全）緩和語氣，再用
+      `kwa sababu`（因為）交代理由。
+    examples:
+      - text: Sikubaliani kabisa kwa sababu muda ni mfupi sana.
+        meaning: 意思係「我唔係完全同意，因為時間太短」。`Sikubaliani` 係我唔同意，`kabisa` 係完全，`kwa sababu`
+          係因為，`muda ni mfupi sana` 係時間好短。
+        note: >-
+          **比較。** `Ninakubaliana nawe` 係「我同意你」（`nawe` = `na wewe`）。唔加 `kabisa` 直接講
+          `Sikubaliani` 會直接好多。
+
+
+          **試吓。** 禮貌表示唔完全同意，因為價錢（`bei`）好貴（`ni kubwa sana`）。答案：`Sikubaliani kabisa kwa
+          sababu bei ni kubwa sana`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

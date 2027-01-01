@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: marathi-teaching-cantonese-2026-12-28
+language: marathi
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: >-
+      想講自己想做乜，馬拉地文會用 `मला`（「對我嚟講」）配動詞 `-आयचे आहे`，既可以表達意願，亦可以講眼前嘅打算。
+    examples:
+      - text: मला आज लवकर घरी जायचे आहे.
+        meaning: >-
+          意思係「我今日想早啲返屋企」。`मला` 係對我嚟講，`आज लवकर` 係今日早啲，`घरी` 係返屋企，`जायचे आहे` 係想去或打算去。
+        note: >-
+          **改一改。** 想講想要某樣物件，可以用 `हवा / हवी / हवे आहे`，例如 `मला पाणी हवे आहे.`（「我想要水」）。
+
+
+          **試吓。** 講你想睇書，用 `पुस्तक वाचायचे आहे`。答案：`मला पुस्तक वाचायचे आहे.`。保留句首嘅 `मला`。
+  - subskill_id: preferences
+    explanation: >-
+      講自己鍾意一樣多過另一樣，喺冇咁鍾意嗰樣後面加 `-पेक्षा`（「比……更」），再用 `मला` 配 `जास्त आवडतो / आवडते`。
+    examples:
+      - text: मला कॉफीपेक्षा चहा जास्त आवडतो.
+        meaning: >-
+          意思係「比起咖啡，我鍾意茶多啲」。`कॉफीपेक्षा` 係比咖啡，`चहा` 係茶，`जास्त आवडतो` 配合陽性名詞 `चहा`。
+        note: >-
+          **比較。** `मला चहा आवडतो` 只係講鍾意茶，冇比較兩樣嘢。`चहा गरम आहे` 只係形容杯茶熱。
+
+
+          **試吓。** 講你鍾意咖啡多過茶，用 `चहापेक्षा` 同陰性形式 `आवडते`。答案：`मला चहापेक्षा कॉफी जास्त आवडते.`。
+  - subskill_id: emotions
+    explanation: >-
+      馬拉地文常用 `मला` 加情緒名詞，再配 `वाटते`（「覺得」）或者 `झाला / झाली`（「產生咗」）嚟講感受。
+    examples:
+      - text: तुम्हाला भेटून मला खूप आनंद झाला.
+        meaning: >-
+          意思係「見到你我好開心」。`तुम्हाला भेटून` 係見到你之後，`खूप आनंद` 係好大嘅喜悅，`झाला` 配合陽性嘅 `आनंद`。
+        note: >-
+          **比較。** `आज मला थोडी काळजी वाटते` 用 `वाटते` 講持續緊嘅擔心。`आम्ही आज भेटलो` 只係報告見過面。
+
+
+          **試吓。** 講你今日覺得好攰，用 `थकल्यासारखे वाटते`。答案：`आज मला खूप थकल्यासारखे वाटते.`。
+  - subskill_id: opinions
+    explanation: >-
+      用 `माझ्या मते`（「喺我睇嚟」）開頭，就表明後面係個人意見，而唔係既定事實。
+    examples:
+      - text: माझ्या मते हा मार्ग जास्त सोपा आहे.
+        meaning: >-
+          意思係「喺我睇嚟，呢條路容易啲」。`माझ्या मते` 係照我睇，`हा मार्ग` 係呢條路，`जास्त सोपा आहे` 係容易啲。
+        note: >-
+          **比較。** `हा मार्ग सोपा आहे` 直接講成事實，冇標示係個人判斷。`मला वाटते की ...` 都係常見嘅意見開頭。
+
+
+          **試吓。** 發表意見話呢本書好，用 `हे पुस्तक चांगले आहे`。答案：`माझ्या मते हे पुस्तक चांगले आहे.`。
+  - subskill_id: agreement_disagreement
+    explanation: >-
+      想禮貌表達唔同意，可以用 `मला तसे वाटत नाही`（「我唔係咁覺得」），跟住簡單補上原因。
+    examples:
+      - text: मला तसे वाटत नाही, ही योजना थोडी कठीण आहे.
+        meaning: >-
+          意思係「我唔係咁覺得，呢個計劃有啲難」。`मला तसे वाटत नाही` 字面係「對我嚟講唔係咁覺得」，後半句解釋原因。
+        note: >-
+          **比較。** `तुमचे म्हणणे बरोबर आहे` 係同意對方講嘅嘢。`हे चूक आहे` 就直接否定得多。
+
+
+          **試吓。** 表示同意並話個計劃好好，用 `तुमचे म्हणणे बरोबर आहे` 同 `चांगली`。答案：`तुमचे म्हणणे बरोबर आहे, ही योजना चांगली आहे.`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

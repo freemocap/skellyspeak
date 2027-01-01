@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: tagalog-teaching-cantonese-2026-12-28
+language: tagalog
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 塔加洛文疑問詞好似 `kailan`（幾時）同 `nasaan`（喺邊度）都放喺句首。重複字根第一個元音（`alis` → `aalis`）標示你問緊嘅將來動作。
+    examples:
+      - text: Kailan aalis ang susunod na bus?
+        meaning: 意思係「下一班巴士幾時開？」`Kailan` 係幾時，`aalis` 係會離開、開出，`ang susunod na bus`
+          係下一班巴士（`susunod` 輔音結尾，所以用 `na` 連接）。
+        note: >-
+          **改一改。** 問人或者地方喺邊用 `nasaan`（`Nasaan ang istasyon?`）；問動作喺邊度做用 `saan`（`Saan tayo
+          sasakay?`）。
+
+
+          **試吓。** 問下一班船（`bangka`）幾時開。答案：`Kailan aalis ang susunod na bangka?`。只換名詞。
+  - subskill_id: answering_information
+    explanation: 先講動作或者重點事實，再交代時間。按 KWF 拼寫規則，鐘點前面要用 `nang`（唔用 `ng`）。
+    examples:
+      - text: Aalis ang susunod na bus nang alas-nuwebe ng umaga.
+        meaning: 意思係「下一班巴士朝早九點開」。`Nang alas-nuwebe` 係九點鐘，`ng umaga` 係朝早。
+        note: >-
+          **比較。** 留意同一句入面兩個拼法：`nang` 引出鐘點，而 `ng` 連住 `umaga`（朝早）。急住答嗰陣，淨係講
+          `Alas-nuwebe ng umaga` 已經夠。
+
+
+          **試吓。** 答下晝三點（`alas-tres ng hapon`）開。答案：`Aalis ang susunod na bus nang
+          alas-tres ng hapon`。
+  - subskill_id: checking_facts
+    explanation: 喺陳述句尾加 `di ba?`（`hindi ba?` 嘅縮寫，「係咪呀？」），就可以將心入面嘅推測變成自然嘅確認問句。
+    examples:
+      - text: Bukas ang opisinang ito tuwing Sabado, di ba?
+        meaning: 意思係「呢間辦公室每個星期六都有開，係咪呀？」`Bukas` 係開門，`ang opisinang ito` 係呢間辦公室，`tuwing
+          Sabado` 係每個星期六，`di ba?` 係確認語氣。
+        note: >-
+          **比較。** `Bukas ba ang opisinang ito tuwing Sabado?` 將 `ba` 放喺 `bukas` 後面，變成冇預設立場嘅中性是非題。
+
+
+          **試吓。** 確認呢間咖啡店（`ang kapehang ito`）每個星期日（`tuwing Linggo`）有開。答案：`Bukas ang
+          kapehang ito tuwing Linggo, di ba?`。
+  - subskill_id: useful_detail
+    explanation: 塔加洛文用同一套連接詞將形容詞同定語連去名詞：元音或者 `n` 結尾加 `-ng`，其他輔音後面分開寫 `na`，方便一層層補具體特徵。
+    examples:
+      - text: Ang asul na kotse na nakaparada sa tabi ng botika ay akin.
+        meaning: 意思係「泊喺藥房隔籬嗰架藍色車係我嘅」。`Asul na kotse` 係藍色車，`na nakaparada` 係泊咗喺度嘅，`sa tabi
+          ng botika` 係藥房隔籬，`ay akin` 係係我嘅。
+        note: >-
+          **改一改。** `Asul` 係 `l` 結尾，所以用 `na`；`pula`（紅色）係元音結尾，會變做 `pulang kotse`。
+
+
+          **試吓。** 指明放喺枱面（`na nakalagay sa mesa`）嗰個紅色袋（`ang pulang bag`）。答案：`Ang pulang
+          bag na nakalagay sa mesa ay akin`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

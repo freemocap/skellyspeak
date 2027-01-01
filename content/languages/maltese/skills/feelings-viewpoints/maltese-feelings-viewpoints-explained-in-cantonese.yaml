@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: maltese-teaching-cantonese-2026-12-28
+language: maltese
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 講出自己想做乜或者打算做乜，對方就會明白你嘅方向。`Irrid`（我想）後面直接駁另一個「我」人稱嘅動詞，唔使加連接詞。
+    examples:
+      - text: Irrid nitgħallem insajjar il-ħut.
+        meaning: 意思係「我想學煮魚。」`Irrid` 係我想，`nitgħallem` 係我學，`insajjar` 係我煮，`il-ħut` 係魚（馬耳他文講泛指物件通常會加定冠詞）。
+        note: >-
+          **比較。** `Biħsiebni nsajjar il-ħut illejla` 係講今晚嘅具體打算，唔止係一般願望。`Ma rridx insajjar` 用
+          `ma ...-x` 包住 `irrid` 做否定。
+
+
+          **試吓。** 講你想學馬耳他文，用 `il-Malti`。答案：`Irrid nitgħallem il-Malti.`。省去第三個動詞，喺 `nitgħallem`
+          後面直接放名詞。
+  - subskill_id: preferences
+    explanation: 有人畀兩款飲品你揀嗰陣，用 `nippreferi`（我鍾意多啲）講你嘅選擇，再加 `milli`（多過）帶出唔揀嗰樣。
+    examples:
+      - text: Nippreferi t-te milli l-kafè filgħaxija.
+        meaning: 意思係「夜晚我鍾意飲茶多過飲咖啡。」`Nippreferi` 係我偏愛，`it-te` 係茶，`milli` 係多過／寧願唔揀，`il-kafè` 係咖啡，`filgħaxija`
+          係夜晚。
+        note: >-
+          **比較。** `Inħobb it-te` 只係講你鍾意茶，冇同其他嘢比較。`Nippreferi li noqogħdu barra` 喺動詞子句前面加 `li`。
+
+
+          **試吓。** 講你朝早（`filgħodu`）鍾意水（`l-ilma`）多過果汁（`il-meraq`）。答案：`Nippreferi l-ilma milli
+          l-meraq filgħodu.`。
+  - subskill_id: emotions
+    explanation: 講自己而家嘅感受，馬耳他文常用主語代詞或者 `ninsab`（我處於／覺得自己係）直接配形容詞。形容詞要跟返講嘢嘅人嘅陰陽性變化。
+    examples:
+      - text: Ninsab kuntenta ħafna bir-riżultat.
+        meaning: 意思係「我對個結果好開心。」`Ninsab` 係我覺得／處於，`kuntenta` 係開心（陰性；男士用 `kuntent`），`ħafna` 係好，`bir-riżultat`
+          係 `bi`（對／以）加 `ir-riżultat`（結果）。
+        note: >-
+          **改一改。** 男士講 `Ninsab kuntent ħafna bir-riżultat.`。講攰可以用 `għajjien`（陽性）或者 `għajjiena`（陰性）。
+
+
+          **試吓。** 講你擔心天氣（`bit-temp`），擔心係陰性 `inkwetata`、陽性 `inkwetat`。答案：`Ninsab inkwetata
+          bit-temp.`（或者 `inkwetat`）。
+  - subskill_id: opinions
+    explanation: 用 `naħseb li`（我覺得）開頭，係表示個人睇法而唔係鐵定事實，同時邀請對方講吓意見。
+    examples:
+      - text: Naħseb li din l-idea hi tajba ħafna.
+        meaning: 意思係「我覺得呢個主意好好。」`Naħseb li` 係我覺得，`din` 係呢個（陰性），`l-idea` 係主意，`hi` 係「係」，`tajba ħafna`
+          係好好。
+        note: >-
+          **比較。** `Fl-opinjoni tiegħi, din l-idea hi tajba` 語氣正式少少。`Ma naħsibx li hi tajba`
+          將否定放喺 `naħseb` 度，反對得冇咁硬。
+
+
+          **試吓。** 講你覺得呢本書（`dan il-ktieb`，陽性，配 `hu tajjeb`）好好。答案：`Naħseb li dan il-ktieb hu tajjeb
+          ħafna.`。
+  - subskill_id: agreement_disagreement
+    explanation: 清楚回應可以話畀對方知你同唔同意佢嘅觀點。`Naqbel miegħek` 係同意你，加否定做 `ma naqbilx` 就係唔同意。
+    examples:
+      - text: Naqbel miegħek fuq dak il-punt, imma għandi dubju żgħir.
+        meaning: 意思係「呢一點我同意你，不過我有少少疑問。」`Naqbel` 係我同意，`miegħek` 係同你，`fuq dak il-punt` 係喺嗰一點上，`imma`
+          係不過，`għandi dubju żgħir` 係我有個細疑問。
+        note: >-
+          **比較。** `Għandek raġun` 係你講得啱。`Ma naqbilx miegħek` 直接表示唔同意，語氣仍然有禮貌。
+
+
+          **試吓。** 簡單咁同意朋友。答案：`Naqbel miegħek.`。想加強語氣可以加 `ħafna`：`Naqbel miegħek ħafna.`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: tagalog-teaching-cantonese-2026-12-28
+language: tagalog
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: >-
+      `Puwede mo bang` 開頭係有禮貌咁請人幫手（「你可唔可以……」）。`Ba` 係疑問助詞，後面加連接詞尾 `-ng` 連去動作動詞
+      `isara`（閂）。
+    examples:
+      - text: Puwede mo bang isara ang bintana?
+        meaning: 意思係「你可唔可以閂隻窗？」`Puwede` 係可以，`mo` 係你（做動作嘅人），`bang` 係疑問詞 `ba` 加連接尾 `-ng`，`isara`
+          係閂，`ang bintana` 係隻窗。
+        note: >-
+          **改一改。** `Pakisara ang bintana` 用禮貌前綴 `paki-`，簡單又有禮貌。對長輩或者陌生人可以加 `po`（`Puwede po ba
+          ninyong isara ang bintana?`）。
+
+
+          **試吓。** 用 `buksan` 同 `ang pinto` 請人開門。答案：`Puwede mo bang buksan ang pinto?`。保留
+          `Puwede mo bang`，換動詞同物件。
+  - subskill_id: offers_invitations
+    explanation: >-
+      `Gusto mo bang` 問對方想唔想參加，決定權留返畀佢。`Sa amin` 係唔包聽嘅人嘅「同我哋」，因為你係邀請佢加入你哋。
+    examples:
+      - text: Gusto mo bang sumama sa amin sa palengke?
+        meaning: 意思係「你想唔想同我哋一齊去街市？」`Gusto mo` 係你想，`bang` 負責提問同連接，`sumama` 係跟住去，`sa amin`
+          係同我哋，`sa palengke` 係去街市。
+        note: >-
+          **比較。** `Kailangan mong sumama` 話你一定要跟住去，唔係邀請。`Sasama ka ba sa amin?` 直接問你會唔會跟住去。
+
+
+          **試吓。** 請朋友去公園，用 `sa parke`。答案：`Gusto mo bang sumama sa amin sa parke?`。只換地方。
+  - subskill_id: suggestions
+    explanation: >-
+      `Tara` 係輕鬆嘅提議開頭（「不如我哋」），`tayo` 係包括聽嘅人喺內嘅「我哋」。加個 `muna`（「先」、「一陣」），語氣會更柔和。
+    examples:
+      - text: Tara, magpahinga muna tayo sa hardin.
+        meaning: 意思係「不如我哋喺花園休息一陣先」。`Tara` 係不如、走啦，`magpahinga` 係休息，`muna` 係先、一陣，`tayo`
+          係我哋（包括你），`sa hardin` 係喺花園。
+        note: >-
+          **比較。** 唔加 `tara` 直接講 `Magpahinga muna tayo` 適合平靜或者正式啲嘅場合。`Kailangan nating
+          magpahinga` 係講需要休息，唔係提議。
+
+
+          **試吓。** 提議喺咖啡店（`sa kapehan`）飲咖啡（`magkape`）。答案：`Tara, magkape muna tayo sa
+          kapehan`。換動詞同地方。
+  - subskill_id: commitments
+    explanation: 分工嗰陣自告奮勇，用 `Ako na ang`（「我嚟負責……」）最清楚。字根第一音節重複（`dala` → `magdadala`）標示將來會做嘅動作。
+    examples:
+      - text: Ako na ang magdadala ng mga pinsel para sa lahat.
+        meaning: 意思係「我嚟帶畫筆畀大家啦」。`Ako na ang` 係由我嚟，`magdadala` 係會帶，`ng mga pinsel` 係啲畫筆，`para
+          sa lahat` 係畀所有人。
+        note: >-
+          **比較。** `Nagdadala ako ng pinsel tuwing Sabado` 講緊每個星期六嘅習慣，唔係新承諾。`Mga` 放喺名詞前面表示複數。
+
+
+          **試吓。** 負責帶油漆（`pintura`）。答案：`Ako na ang magdadala ng pintura para sa lahat`。只換物件。
+  - subskill_id: accepting_declining
+    explanation: 先講 `salamat` 多謝邀請，再加 `pero`（但係）同 `hindi`（唔）交代推辭。留意代詞 `ako` 會緊貼喺 `hindi`
+      後面。
+    examples:
+      - text: Salamat, pero hindi ako makakapunta bukas.
+        meaning: 意思係「多謝，但係我聽日去唔到」。`Salamat` 係多謝，`pero` 係但係，`hindi ako` 係我唔……，`makakapunta`
+          係去得到，`bukas` 係聽日。
+        note: >-
+          **比較。** `Oo naman, sasama ako!` 係爽快答應。`Ayaw kong pumunta` 係「我唔想去」，語氣硬好多。
+
+
+          **試吓。** 推掉星期五（`sa Biyernes`）。答案：`Salamat, pero hindi ako makakapunta sa
+          Biyernes`。只換日子。
+  - subskill_id: negotiating_plans
+    explanation: 先講邊日唔得，再加 `puwede ba nating`（「我哋可唔可以……」）提出新日子。`Nating` 係包括你我嘅 `natin`
+      加連接尾 `-ng`，連去動詞 `ilipat`（調動）。
+    examples:
+      - text: Hindi ako puwede sa Biyernes. Puwede ba nating ilipat ang pulong sa Sabado?
+        meaning: 意思係「星期五我唔得。我哋可唔可以將個會改去星期六？」`Hindi ako puwede` 係我唔得閒，`ilipat` 係調動，`ang
+          pulong` 係個會議，`sa Sabado` 係去星期六。
+        note: >-
+          **比較。** `Sa Sabado ang pulong` 淨係宣布日期，冇商量。淨係講 `Hindi ako puwede` 又冇畀其他提議。
+
+
+          **試吓。** 提議改去星期日（`sa Linggo`）。答案：`Hindi ako puwede sa Biyernes. Puwede ba nating
+          ilipat ang pulong sa Linggo?`。只換新日子。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

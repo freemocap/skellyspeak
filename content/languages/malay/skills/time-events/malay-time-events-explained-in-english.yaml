@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: malay-teaching-english-2026-12-28
+language: malay
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: Malay verbs stay in the same shape across tenses. Putting `sedang` before the
+      verb shows that the action is happening right now.
+    examples:
+      - text: Dia sedang membaca surat khabar di beranda.
+        meaning: “She is reading the newspaper on the porch.” `Sedang` marks an ongoing action,
+          `membaca` is read, `surat khabar` is newspaper, and `di beranda` is on the porch.
+        note: >-
+          **Adapt it.** In casual Malaysian speech, `tengah` often replaces `sedang`: `Dia tengah
+          baca surat khabar`.
+
+
+          **Try it.** Say they are cooking dinner (`memasak makan malam`) in the kitchen (`di
+          dapur`). Answer: `Dia sedang memasak makan malam di dapur`. Keep `sedang` right before
+          the verb.
+  - subskill_id: past_events
+    explanation: To place an event in the past, use a past time word like `semalam` (yesterday) or
+      the completion marker `sudah` (already) before the verb. The verb itself never changes.
+    examples:
+      - text: Semalam kami pergi ke muzium di pusat bandar.
+        meaning: “Yesterday we went to the museum in the city centre.” `Semalam` is yesterday,
+          `pergi` is go, `ke muzium` is to the museum, and `di pusat bandar` is in the city
+          centre.
+        note: >-
+          **Compare.** `Saya sudah makan` means I have already eaten, focusing on completion
+          rather than a specific past time. Its opposite is `belum` (not yet): `Saya belum makan`.
+
+
+          **Try it.** Say you visited (`melawat`) your aunt (`mak cik saya`) last week (`minggu
+          lepas`). Answer: `Minggu lepas saya melawat mak cik saya`.
+  - subskill_id: future_events
+    explanation: Placing `akan` before a verb marks a future event, and a future time word like
+      `esok` (tomorrow) or `minggu depan` (next week) sets when it happens.
+    examples:
+      - text: Minggu depan saya akan ke Melaka untuk kerja.
+        meaning: “Next week I will go to Melaka for work.” `Minggu depan` is next week, `akan`
+          marks future, `ke Melaka` is to Melaka, and `untuk kerja` is for work.
+        note: >-
+          **Compare.** When a future time word is already present, everyday Malay can even omit
+          `akan` (`Minggu depan saya ke Melaka`), though `akan` makes the future explicit.
+
+
+          **Try it.** Say you will start a new class (`mula kelas baharu`) tomorrow (`esok`).
+          Answer: `Esok saya akan mula kelas baharu`.
+  - subskill_id: duration_frequency
+    explanation: >-
+      `Selama` introduces how long something lasts, while frequency words such as
+      `setiap hari` (every day) or `selalu` (often) show how regularly it happens.
+    examples:
+      - text: Saya tinggal di Pulau Pinang selama tiga tahun.
+        meaning: “I lived in Penang for three years.” `Tinggal` is live or stay, `di Pulau Pinang`
+          is in Penang, and `selama tiga tahun` is for three years.
+        note: >-
+          **Compare.** For habits, put a frequency word before the verb: `Saya selalu berjalan di
+          taman setiap pagi` (“I often walk in the park every morning”).
+
+
+          **Try it.** Say you worked (`bekerja`) in Kuala Lumpur for two months (`selama dua
+          bulan`). Answer: `Saya bekerja di Kuala Lumpur selama dua bulan`.
+  - subskill_id: event_sequence
+    explanation: Sequence markers like `mula-mula` (first), `kemudian` (then), and `selepas itu`
+      (after that) put steps in clear order without needing special verb forms.
+    examples:
+      - text: Mula-mula kami beli tiket, kemudian kami naik feri.
+        meaning: “First we bought tickets, then we boarded the ferry.” `Mula-mula` is first,
+          `beli tiket` is buy tickets, `kemudian` is then, and `naik feri` is board the ferry.
+        note: >-
+          **Adapt it.** Notice the hyphen in `mula-mula`: Malay always hyphenates reduplicated
+          words. `Selepas itu` can replace `kemudian` for after that.
+
+
+          **Try it.** Order two steps: first drink coffee (`minum kopi`), then walk to the office
+          (`berjalan ke pejabat`). Answer: `Mula-mula kami minum kopi, kemudian kami berjalan ke
+          pejabat`.
+  - subskill_id: event_phase
+    explanation: >-
+      Short aspect words before the verb mark which stage an event is in: `baru` means
+      just happened, `masih` means still going on, and `mula` means starting.
+    examples:
+      - text: Hujan baru berhenti, tetapi jalan masih basah.
+        meaning: “The rain has just stopped, but the road is still wet.” `Baru` is just,
+          `berhenti` is stop, `tetapi` is but, and `masih basah` is still wet.
+        note: >-
+          **Compare.** `Sudah berhenti` simply says the rain has stopped; `baru berhenti` tells
+          the listener it stopped only moments ago.
+
+
+          **Try it.** Say the class has just started (`kelas baru bermula`) and students are still
+          arriving (`pelajar masih tiba`). Answer: `Kelas baru bermula, dan pelajar masih tiba`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

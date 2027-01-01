@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: kazakh-teaching-cantonese-2026-12-28
+language: kazakh
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 哈薩克文嘅打招呼同道別一開口就定咗禮貌程度。`Сәлем` 對朋友同輩講，`сәлеметсіз бе?` 對陌生人或者長輩用。同樣，`сау бол` 係熟人講再見，`сау болыңыз`
+      係敬稱。
+    examples:
+      - text: Сәлеметсіз бе! Уақытыңыз болса, бір сұрақ қойсам бола ма?
+        meaning: 意思係「你好！如果你有時間，我可唔可以問個問題？」`Сәлеметсіз бе` 係禮貌問好。`Уақытыңыз болса` 係如果你有時間。`Бір сұрақ қойсам бола ма?`
+          係禮貌咁問可唔可以發問。
+        note: >-
+          **改一改。** 禮貌道別可以講 `Көп рахмет, сау болыңыз!`（唔該晒，再見！）。對朋友講 `Сәлем! Кездескенше!` 就好自然。
+
+
+          **試吓。** 同朋友親切打招呼：`Сәлем, қалың қалай?`。答案：`Сәлем, қалың қалай?`（嗨，近排點呀？）。
+  - subskill_id: acknowledging
+    explanation: 表示聽到同明白，對話先會暢順。`Түсіндім`（我明白咗）用過去式 `-ді-` 加 `-м`，`жарайды`（好呀）表示接受對方所講嘅嘢。
+    examples:
+      - text: Түсіндім, рахмет. Бәрі анық.
+        meaning: 意思係「明白喇，多謝。全部都清楚」。`Түсіндім` 係我明白咗。`Бәрі` 係全部，`анық` 係清楚。
+        note: >-
+          **比較。** `Иә, тыңдап тұрмын`（「係，我聽緊」）喺對方仲講緊嗰陣表示你有留心聽。
+
+
+          **試吓。** 用 `жарайды`（好呀）回應指示。答案：`Жарайды, түсіндім`。
+  - subskill_id: clarification
+    explanation: 請人重複或者講慢啲，好過自己估。`Кешіріңіз`（唔好意思，敬稱）令打斷冇咁突兀，`баяуырақ` 係喺 `баяу`（慢）後面加比較級 `-ырақ`。
+    examples:
+      - text: Кешіріңіз, баяуырақ қайталай аласыз ба?
+        meaning: 意思係「唔好意思，你可唔可以講慢啲重複一次？」`Баяуырақ` 係慢啲。`Қайталай аласыз ба?` 係禮貌問你可唔可以重複。
+        note: >-
+          **比較。** 問某個生字意思可以講 `Бұл сөз нені білдіреді?`（呢個字係乜意思？）。
+
+
+          **試吓。** 對朋友用熟人語氣，將 `кешіріңіз` 改做 `кешір`，`аласыз` 改做 `аласың`。答案：`Кешір, баяуырақ қайталай аласың ба?`。
+  - subskill_id: rephrasing
+    explanation: 第一次講對方聽唔明嗰陣，標示自己換個講法可以幫對方重新理解。`Басқаша айтқанда`（換句話講）或者 `яғни`（即係）表示你會用簡單啲嘅字眼重講同一個意思。
+    examples:
+      - text: Басқаша айтқанда, бізге қосымша бір күн керек.
+        meaning: 意思係「換句話講，我哋需要多一日」。`Басқаша айтқанда` 字面係換另一種講法。`Қосымша бір күн` 係額外一日。
+        note: >-
+          **比較。** `Оңайырақ айтсам`（「如果我講簡單啲」）好啱用嚟簡化複雜內容。
+
+
+          **試吓。** 換個講法話需要大啲嘅房，用 `үлкенірек бөлме`。答案：`Басқаша айтқанда, бізге үлкенірек бөлме керек`。
+  - subskill_id: correcting_misunderstanding
+    explanation: 禮貌澄清誤會，先講明唔係嗰樣，再即刻講出正確意思。`Оны емес`（唔係嗰個）喺動詞 `айттым`（我講嘅係）前面清楚對比兩個選項。
+    examples:
+      - text: Жоқ, мен дүйсенбіні емес, сейсенбіні айттым.
+        meaning: 意思係「唔係，我講嘅唔係星期一，係星期二」。`Дүйсенбіні` 同 `сейсенбіні` 都係受格（`-ні`）。`Емес` 否定第一個選項。
+        note: >-
+          **比較。** 加句 `кешіріңіз, мен дұрыс түсіндірмедім`（「唔好意思，我冇解釋清楚」）可以溫和啲化解混亂。
+
+
+          **試吓。** 將「五」（`бесті`）更正做「六」（`алтыны`）。答案：`Жоқ, мен бесті емес, алтыны айттым`。
+  - subskill_id: turns_topics
+    explanation: 話語標記可以話畀對方知你準備轉話題或者返去之前嘅重點。`Айтпақшы`（講起上嚟、順便提吓）自然引出相關話題，唔會顯得突兀。
+    examples:
+      - text: Айтпақшы, сенбідегі кездесу туралы сөйлесейікші.
+        meaning: 意思係「講起上嚟，不如我哋傾吓星期六個會面」。`Айтпақшы` 係講起上嚟。`Сенбідегі кездесу` 係星期六嘅會面（`-дегі` 將時間地點變成定語）。`Сөйлесейікші`
+          係不如傾吓（`-ші` 柔和語氣）。
+        note: >-
+          **比較。** 想保住發言權可以講 `Бір минут, ойымды аяқтайын`（等一分鐘，畀我講埋先）。
+
+
+          **試吓。** 轉講旅程，用 `сапар туралы`。答案：`Айтпақшы, сапар туралы сөйлесейікші`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

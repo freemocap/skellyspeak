@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: lithuanian-teaching-cantonese-2026-12-28
+language: lithuanian
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 問問題之前，先打招呼同問對方有冇時間。`Laba diena` 係日間標準問候，`turite` 係有禮貌嘅「你有」。
+    examples:
+      - text: Laba diena, ar turite minutę?
+        meaning: 意思係「你好，你有冇一分鐘？」`Laba diena` 係你好，`ar turite` 係有禮貌問你有冇，`minutę` 係做受詞嘅一分鐘。
+        note: >-
+          **改一改。** 同朋友講可以用 `Labas, ar turi minutę?`。想親切咁結束對話，可以講 `Ačiū už pokalbį, iki
+          pasimatymo!`（多謝同我傾計，遲啲見）。
+
+
+          **試吓。** 用朋友之間嘅講法問有冇一分鐘。答案：`Labas, ar turi minutę?`。問候語同動詞都轉做朋友形式。
+  - subskill_id: acknowledging
+    explanation: 確認自己聽明，對方就唔使再重複。`Supratau` 係我明白咗，`kad` 引出你多謝對方嘅原因。
+    examples:
+      - text: Supratau, ačiū, kad pasakei.
+        meaning: 意思係「明白，多謝你同我講」。`Supratau` 係我明白咗，`ačiū` 係多謝，`kad` 係連詞，`pasakei` 係你講咗，對一個朋友用嘅過去式。
+        note: >-
+          **比較。** `Aišku` 係清楚，回應更簡短。`Klausau` 表示你聽緊，適合對方仲講緊嗰陣用。
+
+
+          **試吓。** 多謝朋友寫信／寫訊息話你知，用 `parašei`。答案：`Supratau, ačiū, kad parašei.`。只換最後一個動詞。
+  - subskill_id: clarification
+    explanation: 對方講得太快，就直接請佢慢啲重複一次。`Atsiprašau` 令打斷更客氣，`lėčiau` 係慢啲。
+    examples:
+      - text: Atsiprašau, ar galite pakartoti lėčiau?
+        meaning: 意思係「唔好意思，你可唔可以慢啲再講一次？」`Atsiprašau` 係唔好意思，`ar galite` 係禮貌問可唔可以，`pakartoti`
+          係重複，`lėčiau` 係慢啲。
+        note: >-
+          **改一改。** 對朋友用 `ar gali` 代替 `ar galite`。想問一個字嘅意思，可以問 `Ką reiškia šis žodis?`（呢個字係乜意思？）。
+
+
+          **試吓。** 禮貌咁請對方大聲啲重複，用 `garsiau`。答案：`Atsiprašau, ar galite pakartoti garsiau?`。只換最後一個字。
+  - subskill_id: rephrasing
+    explanation: 見到聽嘅人好似唔太確定，換個簡單講法會有幫助。`Kitaip tariant` 係換句話講，提示你用另一種講法表達同一個意思。
+    examples:
+      - text: Kitaip tariant, mums reikia atvykti anksčiau.
+        meaning: 意思係「換句話講，我哋需要早啲到」。`Kitaip tariant` 係換句話講，`mums reikia` 係我哋需要（字面係對我哋有需要），`atvykti`
+          係到達，`anksčiau` 係早啲。
+        note: >-
+          **比較。** `Turiu omenyje, kad pradėsime anksčiau` 直接講明自己意思，`kad` 前面加逗號。
+
+
+          **試吓。** 改講我哋需要早啲出發，用 `išvykti`。答案：`Kitaip tariant, mums reikia išvykti anksčiau.`。只換動作動詞。
+  - subskill_id: correcting_misunderstanding
+    explanation: 想清清楚楚糾正誤會，一口氣否定錯嗰樣再講啱嗰樣。立陶宛文用 `ne ... o ...`（唔係……而係……）做直接對比。
+    examples:
+      - text: Ne, turėjau omenyje ne antradienį, o ketvirtadienį.
+        meaning: 意思係「唔係，我指嘅唔係星期二，而係星期四」。`Turėjau omenyje` 係我嘅意思係，`antradienį` 係星期二，`ketvirtadienį`
+          係星期四。
+        note: >-
+          **比較。** `Atsiprašau, netiksliai pasakiau` 先承認自己講得唔夠準再糾正。淨係講 `ne` 只話對方錯，冇幫手改正。
+
+
+          **試吓。** 將星期一 `pirmadienį` 改做星期三 `trečiadienį`。答案：`Ne, turėjau omenyje ne pirmadienį, o
+          trečiadienį.`。保持 `ne ..., o ...` 句型。
+  - subskill_id: turns_topics
+    explanation: 開頭加個轉話題詞，等對方知道你要講另一件事。`Beje` 係順帶一提，好自然咁帶出新話題。
+    examples:
+      - text: Beje, ar jau matei naują tvarkaraštį?
+        meaning: 意思係「順帶一提，你睇咗新時間表未？」`Beje` 係順帶一提，`ar jau matei` 係你已經睇咗未，`naują tvarkaraštį` 係新時間表。
+        note: >-
+          **比較。** `Grįžtant prie mūsų plano` 係帶返去之前嘅話題，而唔係開新話題。
+
+
+          **試吓。** 問對方睇咗新信未，用 `naują laišką`。答案：`Beje, ar jau matei naują laišką?`。只換受詞短語。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

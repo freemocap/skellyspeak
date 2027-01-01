@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: maltese-skills-2026-12-28
+language: maltese
+skill_id: possibilities_constraints
+guidance: Evaluate ability, permission, obligation, possibility and certainty. Naf ngħum expresses
+  learned skill (know how), while nista' ngħinek expresses practical ability or opportunity; do not
+  conflate the two when the contrast matters. Nista' noqgħod hawn? or nista' nidħol? asks
+  permission, and hawn ma tistax tipparkja denies it. Obligation uses għandi + imperfect (għandi
+    mmur), irrid + imperfect (irrid inlesti x-xogħol), or impersonal jeħtieġ / hemm bżonn; note that
+  irrid expresses both wanting and necessity depending on context. Possibility uses forsi or jista'
+  jkun li + verb, as in Jista' jkun li tagħmel ix-xita llum. Certainty contrasts jien ċert/ċerta li
+  or żgur li with m'iniex ċert/ċerta; accept masculine and feminine agreement on ċert/ċerta unless
+  speaker gender is fixed. Do not treat bare future se as certainty without supporting context.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

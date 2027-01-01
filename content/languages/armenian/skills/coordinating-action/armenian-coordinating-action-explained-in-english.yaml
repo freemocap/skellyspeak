@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: armenian-teaching-english-2026-12-28
+language: armenian
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: To ask a friend for a favor, Eastern Armenian pairs `կարող ես` (you can) with an
+      infinitive ending in `-ել` or `-ալ`. The Armenian question mark `՞` sits right after the
+      stressed vowel of `կարող`, and the sentence ends with the Armenian full stop `։`.
+    examples:
+      - text: Կարո՞ղ ես փակել պատուհանը, խնդրեմ։
+        meaning: “Can you close the window, please?” `Կարո՞ղ ես` asks "can you?" (informal).
+          `Փակել` is to close. `Պատուհանը` is the window (`-ը` is the definite article). `Խնդրեմ`
+          means please.
+        note: >-
+          **Adapt it.** For polite or plural address, change `ես` to `եք`: `Կարո՞ղ եք փակել
+          պատուհանը, խնդրեմ։`. A direct command is `Փակիր պատուհանը, խնդրեմ։`.
+
+
+          **Try it.** Ask a friend to open (`բացել`) the door (`դուռը`). Answer: `Կարո՞ղ ես բացել
+          դուռը, խնդրեմ։`.
+  - subskill_id: offers_invitations
+    explanation: An invitation asks whether the other person wants to join. `Ուզո՞ւմ ես` puts the
+      question mark `՞` on the stressed vowel of `ուզում` (wanting), followed by the infinitive
+      `գալ` (to come).
+    examples:
+      - text: Ուզո՞ւմ ես մեզ հետ արհեստանոց գալ։
+        meaning: “Do you want to come to the workshop with us?” `Մեզ հետ` is with us. `Արհեստանոց`
+          is workshop. `Գալ` is to come.
+        note: >-
+          **Compare.** `Պետք է գաս` says you must come and is no invitation. For polite address,
+          use `Ուզո՞ւմ եք`.
+
+
+          **Try it.** Invite a friend to the park (`այգի`). Answer: `Ուզո՞ւմ ես մեզ հետ այգի գալ։`.
+  - subskill_id: suggestions
+    explanation: To suggest something you and the listener do together, open with `արի` (to one
+      friend) or `եկեք` (to several people or politely), followed by the we-form of the subjunctive
+      ending in `-նք`.
+    examples:
+      - text: Արի մի քիչ հանգստանանք այգում։
+        meaning: “Let’s rest a little in the garden.” `Արի` means come / let's. `Մի քիչ` is a
+          little. `Հանգստանանք` is we rest. `Այգում` means in the garden (`-ում` locative).
+        note: >-
+          **Compare.** `Պետք է հանգստանանք` states a need rather than a friendly suggestion. With
+          a group, switch `արի` to `եկեք`.
+
+
+          **Try it.** Suggest drinking coffee (`սուրճ խմենք`). Answer: `Արի սուրճ խմենք։`.
+  - subskill_id: commitments
+    explanation: When dividing up tasks, prefixing `կ-` to the verb expresses a clear promise or
+      willingness ("I will bring"). Including `ես` (I) at the start emphasizes that you are taking
+      this task yourself.
+    examples:
+      - text: Ես կբերեմ վրձինները բոլորի համար։
+        meaning: “I will bring the brushes for everyone.” `Կբերեմ` is I will bring. `Վրձինները` is
+          the brushes (`-ներ` plural + `-ը` definite). `Բոլորի համար` means for everyone.
+        note: >-
+          **Compare.** `Ամեն շաբաթ բերում եմ` describes a weekly routine instead of a new promise.
+          Adding `խոստանում եմ` makes the promise explicit.
+
+
+          **Try it.** Promise to bring the paints (`ներկերը`). Answer: `Ես կբերեմ ներկերը բոլորի
+          համար։`.
+  - subskill_id: accepting_declining
+    explanation: A polite refusal thanks the speaker first, then uses `չեմ կարող` (I cannot). Notice
+      how the negative prefix `չ-` attaches directly to the auxiliary `եմ` and moves it in front of
+      `կարող`.
+    examples:
+      - text: Շնորհակալություն, բայց վաղը չեմ կարող գալ։
+        meaning: “Thank you, but I can’t come tomorrow.” `Շնորհակալություն` is thank you. `Բայց` is
+          but. `Վաղը` is tomorrow. `Չեմ կարող գալ` means I cannot come.
+        note: >-
+          **Compare.** `Այո՛, մեծ սիրով։` ("Yes, gladly!") accepts warmly. `Չեմ ուզում գալ` says
+          you do not want to come, which is blunter.
+
+
+          **Try it.** Decline for Friday (`ուրբաթ օրը`). Answer: `Շնորհակալություն, բայց ուրբաթ օրը
+          չեմ կարող գալ։`.
+  - subskill_id: negotiating_plans
+    explanation: When a proposed day does not work, state the obstacle first and then ask with
+      `Կարո՞ղ ենք` ("Can we...?") to suggest another option.
+    examples:
+      - text: Ուրբաթ օրը զբաղված եմ։ Կարո՞ղ ենք հանդիպումը տեղափոխել շաբաթ օրը։
+        meaning: “I am busy on Friday. Can we move the meeting to Saturday?” `Զբաղված եմ` is I am
+          busy. `Հանդիպումը` is the meeting. `Տեղափոխել` is to move/reschedule. `Շաբաթ օրը` is
+          Saturday.
+        note: >-
+          **Compare.** `Հանդիպումը շաբաթ օրն է։` announces a date without asking. Saying only
+          `զբաղված եմ` leaves the plan stuck.
+
+
+          **Try it.** Suggest Sunday (`կիրակի օրը`). Answer: `Ուրբաթ օրը զբաղված եմ։ Կարո՞ղ ենք
+          հանդիպումը տեղափոխել կիրակի օրը։`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

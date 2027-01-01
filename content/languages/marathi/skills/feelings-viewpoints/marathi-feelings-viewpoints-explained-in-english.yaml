@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: marathi-teaching-english-2026-12-28
+language: marathi
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: >-
+      To say what you want to do, Marathi uses `मला` (“to me”) together with a verb in `-आयचे आहे`.
+      It expresses both desire and an immediate plan.
+    examples:
+      - text: मला आज लवकर घरी जायचे आहे.
+        meaning: >-
+          “I want to go home early today.” `मला` is to me, `आज लवकर` is early today, `घरी` is home,
+          and `जायचे आहे` means want to go or plan to go.
+        note: >-
+          **Adapt it.** For wanting an object, use `हवा / हवी / हवे आहे`, as in `मला पाणी हवे आहे.`
+          (“I want water.”).
+
+
+          **Try it.** Say you want to read a book, using `पुस्तक वाचायचे आहे`. Answer: `मला पुस्तक
+          वाचायचे आहे.`. Keep `मला` at the start.
+  - subskill_id: preferences
+    explanation: >-
+      To say you prefer one thing over another, attach `-पेक्षा` (“than”) to the option you like
+      less, and use `जास्त आवडतो / आवडते` (“is more pleasing”) with `मला`.
+    examples:
+      - text: मला कॉफीपेक्षा चहा जास्त आवडतो.
+        meaning: >-
+          “I like tea more than coffee.” `कॉफीपेक्षा` is than coffee, `चहा` is tea, and `जास्त
+          आवडतो` agrees with masculine `चहा`.
+        note: >-
+          **Compare.** `मला चहा आवडतो` states a single liking without comparing two options.
+          `चहा गरम आहे` only describes the tea.
+
+
+          **Try it.** Say you prefer coffee over tea, using `चहापेक्षा` and feminine `आवडते`.
+          Answer: `मला चहापेक्षा कॉफी जास्त आवडते.`.
+  - subskill_id: emotions
+    explanation: >-
+      Marathi expresses many feelings with `मला` (“to me”) plus an emotion noun and `वाटते`
+      (“feels”) or `झाला / झाली` (“happened”).
+    examples:
+      - text: तुम्हाला भेटून मला खूप आनंद झाला.
+        meaning: >-
+          “I felt very happy meeting you.” `तुम्हाला भेटून` is having met you, `खूप आनंद` is great
+          joy, and `झाला` agrees with masculine `आनंद`.
+        note: >-
+          **Compare.** `आज मला थोडी काळजी वाटते` uses `वाटते` for an ongoing feeling of worry.
+          `आम्ही आज भेटलो` only reports the meeting.
+
+
+          **Try it.** Say you feel tired today, using `थकवा जाणवतो आहे` or `थकल्यासारखे वाटते`.
+          Answer: `आज मला खूप थकल्यासारखे वाटते.`.
+  - subskill_id: opinions
+    explanation: >-
+      Opening with `माझ्या मते` (“in my opinion”) signals that you are giving a personal view
+      rather than an undisputed fact.
+    examples:
+      - text: माझ्या मते हा मार्ग जास्त सोपा आहे.
+        meaning: >-
+          “In my opinion, this route is easier.” `माझ्या मते` is in my view, `हा मार्ग` is this
+          route, and `जास्त सोपा आहे` means is easier.
+        note: >-
+          **Compare.** `हा मार्ग सोपा आहे` states the claim flatly without marking it as your own
+          judgment. `मला वाटते की ...` is another common opinion opener.
+
+
+          **Try it.** Give your opinion that this book is good, using `हे पुस्तक चांगले आहे`.
+          Answer: `माझ्या मते हे पुस्तक चांगले आहे.`.
+  - subskill_id: agreement_disagreement
+    explanation: >-
+      You can disagree calmly without sounding harsh by using `मला तसे वाटत नाही` (“it does not
+      seem so to me”) after acknowledging the other view.
+    examples:
+      - text: मला तसे वाटत नाही, ही योजना थोडी कठीण आहे.
+        meaning: >-
+          “I do not think so; this plan is a bit difficult.” `मला तसे वाटत नाही` literally means it
+          does not feel like that to me, and the second clause explains why.
+        note: >-
+          **Compare.** `तुमचे म्हणणे बरोबर आहे` agrees with what the other person said. `हे चूक
+          आहे` rejects the point much more bluntly.
+
+
+          **Try it.** Agree and add that the plan is good, using `तुमचे म्हणणे बरोबर आहे` and
+          `चांगली`. Answer: `तुमचे म्हणणे बरोबर आहे, ही योजना चांगली आहे.`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

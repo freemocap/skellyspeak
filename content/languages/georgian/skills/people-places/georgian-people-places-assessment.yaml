@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: georgian-skills-2026-12-28
+language: georgian
+skill_id: people_places
+guidance: >-
+  Identify descriptions of people, places and things: naming and identification, qualities
+  and states, locations and movement, possession and relationships, and quantity or comparison. ეს
+  ჩემი მეგობარი გიორგია, ის არქიტექტორია identifies a person using the short copula -ა (or full
+  არის). ეს ოთახი ძალიან ნათელი და წყნარია describes qualities. ბიბლიოთეკა სადგურის გვერდით არის
+  locates a place with genitive -ის + postposition. ორი ძმა და ერთი პატარა ძაღლი მყავს expresses
+  possession of animate beings with მყავს (distinct from მაქვს for inanimate things). თბილისი
+  ზამთარში ბათუმზე უფრო ცივია or ზამთარში თბილისზე უფრო თბილია compares using -ზე + უფრო. Check
+  the inanimate მაქვს vs animate მყავს distinction, spatial postpositions (-ში, -ზე, -დან), and
+  singular nouns after numerals.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

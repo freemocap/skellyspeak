@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: georgian-teaching-english-2026-12-28
+language: georgian
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: Content questions in Georgian usually place the question word immediately before
+      the verb. `რომელ საათზე` asks "at which hour", using the postposition `-ზე` (at/on).
+    examples:
+      - text: მატარებელი რომელ საათზე გადის?
+        meaning: “What time does the train leave?” `მატარებელი` is train. `რომელ საათზე` is at what
+          hour. `გადის` means departs / leaves.
+        note: >-
+          **Adapt it.** Ask where the train leaves from with `საიდან` (from where): `მატარებელი
+          საიდან გადის?`.
+
+
+          **Try it.** Ask what time the bus (`ავტობუსი`) arrives (`მოდის`). Answer: `ავტობუსი რომელ
+          საათზე მოდის?`.
+  - subskill_id: answering_information
+    explanation: Place the exact answer in the same pre-verbal slot that the question word
+      occupied. Notice that Georgian keeps `საათზე` singular after numbers like `შვიდ` (seven).
+    examples:
+      - text: მატარებელი შვიდ საათზე გადის.
+        meaning: “The train leaves at seven o’clock.” `შვიდ საათზე` is at seven o'clock (`შვიდი`
+          drops its final `-ი` before the noun). `გადის` is leaves.
+        note: >-
+          **Compare.** Right after the question, `შვიდ საათზე.` alone is a natural short reply. Add
+          `დილით` (in the morning) if needed.
+
+
+          **Try it.** Answer that it leaves at nine (`ცხრა საათზე`). Answer: `მატარებელი ცხრა საათზე
+          გადის.`.
+  - subskill_id: checking_facts
+    explanation: Georgian yes-no questions keep the exact same word order as statements and rely on
+      rising intonation (and `?` in writing). Attaching `-ა` to `ღია` (open) forms `ღიაა` ("is
+      open").
+    examples:
+      - text: ეს მაღაზია კვირას ღიაა?
+        meaning: “Is this shop open on Sunday?” `ეს მაღაზია` is this shop. `კვირას` is on Sunday
+          (dative `-ს`). `ღიაა` means is open.
+        note: >-
+          **Compare.** Adding `ხომ` (`ეს მაღაზია კვირას ხომ ღიაა?`) checks something you already
+          believe to be true ("...is open on Sunday, right?").
+
+
+          **Try it.** Ask if the museum (`მუზეუმი`) is open on Monday (`ორშაბათს`). Answer: `მუზეუმი
+          ორშაბათს ღიაა?`.
+  - subskill_id: useful_detail
+    explanation: Pairing a brief answer with one practical fact—like a closing hour—saves the
+      listener from having to ask twice. `მაგრამ` (but) introduces the limit cleanly.
+    examples:
+      - text: მაღაზია ღიაა, მაგრამ დღეს ექვს საათზე იკეტება.
+        meaning: “The shop is open, but today it closes at six.” `დღეს` is today. `ექვს საათზე` is
+          at six o'clock. `იკეტება` means closes.
+        note: >-
+          **Compare.** Answering only `კი, ღიაა.` is true, but adding the closing hour helps the
+          listener plan.
+
+
+          **Try it.** Say it closes at five (`ხუთ საათზე`). Answer: `მაღაზია ღიაა, მაგრამ დღეს ხუთ
+          საათზე იკეტება.`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

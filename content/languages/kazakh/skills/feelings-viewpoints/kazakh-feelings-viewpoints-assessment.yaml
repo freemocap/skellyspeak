@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: kazakh-skills-2026-12-28
+language: kazakh
+skill_id: feelings_viewpoints
+guidance: Identify desires and intentions, preferences, emotions, opinions, and agreement or
+  disagreement. Жаңа тіл үйренгім келеді expresses a personal wish with the -ғы/-гі/-қы/-кі +
+  possessive + келеді construction, while жазда тауға бармақпын expresses an intention with
+  -мақ/-мек. Маған шайдан гөрі кофе ұнайды compares preferences using ablative -дан/-ден + гөрі.
+  Бүгін өте қуаныштымын states a clear emotional state. Меніңше, бұл жақсы шешім frames an opinion
+  with меніңше or менің ойымша, whereas бұл шешім дұрыс states a bare judgment without framing.
+  Сенімен келісемін agrees, and келіспеймін or меніңше, олай емес disagrees. Check that the
+  possessive ending on -ғы/-гі matches the intended subject (барғым for I, барғың for you) and
+  that dative experiencers like маған match predicates such as ұнайды.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

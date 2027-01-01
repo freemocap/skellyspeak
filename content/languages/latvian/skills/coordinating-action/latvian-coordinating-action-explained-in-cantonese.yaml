@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: latvian-teaching-cantonese-2026-12-28
+language: latvian
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房凍，請朋友閂窗，佢就清楚要做乜。`Vai` 引出是非問句，`vari` 係你可以，後面嘅動作動詞保留原形 `-t`。
+    examples:
+      - text: Vai tu vari aizvērt logu, lūdzu?
+        meaning: 意思係「唔該，你可唔可以閂窗？」`Vai` 標示問句，`tu vari` 係你可以，`aizvērt` 係閂。`Logu` 係受詞形式嘅窗，原形係
+          `logs`。`Lūdzu` 係唔該。
+        note: >-
+          **改一改。** `Vai jūs varat aizvērt logu, lūdzu?` 係對幾個人講，或者有禮貌咁對一個大人講。`Aizver logu,
+          lūdzu!` 用命令式，聽落直接啲。
+
+
+          **試吓。** 用 `atvērt durvis` 請朋友開門。答案：`Vai tu vari atvērt durvis, lūdzu?`。開頭唔變，換動作同物件。
+  - subskill_id: offers_invitations
+    explanation: 邀請係畀對方揀。`Vai tu gribi` 問朋友想唔想做一件事，`ar mums` 係同我哋一齊，講明仲有邊個去。
+    examples:
+      - text: Vai tu gribi nākt ar mums uz darbnīcu?
+        meaning: 意思係「你想唔想同我哋一齊去工作坊？」`Vai tu gribi` 係你想唔想，`nākt` 係嚟／去，`ar mums` 係同我哋一齊，`uz
+          darbnīcu` 係去工作坊。
+        note: >-
+          **比較。** `Tev jānāk` 用 `jā-` 必須式，話你一定要嚟，唔係邀請。`Vai tu nāksi ar mums?` 直接啲問你嚟唔嚟。
+
+
+          **試吓。** 請朋友去公園，用 `uz parku`。答案：`Vai tu gribi nākt ar mums uz parku?`。只換目的地。
+  - subskill_id: suggestions
+    explanation: 一齊做嘢嗰陣，休息係其中一個選擇。拉脫維亞文用我哋嘅將來式詞尾 `-sim`（反身係 `-simies`）表達「不如我哋」。
+    examples:
+      - text: Atpūtīsimies dārzā.
+        meaning: 意思係「不如我哋喺花園休息吓」。`Atpūtīsimies` 嚟自 `atpūsties`（休息），係「不如我哋休息」嘅形式。`Dārzā`
+          係喺花園，靠長元音地點格 `-ā`，唔使另外加「喺」。
+        note: >-
+          **比較。** `Mums jāatpūšas` 話我哋需要休息。`Mēs varam atpūsties dārzā` 提出一個選項，留多啲空間。
+
+
+          **試吓。** 用 `dzersim kafiju` 提議飲咖啡。答案：`Dzersim kafiju.`。`-sim` 本身已經帶出共同提議。
+  - subskill_id: commitments
+    explanation: 大家分配用品嗰陣，講自己會帶乜，件事就係你負責。將來式會加 `-s-` 或 `-š-`，呢度係 `atnesīšu`。
+    examples:
+      - text: Es atnesīšu otas visiem.
+        meaning: 意思係「我會帶畫筆畀大家」。`Es atnesīšu` 係我會帶，嚟自 `atnest`。`Otas` 係做複數受詞嘅畫筆，`visiem` 係畀所有人。
+        note: >-
+          **比較。** `Katru nedēļu es nesu otas` 講每個禮拜嘅習慣，冇承諾新嘢。`Es apsolu atnest otas` 就明確承諾。
+
+
+          **試吓。** 負責帶顏料，用 `krāsas`。答案：`Es atnesīšu krāsas visiem.`。只換物件。
+  - subskill_id: accepting_declining
+    explanation: 邀請你嘅人需要清楚嘅答案。`Paldies` 係多謝，`bet` 係但係，`nevaru` 話你唔可以。拉脫維亞文嘅 `ne-` 會直接黐喺動詞前面。
+    examples:
+      - text: Paldies, bet rīt es nevaru atnākt.
+        meaning: 意思係「多謝，但係我聽日嚟唔到」。`Rīt` 係聽日，`nevaru` 係我唔可以，`atnākt` 係嚟。`bet` 前面要加逗號。
+        note: >-
+          **比較。** `Jā, labprāt!` 係好樂意接受。`Es negribu atnākt` 話你唔想嚟，語氣唔同。
+
+
+          **試吓。** 推掉星期五，用 `piektdien`。答案：`Paldies, bet piektdien es nevaru atnākt.`。只換時間詞。
+  - subskill_id: negotiating_plans
+    explanation: 星期五唔得，提出另一日，計劃就唔會散。第一句講明問題，`Vai mēs varam` 問大家可唔可以改期。
+    examples:
+      - text: Piektdien es nevaru. Vai mēs varam pārcelt tikšanos uz sestdienu?
+        meaning: 意思係「星期五我唔得。我哋可唔可以將會面改去星期六？」`Piektdien` 係星期五，`pārcelt` 係改期，`tikšanos`
+          係會面，`uz sestdienu` 係新日子。
+        note: >-
+          **比較。** `Tikšanās ir sestdien` 只係宣布日子，冇問人。淨係講 `Es nevaru`，就冇提出其他選擇。
+
+
+          **試吓。** 提議星期日，用 `svētdienu`。答案：`Piektdien es nevaru. Vai mēs varam pārcelt tikšanos uz
+          svētdienu?`。只換新日子。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

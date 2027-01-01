@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: malay-teaching-english-2026-12-28
+language: malay
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: To say what you want or intend to do, place `nak` (or the formal `hendak`) directly
+      before the action verb. Malay needs no connecting word like to between `nak` and the verb.
+    examples:
+      - text: Saya nak belajar memandu tahun ini.
+        meaning: “I want to learn to drive this year.” `Saya` is I, `nak` is want, `belajar` is
+          learn, `memandu` is drive, and `tahun ini` is this year.
+        note: >-
+          **Adapt it.** `Saya bercadang untuk belajar memandu tahun ini` sounds more planned and
+          formal, meaning I plan to learn to drive this year.
+
+
+          **Try it.** Say you want to learn to cook this year, using `memasak`. Answer: `Saya nak
+          belajar memasak tahun ini`. Swap only the second verb.
+  - subskill_id: preferences
+    explanation: >-
+      `Lebih suka` means prefer, literally more like, and `daripada` introduces the
+      alternative you like less. Putting both options in one sentence makes the choice unambiguous.
+    examples:
+      - text: Saya lebih suka teh tarik daripada kopi.
+        meaning: “I prefer teh tarik to coffee.” `Lebih suka` is prefer, `teh tarik` is pulled
+          milk tea, `daripada` is than or over, and `kopi` is coffee.
+        note: >-
+          **Compare.** `Saya suka teh tarik` states liking without comparing it to anything else.
+          `Saya tidak suka kopi` rejects coffee outright rather than ranking preferences.
+
+
+          **Try it.** Say you prefer cycling (`berbasikal`) to driving (`memandu kereta`). Answer:
+          `Saya lebih suka berbasikal daripada memandu kereta`. Keep `lebih suka ... daripada`.
+  - subskill_id: emotions
+    explanation: Malay can state feelings directly after the subject, with or without `rasa` (feel).
+      `Seronok` is a common Malaysian word for delighted, excited, or having a great time.
+    examples:
+      - text: Saya rasa sangat seronok dapat jumpa awak lagi.
+        meaning: “I feel really happy to be able to meet you again.” `Rasa` is feel, `sangat` is
+          very, `seronok` is glad or enjoyable, `dapat` is get to or manage to, and `jumpa awak
+          lagi` is meet you again.
+        note: >-
+          **Compare.** `Saya risau` expresses worry, and `saya letih` expresses tiredness. Dropping
+          `rasa` (`Saya sangat seronok`) is also completely natural.
+
+
+          **Try it.** Say you feel nervous about tomorrow, using `gementar` and `tentang esok`.
+          Answer: `Saya rasa gementar tentang esok`. Replace the emotion and reason.
+  - subskill_id: opinions
+    explanation: >-
+      `Pada pendapat saya` frames a statement as your personal view rather than an
+      unquestioned fact. Everyday speech often shortens this to `saya rasa`, I think or I feel.
+    examples:
+      - text: Pada pendapat saya, kedai itu terlalu bising.
+        meaning: “In my opinion, that shop is too noisy.” `Pada pendapat saya` is in my opinion,
+          `kedai itu` is that shop, `terlalu` is too, and `bising` is noisy.
+        note: >-
+          **Compare.** `Kedai itu terlalu bising` states the same claim without softening it as an
+          opinion. `Saya rasa kedai itu terlalu bising` is more conversational.
+
+
+          **Try it.** Say that in your opinion, this book (`buku ini`) is very interesting
+          (`sangat menarik`). Answer: `Pada pendapat saya, buku ini sangat menarik`. Keep the
+          opening frame.
+  - subskill_id: agreement_disagreement
+    explanation: >-
+      `Kurang setuju` literally means less agree and is the standard polite way to
+      disagree in Malaysian Malay. Following it with `kerana` (because) shifts the conversation
+      from friction to reasons.
+    examples:
+      - text: Saya kurang setuju kerana masanya terlalu singkat.
+        meaning: “I don’t quite agree because the time is too short.” `Kurang setuju` is disagree
+          mildly, `kerana` is because, `masanya` is the time (with `-nya`), and `terlalu singkat`
+          is too short.
+        note: >-
+          **Compare.** `Saya setuju dengan awak` expresses clear agreement. `Saya tidak setuju`
+          is sharper and more direct than `kurang setuju`.
+
+
+          **Try it.** Disagree politely because the price (`harganya`) is too high (`terlalu
+          mahal`). Answer: `Saya kurang setuju kerana harganya terlalu mahal`. Swap only the
+          clause after `kerana`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

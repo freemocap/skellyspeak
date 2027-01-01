@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: lithuanian-skills-2026-12-28
+language: lithuanian
+skill_id: managing_conversation
+guidance: Identify conversation openings and closings, acknowledgments, clarification requests,
+  rephrasing, repair of misunderstanding, and topic shifts or turn management. Laba diena, ar turite
+  minutę? opens politely and Labas, ar turi minutę? opens informally; accept both registers
+  according to relationship. Supratau, ačiū, kad pasakei acknowledges receipt, while a bare ačiū
+  alone may not show comprehension if a misunderstanding is active. Ar galite pakartoti lėčiau? and
+  ką reiškia šis žodis? request clarification cleanly. Kitaip tariant, mums reikia atvykti anksčiau
+  reframes an earlier point. Ne, turėjau omenyje ne antradienį, o ketvirtadienį repairs a specific
+  misunderstanding using the contrastive ne ... o frame; bare ne without correction leaves the
+  misunderstanding unresolved. Beje, ar jau matei naują tvarkaraštį? shifts the topic explicitly.
+  Judge repair and turn management by whether the exchange actually moves forward.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

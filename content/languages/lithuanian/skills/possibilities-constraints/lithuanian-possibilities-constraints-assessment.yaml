@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: lithuanian-skills-2026-12-28
+language: lithuanian
+skill_id: possibilities_constraints
+guidance: Evaluate ability, permission, obligation or necessity, possibility, and certainty or
+  uncertainty. Moku taisyti dviračius marks a learned skill with mokėti, while galiu pataisyti
+  dviratį marks practical capability with galėti; do not fault galėti when practical ability is
+  meant, and distinguish mokėti from galėti when skill versus opportunity is at issue. Ar galima čia
+  palikti dviratį? asks permission with impersonal galima, and negalima forbids; accept personal
+  ar galiu...? when asking for oneself. Man reikia baigti šį darbą uses dative man with reikia,
+  whereas aš turiu baigti šį darbą uses nominative with turėti; aš reikia mixes the two frames and
+  is an error of form. Rytoj gali lyti and galbūt rytoj lis express possibility rather than
+  certainty. Esu tikra, kad... and esu tikras, kad... express certainty, and nesu tikra, ar...
+  marks doubt; accept either gender unless the exchange fixes who speaks.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

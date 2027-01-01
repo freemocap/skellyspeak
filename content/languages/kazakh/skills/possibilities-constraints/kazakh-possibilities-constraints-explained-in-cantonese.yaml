@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: kazakh-teaching-cantonese-2026-12-28
+language: kazakh
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 講識唔識或者做唔做到一件事，哈薩克文會喺主要動詞加 `-а/-е/-й`，再變位助動詞 `алу`（能夠）。否定加喺 `алу` 上面，變成 `алмаймын`（我唔能夠）。
+    examples:
+      - text: Мен қазақша еркін сөйлей аламын.
+        meaning: 意思係「我可以流利咁講哈薩克文」。`Қазақша` 係用哈薩克文。`Еркін` 係自如、流利。`Сөйлей аламын` 由 `сөйлеу`（講）同 `аламын`（我可以）組成。
+        note: >-
+          **比較。** `Мен сөйлей алмаймын` 係我講唔到，而 `мен сөйлемеймін` 係我唔講。
+
+
+          **試吓。** 用 `жүзе` 講你識游水。答案：`Мен жүзе аламын`。
+  - subskill_id: permission
+    explanation: 問准許或者批準，會用動名詞 `-у` 加與格（`-уға/-уге`）配 `болады`（可以）或者 `болмайды`（唔准）。禮貌咁問自己可唔可以做，亦常用 `-сам/-сем бола ма?`。
+    examples:
+      - text: Мұнда суретке түсіруге бола ма?
+        meaning: 意思係「呢度可唔可以影相？」`Мұнда` 係呢度。`Суретке түсіруге` 係影相（與格 `-ге`）。`Бола ма?` 問准唔准。
+        note: >-
+          **比較。** `Болады` 係批准（「可以」），`болмайды` 係拒絕或者禁止（「唔可以」）。
+
+
+          **試吓。** 用 `отыруға` 問呢度可唔可以坐。答案：`Мұнда отыруға бола ма?`。
+  - subskill_id: obligation
+    explanation: 講必須或者需要做某件事，哈薩克文用動名詞 `-у` 加 `керек`（需要）或者 `тиіс`（應該）。邊個要做，可以用與格代詞（`маған ... керек`）或者喺動名詞加領屬字尾（`баруым
+      керек`）。
+    examples:
+      - text: Ертең таңертең ерте тұруым керек.
+        meaning: 意思係「我聽朝要早啲起身」。`Ертең таңертең` 係聽日朝早。`Тұруым` 係我起身（`тұру` 加 `-ым`）。`Керек` 表示必須。
+        note: >-
+          **比較。** `Тұруым керек емес` 係唔使起身，`тұрмауым керек` 就係一定唔可以起身。
+
+
+          **試吓。** 用 `бүгін жұмысты аяқтауым` 講你今日要完成工作。答案：`Бүгін жұмысты аяқтауым керек`。
+  - subskill_id: possibility
+    explanation: 講有可能發生嘅事，喺動名詞 `-у` 後面加第三人稱領屬字尾（`-ы/-і`），再接 `мүмкін`（可能）。句首亦可以加 `бәлкім`（或者）。
+    examples:
+      - text: Кешке қарай жаңбыр жаууы мүмкін.
+        meaning: 意思係「挨晚可能會落雨」。`Кешке қарай` 係接近傍晚。`Жаңбыр жаууы` 係落雨（`жауу` 加 `-ы`）。`Мүмкін` 係可能。
+        note: >-
+          **比較。** `Кешке жаңбыр жауады` 係直接講事實或者預報，冇留餘地。
+
+
+          **試吓。** 講班火車（`пойыз`）可能會遲到（`кешігуі`）。答案：`Пойыз кешігуі мүмкін`。
+  - subskill_id: certainty
+    explanation: 表示幾有把握，哈薩克文會用 `міндетті түрде`（一定）、`әрине`（當然），或者 `сенімдімін`（我肯定），前面嘅子句用 `-ғанына/-геніне` 連接。
+    examples:
+      - text: Оның уақытында келетініне сенімдімін.
+        meaning: 意思係「我肯定佢會準時到」。`Оның` 係佢嘅。`Уақытында` 係準時。`Келетініне` 係對佢會到呢件事（`келетін` 加 `-і` 加與格 `-не`）。`Сенімдімін`
+          係我肯定。
+        note: >-
+          **比較。** `Сенімді емеспін` 轉做唔肯定（「我唔確定」）。
+
+
+          **試吓。** 講你肯定佢會幫手（`көмектесетініне`）。答案：`Оның көмектесетініне сенімдімін`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

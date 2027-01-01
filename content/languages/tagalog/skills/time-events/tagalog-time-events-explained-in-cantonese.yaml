@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: tagalog-teaching-cantonese-2026-12-28
+language: tagalog
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: 塔加洛文直接喺動詞入面標示進行緊：前綴 `nag-` 加重複字根第一音節（`basa` → `nagbabasa`）。句尾加 `ngayon`（而家）鎖定時間。
+    examples:
+      - text: Nagbabasa siya ng diyaryo sa balkonahe ngayon.
+        meaning: 意思係「佢而家喺露台睇緊報紙」。`Nagbabasa` 係睇緊，`siya` 係佢，`ng diyaryo` 係報紙，`sa
+          balkonahe` 係喺露台，`ngayon` 係而家。
+        note: >-
+          **改一改。** 所有 `mag-` 動詞都係咁變進行式：`luto`（煮）變做 `nagluluto`（煮緊）。
+
+
+          **試吓。** 講佢而家喺廚房（`sa kusina`）煮緊晚飯（`ng hapunan`）。答案：`Nagluluto siya ng hapunan
+          sa kusina ngayon`。
+  - subskill_id: past_events
+    explanation: 講已經做完嘅事，`mag-` 動詞用 `nag-` 而唔重複音節（`nagbasa`）；`-um-` 動詞就喺第一個輔音後面插 `-um-`（`punta`
+      → `pumunta`）。
+    examples:
+      - text: Kahapon, pumunta kami sa museo sa sentro ng lungsod.
+        meaning: 意思係「尋日，我哋去咗市中心間博物館」。`Kahapon` 係尋日，`pumunta` 係去咗，`kami` 係我哋，`sa museo
+          sa sentro ng lungsod` 係去市中心間博物館。
+        note: >-
+          **比較。** 喺完成式動詞後面加 `na` 強調已經做完：`Kumain na ako`（「我已經食咗」）；「未食」就講 `Hindi pa ako
+          kumakain`。
+
+
+          **試吓。** 講你上個禮拜（`noong nakaraang linggo`）探咗（`bumisita`）阿姨（`sa tita ko`）。答案：`Noong
+          nakaraang linggo, bumisita ako sa tita ko`。
+  - subskill_id: future_events
+    explanation: 重複字根第一音節，但唔加 `n-` 或者 `-um-`，就係將來式（`punta` → `pupunta`；`magluto` → `magluluto`）。
+    examples:
+      - text: Sa susunod na linggo, pupunta ako sa Batangas para sa trabaho.
+        meaning: 意思係「下個禮拜，我會去八打雁做嘢」。`Sa susunod na linggo` 係下個禮拜，`pupunta ako`
+          係我會去，`sa Batangas` 係去八打雁，`para sa trabaho` 係為咗工作。
+        note: >-
+          **比較。** 一齊睇 `punta` 嘅三種體態：`pumunta`（去咗）、`pumupunta`（去緊／平時去）、`pupunta`（將會去）。
+
+
+          **試吓。** 講你聽日（`bukas`）會開始（`magsisimula`）上新堂（`ng bagong klase`）。答案：`Bukas,
+          magsisimula ako ng bagong klase`。
+  - subskill_id: duration_frequency
+    explanation: 時間長度前面用 `nang`（`nang tatlong taon`，持續三年）；講習慣頻率用 `tuwing`（每逢）或者疊字
+      `araw-araw`（每日）。
+    examples:
+      - text: Tumira ako sa Lipa nang tatlong taon.
+        meaning: 意思係「我喺利帕住咗三年」。`Tumira ako` 係我住過，`sa Lipa` 係喺利帕，`nang tatlong taon`
+          係三年。
+        note: >-
+          **比較。** 講日常習慣，用進行式動詞配 `araw-araw` 或者 `tuwing`：`Naglalakad ako sa parke
+          araw-araw`（「我每日喺公園行路」）。
+
+
+          **試吓。** 講你喺馬尼拉（`sa Maynila`）做咗工（`nagtrabaho`）兩個月（`nang dalawang buwan`）。答案：`Nagtrabaho
+          ako sa Maynila nang dalawang buwan`。
+  - subskill_id: event_sequence
+    explanation: 用 `una`（首先）同 `pagkatapos`（之後，口語簡稱 `tapos`），就可以清楚排好做完嘅步驟先後。
+    examples:
+      - text: Una, bumili kami ng tiket, pagkatapos sumakay kami sa barko.
+        meaning: 意思係「首先，我哋買飛，之後我哋上船」。`Una` 係首先，`bumili` 係買咗，`ng tiket` 係飛，`pagkatapos`
+          係之後，`sumakay kami sa barko` 係我哋上船。
+        note: >-
+          **改一改。** 日常傾偈成日將 `pagkatapos` 講成 `tapos`，次序意思完全一樣。
+
+
+          **試吓。** 排兩個步驟：首先飲咖啡（`uminom kami ng kape`），之後行去辦公室（`naglakad kami papunta sa
+          opisina`）。答案：`Una, uminom kami ng kape, pagkatapos naglakad kami papunta sa opisina`。
+  - subskill_id: event_phase
+    explanation: 塔加洛文有專門表示「啱啱發生」嘅形式：`ka-` 加重複字根第一音節，再加 `lang`（`tigil` → `katitigil
+      lang`，啱啱停）。而 `pa` 係「仲係」。
+    examples:
+      - text: Katitigil lang ng ulan, pero basa pa ang kalsada.
+        meaning: 意思係「場雨啱啱停，但條馬路仲濕」。`Katitigil lang` 係啱啱停，`ng ulan` 係雨，`pero` 係但係，`basa pa
+          ang kalsada` 係條路仲濕。
+        note: >-
+          **比較。** `Tumigil na ang ulan` 係雨已經停咗；`Katitigil lang ng ulan` 強調係啱啱先停冇幾耐。
+
+
+          **試吓。** 講堂課啱啱開始（`kasisimula lang ng klase`），學生仲陸續到緊（`dumarating pa ang mga
+          estudyante`）。答案：`Kasisimula lang ng klase, at dumarating pa ang mga estudyante`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

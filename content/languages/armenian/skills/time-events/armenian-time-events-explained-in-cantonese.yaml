@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: armenian-teaching-cantonese-2026-12-28
+language: armenian
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: 東亞美尼亞文現在式用 `-ում` 分詞加現在式助動詞（`եմ`、`ես`、`է`、`ենք`、`եք`、`են`）。同一種形式可以講依家做緊嘅事，亦可以講日常習慣，配 `հիմա`（依家）就更清楚。
+    examples:
+      - text: Ես հիմա ընկերոջս նամակ եմ գրում։
+        meaning: 意思係「我依家寫緊信畀我朋友」。`Հիմա` 係依家。`Ընկերոջս` 係畀我朋友。`Նամակ եմ գրում` 係我寫緊信（`եմ` 緊貼喺 `նամակ` 後面）。
+        note: >-
+          **比較。** 講習慣用同一個動詞形式，只換時間詞：`Ամեն շաբաթ նամակ եմ գրում։`（我每個禮拜都寫信）。
+
+
+          **試吓。** 講你依家睇緊書（`գիրք եմ կարդում`）。答案：`Ես հիմա գիրք եմ կարդում։`。
+  - subskill_id: past_events
+    explanation: 已經完成嘅過去事件用簡單過去式（不定過去式），單一個變位動詞就搞掂，唔使加助動詞——例如 `գնացի`（我去咗）或者 `գրեցի`（我寫咗）。
+    examples:
+      - text: Երեկ երեկոյան գրադարան գնացի։
+        meaning: 意思係「尋晚我去咗圖書館」。`Երեկ երեկոյան` 係尋日夜晚。`Գրադարան` 係圖書館。`Գնացի` 係我去咗。
+        note: >-
+          **比較。** `Գրադարան էի գնում։` 用 `-ում` 加過去助動詞 `էի`，意思係「我當時去緊圖書館」（過去進行緊嘅動作）。
+
+
+          **試吓。** 用 `շուկա` 同 `գնացինք` 講「我哋尋日去咗街市」。答案：`Երեկ շուկա գնացինք։`。
+  - subskill_id: future_events
+    explanation: 已經安排好嘅計劃用 `-ելու/-ալու` 將來分詞加現在助動詞（`եմ`、`ես`、`է`），而 `կ-` 加動詞多數表達意願、承諾或者一般推測。
+    examples:
+      - text: Վաղը առավոտյան Երևան եմ մեկնելու։
+        meaning: 意思係「聽朝我會出發去埃里溫」。`Վաղը առավոտյան` 係聽日朝早。`Երևան եմ մեկնելու` 係我準備出發去埃里溫。
+        note: >-
+          **比較。** `Կմեկնեմ`（「我會出發」）比安排好嘅 `մեկնելու եմ` 聽落即興或者條件性強啲。
+
+
+          **試吓。** 講你星期一返嚟（`երկուշաբթի օրը վերադառնալու եմ`）。答案：`Երկուշաբթի օրը վերադառնալու եմ։`。
+  - subskill_id: duration_frequency
+    explanation: 講持續幾耐可以直接放時間長度，或者加 `շարունակ`（連續）；頻率副詞如 `հաճախ`（成日）或者 `ամեն օր`（每日）放喺動詞前面。
+    examples:
+      - text: Ես երեք տարի ապրում եմ այս քաղաքում և հաճախ սարեր եմ գնում։
+        meaning: 意思係「我喺呢個城市住咗三年，仲成日去行山」。`Երեք տարի` 係三年。`Ապրում եմ` 係我住緊（持續到依家用現在式）。`Հաճախ` 係成日。
+        note: >-
+          **比較。** `Երեք տարի առաջ` 係三年前（過去時間點），而 `երեք տարի` 配現在式表示一直持續到而家。
+
+
+          **試吓。** 講你每日（`ամեն օր`）溫習兩個鐘（`երկու ժամ սովորում եմ`）。答案：`Ես ամեն օր երկու ժամ սովորում եմ։`。
+  - subskill_id: event_sequence
+    explanation: 用 `նախ`（首先）、`հետո`（之後）同 `վերջում`（最後）清楚排好先後次序。
+    examples:
+      - text: Նախ թեյ ենք խմում, հետո դուրս ենք գալիս զբոսնելու։
+        meaning: 意思係「我哋先飲茶，跟住出去散步」。`Նախ` 係首先。`Հետո` 係之後。`Դուրս ենք գալիս զբոսնելու` 係我哋出去散步。
+        note: >-
+          **比較。** 講過去嘅次序，兩個動詞都轉簡單過去式：`Նախ թեյ խմեցինք, հետո դուրս եկանք զբոսնելու։`。
+
+
+          **試吓。** 講你先休息（`հանգստանում եմ`），之後做嘢（`աշխատում եմ`）。答案：`Նախ հանգստանում եմ, հետո աշխատում եմ։`。
+  - subskill_id: event_phase
+    explanation: 開始、繼續同完成直接用 `սկսել`（開始）、`շարունակել`（繼續）同 `ավարտել`（完成），配搭 `դեռ`（仲）同 `հենց նոր`（啱啱）。
+    examples:
+      - text: Ծրագիրը երեկ սկսեցինք, բայց այսօր դեռ աշխատում ենք դրա վրա։
+        meaning: 意思係「我哋尋日開始個項目，但今日仲做緊」。`Ծրագիրը` 係個項目。`Սկսեցինք` 係我哋開始咗。`Դեռ` 係仲。`Աշխատում ենք դրա վրա` 係我哋仲處理緊。
+        note: >-
+          **比較。** 做完嗰陣可以講 `Ծրագիրը հենց նոր ավարտեցինք։`（「我哋啱啱做完個項目」）。
+
+
+          **試吓。** 講你今日（`այսօր`）睇完本書（`գիրքը ավարտեցի`）。答案：`Ես գիրքը այսօր ավարտեցի։`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

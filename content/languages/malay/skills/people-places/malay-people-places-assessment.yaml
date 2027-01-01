@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: malay-skills-2026-12-28
+language: malay
+skill_id: people_places
+guidance: Identify naming and identification, qualities and states, location and movement,
+  possession and relationships, and quantity or comparison. Ini kawan saya, Amir and Dia seorang
+  guru identify people without requiring a copula; formal ialah may appear before noun phrases
+  while adalah precedes adjectives or prepositional phrases. Bilik ini luas dan selesa describes
+  qualities directly. Pejabat itu di tingkat tiga gives location with di, while Kami pergi ke
+  Melaka marks movement with ke and dari marks origin. Saya ada dua ekor kucing or Ini kereta
+  kakak saya expresses possession and family ties; accept appropriate Malay classifiers such as
+  orang, buah, ekor and helai when present. Kereta ini lebih murah daripada kereta itu compares
+  explicitly using lebih ... daripada. Do not require a copula in everyday clauses.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

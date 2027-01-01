@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: latvian-skills-2026-12-28
+language: latvian
+skill_id: information_exchange
+guidance: Evaluate requests for information, direct answers, fact checks and added practical detail.
+  Cikos atveras bibliotēka? asks for a clock time, while kur ir bibliotēka? asks for a place; accept
+  verbless questions such as kur bibliotēka? when the interrogative makes the question clear. Deviņos
+  answers contextually after a time question, whereas bibliotēka atveras deviņos no rīta stands on
+  its own. Vai šis vilciens brauc uz Siguldu? checks a fact with vai; accept rising intonation or a
+  tag such as vai ne? in conversation. Ieeja ir no pagalma puses, blakus zilajām durvīm adds
+  identifying detail that helps the listener act. A bare noun without question framing does not ask
+  for information unless the preceding turn sets up the slot. Minor case slips after prepositions
+  such as uz or blakus do not erase a clear answer or fact check.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

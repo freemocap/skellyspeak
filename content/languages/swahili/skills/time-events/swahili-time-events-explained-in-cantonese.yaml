@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swahili-teaching-cantonese-2026-12-28
+language: swahili
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: 斯瓦希里文將主語同時態直接合成喺同一個動詞入面。`Anasoma` 拆開就係 `a-`（佢）+ `-na-`（現在／進行）+ `soma`（讀）。
+    examples:
+      - text: Anasoma gazeti barazani sasa.
+        meaning: 意思係「佢而家喺露台睇緊報紙」。`Anasoma` 係佢睇緊，`gazeti` 係報紙，`barazani` 係喺露台，`sasa` 係而家。
+        note: >-
+          **改一改。** 換主語前綴就換咗邊個做：`Ninasoma`（我睇緊）、`Tunasoma`（我哋睇緊）、`Wanasoma`（佢哋睇緊）。
+
+
+          **試吓。** 講佢而家喺廚房（`jikoni`）煮緊（`anapika`）晚飯（`chakula cha jioni`）。答案：`Anapika
+          chakula cha jioni jikoni sasa`。
+  - subskill_id: past_events
+    explanation: 將 `-na-` 換成 `-li-` 就變過去式（`tulienda` 或者 `tulikwenda`，我哋去咗）。如果強調已經做完兼影響到而家，用
+      `-me-`（`nimekula`，我食咗）。
+    examples:
+      - text: Jana tulienda makumbushoni katikati ya mji.
+        meaning: 意思係「尋日我哋去咗市中心間博物館」。`Jana` 係尋日，`tulienda` 係我哋去咗（`tu-` + `-li-` +
+          `enda`），`makumbushoni` 係去博物館，`katikati ya mji` 係市中心。
+        note: >-
+          **比較。** `Nimekula tayari` 係「我已經食咗」（`-me-`）；「我仲未食」就用 `-ja-`：`Sijala bado`。
+
+
+          **試吓。** 講你上個禮拜（`wiki iliyopita`）探咗（`nilimtembelea`）阿姨（`shangazi yangu`）。答案：`Wiki
+          iliyopita nilimtembelea shangazi yangu`。
+  - subskill_id: future_events
+    explanation: 將 `-na-` 換做 `-ta-` 就係將來式（`nitakwenda`，我會去）。留意 `kwenda`（去）呢類短動詞喺 `-na-`、`-li-`
+      同 `-ta-` 後面會保留 `kw-`/`ku-`。
+    examples:
+      - text: Wiki ijayo nitakwenda Mombasa kwa kazi.
+        meaning: 意思係「下個禮拜我會去蒙巴薩做嘢」。`Wiki ijayo` 係下個禮拜，`nitakwenda` 係我會去（`ni-` + `-ta-` +
+          `kwenda`），`kwa kazi` 係為咗工作。
+        note: >-
+          **比較。** 用 `soma` 睇晒三個主要時態：`nilisoma`（我讀過）、`ninasoma`（我讀緊）、`nitasoma`（我將會讀）。
+
+
+          **試吓。** 講你聽日（`kesho`）會開始（`nitaanza`）上新堂（`darasa jipya`）。答案：`Kesho nitaanza
+          darasa jipya`。
+  - subskill_id: duration_frequency
+    explanation: >-
+      `Kwa` 引出持續時間（`kwa miaka mitatu`，三年）。講日常習慣，斯瓦希里文可以用特別前綴 `hu-`，唔使加主語前綴（`hutembea`，平時會行）。
+    examples:
+      - text: Niliishi Lamu kwa miaka mitatu.
+        meaning: 意思係「我喺拉穆住咗三年」。`Niliishi` 係我住過，`Lamu` 係拉穆，`kwa miaka mitatu` 係持續三年。
+        note: >-
+          **比較。** 講每日習慣可以喺代詞後面直接配 `hu-`：`Mimi hutembea bustanini kila asubuhi`（「我每日朝早都會去公園行」）。
+
+
+          **試吓。** 講你喺奈羅比做咗工（`nilifanya kazi`）兩個月（`kwa miezi miwili`）。答案：`Nilifanya kazi
+          Nairobi kwa miezi miwili`。
+  - subskill_id: event_sequence
+    explanation: 講過去連串步驟嗰陣，第一個動詞用 `-li-`，跟住落嚟嘅步驟就用連貫前綴 `-ka-`（「跟住就」），例如 `tulinunua ...
+      tukapanda`（買咗飛，跟住上船）。
+    examples:
+      - text: Kwanza tulinunua tiketi, kisha tukapanda feri.
+        meaning: 意思係「首先我哋買飛，跟住我哋上渡輪」。`Kwanza` 係首先，`tulinunua` 係我哋買咗，`kisha` 係跟住，`tukapanda
+          feri` 係我哋跟住上船（`tu-` + `-ka-` + `panda`）。
+        note: >-
+          **改一改。** 一個 `-li-` 動詞後面可以連續接幾個 `-ka-` 動詞，唔使重複用 `-li-`。
+
+
+          **試吓。** 排兩個過去步驟：首先飲咖啡（`tulikunywa kahawa`），跟住行去辦公室（`tukatembea hadi ofisini`）。答案：`Kwanza
+          tulikunywa kahawa, kisha tukatembea hadi ofisini`。
+  - subskill_id: event_phase
+    explanation: 完成前綴 `-me-` 配 `sasa hivi`（啱啱）表示件事啱啱結束，而 `bado`（仲係）就標示狀態仍然持續。
+    examples:
+      - text: Mvua imeacha kunyesha sasa hivi, lakini barabara bado ina maji.
+        meaning: 意思係「場雨啱啱停，但條馬路仲有水」。`Imeacha` 係已經停咗（`i-` + `-me-` + `acha`），`kunyesha`
+          係落雨，`sasa hivi` 係啱啱，`bado ina maji` 係仲有水。
+        note: >-
+          **比較。** `Mvua imeacha kunyesha` 係話雨已經停咗；加上 `sasa hivi` 就講明係啱啱先停。
+
+
+          **試吓。** 講堂課啱啱開始（`darasa limeanza sasa hivi`），學生仲陸續到緊（`wanafunzi bado
+          wanafika`）。答案：`Darasa limeanza sasa hivi, na wanafunzi bado wanafika`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

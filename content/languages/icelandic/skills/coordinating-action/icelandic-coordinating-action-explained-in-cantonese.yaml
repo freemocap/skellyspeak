@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: icelandic-teaching-cantonese-2026-12-28
+language: icelandic
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 冰島文是非疑問句會將動詞放喺第一位，`þú`（你）成日同前面動詞合埋：`getur þú` 變成 `geturðu`。`Geta`（可以）後面嘅主要動詞要用目的分詞（`lokað`），而
+      `loka`（閂）要配與格（`glugganum`）。
+    examples:
+      - text: Geturðu lokað glugganum, takk?
+        meaning: 意思係「唔該，你可唔可以閂窗？」`Geturðu` 係你可唔可以，`lokað` 係閂（`geta` 後面必需形式），`glugganum`
+          係隻窗（與格加後置定冠詞 `-num`），`takk` 係唔該／多謝。
+        note: >-
+          **改一改。** 對幾個人講用 `Getið þið lokað glugganum, takk?`。`Lokaðu glugganum, takk` 用命令式，聽落直接啲。
+
+
+          **試吓。** 請朋友開門，用 `opnað` 同賓格 `dyrnar`。答案：`Geturðu opnað dyrnar, takk?`。
+  - subskill_id: offers_invitations
+    explanation: 邀請係畀對方揀。`Viltu`（由 `vilt þú` 縮合，你想唔想）將動詞放首位，後面直接加原型不定式（`koma`）。
+    examples:
+      - text: Viltu koma með okkur á verkstæðið?
+        meaning: 意思係「你想唔想同我哋一齊去工作坊？」`Viltu` 係你想唔想，`koma` 係嚟／去，`með okkur` 係同我哋，`á verkstæðið`
+          係去工作坊（表移動用賓格，中性定冠詞 `-ið`）。
+        note: >-
+          **比較。** `Þú þarft að koma` 話你一定要嚟，唔係邀請。`Kemurðu með okkur?` 就直接問你嚟唔嚟。
+
+
+          **試吓。** 請朋友去公園，用 `í garðinn`。答案：`Viltu koma með okkur í garðinn?`。
+  - subskill_id: suggestions
+    explanation: 提議大家一齊唞吓，可以用 `Eigum við að ...?`（我哋不如……好唔好？）或者 `Við skulum`（我哋……啦）。`Eiga` 後面要加
+      `að` 駁不定式，`skulum` 後面直接加不定式。
+    examples:
+      - text: Eigum við að taka okkur pásu í garðinum?
+        meaning: 意思係「不如我哋喺公園唞吓好唔好？」`Eigum við að` 係我哋不如，`taka okkur pásu` 係唞吓，`í garðinum`
+          係喺公園（表位置用與格）。
+        note: >-
+          **比較。** `Við skulum taka okkur pásu` 語氣決定啲（「我哋唞吓啦」）。`Við þurfum að taka pásu` 話我哋需要唞。
+
+
+          **試吓。** 提議飲杯咖啡，用 `fá okkur kaffi`。答案：`Eigum við að fá okkur kaffi?`。
+  - subskill_id: commitments
+    explanation: 分配工作嗰陣，`ég skal`（我負責／我嚟）清楚承諾由你做嗰份，後面直接加唔帶 `að` 嘅不定式。
+    examples:
+      - text: Ég skal koma með penslana fyrir alla.
+        meaning: 意思係「我負責帶畫筆畀大家。」`Ég skal` 係我嚟／我會負責，`koma með` 係帶（字面係帶住嚟），`penslana`
+          係啲畫筆（複數賓格定指），`fyrir alla` 係畀所有人。
+        note: >-
+          **比較。** `Ég kem með penslana í hverri viku` 講緊每個禮拜嘅習慣，冇承諾新嘢。`Ég lofa að koma með
+          penslana` 就係明確應承。
+
+
+          **試吓。** 主動負責帶油漆，用 `málninguna`。答案：`Ég skal koma með málninguna fyrir alla.`。
+  - subskill_id: accepting_declining
+    explanation: 有禮貌咁推掉，會先多謝對方，再簡潔交代唔得嘅原因。`Kemst`（由 `komast` 變來）係抽到身／去到，`ekki` 放喺限定動詞後面。
+    examples:
+      - text: Takk, en ég kemst ekki á morgun.
+        meaning: 意思係「多謝，但係我聽日嚟唔到。」`Takk` 係多謝，`en` 係但係，`ég kemst ekki` 係我嚟唔到，`á morgun` 係聽日。
+        note: >-
+          **比較。** `Já, gjarnan!` 好樂意答應。`Ég vil ekki koma` 話我唔想嚟，聽落硬好多。
+
+
+          **試吓。** 推掉星期五（`á föstudaginn`）。答案：`Takk, en ég kemst ekki á föstudaginn.`。
+  - subskill_id: negotiating_plans
+    explanation: 某一日唔得嗰陣，將時間放去句首要遵守冰島文動詞第二位（V2）語序（`Á föstudaginn kemst ég ekki`），跟住用 `Getum við`
+      配目的分詞商量改期。
+    examples:
+      - text: Á föstudaginn kemst ég ekki. Getum við fært fundinn til laugardags?
+        meaning: 意思係「星期五我嚟唔到。我哋可唔可以將會面改去星期六？」留意 `kemst` 放喺第二位，緊接 `Á föstudaginn`。`Fært`
+          係改／移（`færa` 嘅目的分詞），`fundinn` 係個會面（賓格），`til laugardags` 係去星期六（`til` 後面用屬格）。
+        note: >-
+          **比較。** `Fundurinn er á laugardaginn` 單方面宣布日子，冇問人。淨係講 `Ég kemst ekki` 冇提出新方案。
+
+
+          **試吓。** 提議改去星期日（`til sunnudags`）。答案：`Á föstudaginn kemst ég ekki. Getum við fært
+          fundinn til sunnudags?`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swahili-teaching-english-2026-12-28
+language: swahili
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: >-
+      `Kwa sababu` (because) links an event directly to its cause in both speech and
+      writing. Everyday speech also uses `maana` in the same position.
+    examples:
+      - text: Tulichelewa kwa sababu kulikuwa na msongamano wa magari.
+        meaning: “We were late because there was heavy traffic.” `Tulichelewa` is we were late,
+          `kwa sababu` is because, `kulikuwa na` is there was, and `msongamano wa magari` is
+          traffic jam.
+        note: >-
+          **Adapt it.** `Tulichelewa kwa sababu ya mvua` adds `ya` when only a noun follows
+          (“because of the rain”).
+
+
+          **Try it.** Explain that you stayed at home (`tulibaki nyumbani`) because it rained
+          heavily (`mvua ilinyesha sana`). Answer: `Tulibaki nyumbani kwa sababu mvua ilinyesha
+          sana`.
+  - subskill_id: consequences
+    explanation: >-
+      `Kwa hiyo` (so, therefore) puts the cause first and introduces the consequence
+      that followed.
+    examples:
+      - text: Mvua ilinyesha sana, kwa hiyo tulisubiri ndani ya duka.
+        meaning: “It rained heavily, so we waited inside the shop.” `Mvua ilinyesha sana` is it
+          rained heavily, `kwa hiyo` is so/therefore, and `tulisubiri ndani ya duka` is we waited
+          inside the shop.
+        note: >-
+          **Compare.** `Kwa sababu` points backward to a reason, whereas `kwa hiyo` points forward
+          to the result.
+
+
+          **Try it.** Say the bus was full (`basi lilikuwa limejaa`), so we took the train
+          (`tulipanda treni`). Answer: `Basi lilikuwa limejaa, kwa hiyo tulipanda treni`.
+  - subskill_id: conditions
+    explanation: >-
+      `Kama` (if) opens an everyday condition with a full tensed verb. Swahili can also
+      pack “if” right inside the verb with the prefix `-ki-` (`ukiwa na muda`, if you have time).
+    examples:
+      - text: Kama hali ya hewa itakuwa nzuri kesho, tunaweza kwenda pwani.
+        meaning: “If the weather is good tomorrow, we can go to the coast.” `Kama` is if, `hali ya
+          hewa` is weather, `itakuwa nzuri` is will be good, `kesho` is tomorrow, and `tunaweza
+          kwenda pwani` is we can go to the beach/coast.
+        note: >-
+          **Compare.** Notice the compact `-ki-` option: `Ukipata muda, tutakula pamoja` (“If you
+          get time, we will eat together”).
+
+
+          **Try it.** Say that if you have time (`kama una muda`), we can eat together (`tunaweza
+          kula pamoja`). Answer: `Kama una muda, tunaweza kula pamoja`.
+  - subskill_id: contrast
+    explanation: >-
+      `Ingawa` (although, even though) sets up a concession at the start of the
+      sentence so the surprising second half lands clearly.
+    examples:
+      - text: Ingawa duka hilo ni dogo, chakula chake ni kitamu sana.
+        meaning: “Although that shop is small, its food is very delicious.” `Ingawa` is although,
+          `duka hilo ni dogo` is that shop is small, and `chakula chake ni kitamu sana` is its
+          food is very delicious.
+        note: >-
+          **Compare.** You can also link two halves directly with `lakini` (but) without `ingawa`:
+          `Duka hilo ni dogo, lakini chakula chake ni kitamu sana`.
+
+
+          **Try it.** Contrast a long journey (`safari hiyo ni ndefu`) with it being enjoyable
+          (`inapendeza sana`). Answer: `Ingawa safari hiyo ni ndefu, inapendeza sana`.
+  - subskill_id: supporting_claims
+    explanation: >-
+      `Kwa mfano` (for example) connects a broad statement to concrete evidence the
+      listener can check.
+    examples:
+      - text: Eneo hili ni zuri kwa kutembea; kwa mfano, njia zake ni pana na zina kivuli.
+        meaning: “This area is good for walking; for example, its paths are wide and have shade.”
+          `Eneo hili` is this area, `kwa kutembea` is for walking, `kwa mfano` is for example, and
+          `njia zake ni pana na zina kivuli` is its paths are wide and shaded.
+        note: >-
+          **Adapt it.** `Kama vile` (“such as”) introduces examples inside a single clause.
+
+
+          **Try it.** Support the claim that the library is useful (`maktaba hii inasaidia sana`)
+          by adding for example, it stays open until evening (`kwa mfano, inabaki wazi hadi
+          jioni`). Answer: `Maktaba hii inasaidia sana; kwa mfano, inabaki wazi hadi jioni`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

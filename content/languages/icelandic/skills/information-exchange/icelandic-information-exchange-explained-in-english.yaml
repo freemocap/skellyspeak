@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: icelandic-teaching-english-2026-12-28
+language: icelandic
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: Content questions put the question phrase first and the verb right after it.
+      `Klukkan hvað` (literally “the clock what”) is how Icelandic asks at what time.
+    examples:
+      - text: Klukkan hvað fer strætó frá torginu?
+        meaning: "“What time does the bus leave from the square?” `Klukkan hvað` is what time, `fer`
+          is goes/leaves, `strætó` is the city bus, and `frá torginu` is from the square (dative
+          after `frá`)."
+        note: >-
+          **Compare.** `Hvar stoppar strætó?` asks where the bus stops. `Hvað kostar miðinn?` asks
+          how much the ticket costs.
+
+
+          **Try it.** Ask what time the ferry, `ferjan`, leaves from the harbour, `frá höfninni`.
+          Answer: `Klukkan hvað fer ferjan frá höfninni?`.
+  - subskill_id: answering_information
+    explanation: "Pay close attention to Icelandic half-hours: `hálf níu` means halfway to nine, so
+      it is 8:30, not 9:30. `Hann` refers back to masculine `strætó`."
+    examples:
+      - text: Hann fer klukkan hálf níu frá torginu.
+        meaning: "“It leaves at eight thirty from the square.” `Hann` is it (masculine, matching
+          `strætó`), `fer` is leaves, `klukkan hálf níu` is at 8:30, and `frá torginu` is from the
+          square."
+        note: >-
+          **Adapt it.** After a direct question, a short reply like `Klukkan hálf níu` is natural
+          and complete.
+
+
+          **Try it.** Answer that it leaves at nine, `klukkan níu`, from the harbour, `frá
+          höfninni`. Answer: `Hann fer klukkan níu frá höfninni.`.
+  - subskill_id: checking_facts
+    explanation: To check a fact you already expect is true, make the statement and add `er það
+      ekki?` (isn't it? / right?) at the end.
+    examples:
+      - text: Búðin opnar klukkan níu, er það ekki?
+        meaning: "“The shop opens at nine, right?” `Búðin` is the shop (feminine definite `-in`),
+          `opnar` is opens, `klukkan níu` is at nine, and `er það ekki?` checks for confirmation."
+        note: >-
+          **Compare.** `Opnar búðin klukkan níu?` puts the verb first for an open yes/no question
+          without expecting yes.
+
+
+          **Try it.** Check that the bank, `bankinn`, opens at 8:30, `klukkan hálf níu`. Answer:
+          `Bankinn opnar klukkan hálf níu, er það ekki?`.
+  - subskill_id: useful_detail
+    explanation: Adding a clear visual detail saves guesswork. Before a definite noun (`hurðin`,
+      the door), Icelandic uses the weak adjective form (`græna`, green).
+    examples:
+      - text: Græna hurðin við hliðina á bakaríinu er inngangurinn.
+        meaning: "“The green door next to the bakery is the entrance.” `Græna hurðin` is the green
+          door (weak feminine adjective `græna` + definite noun `hurðin`), `við hliðina á
+          bakaríinu` is next to the bakery (dative after `á`), and `inngangurinn` is the entrance."
+        note: >-
+          **Compare.** `Græn hurð` (indefinite, strong adjective) means a green door, whereas
+          `græna hurðin` (weak adjective + definite suffix) means the green door.
+
+
+          **Try it.** Point out the blue door, `Bláa hurðin`, next to the pharmacy, `apótekinu`.
+          Answer: `Bláa hurðin við hliðina á apótekinu er inngangurinn.`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

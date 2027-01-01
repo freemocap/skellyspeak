@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: tagalog-teaching-cantonese-2026-12-28
+language: tagalog
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 塔加洛文將身份或者職業放最前，人稱代詞跟喺後面，唔使加「係」。留意人名前面用 `si`，普通名詞前面用 `ang`。
+    examples:
+      - text: Ito ang ate ko; arkitekto siya.
+        meaning: 意思係「呢位係我家姐；佢係建築師」。`Ito` 係呢個，`ang ate ko` 係我家姐，`arkitekto` 係建築師，`siya`
+          係佢。
+        note: >-
+          **改一改。** `Si Ana ay arkitekto` 用倒裝詞 `ay` 將人放前面，書面語經常見到。
+
+
+          **試吓。** 介紹細佬妹（`ang kapatid ko`）係老師（`guro`）。答案：`Ito ang kapatid ko; guro
+          siya`。職業放喺 `siya` 前面。
+  - subskill_id: qualities_states
+    explanation: 形容地方或者物件嗰陣，形容詞放最前，後面跟住 `ang` 引出嘅名詞短語。`Kuwarto` 加連接尾 `-ng` 連去 `ito`（呢個）。
+    examples:
+      - text: Malawak at tahimik ang kuwartong ito.
+        meaning: 意思係「呢間房又闊落又安靜」。`Malawak` 係闊落，`at` 係同埋，`tahimik` 係安靜，`ang kuwartong ito`
+          係呢間房。
+        note: >-
+          **比較。** `Ang malawak na kuwartong ito` 只係名詞短語（「呢間闊落嘅房」）；將 `malawak` 放喺 `ang`
+          前面先係完整句子。
+
+
+          **試吓。** 形容呢間咖啡店（`ang kapehang ito`）細細間（`maliit`）又舒服（`komportable`）。答案：`Maliit
+          at komportable ang kapehang ito`。
+  - subskill_id: location_movement
+    explanation: >-
+      `Nasa` 標示靜止位置，而 `mula sa`（由）同 `papunta sa`（去）分別標示起點同目的地。
+    examples:
+      - text: Naglakad kami mula sa istasyon papunta sa post office sa dulo ng kalye.
+        meaning: 意思係「我哋由車站行去街尾間郵局」。`Naglakad kami` 係我哋行咗，`mula sa` 係由，`papunta sa`
+          係去，`sa dulo ng kalye` 係喺街尾。
+        note: >-
+          **比較。** 講靜止位置將 `nasa` 放最前：`Nasa dulo ng kalye ang post office`（「郵局喺街尾」）。
+
+
+          **試吓。** 講你哋由八打雁（`mula sa Batangas`）揸車（`nagmaneho`）去大雅台（`papunta sa
+          Tagaytay`）。答案：`Nagmaneho kami mula sa Batangas papunta sa Tagaytay`。
+  - subskill_id: possession_relations
+    explanation: 名詞前面加 `may` 表示「有」（`May ... ako`），用 `ng` 連住物主。留意 `dalawang` 係 `dalawa`
+      加連接尾 `-ng`。
+    examples:
+      - text: May dalawang bisikleta ako, at ito ang bisikleta ng kapatid ko.
+        meaning: 意思係「我有兩架單車，而呢架係我細佬妹嘅單車」。`May dalawang bisikleta ako` 係我有兩架單車，`ng
+          kapatid ko` 係我兄弟姊妹嘅。
+        note: >-
+          **比較。** 講「冇」要用 `wala`，唔好講 `hindi may`：`Wala akong bisikleta`（「我冇單車」）。
+
+
+          **試吓。** 講你有三本書（`tatlong libro`），呢本係你朋友嘅書（`ang libro ng kaibigan ko`）。答案：`May
+          tatlong libro ako, at ito ang libro ng kaibigan ko`。
+  - subskill_id: quantity_comparison
+    explanation: 形容詞前面直接加 `mas`（更加），再用 `kaysa sa`（比起）引出比較對象。
+    examples:
+      - text: Mas mabilis ang tren kaysa sa bus sa umaga.
+        meaning: 意思係「朝早搭火車快過搭巴士」。`Mas mabilis` 係更快，`ang tren` 係火車，`kaysa sa bus`
+          係比起巴士，`sa umaga` 係朝早。
+        note: >-
+          **比較。** 講一樣快用前綴 `kasing-`（`kasingbilis`）；講最快用 `pinaka-`（`pinakamabilis`）。
+
+
+          **試吓。** 講踩單車（`ang pagbibisikleta`）平過（`mas mura`）揸車（`sa pagmamaneho`）。答案：`Mas
+          mura ang pagbibisikleta kaysa sa pagmamaneho`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

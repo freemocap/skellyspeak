@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swahili-teaching-english-2026-12-28
+language: swahili
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: Swahili uses a single invariant word `ni` for “am, is, are” when naming someone or
+      stating their occupation, and `si` for “is not”. Demonstratives match the person’s class
+      (`huyu` for one person, `hawa` for several).
+    examples:
+      - text: Huyu ni dada yangu; yeye ni mhandisi.
+        meaning: “This is my sister; she is an engineer.” `Huyu` is this (person), `ni` is is,
+          `dada yangu` is my sister, `yeye` is she or he, and `mhandisi` is engineer.
+        note: >-
+          **Adapt it.** `Yeye si mhandisi` negates the sentence cleanly with `si`. Swahili `yeye`
+          covers both she and he.
+
+
+          **Try it.** Introduce your brother (`kaka yangu`) as a teacher (`mwalimu`). Answer:
+          `Huyu ni kaka yangu; yeye ni mwalimu`.
+  - subskill_id: qualities_states
+    explanation: Adjectives follow the noun and usually take the same class prefix as the noun.
+      `Chumba` (room) belongs to the `ki-/vi-` class, so `hiki` (this) and `kikubwa` (big) both
+      carry `ki-`, while loanwords like `tulivu` (quiet) stay unchanged.
+    examples:
+      - text: Chumba hiki ni kikubwa na tulivu.
+        meaning: “This room is big and quiet.” `Chumba hiki` is this room, `ni` is is, `kikubwa`
+          is big (`ki-` + `-kubwa`), `na` is and, and `tulivu` is calm or quiet.
+        note: >-
+          **Compare.** `Chumba hiki kikubwa` without `ni` is a noun phrase (“this big room”),
+          whereas `Chumba hiki ni kikubwa` is a complete sentence.
+
+
+          **Try it.** Describe this house (`nyumba hii`, class 9) as small (`ndogo`) and clean
+          (`safi`). Answer: `Nyumba hii ni ndogo na safi`.
+  - subskill_id: location_movement
+    explanation: Attaching `-ni` to many place nouns means “at, in, or to” (`kituo` → `kituoni`,
+      at the station). Pair `kutoka` (from) with `hadi` (up to, to) to trace a route.
+    examples:
+      - text: Tulitembea kutoka kituoni hadi posta mwishoni mwa barabara.
+        meaning: “We walked from the station to the post office at the end of the road.”
+          `Tulitembea` is we walked, `kutoka kituoni` is from the station, `hadi posta` is to the
+          post office, and `mwishoni mwa barabara` is at the end of the road.
+        note: >-
+          **Compare.** To state where a place is located, use a locative verb like `iko` (it is
+          at): `Posta iko mwishoni mwa barabara`.
+
+
+          **Try it.** Say you travelled (`tulisafiri`) from Mombasa (`kutoka Mombasa`) to Lamu
+          (`hadi Lamu`). Answer: `Tulisafiri kutoka Mombasa hadi Lamu`.
+  - subskill_id: possession_relations
+    explanation: >-
+      `Nina` (`ni-` + `na`, literally I with) means “I have”. To show who owns a noun,
+      link the item to the owner with the noun-class `-a` connector (`ya` for `baiskeli`).
+    examples:
+      - text: Nina baiskeli mbili, na hii ni baiskeli ya mdogo wangu.
+        meaning: “I have two bicycles, and this is my younger sibling’s bicycle.” `Nina` is I
+          have, `baiskeli mbili` is two bicycles, and `ya mdogo wangu` is of my younger sibling.
+        note: >-
+          **Compare.** Negating possession replaces `ni-` with `si-`: `Sina baiskeli` (“I don’t
+          have a bicycle”).
+
+
+          **Try it.** Say you have three books (`vitabu vitatu`) and this is your friend’s book
+          (`hiki ni kitabu cha rafiki yangu`). Answer: `Nina vitabu vitatu, na hiki ni kitabu cha
+          rafiki yangu`.
+  - subskill_id: quantity_comparison
+    explanation: Swahili adjectives do not take `-er` endings. Instead, put `zaidi kuliko` (more
+      than) after the quality or adverb to compare two things cleanly.
+    examples:
+      - text: Treni inaenda haraka zaidi kuliko basi asubuhi.
+        meaning: “The train goes faster than the bus in the morning.” `Treni` is train, `inaenda`
+          is it goes, `haraka zaidi kuliko` is faster than, `basi` is bus, and `asubuhi` is in the
+          morning.
+        note: >-
+          **Compare.** `Haraka kuliko` without `zaidi` also compares directly, and `haraka zaidi`
+          alone means “faster” or “the fastest” in context.
+
+
+          **Try it.** Say a bicycle (`baiskeli`) is cheaper (`ni nafuu zaidi`) than a car (`kuliko
+          gari`). Answer: `Baiskeli ni nafuu zaidi kuliko gari`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

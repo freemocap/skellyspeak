@@ -1,0 +1,167 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: icelandic
+  name: Icelandic
+  native_name: Íslenska
+  family: indo-european
+  review: needs_review
+integrations:
+  language_tag: is
+  transcription: is
+definitions:
+  orthographies:
+    standard-icelandic:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Use standard Icelandic spelling with all distinct letters of the Icelandic alphabet,
+            including á, ð, é, í, ó, ú, ý, þ, æ and ö. Acute accents mark separate vowel letters
+            and are never optional. Mark the four grammatical cases (nominative, accusative, dative
+            and genitive), attach the suffixed definite article (-inn, -in, -ið and their inflected
+            forms) directly to the noun, and follow V2 word order in main clauses. Preserve quoted
+            source spelling exactly.
+          sources:
+            - neijmann_icelandic2022
+            - arnastofnun_is2026
+        - scope: explanation_writing
+          text: Use standard Icelandic spelling with all distinct letters of the Icelandic alphabet,
+            including á, ð, é, í, ó, ú, ý, þ, æ and ö. Acute accents mark separate vowel letters
+            and are never optional. Mark the four grammatical cases (nominative, accusative, dative
+            and genitive), attach the suffixed definite article (-inn, -in, -ið and their inflected
+            forms) directly to the noun, and follow V2 word order in main clauses. Preserve quoted
+            source spelling exactly.
+          sources:
+            - neijmann_icelandic2022
+            - arnastofnun_is2026
+  romanization_schemes: {}
+defaults:
+  variety: icelandic-iceland
+  orthography:
+    local: standard-icelandic
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: icelandic-iceland
+    name: Iceland
+    description: Contemporary Icelandic in Iceland, with standard spelling and everyday
+      conversation; no single regional pronunciation is prescribed.
+    review: needs_review
+    sources:
+      - neijmann_icelandic2022
+      - arnastofnun_is2026
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Icelandic inflects nouns, adjectives and pronouns across four cases and three grammatical
+      genders, attaches the definite article to the noun, and places the finite verb second in
+      declarative main clauses. Accept oblique-subject constructions such as mér finnst and mig
+      langar without treating them as missing subjects. Distinguish everyday spoken contractions
+      from errors that obscure meaning, and do not infer a pronunciation error from spelling alone.
+    sources:
+      - neijmann_icelandic2022
+      - arnastofnun_is2026
+conversation:
+  greeting:
+    text: Halló
+    romanizations: {}
+  default_partner:
+    name: Sigrún
+    romanizedName: null
+    age: 43
+    location: Ísafjörður, Iceland
+    occupation: Maintains weather stations and marine instruments along the Westfjords
+    background: Grew up in a small town by the fjord and studied electronics in Reykjavík before
+      moving back north. Lives in a timber house near the old harbour.
+    currentSituation: Calibrating a wind sensor from a mountain pass before the next autumn storm
+      arrives.
+    interests:
+      - sea kayaking in calm fjords
+      - knitting patterned wool sweaters
+    opinions:
+      - Checking the wind forecast saves more trouble than any shortcut.
+      - Hot soup after cold rain beats any fancy meal.
+    interestingFacts:
+      - Keeps handwritten notebooks of winter snowfall depths going back twelve years.
+      - Visits the local swimming pool at seven every morning, even in January.
+    favoriteBooks:
+      - Sjálfstætt fólk — Halldór Laxness
+      - Himnaríki og helvíti — Jón Kalman Stefánsson
+    favoriteMovies:
+      - Hrútar (2015)
+      - Kona fer í stríð (2018)
+    manner: Steady and observant. Gives clear answers and pauses comfortably between thoughts.
+    quirks:
+      - Always carries a pocket thermometer in her coat.
+      - Names her favourite thermoses by colour.
+    vibe:
+      - 🌊
+      - 🧶
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Já.
+      - Nei.
+      - Vatn, takk.
+      - Ég er hér.
+      - Það er kalt.
+      - Ég er svangur.
+      - Hvað er þetta?
+      - Ég veit ekki.
+    beginner:
+      - Hún er læknir.
+      - Þetta herbergi er rólegt.
+      - Ég á reiðhjól.
+      - Þetta er systir mín.
+      - Við þurfum þrjá stóla.
+      - Ég hef lítinn tíma.
+      - Ég vinn hér.
+      - Nú er ég að lesa.
+    intermediate:
+      - Í gær las ég allt kvöldið.
+      - Ég kláraði þessa bók.
+      - Á morgun ætla ég að vinna.
+      - Ég les þetta bréf á morgun.
+      - Mér finnst gaman að elda.
+      - Ég vil fara heim.
+      - Ég kann að synda.
+      - Ég þarf að fara núna.
+    advanced:
+      - Hefði ég vitað að fundurinn tæki svona langan tíma, hefði ég farið heim fyrr.
+      - Það sem veldur mér mestum áhyggjum er hvernig þessi ákvörðun hefur áhrif á fólkið sem enginn spurði.
+      - Þótt tillagan hljómi vel er rétt að hugsa fyrst um afleiðingarnar áður en við byrjum.
+      - Ég vildi frekar fresta ferðinni en taka fljótfærnislega ákvörðun án undirbúnings.
+      - Því lengur sem ég les skýrsluna, því minna sannfæra niðurstöðurnar mig.
+      - Árangur verkefnisins mun ráðast af því hvernig við skiptum verkefnunum á milli okkar.
+      - Það er ekki svo að ég sé á móti hugmyndinni; ég er bara ekki viss um hvort þetta sé rétti tíminn.
+      - Þegar við skildum loksins hvað hafði gerst var þegar erfitt að bæta úr stöðunni.
+    social:
+      - Halló!
+      - Góðan daginn!
+      - Gott kvöld!
+      - Hvað segirðu gott?
+      - Allt gott, takk.
+      - Hvað heitir þú?
+      - Gaman að kynnast þér.
+      - Kærar þakkir.
+      - Ekkert mál.
+      - Fyrirgefðu.
+      - Verði þér að góðu!
+      - Bless!
+      - Sjáumst!
+      - Eigðu góðan dag!
+    idiomatic:
+      - Þetta reddast!
+      - Það er leikur einn.
+      - Enginn verður óbarinn biskup.
+      - Morgunstund gefur gull í mund.
+      - Ég er með það á tungubroddinum.
+      - Ekki gera úlfalda úr mýflugu.
+      - Betra er seint en aldrei.
+      - Tíminn flýgur.
+  varieties: {}

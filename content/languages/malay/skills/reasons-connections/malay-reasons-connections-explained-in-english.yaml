@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: malay-teaching-english-2026-12-28
+language: malay
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: >-
+      `Kerana` (because) connects an outcome to its reason cleanly in both speech and
+      writing. Everyday Malaysian Malay also uses `sebab` in the exact same slot.
+    examples:
+      - text: Kami tiba lewat kerana jalan sangat sesak.
+        meaning: “We arrived late because the road was very congested.” `Tiba lewat` is arrive
+          late, `kerana` is because, `jalan` is road, and `sangat sesak` is very congested.
+        note: >-
+          **Adapt it.** `Kami tiba lewat sebab jalan sangat sesak` carries the same meaning in a
+          relaxed conversational tone.
+
+
+          **Try it.** Explain that you stayed home (`duduk di rumah`) because it rained heavily
+          (`hujan lebat`). Answer: `Kami duduk di rumah kerana hujan lebat`.
+  - subskill_id: consequences
+    explanation: >-
+      `Jadi` (so, therefore) links a situation to the action or result that follows
+      from it. Keep the cause first and introduce the consequence right after `jadi`.
+    examples:
+      - text: Hujan turun dengan lebat, jadi kami tunggu di dalam kedai.
+        meaning: “It rained heavily, so we waited inside the shop.” `Hujan turun dengan lebat` is
+          rain fell heavily, `jadi` is so, and `kami tunggu di dalam kedai` is we waited inside
+          the shop.
+        note: >-
+          **Compare.** `Oleh itu` means therefore and fits written or formal speech, whereas
+          `jadi` is the natural everyday connector.
+
+
+          **Try it.** Say the bus was full (`bas sudah penuh`), so we took the train (`kami naik
+          kereta api`). Answer: `Bas sudah penuh, jadi kami naik kereta api`.
+  - subskill_id: conditions
+    explanation: >-
+      `Kalau` (if) opens a condition in everyday Malay, and the result clause follows
+      after a comma. Standard writing often uses `jika` or `sekiranya` in the same position.
+    examples:
+      - text: Kalau cuaca elok esok, kita boleh pergi ke pantai.
+        meaning: “If the weather is good tomorrow, we can go to the beach.” `Kalau` is if, `cuaca
+          elok` is good weather, `esok` is tomorrow, and `pergi ke pantai` is go to the beach.
+        note: >-
+          **Compare.** `Jika cuaca elok esok, kita boleh pergi ke pantai` sounds slightly more
+          formal. Malay verbs keep their base form in both clauses.
+
+
+          **Try it.** Say that if you have time (`awak ada masa`), we can eat together (`kita
+          boleh makan bersama`). Answer: `Kalau awak ada masa, kita boleh makan bersama`.
+  - subskill_id: contrast
+    explanation: >-
+      `Walaupun` (although, even though) introduces a concession at the start of a
+      sentence so the listener expects a surprising second half. Avoid adding `tetapi` (but) after
+      a `walaupun` clause in standard Malay.
+    examples:
+      - text: Walaupun kedai itu kecil, makanannya sangat sedap.
+        meaning: “Although that shop is small, its food is very delicious.” `Walaupun` is
+          although, `kedai itu kecil` is that shop is small, and `makanannya sangat sedap` is its
+          food is very delicious.
+        note: >-
+          **Compare.** You can also link two halves with `tetapi` (or `tapi`) without `walaupun`:
+          `Kedai itu kecil, tetapi makanannya sangat sedap`.
+
+
+          **Try it.** Contrast a long journey (`perjalanan itu jauh`) with it being enjoyable
+          (`sangat seronok`). Answer: `Walaupun perjalanan itu jauh, sangat seronok`.
+  - subskill_id: supporting_claims
+    explanation: Backing up a view with `contohnya` (for example) or `sebagai bukti` (as evidence)
+      grounds an opinion in something concrete that the listener can verify.
+    examples:
+      - text: Kawasan ini sangat mesra pejalan kaki; contohnya, laluan pejalan kakinya teduh dan lebar.
+        meaning: “This area is very pedestrian-friendly; for example, its walkways are shaded and
+          wide.” `Kawasan ini` is this area, `mesra pejalan kaki` is pedestrian-friendly,
+          `contohnya` is for example, and `teduh dan lebar` is shaded and wide.
+        note: >-
+          **Adapt it.** `Misalnya` works just like `contohnya` to introduce a concrete example.
+
+
+          **Try it.** Support the claim that the library is useful (`perpustakaan ini berguna`) by
+          adding for example, it is open until nine (`contohnya, ia buka sampai pukul sembilan`).
+          Answer: `Perpustakaan ini berguna; contohnya, ia buka sampai pukul sembilan`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: armenian-teaching-english-2026-12-28
+language: armenian
+skill_id: people_places
+explanation_language: english
+shared_explanation: skills/people-places/people-places-explained-in-english.yaml
+sections:
+  - subskill_id: identification
+    explanation: Eastern Armenian always uses the present copula (`եմ`, `ես`, `է`) when identifying
+      someone. Notice that the definite article `-ը` becomes `-ն` right before a vowel such as `է`
+      (is). Armenian pronouns have no grammatical gender, so `նա` means both he and she.
+    examples:
+      - text: Սա իմ ընկեր Արամն է, նա ճարտարապետ է։
+        meaning: “This is my friend Aram; he is an architect.” `Սա` is this. `Իմ ընկեր Արամն է` is
+          is my friend Aram (`-ն` definite article before `է`). `Ճարտարապետ` is architect.
+        note: >-
+          **Adapt it.** To introduce yourself, use `եմ`: `Ես ճարտարապետ եմ։`. To negate, change `է`
+          to `չէ`: `Նա բժիշկ չէ։`.
+
+
+          **Try it.** Introduce your sister (`իմ քույրն է`) who is a teacher (`ուսուցչուհի է`).
+          Answer: `Սա իմ քույրն է, նա ուսուցչուհի է։`.
+  - subskill_id: qualities_states
+    explanation: Armenian adjectives stay unchanged before a noun or before the copula `է`—they do
+      not change for singular or plural. Use `ու` or `և` (and) to link two qualities smoothly.
+    examples:
+      - text: Այս սենյակը շատ լուսավոր ու հանգիստ է։
+        meaning: “This room is very bright and quiet.” `Այս սենյակը` is this room. `Շատ լուսավոր`
+          is very bright. `Հանգիստ` is quiet.
+        note: >-
+          **Compare.** Before a noun, the adjective comes first: `լուսավոր սենյակ` (a bright room).
+
+
+          **Try it.** Describe a warm (`տաք`) and clean (`մաքուր`) house (`տունը`). Answer: `Այս
+          տունը շատ տաք ու մաքուր է։`.
+  - subskill_id: location_movement
+    explanation: Locations use the locative ending `-ում` (in) or spatial postpositions such as
+      `կողքին` (next to) after a genitive noun. Movement away uses the ablative `-ից` (from).
+    examples:
+      - text: Գրադարանը կայարանի կողքին է, ոտքով ենք գնում։
+        meaning: “The library is next to the station; we are going on foot.” `Կայարանի կողքին` is
+          next to the station. `Ոտքով` means on foot (`-ով` instrumental). `Ենք գնում` is we go.
+        note: >-
+          **Compare.** `Կայարանից ենք գալիս։` uses `-ից` to show movement from the station ("we are
+          coming from the station").
+
+
+          **Try it.** Say the cafe (`սրճարանը`) is next to the park (`այգու կողքին`). Answer:
+          `Սրճարանը այգու կողքին է։`.
+  - subskill_id: possession_relations
+    explanation: >-
+      Possession uses the verb `ունենալ` (to have): `ունեմ` (I have), `ունես` (you
+      have), `ունի` (he/she has). After numbers like `երկու` (two), Armenian usually keeps the
+      noun singular.
+    examples:
+      - text: Ես երկու եղբայր և մեկ փոքր շուն ունեմ։
+        meaning: “I have two brothers and one small dog.” `Երկու եղբայր` is two brothers. `Մեկ փոքր
+          շուն` is one small dog. `Ունեմ` is I have.
+        note: >-
+          **Compare.** For absence, add `չ-` directly to the verb: `Ես մեքենա չունեմ։` (I don’t
+          have a car).
+
+
+          **Try it.** Say you have one sister (`մեկ քույր`) and two books (`երկու գիրք`). Answer:
+          `Ես մեկ քույր և երկու գիրք ունեմ։`.
+  - subskill_id: quantity_comparison
+    explanation: To compare two things, put the standard of comparison in the ablative case (`-ից`,
+      "than") and place `ավելի` (more) before the adjective.
+    examples:
+      - text: Երևանը ձմռանը Գյումրիից ավելի տաք է։
+        meaning: “Yerevan is warmer than Gyumri in winter.” `Ձմռանը` is in winter. `Գյումրիից` is
+          than Gyumri (ablative `-ից`). `Ավելի տաք` means warmer.
+        note: >-
+          **Compare.** For the superlative ("the warmest"), attach `ամենա-` to the adjective:
+          `ամենատաք քաղաքը` (the warmest city).
+
+
+          **Try it.** Say this street (`այս փողոցը`) is wider (`ավելի լայն`) than that street
+          (`այն փողոցից`). Answer: `Այս փողոցը այն փողոցից ավելի լայն է։`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

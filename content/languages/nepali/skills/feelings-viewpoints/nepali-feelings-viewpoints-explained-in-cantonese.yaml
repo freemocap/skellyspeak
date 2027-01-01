@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: nepali-teaching-cantonese-2026-12-28
+language: nepali
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: >-
+      講自己想做啲乜，尼泊爾文將 `-न` 不定式配 `चाहन्छु`（「我想」）。如果係想要某樣物件，就用 `मलाई ... चाहिन्छ`。
+    examples:
+      - text: म आज छिट्टै घर जान चाहन्छु।
+        meaning: >-
+          意思係「我今日想早啲返屋企」。`म` 係我，`आज छिट्टै` 係今日早啲，`घर जान` 係返屋企，`चाहन्छु` 係我想。
+        note: >-
+          **改一改。** 想要物件嗰陣用 `मलाई`：`मलाई एक कप पानी चाहिन्छ।`（「我想要一杯水」）。
+
+
+          **試吓。** 講你想睇書，用 `किताब पढ्न चाहन्छु`。答案：`म किताब पढ्न चाहन्छु।`。
+  - subskill_id: preferences
+    explanation: >-
+      喺冇咁鍾意嗰樣後面加 `भन्दा`（「比」），再講你鍾意啲嗰樣同 `धेरै मन पर्छ`（「好鍾意」）。
+    examples:
+      - text: मलाई कफीभन्दा चिया धेरै मन पर्छ।
+        meaning: >-
+          意思係「比起咖啡，我鍾意茶多啲」。`मलाई` 係對我嚟講，`कफीभन्दा` 係比咖啡，`चिया` 係茶，`धेरै मन पर्छ` 係好鍾意。
+        note: >-
+          **比較。** `मलाई चिया मन पर्छ` 只係講鍾意茶，冇比較兩樣嘢。`चिया तातो छ` 只係形容杯茶熱。
+
+
+          **試吓。** 講你鍾意咖啡多過茶，用 `चियाभन्दा` 同 `कफी`。答案：`मलाई चियाभन्दा कफी धेरै मन पर्छ।`。
+  - subskill_id: emotions
+    explanation: >-
+      尼泊爾文常用 `मलाई`（「對我嚟講」）加情緒詞，再配 `लाग्यो`（「覺得」）或者 `लागेको छ`（「感覺緊」）嚟表達感受。
+    examples:
+      - text: तपाईंलाई भेटेर मलाई धेरै खुशी लाग्यो।
+        meaning: >-
+          意思係「見到你我好開心」。`तपाईंलाई भेटेर` 係見到你之後，`मलाई` 係對我嚟講，`धेरै खुशी` 係好開心，`लाग्यो` 係覺得。
+        note: >-
+          **比較。** `आज मलाई अलि चिन्ता लागेको छ` 用 `लागेको छ` 講持續緊嘅擔心。`हामी आज भेट्यौँ` 只係報告見過面。
+
+
+          **試吓。** 講你今日覺得好攰，用 `थकान लागेको छ`。答案：`आज मलाई धेरै थकान लागेको छ।`。
+  - subskill_id: opinions
+    explanation: >-
+      用 `मेरो विचारमा`（「照我睇」）開頭，就清楚表示後面係個人意見，唔係既定事實。
+    examples:
+      - text: मेरो विचारमा यो बाटो अझ सजिलो छ।
+        meaning: >-
+          意思係「照我睇，呢條路仲容易啲」。`मेरो विचारमा` 係喺我睇法入面，`यो बाटो` 係呢條路，`अझ सजिलो छ` 係更加容易。
+        note: >-
+          **比較。** `यो बाटो सजिलो छ` 直接當事實講，冇標明係個人意見。`मलाई लाग्छ कि ...` 都係常見嘅意見開頭。
+
+
+          **試吓。** 發表意見話呢本書好，用 `यो किताब राम्रो छ`。答案：`मेरो विचारमा यो किताब राम्रो छ।`。
+  - subskill_id: agreement_disagreement
+    explanation: >-
+      `मलाई त्यस्तो लाग्दैन`（「我唔係咁覺得」）可以禮貌表達唔同意，唔會顯得衝撞，跟住再簡單講原因就更清楚。
+    examples:
+      - text: मलाई त्यस्तो लाग्दैन, यो योजना अलि गाह्रो छ।
+        meaning: >-
+          意思係「我唔係咁覺得，呢個計劃有啲難」。`मलाई त्यस्तो लाग्दैन` 字面係「對我嚟講唔係咁覺得」，後半句解釋原因。
+        note: >-
+          **比較。** `तपाईंको कुरा ठीक हो` 係同意對方講法。`यो गलत हो` 就直接否定得多。
+
+
+          **試吓。** 表示同意並話個計劃好好，用 `तपाईंको कुरा ठीक हो` 同 `राम्रो`。答案：`तपाईंको कुरा ठीक हो, यो योजना राम्रो छ।`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

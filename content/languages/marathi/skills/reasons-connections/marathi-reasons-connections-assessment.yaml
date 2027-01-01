@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: marathi-skills-2026-12-28
+language: marathi
+skill_id: reasons_connections
+guidance: >-
+  Identify causes and reasons, consequences, conditions, contrast or concession, and supporting
+  evidence for claims in Marathi. कारण introduces a reason clause and -मुळे attaches to an
+  oblique noun for a noun-phrase cause (पावसामुळे आम्ही घरी थांबलो). म्हणून marks a consequence
+  (रस्ता बंद होता, म्हणून आम्ही दुसऱ्या वाटेने गेलो). Correlative जर ... तर marks real and
+  counterfactual conditions (जर वेळ मिळाला, तर आपण भेटू). पण marks direct contrast and जरी ...
+  तरी marks concession (जरी पाऊस पडला, तरी कार्यक्रम होईल). Supporting a claim connects an opinion
+  or recommendation to concrete evidence or an example using कारण, उदाहरणार्थ or याचे कारण असे
+  की. Simply listing two clauses with आणि (and) does not express cause, condition or contrast.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

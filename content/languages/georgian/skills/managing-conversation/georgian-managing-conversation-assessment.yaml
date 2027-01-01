@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: georgian-skills-2026-12-28
+language: georgian
+skill_id: managing_conversation
+guidance: Identify greetings and closings, acknowledgments, clarification requests, rephrasing,
+  corrections of misunderstanding, and turn or topic management. გამარჯობა, როგორ ხარ? opens an
+  informal conversation, while გამარჯობათ or როგორ ბრძანდებით? and ნახვამდის frame polite
+  exchanges. გასაგებია, მადლობა acknowledges clearly. უკაცრავად, შეგიძლიათ ცოტა ნელა გაიმეოროთ?
+  asks for clarification or repetition. სხვა სიტყვებით რომ ვთქვათ introduces a rephrasing, and არა,
+  ორშაბათი კი არა, სამშაბათი ვიგულისხმე corrects a misunderstanding explicitly with კი არა. სხვათა
+  შორის shifts topic naturally, and ერთი წუთით, დავასრულებ holds the turn. Verify informal შენ vs
+  polite თქვენ consistency (plural -თ on verbs) and avoid over-crediting a bare კი as topic or
+  misunderstanding repair.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

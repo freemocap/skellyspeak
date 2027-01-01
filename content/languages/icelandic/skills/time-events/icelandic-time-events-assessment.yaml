@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: icelandic-skills-2026-12-28
+language: icelandic
+skill_id: time_events
+guidance: Evaluate current or habitual events, past and future reference, duration or frequency,
+  event sequence and event phase. Icelandic distinguishes ongoing progressive actions with vera að
+  + infinitive (Ég er að taka til verkfærin) from habitual or stative present (Ég tek til verkfærin
+  á hverjum degi); note that stative verbs such as vita or kunna do not take vera að. Past events
+  use simple preterite for completed past points (Í gær keypti ég tvo pensla) and hafa + supine for
+  present-relevant perfects (Ég hef unnið hér í sex mánuði). Future reference uses ætla að +
+  infinitive for intention, mun + bare infinitive for prediction, or plain present with a future
+  time adverb for schedules (Á morgun byrjar námskeiðið klukkan níu). Fronted time adverbs such as
+  í gær, á morgun, fyrst and síðan require V2 inversion. Duration uses í + accusative (í sex
+  mánuði) and frequency uses á hverjum + dative (á hverjum föstudegi). Event phase uses vera
+  búinn/búin að + infinitive for completion (matching speaker gender) and ennþá for ongoing
+  continuation; do not mark masculine búinn or feminine búin wrong unless speaker gender is fixed.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

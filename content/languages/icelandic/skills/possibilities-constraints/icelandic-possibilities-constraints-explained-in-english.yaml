@@ -1,0 +1,99 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: icelandic-teaching-english-2026-12-28
+language: icelandic
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: Icelandic keeps learned skills separate from practical ability right now. `Kunna
+      að` + infinitive means knowing how to do something, while `geta` + supine means being able to
+      do it in the moment.
+    examples:
+      - text: Ég kann að keyra, en í dag get ég ekki tekið bílinn.
+        meaning: "“I know how to drive, but today I can't take the car.” `Ég kann að keyra` is I
+          know how to drive, `í dag get ég ekki` puts `get` second after `í dag` (V2), `tekið` is
+          taken (supine of `taka`), and `bílinn` is the car (accusative)."
+        note: >-
+          **Compare.** `Ég kann ekki að synda` means I don't know how to swim. `Ég get ekki synt`
+          means I cannot swim right now (for instance, the water is too cold).
+
+
+          **Try it.** Say you know how to cook, `elda`, but today you cannot. Answer: `Ég kann að
+          elda, en í dag get ég það ekki.`.
+  - subskill_id: permission
+    explanation: "`Mega` (present `má`, may) asks for or states permission and takes a bare
+      infinitive with no `að`. Putting `má` first forms the question."
+    examples:
+      - text: Má ég skilja töskuna mína eftir hér í nokkrar mínútur?
+        meaning: "“May I leave my bag here for a few minutes?” `Má ég` is may I, `skilja ... eftir`
+          is leave behind, `töskuna mína` is my bag (accusative definite), `hér` is here, and `í
+          nokkrar mínútur` is for a few minutes."
+        note: >-
+          **Compare.** `Já, þú mátt það` grants permission. `Hér má ekki leggja` (impersonal `má`)
+          states that parking is not allowed here.
+
+
+          **Try it.** Ask if you may sit here, `sitja hér`. Answer: `Má ég sitja hér?`.
+  - subskill_id: obligation
+    explanation: "`Þurfa að` + infinitive (need to / have to) is the everyday way to express
+      obligation or necessity."
+    examples:
+      - text: Ég þarf að klára þetta verkefni fyrir hádegi.
+        meaning: "“I have to finish this task before noon.” `Ég þarf að` is I have to, `klára` is
+          finish, `þetta verkefni` is this task/project, and `fyrir hádegi` is before noon."
+        note: >-
+          **Compare.** `Ég þarf ekki að fara` means I don't need to go (no obligation), whereas `Ég
+          má ekki fara` means I am not allowed to go. `Ég verð að fara` expresses stronger urgency.
+
+
+          **Try it.** Say we have to leave now, `Við þurfum að fara núna`. Answer: `Við þurfum að
+          fara núna.`.
+  - subskill_id: possibility
+    explanation: Using `gæti` (past subjunctive of `geta`, might / could) with the supine expresses
+      a real possibility without claiming certainty.
+    examples:
+      - text: Það gæti rignt síðdegis.
+        meaning: "“It might rain in the afternoon.” `Það` is dummy it (for weather), `gæti` is
+          might/could, `rignt` is rained (supine of `rigna`), and `síðdegis` is in the afternoon."
+        note: >-
+          **Compare.** `Kannski rignir síðdegis` uses `kannski` (maybe) in first position with V2
+          word order. `Það mun rigna` predicts it more firmly.
+
+
+          **Try it.** Say maybe he is at home, `Kannski er hann heima`. Answer: `Kannski er hann
+          heima.`.
+  - subskill_id: certainty
+    explanation: "`Ég er viss um að` (I am sure that) states high confidence, and inserting `ekki`
+      after `er` turns it into uncertainty. `Viss` takes the same form for masculine and feminine
+      singular in everyday speech."
+    examples:
+      - text: Ég er viss um að ég lokaði dyrunum, en ég er ekki viss um hvar lyklarnir eru.
+        meaning: "“I'm sure that I closed the door, but I'm not sure where the keys are.” `Viss um
+          að` is sure that, `lokaði dyrunum` is closed the door (dative plural `dyr`), and
+          `lyklarnir` is the keys."
+        note: >-
+          **Compare.** `Örugglega` (surely / definitely) adds certainty as an adverb: `Hann kemur
+          örugglega` (He is definitely coming).
+
+
+          **Try it.** Say you are sure the shop is open, `búðin sé opin` or `búðin er opin`.
+          Answer: `Ég er viss um að búðin er opin.`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

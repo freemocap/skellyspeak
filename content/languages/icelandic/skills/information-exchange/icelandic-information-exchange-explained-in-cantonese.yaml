@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: icelandic-teaching-cantonese-2026-12-28
+language: icelandic
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: 冰島文特殊疑問句會將疑問片語放喺句首，跟住即刻放動詞。`Klukkan hvað`（字面「個鐘幾多」）就係問幾點鐘。
+    examples:
+      - text: Klukkan hvað fer strætó frá torginu?
+        meaning: 意思係「巴士幾點喺廣場開？」`Klukkan hvað` 係幾點，`fer` 係開出／去，`strætó` 係市區巴士，`frá torginu`
+          係由廣場（`frá` 後面用與格）。
+        note: >-
+          **比較。** `Hvar stoppar strætó?` 問巴士喺邊度停。`Hvað kostar miðinn?` 問張飛幾多錢。
+
+
+          **試吓。** 問渡輪（`ferjan`）幾點由港口（`frá höfninni`）開。答案：`Klukkan hvað fer ferjan frá
+          höfninni?`。
+  - subskill_id: answering_information
+    explanation: 冰島文講半點要特別留意：`hálf níu` 係「九點之前半個鐘」，即係八點半，唔係九點半。`Hann` 指代陽性嘅 `strætó`。
+    examples:
+      - text: Hann fer klukkan hálf níu frá torginu.
+        meaning: 意思係「八點半喺廣場開。」`Hann` 係佢（陽性，對應 `strætó`），`fer` 係開出，`klukkan hálf níu` 係八點半，`frá
+          torginu` 係由廣場。
+        note: >-
+          **改一改。** 直接答人問題嗰陣，簡短講 `Klukkan hálf níu` 已經好自然又完整。
+
+
+          **試吓。** 答九點（`klukkan níu`）由港口（`frá höfninni`）開。答案：`Hann fer klukkan níu frá
+          höfninni.`。
+  - subskill_id: checking_facts
+    explanation: 想核對一件你心目中以為係真嘅事，可以直接講句陳述句，再喺句尾加 `er það ekki?`（係咪？）。
+    examples:
+      - text: Búðin opnar klukkan níu, er það ekki?
+        meaning: 意思係「間舖頭九點開門，係咪？」`Búðin` 係舖頭（陰性定冠詞 `-in`），`opnar` 係開門，`klukkan níu` 係九點，`er
+          það ekki?` 用來核實。
+        note: >-
+          **比較。** `Opnar búðin klukkan níu?` 將動詞放首位，係普通是非題，冇預設答案係「係」。
+
+
+          **試吓。** 核對銀行（`bankinn`）係咪八點半（`klukkan hálf níu`）開門。答案：`Bankinn opnar klukkan hálf
+          níu, er það ekki?`。
+  - subskill_id: useful_detail
+    explanation: 講多一個清楚嘅外觀特徵，人哋就唔使再問。喺定指名詞（`hurðin`，道門）前面，冰島文要用弱變化形容詞（`græna`，綠色）。
+    examples:
+      - text: Græna hurðin við hliðina á bakaríinu er inngangurinn.
+        meaning: 意思係「麵包舖隔離嗰道綠色門就係入口。」`Græna hurðin` 係嗰道綠色門（弱變化陰性形容詞 `græna` 加定指名詞 `hurðin`），`við
+          hliðina á bakaríinu` 係麵包舖隔離（`á` 後面用與格），`inngangurinn` 係入口。
+        note: >-
+          **比較。** `Græn hurð`（唔定指，強變化形容詞）係一道綠色門，而 `græna hurðin`（弱變化加定指字尾）係嗰道綠色門。
+
+
+          **試吓。** 指出藥房（`apótekinu`）隔離嗰道藍色門（`Bláa hurðin`）。答案：`Bláa hurðin við hliðina á
+          apótekinu er inngangurinn.`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

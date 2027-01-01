@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: marathi-teaching-english-2026-12-28
+language: marathi
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: >-
+      In Marathi, question words like `कधी` (“when”) and `कुठे` (“where”) usually stand right
+      before the verb, not at the start of the sentence.
+    examples:
+      - text: पुण्याची गाडी कधी सुटते?
+        meaning: >-
+          “When does the train to Pune leave?” `पुण्याची गाडी` is the Pune train, `कधी` is when,
+          and `सुटते` means leaves or departs.
+        note: >-
+          **Adapt it.** Replace `कधी` with `कुठून` (“from where”) to ask where it leaves from:
+          `पुण्याची गाडी कुठून सुटते?`.
+
+
+          **Try it.** Ask where the station is, using `स्टेशन` and `कुठे आहे`. Answer: `स्टेशन कुठे
+          आहे?`. Keep the question word directly before `आहे`.
+  - subskill_id: answering_information
+    explanation: >-
+      A direct answer drops the question word and puts the specific fact in the same slot before
+      the verb.
+    examples:
+      - text: ती गाडी सकाळी आठ वाजता सुटते.
+        meaning: >-
+          “That train leaves at eight in the morning.” `ती गाडी` is that train, `सकाळी आठ वाजता`
+          is at eight in the morning, and `सुटते` is leaves.
+        note: >-
+          **Compare.** `गाडी वेळेवर सुटते` says it leaves on time without giving the actual hour.
+          Putting `आठ वाजता` directly where `कधी` stood keeps the answer clear.
+
+
+          **Try it.** Answer that it leaves at nine in the morning, using `नऊ वाजता`. Answer: `ती
+          गाडी सकाळी नऊ वाजता सुटते.`.
+  - subskill_id: checking_facts
+    explanation: >-
+      To verify a fact with a yes-or-no check, state the fact as you understand it and add `का?`
+      at the very end.
+    examples:
+      - text: ही बस स्थानकावर थांबते का?
+        meaning: >-
+          “Does this bus stop at the station?” `ही बस` is this bus, `स्थानकावर` is at the station,
+          `थांबते` is stops, and `का` marks the yes-no question.
+        note: >-
+          **Compare.** `ही बस स्थानकावर थांबते ना?` uses `ना?` when you expect the listener to
+          confirm something you already think is true.
+
+
+          **Try it.** Check whether this bus goes to the market, using `बाजारात जाते`. Answer: `ही
+          बस बाजारात जाते का?`.
+  - subskill_id: useful_detail
+    explanation: >-
+      Adding one concrete landmark or practical condition turns a bare answer into genuinely
+      helpful information.
+    examples:
+      - text: हो, पण ती मुख्य दरवाजाबाहेर थांबते.
+        meaning: >-
+          “Yes, but it stops outside the main gate.” `हो` answers yes, `पण` introduces the crucial
+          qualification, and `मुख्य दरवाजाबाहेर` names the exact spot.
+        note: >-
+          **Compare.** Saying only `हो` leaves the listener waiting at the wrong stop. Adding the
+          landmark avoids confusion immediately.
+
+
+          **Try it.** Add that it stops near the post office, using `पोस्ट ऑफिसजवळ`. Answer: `हो,
+          पण ती पोस्ट ऑफिसजवळ थांबते.`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

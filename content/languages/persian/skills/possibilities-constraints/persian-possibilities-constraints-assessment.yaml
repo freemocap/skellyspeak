@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: persian-skills-2026-12-28
+language: persian
+skill_id: possibilities_constraints
+guidance: >-
+  Identify ability, permission, obligation, possibility, and certainty in Persian. Ability uses
+  می‌توانم + subjunctive (من کمی فارسی می‌توانم بخوانم; می‌تواند شنا کند) or بلد هستم for learned
+  skills. Permission uses می‌شود + subjunctive, اجازه دارم or می‌توانم اینجا بنشینم؟. Obligation
+  uses invariable باید + subjunctive (فردا صبح زود باید حرکت کنم) and prohibition uses نباید.
+  Possibility uses شاید or ممکن است + subjunctive (شاید امشب باران بیاید), while certainty uses
+  مطمئنم که or حتماً (مطمئنم که او سر وقت می‌رسد). Notice that باید and شاید take subjunctive
+  complements rather than indicative می‌- verbs. Distinguish obligation (باید) from desire
+  (می‌خواهم) and accept natural spoken variants such as می‌تونم when context is clear.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

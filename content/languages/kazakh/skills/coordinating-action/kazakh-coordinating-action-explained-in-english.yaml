@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: kazakh-teaching-english-2026-12-28
+language: kazakh
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: When a room is chilly, asking a friend to close the window gives a clear request.
+      Kazakh builds "can you do X?" by linking the main verb in `-а/-е/-й` with the helper verb
+      `алу` (to be able), followed by the separate question particle `ба` after `ң`.
+    examples:
+      - text: Терезені жаба аласың ба?
+        meaning: “Can you close the window?” `Терезені` is the window in the accusative case
+          (`-ні`). `Жаба аласың` combines `жабу` (close) and `аласың` (you can, informal). `Ба`
+          turns the sentence into a yes-no question.
+        note: >-
+          **Adapt it.** For polite address, say `Терезені жаба аласыз ба?` or soften a direct
+          request with `-шы/-ші`: `Терезені жабыңызшы`.
+
+
+          **Try it.** Ask a friend to open the door, using `есікті` (the door) and `аша` (open).
+          Answer: `Есікті аша аласың ба?`. Keep the helper verb and question particle intact.
+  - subskill_id: offers_invitations
+    explanation: An invitation leaves the choice to the other person. Kazakh expresses "do you want
+      to..." with the suffix `-ғы/-гі/-қы/-кі` plus a possessive ending and `келе ме?`, where `ме`
+      is the front-vowel question particle.
+    examples:
+      - text: Бізбен бірге шеберханаға барғың келе ме?
+        meaning: “Do you want to come to the workshop with us?” `Бізбен бірге` means together with
+          us. `Шеберханаға` is to the workshop (`-ға`). `Барғың келе ме?` literally asks whether
+          your wish to go comes.
+        note: >-
+          **Compare.** `Бізбен бірге баруың керек` says you must go with us and is not an
+          invitation. For polite address, change `барғың` to `барғыңыз`.
+
+
+          **Try it.** Invite a friend to the park, `саябаққа`. Answer: `Бізбен бірге саябаққа
+          барғың келе ме?`. Swap only the destination.
+  - subskill_id: suggestions
+    explanation: When working together, suggesting a shared next step uses the first-person plural
+      optative ending `-(а)йық/-(е)йік` (let's). Front-vowel stems take `-ейік`, and back-vowel
+      stems take `-айық`.
+    examples:
+      - text: Бақшада аздап демалайық.
+        meaning: “Let’s rest a little in the garden.” `Бақшада` is in the garden (`-да` locative).
+          `Аздап` means a little. `Демалайық` means let's rest.
+        note: >-
+          **Compare.** `Демалуымыз керек` says we need to rest, whereas `демалайық` proposes it as
+          a joint idea.
+
+
+          **Try it.** Suggest drinking tea, using `шай ішейік`. Answer: `Бақшада шай ішейік`. Note
+          `-ейік` matches the front vowel in `іш-`.
+  - subskill_id: commitments
+    explanation: When a group divides tasks, stating what you will bring makes it your commitment.
+      Putting `мен` right before the verb stresses that you are taking responsibility, and the
+      present-future `-а/-е/-й` plus `-мын/-мін` expresses a definite promise.
+    examples:
+      - text: Қылқаламдарды мен әкелемін.
+        meaning: “I will bring the brushes.” `Қылқаламдарды` is the brushes in the plural
+          accusative (`-дар` + `-ды`). `Мен` highlights "I". `Әкелемін` is I will bring.
+        note: >-
+          **Compare.** `Әр аптада әкелемін` describes a weekly habit rather than a new promise.
+          Adding `уәде беремін` makes the promise explicit.
+
+
+          **Try it.** Take responsibility for the tea, `шайды`. Answer: `Шайды мен әкелемін`.
+  - subskill_id: accepting_declining
+    explanation: A polite refusal thanks the speaker first, then gives a short reason. `Рахмет` is
+      thank you, `бірақ` is but, and `бара алмаймын` combines `бару` (go) with the negative ability
+      form `алмаймын` (I cannot).
+    examples:
+      - text: Рахмет, бірақ ертең бара алмаймын.
+        meaning: “Thank you, but I can’t go tomorrow.” `Ертең` is tomorrow. `Бара алмаймын` means I
+          cannot go, with `-ма-` negating the helper verb `алу`.
+        note: >-
+          **Compare.** `Иә, қуана-қуана!` accepts warmly. `Барғым келмейді` says you do not want to
+          go, which sounds blunter.
+
+
+          **Try it.** Decline for Friday, `жұмада`. Answer: `Рахмет, бірақ жұмада бара алмаймын`.
+  - subskill_id: negotiating_plans
+    explanation: When one day does not work, naming the conflict and proposing a new time keeps the
+      plan alive. `Ауыстыра аламыз ба?` asks "can we move/reschedule?", with `-мыз` showing "we".
+    examples:
+      - text: Жұмада қолым бос емес. Кездесуді сенбіге ауыстыра аламыз ба?
+        meaning: “I’m busy on Friday. Can we move the meeting to Saturday?” `Қолым бос емес`
+          literally says my hand is not free. `Кездесуді` is the meeting (accusative), and `сенбіге`
+          is to Saturday (dative `-ге`).
+        note: >-
+          **Compare.** `Кездесу сенбіде болады` announces a time instead of negotiating. Stopping at
+          `қолым бос емес` offers no alternative.
+
+
+          **Try it.** Propose Sunday, `жексенбіге`. Answer: `Жұмада қолым бос емес. Кездесуді
+          жексенбіге ауыстыра аламыз ба?`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

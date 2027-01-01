@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: icelandic-teaching-cantonese-2026-12-28
+language: icelandic
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 冰島文分開「識唔識一門技能」同「而家做唔做到」。`Kunna að` 加不定式係識做某件事，`geta` 加目的分詞係當下可以做到。
+    examples:
+      - text: Ég kann að keyra, en í dag get ég ekki tekið bílinn.
+        meaning: 意思係「我識揸車，但今日唔可以拎架車。」`Ég kann að keyra` 係我識揸車，`í dag get ég ekki` 因為 `í dag`
+          放句首，所以 `get` 放第二位（V2），`tekið` 係拎（`taka` 嘅目的分詞），`bílinn` 係架車（賓格）。
+        note: >-
+          **比較。** `Ég kann ekki að synda` 係我唔識游水。`Ég get ekki synt` 係我而家游唔到（例如水太凍）。
+
+
+          **試吓。** 講你識煮飯（`elda`），但今日做唔到。答案：`Ég kann að elda, en í dag get ég það ekki.`。
+  - subskill_id: permission
+    explanation: "`Mega`（現在式 `má`，可以／准許）用來問准許或者講規矩，後面直接加唔帶 `að` 嘅不定式。將 `má` 放句首就變成問句。"
+    examples:
+      - text: Má ég skilja töskuna mína eftir hér í nokkrar mínútur?
+        meaning: 意思係「我可唔可以將個袋擺低喺度幾分鐘？」`Má ég` 係我可唔可以，`skilja ... eftir` 係留低，`töskuna mína`
+          係我個袋（定指賓格），`hér` 係呢度，`í nokkrar mínútur` 係幾分鐘。
+        note: >-
+          **比較。** `Já, þú mátt það` 係准許。`Hér má ekki leggja`（無人稱 `má`）話呢度唔准泊車。
+
+
+          **試吓。** 問你可唔可以坐喺度（`sitja hér`）。答案：`Má ég sitja hér?`。
+  - subskill_id: obligation
+    explanation: "`Þurfa að` 加不定式（需要／一定要）係冰島文日常表達責任或者必要最常見嘅說法。"
+    examples:
+      - text: Ég þarf að klára þetta verkefni fyrir hádegi.
+        meaning: 意思係「我晏晝之前要完成呢項工作。」`Ég þarf að` 係我要，`klára` 係完成，`þetta verkefni` 係呢項工作，`fyrir
+          hádegi` 係中午前。
+        note: >-
+          **比較。** `Ég þarf ekki að fara` 係我唔使走（冇必要），同 `Ég má ekki fara`（我唔准走）唔同。`Ég verð að
+          fara` 語氣更急切。
+
+
+          **試吓。** 講我哋而家要走喇（`Við þurfum að fara núna`）。答案：`Við þurfum að fara núna.`。
+  - subskill_id: possibility
+    explanation: 用 `gæti`（`geta` 嘅過去虛擬式，可能／會）配目的分詞，講一件有可能發生但未肯定嘅事。
+    examples:
+      - text: Það gæti rignt síðdegis.
+        meaning: 意思係「下晝可能會落雨。」`Það` 係天氣句嘅虛主語，`gæti` 係可能，`rignt` 係落雨（`rigna` 嘅目的分詞），`síðdegis`
+          係下晝。
+        note: >-
+          **比較。** `Kannski rignir síðdegis` 將 `kannski`（可能）放句首，跟住動詞第二位（V2）。`Það mun rigna`
+          預測語氣就肯定啲。
+
+
+          **試吓。** 講佢可能喺屋企（`Kannski er hann heima`）。答案：`Kannski er hann heima.`。
+  - subskill_id: certainty
+    explanation: "`Ég er viss um að`（我肯定……）表達好有把握，喺 `er` 後面加 `ekki` 就係唔肯定。日常口語入面 `viss`
+      男女單數同形。"
+    examples:
+      - text: Ég er viss um að ég lokaði dyrunum, en ég er ekki viss um hvar lyklarnir eru.
+        meaning: 意思係「我肯定閂咗門，但唔肯定啲鎖匙喺邊。」`Viss um að` 係肯定，`lokaði dyrunum` 係閂咗門（複數與格 `dyr`），`lyklarnir`
+          係啲鎖匙。
+        note: >-
+          **比較。** `Örugglega`（肯定／一定）係副詞：`Hann kemur örugglega`（佢一定會嚟）。
+
+
+          **試吓。** 講你肯定間舖頭開咗門（`búðin er opin`）。答案：`Ég er viss um að búðin er opin.`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

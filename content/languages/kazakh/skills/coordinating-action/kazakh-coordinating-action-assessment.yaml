@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: kazakh-skills-2026-12-28
+language: kazakh
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, commitments, acceptance or refusal,
+  and revisions of shared plans. Терезені жаба аласың ба? asks a friend to act, while терезені
+  жабыңызшы uses the polite imperative softened with -шы/-ші. Using polite сіз with an informal
+  verb ending mismatches person and register. Бізбен бірге шеберханаға барғың келе ме? invites
+  another person, whereas бақшада демалайық proposes a joint step using the first-person plural
+  optative -(а)йық/-(е)йік. Қылқаламдарды мен әкелемін commits to a share of the work in context,
+  whereas ертең жаңбыр жауады merely predicts weather. Рахмет, бірақ ертең бара алмаймын declines
+  clearly, while рахмет alone only acknowledges. Кездесуді сенбіге ауыстыра аламыз ба? negotiates a
+  new plan when another day fails. Accept informal сен and polite сіз forms according to
+  relationship, and verify vowel harmony and consonant assimilation in suffixes and separate
+  question particles ма/ме, ба/бе, па/пе. Do not count a plain future statement as a commitment
+  without a shared-task context.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

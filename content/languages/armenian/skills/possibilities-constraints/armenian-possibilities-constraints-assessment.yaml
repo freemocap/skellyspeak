@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: armenian-skills-2026-12-28
+language: armenian
+skill_id: possibilities_constraints
+guidance: Identify expressions of ability, permission, obligation or necessity, possibility, and
+  certainty or doubt. Ես կարող եմ ազատ հայերեն խոսել։ expresses ability with կարող եմ + infinitive,
+  while չեմ կարող expresses inability. Այստեղ լուսանկարել կարելի՞ է։ asks permission with կարելի է,
+  and չի կարելի forbids an action. Վաղը առավոտյան պետք է շուտ արթնանամ։ expresses obligation with
+  պետք է + subjunctive (whereas պետք չէ expresses lack of necessity and չպետք է expresses
+  prohibition). Երեկոյան կարող է անձրև գալ։ or հնարավոր է, որ ... expresses possibility, and վստահ
+  եմ, որ ... marks certainty. Check that կարող եմ (personal ability) is distinguished from կարելի է
+  (impersonal permission) and that պետք է takes the conjugated subjunctive verb matching the actor.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

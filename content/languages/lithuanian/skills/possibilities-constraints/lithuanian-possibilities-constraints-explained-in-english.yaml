@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: lithuanian-teaching-english-2026-12-28
+language: lithuanian
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: Lithuanian splits knowing how to do a skill from being able in the moment. `Moku`
+      comes from `mokėti` and covers learned skills, followed directly by the `-ti` verb.
+    examples:
+      - text: Moku taisyti dviračius.
+        meaning: “I know how to repair bicycles.” `Moku` is I know how, `taisyti` is to repair, and
+          `dviračius` is bicycles as the plural object.
+        note: >-
+          **Compare.** `Galiu pataisyti tavo dviratį` uses `galėti` to say you can fix it under
+          current conditions, not only that you have the skill. `Nemoku plaukti` negates the skill.
+
+
+          **Try it.** Say that you know how to bake bread, with `kepti duoną`. Answer: `Moku kepti
+          duoną.`. Swap the infinitive and object.
+  - subskill_id: permission
+    explanation: To ask whether something is allowed in a public place, use `ar galima`, is it
+      permitted. `Galima` does not change for person.
+    examples:
+      - text: Ar galima čia palikti dviratį?
+        meaning: “Is it allowed to leave a bicycle here?” `Ar galima` asks whether it is permitted,
+          `čia` is here, `palikti` is to leave, and `dviratį` is a bicycle.
+        note: >-
+          **Compare.** `Čia negalima palikti dviračio` forbids it, switching the object to genitive
+          `dviračio` after `negalima`. `Ar galiu čia palikti dviratį?` asks specifically for
+          yourself.
+
+
+          **Try it.** Ask whether you may leave a bag here, `palikti krepšį`. Answer: `Ar galima čia
+          palikti krepšį?`. Only the object changes.
+  - subskill_id: obligation
+    explanation: To express a need or deadline, `reikia` means it is needed and pairs with the dative
+      person `man`, to me. `Iki` means by or until and takes the genitive case.
+    examples:
+      - text: Man reikia baigti šį darbą iki penktadienio.
+        meaning: “I need to finish this work by Friday.” `Man reikia` is I need, `baigti` is to
+          finish, `šį darbą` is this work, and `iki penktadienio` is by Friday.
+        note: >-
+          **Compare.** `Aš turiu baigti šį darbą` uses nominative `aš` with `turiu`, I have to.
+          `Man nereikia skubėti` says there is no need to hurry.
+
+
+          **Try it.** Move the deadline to Monday, `iki pirmadienio`. Answer: `Man reikia baigti šį
+          darbą iki pirmadienio.`. Replace only the day.
+  - subskill_id: possibility
+    explanation: Weather is uncertain, so `gali`, may, leaves the outcome open. `Todėl`, so or
+      therefore, follows a comma and connects a practical step to that possibility.
+    examples:
+      - text: Rytoj gali lyti, todėl pasiimk skėtį.
+        meaning: “It may rain tomorrow, so take an umbrella.” `Rytoj` is tomorrow, `gali lyti` is may
+          rain, `todėl` is therefore, `pasiimk` is take with you, and `skėtį` is an umbrella.
+        note: >-
+          **Compare.** `Galbūt rytoj lis` uses the adverb `galbūt`, maybe, with the future `lis`.
+          `Rytoj tikrai lis` removes the doubt and predicts rain for sure.
+
+
+          **Try it.** Advise taking a jacket, `striukę`. Answer: `Rytoj gali lyti, todėl pasiimk
+          striukę.`. Only the last word changes.
+  - subskill_id: certainty
+    explanation: When you are sure about a fact, `esu tikra` or `esu tikras` states your confidence
+      before `kad`, that, with a comma between the clauses.
+    examples:
+      - text: Esu tikra, kad raktai liko ant stalo.
+        meaning: “I am sure that the keys stayed on the table.” `Esu tikra` is I am sure (woman
+          speaking), `raktai` is keys, `liko` is stayed, and `ant stalo` is on the table.
+        note: >-
+          **Adapt it.** A man says `Esu tikras, kad raktai liko ant stalo`. To express doubt, switch
+          to `Nesu tikra, ar raktai liko ant stalo`, using `ar`, whether.
+
+
+          **Try it.** Say you are sure the keys stayed by the door, `prie durų`. Answer: `Esu tikra,
+          kad raktai liko prie durų.`. Replace only the location phrase.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

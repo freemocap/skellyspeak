@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: persian-teaching-cantonese-2026-12-28
+language: persian
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: >-
+      間房涼嗰陣，波斯文用 `می‌توانید`（「你可以」）配 `بـ-` 虛擬式動詞，就可以禮貌請人幫手。兩個動詞都用禮貌詞尾 `-ید`，而 `را` 標示特定賓語 `پنجره`（「隻窗」）。
+    examples:
+      - text: "لطفاً می‌توانید پنجره را ببندید؟"
+        meaning: >-
+          意思係「唔該，你可唔可以閂窗？」`لطفاً` 係唔該，`می‌توانید` 係你可以，`پنجره را` 係隻窗，`ببندید` 係閂（虛擬式）。
+        note: >-
+          **改一改。** `لطفاً پنجره را ببندید.` 係禮貌祈使句，直接少少。對熟朋友兩個動詞都轉 `-ی`：`می‌توانی پنجره را ببندی؟`。
+
+
+          **試吓。** 禮貌請人開門，用 `در را` 同 `باز کنید`。答案：`لطفاً می‌توانید در را باز کنید؟`。
+  - subskill_id: offers_invitations
+    explanation: >-
+      主動提出幫手嗰陣，波斯文用第一身虛擬式（`-م`）問句，畀對方自由決定接受定推卻。
+    examples:
+      - text: "می‌خواهید به شما کمک کنم؟"
+        meaning: >-
+          意思係「你想唔想我幫你手？」`می‌خواهید` 禮貌問對方想唔想，`به شما` 係對你，`کمک کنم` 係虛擬式「我幫手」。
+        note: >-
+          **比較。** `به من کمک کنید` 係請對方幫你。平時亦可以簡短講 `کمکتان کنم؟`（「使唔使我幫你？」）。
+
+
+          **試吓。** 主動問使唔使拎茶，用 `برایتان چای بیاورم`。答案：`می‌خواهید برایتان چای بیاورم؟`。
+  - subskill_id: suggestions
+    explanation: >-
+      `بیایید`（「不如我哋」）配第一身複數虛擬式（`-یم`）可以自然咁提出大家一齊做嘅建議。
+    examples:
+      - text: "بیایید کمی در باغ بنشینیم."
+        meaning: >-
+          意思係「不如我哋喺花園坐一陣」。`بیایید` 係不如（禮貌或多人），`کمی` 係一陣，`در باغ` 係喺花園，`بنشینیم` 係我哋坐低。
+        note: >-
+          **比較。** `در باغ می‌نشینیم` 係講習慣或者安排，唔係提議。對一個熟朋友用 `بیا` 代替 `بیایید`。
+
+
+          **試吓。** 提議飲茶，用 `چای بخوریم`。答案：`بیایید چای بخوریم.`。
+  - subskill_id: commitments
+    explanation: >-
+      日常波斯文常用帶 `می‌-` 嘅現在式（`می‌آورم`）表達明確嘅將來承諾，喺大家分工嗰陣交代由你負責。
+    examples:
+      - text: "من بلیت‌ها را برای همه می‌آورم."
+        meaning: >-
+          意思係「我會帶大家嘅飛」。`من` 強調我，`بلیت‌ها را` 係啲飛，`برای همه` 係畀所有人，`می‌آورم` 承諾我會帶。
+        note: >-
+          **比較。** `شاید بلیت پیدا شود` 只係估可能有飛，冇答應自己去負責。
+
+
+          **試吓。** 負責帶水，用 `آب را`。答案：`من آب را برای همه می‌آورم.`。
+  - subskill_id: accepting_declining
+    explanation: >-
+      禮貌婉拒邀請嗰陣，先講 `ببخشید`（「唔好意思」）或者 `ممنون، ولی`（「多謝，但係」），再講唔得閒嘅原因。
+    examples:
+      - text: "ممنون، ولی فردا نمی‌توانم بیایم."
+        meaning: >-
+          意思係「多謝，但係我聽日嚟唔到」。`ممنون` 係多謝，`ولی` 係但係，`فردا` 係聽日，`نمی‌توانم بیایم` 係我嚟唔到。
+        note: >-
+          **比較。** `حتماً، با کمال میل!` 係好樂意答應。`نمی‌خواهم بیایم` 話我唔想嚟，聽落太直接。
+
+
+          **試吓。** 推掉星期五，用 `جمعه`。答案：`ممنون، ولی جمعه نمی‌توانم بیایم.`。
+  - subskill_id: negotiating_plans
+    explanation: >-
+      一日唔方便嗰陣，用 `نمی‌توانم` 講唔得，再即刻用第一身複數虛擬式問句（`-یم؟`）提議新日子。
+    examples:
+      - text: "سه‌شنبه نمی‌توانم. چهارشنبه همدیگر را ببینیم؟"
+        meaning: >-
+          意思係「星期二我唔得。不如星期三見？」`سه‌شنبه نمی‌توانم` 排除星期二，`چهارشنبه همدیگر را ببینیم` 提議星期三見面。
+        note: >-
+          **比較。** `چهارشنبه‌ها همدیگر را می‌بینیم` 係講每個星期三嘅習慣。淨係講 `نمی‌توانم` 就冇畀替代方案。
+
+
+          **試吓。** 改為提議星期四，用 `پنج‌شنبه`。答案：`سه‌شنبه نمی‌توانم. پنج‌شنبه همدیگر را ببینیم؟`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

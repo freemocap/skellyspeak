@@ -1,0 +1,114 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: georgian-teaching-english-2026-12-28
+language: georgian
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: Georgian has no infinitive, so when you ask a friend "can you close the window?",
+      both `შეგიძლია` (you can) and `დახურო` (you close, optative) carry the person. Adding `თუ
+      შეიძლება` (please) keeps the request polite.
+    examples:
+      - text: შეგიძლია ფანჯარა დახურო, თუ შეიძლება?
+        meaning: “Can you close the window, please?” `შეგიძლია` is you can (informal). `ფანჯარა` is
+          window. `დახურო` is you close (optative). `თუ შეიძლება` means please (literally if it is
+          possible).
+        note: >-
+          **Adapt it.** For polite or plural address, add `-თ` to both verbs: `შეგიძლიათ ფანჯარა
+          დახუროთ, თუ შეიძლება?`. A direct command is `დახურე ფანჯარა`.
+
+
+          **Try it.** Ask a friend to open (`გააღო`) the door (`კარი`). Answer: `შეგიძლია კარი
+          გააღო, თუ შეიძლება?`.
+  - subskill_id: offers_invitations
+    explanation: To invite someone, use `გინდა` (do you want, informal) followed by the second verb
+      in the optative form (`წამოხვიდე`, that you come along). No question particle is required—a
+      rising intonation turns the sentence into a question.
+    examples:
+      - text: გინდა ჩვენთან ერთად სახელოსნოში წამოხვიდე?
+        meaning: “Do you want to come to the workshop with us?” `ჩვენთან ერთად` is together with
+          us. `სახელოსნოში` is to/in the workshop (`-ში`). `წამოხვიდე` is you come along.
+        note: >-
+          **Compare.** `უნდა წამოხვიდე` means you have to come and is not an invitation. For polite
+          address, change both verbs to plural: `გინდათ ... წამოხვიდეთ?`.
+
+
+          **Try it.** Invite a friend to the park (`პარკში`). Answer: `გინდა ჩვენთან ერთად პარკში
+          წამოხვიდე?`.
+  - subskill_id: suggestions
+    explanation: To suggest a shared action, open with `მოდი` (come / let's) followed by the
+      first-person plural optative ending in `-ოთ` (`დავისვენოთ`, let's rest).
+    examples:
+      - text: მოდი, ბაღში ცოტა დავისვენოთ.
+        meaning: “Let’s rest a little in the garden.” `მოდი` is let's. `ბაღში` is in the garden.
+          `ცოტა` is a little. `დავისვენოთ` means let's rest.
+        note: >-
+          **Compare.** `უნდა დავისვენოთ` says we need to rest, whereas `მოდი, დავისვენოთ` invites
+          agreement. To a group, you can also use `მოდით`.
+
+
+          **Try it.** Suggest drinking coffee (`ყავა დავლიოთ`). Answer: `მოდი, ყავა დავლიოთ.`.
+  - subskill_id: commitments
+    explanation: Georgian marks the future tense by adding a directional preverb (such as `მო-`) to
+      the verb stem. Placing `მე` (I) right before the verb highlights that you are volunteering
+      for that part of the task.
+    examples:
+      - text: ფუნჯებს ყველასთვის მე მოვიტან.
+        meaning: “I will bring the brushes for everyone.” `ფუნჯებს` is brushes (dative plural).
+          `ყველასთვის` is for everyone (`-თვის`). `მე მოვიტან` means I will bring.
+        note: >-
+          **Compare.** `ყოველ კვირას მომაქვს` describes a weekly habit rather than a new promise.
+          Adding `გპირდები` ("I promise you") makes the commitment explicit.
+
+
+          **Try it.** Volunteer to bring the paints (`საღებავებს`). Answer: `საღებავებს ყველასთვის
+          მე მოვიტან.`.
+  - subskill_id: accepting_declining
+    explanation: Georgian separates "I will not" (`არ`) from "I cannot" (`ვერ`). When declining an
+      invitation politely, thank the speaker with `მადლობა` and use `ვერ მოვალ` (I cannot come) to
+      show inability rather than unwillingness.
+    examples:
+      - text: მადლობა, მაგრამ ხვალ ვერ მოვალ.
+        meaning: “Thank you, but I can’t come tomorrow.” `მადლობა` is thank you. `მაგრამ` is but.
+          `ხვალ` is tomorrow. `ვერ მოვალ` means I cannot come.
+        note: >-
+          **Compare.** `კი, სიამოვნებით!` ("Yes, gladly!") accepts warmly. Saying `არ მოვალ` sounds
+          like a flat refusal ("I won't come") rather than being unable to make it.
+
+
+          **Try it.** Decline for Friday (`პარასკევს`). Answer: `მადლობა, მაგრამ პარასკევს ვერ
+          მოვალ.`.
+  - subskill_id: negotiating_plans
+    explanation: When one day does not work, name the conflict first and then propose a new day
+      with `შეიძლება` (is it possible / may we) plus the we-form optative (`გადავიტანოთ`, we move).
+    examples:
+      - text: პარასკევს არ მცალია. შეიძლება შეხვედრა შაბათს გადავიტანოთ?
+        meaning: “I’m busy on Friday. Can we move the meeting to Saturday?” `არ მცალია` means I have
+          no free time. `შეხვედრა` is meeting. `შაბათს` is on/to Saturday. `გადავიტანოთ` is we
+          reschedule/move.
+        note: >-
+          **Compare.** `შეხვედრა შაბათს არის` announces the day without negotiating. Stopping at
+          `არ მცალია` offers no next step.
+
+
+          **Try it.** Suggest Sunday (`კვირას`). Answer: `პარასკევს არ მცალია. შეიძლება შეხვედრა
+          კვირას გადავიტანოთ?`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

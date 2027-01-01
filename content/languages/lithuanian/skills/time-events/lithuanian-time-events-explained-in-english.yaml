@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: lithuanian-teaching-english-2026-12-28
+language: lithuanian
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: Someone asks what you are doing right now. Lithuanian uses one present form for
+      both “I tidy” and “I am tidying”, so `dabar`, now, shows that the action is happening at this
+      moment.
+    examples:
+      - text: Dabar tvarkau įrankius.
+        meaning: “I am tidying the tools right now.” `Dabar` is now, `tvarkau` is I tidy or I am
+          tidying, and `įrankius` is tools as the plural object.
+        note: >-
+          **Compare.** `Kasdien tvarkau įrankius` uses the exact same verb form for a daily habit;
+          only the time word changes.
+
+
+          **Try it.** Say that we are tidying the tools right now, using `tvarkome`. Answer: `Dabar
+          tvarkome įrankius.`. Only the verb ending changes.
+  - subskill_id: past_events
+    explanation: You report what you bought for a project. Simple past forms carry the person in the
+      ending, and unlike adjectives they do not change for speaker gender.
+    examples:
+      - text: Vakar nusipirkau du teptukus.
+        meaning: “Yesterday I bought two brushes.” `Vakar` is yesterday, `nusipirkau` is I bought
+          (for myself), and `du teptukus` is two brushes as the object.
+        note: >-
+          **Compare.** For something you used to do repeatedly, Lithuanian has a dedicated past
+          habit form with `-dav-`: `Anksčiau čia pirkdavau dažus`, I used to buy paint here.
+
+
+          **Try it.** Say that you bought one brush, `vieną teptuką`. Answer: `Vakar nusipirkau
+          vieną teptuką.`. The verb stays the same.
+  - subskill_id: future_events
+    explanation: A fixed timetable can use the present tense even when talking about tomorrow.
+      `Rytoj`, tomorrow, makes the future time clear, while planned personal actions use the `-s-`
+      future.
+    examples:
+      - text: Rytoj kursas prasideda devintą valandą.
+        meaning: “Tomorrow the course starts at nine o’clock.” `Rytoj` is tomorrow, `kursas
+          prasideda` is the course begins, and `devintą valandą` is at nine o’clock.
+        note: >-
+          **Compare.** `Rytoj nupirksiu dažų` (I will buy paint tomorrow) and `Rytoj dažysiu duris`
+          (I will paint the door tomorrow) both use the explicit `-s-` future tense.
+
+
+          **Try it.** Move the course to ten o’clock, `dešimtą valandą`. Answer: `Rytoj kursas
+          prasideda dešimtą valandą.`. Replace only the hour.
+  - subskill_id: duration_frequency
+    explanation: When an activity started earlier and is still going on, Lithuanian uses the present
+      tense together with `jau`, already, and the length of time in the accusative.
+    examples:
+      - text: Čia dirbu jau šešis mėnesius.
+        meaning: “I have been working here for six months.” `Čia` is here, `dirbu` is I work
+          (present), `jau` is already, and `šešis mėnesius` is six months.
+        note: >-
+          **Compare.** `Čia dirbau šešis mėnesius` uses the past tense for a span that is over.
+          `Čia dirbu kiekvieną penktadienį` marks recurrence: every Friday.
+
+
+          **Try it.** Change the span to two months, `du mėnesius`. Answer: `Čia dirbu jau du
+          mėnesius.`. Keep the present verb.
+  - subskill_id: event_sequence
+    explanation: Before dinner there are two steps to do in order. `Pirmiausia`, first, introduces
+      the opening step, and `o paskui`, and then, adds the next one.
+    examples:
+      - text: Pirmiausia paruošime stalą, o paskui padėsime lėkštes.
+        meaning: “First we will prepare the table, and then we will set out the plates.” `Paruošime`
+          and `padėsime` are both future we-forms (`-sime`), `stalą` is the table, and `lėkštes` is
+          the plates.
+        note: >-
+          **Compare.** `Pirmiausia padėsime lėkštes, o paskui paruošime stalą` reverses the order.
+          Using `todėl` would claim a result instead of a sequence.
+
+
+          **Try it.** Set out the glasses, `stiklines`, after preparing the table. Answer:
+          `Pirmiausia paruošime stalą, o paskui padėsime stiklines.`. Replace only the last word.
+  - subskill_id: event_phase
+    explanation: "Someone asks how the painting is going. Finishing a job and still working on it are
+      different phases: `baigti`, to finish, takes the action verb in its `-ti` form."
+    examples:
+      - text: Baigiau dažyti duris.
+        meaning: “I finished painting the door.” `Baigiau` is I finished, `dažyti` is to paint, and
+          `duris` is the door (plural in Lithuanian).
+        note: >-
+          **Compare.** `Nustojau dažyti` says that you stopped painting, even if the door is only
+          half done.
+
+
+          **Try it.** Say that you finished painting the window, `langą`. Answer: `Baigiau dažyti
+          langą.`. Replace only the object.
+      - text: Dar dažau duris.
+        meaning: “I am still painting the door.” `Dar` is still and `dažau` is I am painting. The
+          work is still underway.
+        note: >-
+          **Adapt it.** `Dar dažome duris` switches to we.
+
+
+          **Try it.** Say that she is still painting the door, using third-person `dažo`. Answer:
+          `Ji dar dažo duris.`. Only the pronoun and verb ending change.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swahili-teaching-cantonese-2026-12-28
+language: swahili
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 斯瓦希里文化好重視傾正事之前先問候。`Habari za`（「……有咩消息」）配早午晚，對方一般答 `Nzuri`（幾好）。臨走講 `Kwaheri
+      ya kuonana` 係「再見」。
+    examples:
+      - text: Habari za asubuhi? U hali gani leo?
+        meaning: 意思係「早晨！今日點呀？」`Habari za asubuhi` 係早晨問候，`u hali gani` 係你情況點呀，`leo` 係今日。
+        note: >-
+          **改一改。** 下晝換 `mchana`，傍晚換 `jioni`。對長輩打招呼用 `Shikamoo`（對方會答 `Marahaba`）。
+
+
+          **試吓。** 傍晚同人打招呼，用 `jioni`。答案：`Habari za jioni? U hali gani leo?`。只換時段字。
+  - subskill_id: acknowledging
+    explanation: 前綴 `-me-` 標示已經完成嘅狀態轉變，所以 `nimeelewa` 係「我已經明白晒」，話畀對方知可以繼續落去。
+    examples:
+      - text: Aha, kumbe. Sasa nimeelewa, asante.
+        meaning: 意思係「哦，原來係咁。而家我明喇，多謝」。`Kumbe` 表達恍然大悟，`sasa` 係而家，`nimeelewa` 係我明咗，`asante`
+          係多謝。
+        note: >-
+          **比較。** `Sawa, nimesikia`（「好呀，我聽到／收到」）適合回應指示或者安排。
+
+
+          **試吓。** 表示你明咗嗰條路（`njia hiyo`）。答案：`Aha, kumbe. Sasa nimeelewa njia hiyo,
+          asante`。
+  - subskill_id: clarification
+    explanation: 用 `Samahani`（唔好意思）緩和打斷，跟住用 `unaweza` 加不定式有禮貌咁請對方講慢啲或者重複。
+    examples:
+      - text: Samahani, unaweza kusema polepole kidogo?
+        meaning: 意思係「唔好意思，你可唔可以講慢少少？」`Samahani` 係唔好意思，`unaweza` 係你可以，`kusema` 係講，`polepole
+          kidogo` 係慢少少。
+        note: >-
+          **改一改。** `Samahani, unaweza kurudia tena?` 請對方再講多次。`Neno hili linamaanisha
+          nini?` 問某個字係乜意思。
+
+
+          **試吓。** 用 `kurudia` 請對方重複嗰句（`sentensi hiyo`）。答案：`Samahani, unaweza kurudia
+          sentensi hiyo?`。
+  - subskill_id: rephrasing
+    explanation: >-
+      `Ninamaanisha`（我意思係）話畀對方聽，你要換個更易明嘅講法。後面嘅 `tukutane` 係 `tu-...-e` 虛擬式（「我哋見面」）。
+    examples:
+      - text: Ninamaanisha tukutane mlangoni mwa kituo.
+        meaning: 意思係「我意思係我哋喺車站門口見」。`Ninamaanisha` 係我意思係，`tukutane` 係我哋見面，`mlangoni mwa
+          kituo` 係車站門口。
+        note: >-
+          **比較。** 解釋長啲或者正式啲嗰陣，可以用 `Kwa maneno mengine`（「換句話講」）。
+
+
+          **試吓。** 換個講法話喺售票處附近（`karibu na ofisi ya tiketi`）見。答案：`Ninamaanisha tukutane
+          karibu na ofisi ya tiketi`。
+  - subskill_id: correcting_misunderstanding
+    explanation: 斯瓦希里文否定過去動作要用 `si-` + `-ku-`（`sikumaanisha`，我唔係嗰個意思）。對比兩個名詞或者日子嗰陣，用一個字
+      `si`（「唔係」）。
+    examples:
+      - text: Samahani, sikumaanisha hivyo. Nilisema Alhamisi, si Jumanne.
+        meaning: 意思係「唔好意思，我唔係嗰個意思。我講係星期四，唔係星期二」。`Sikumaanisha hivyo` 係我唔係咁意思，`nilisema`
+          係我講咗，`Alhamisi, si Jumanne` 係星期四，唔係星期二。
+        note: >-
+          **比較。** 留意肯定過去式 `ni-li-sema`（我講咗）同否定過去式 `si-ku-maanisha`（我冇咁意思）：否定過去會將 `-li-`
+          換做 `-ku-`。
+
+
+          **試吓。** 更正時間做八點（`saa mbili`），唔係九點（`saa tatu`）。答案：`Samahani, sikumaanisha
+          hivyo. Nilisema saa mbili, si saa tatu`。
+  - subskill_id: turns_topics
+    explanation: >-
+      `Tukizungumzia hilo` 用 `-ki-` 前綴（「講開嗰件事」），順住接去相關問題，唔會顯得生硬。
+    examples:
+      - text: Tukizungumzia hilo, umeshanunua tiketi ya basi?
+        meaning: 意思係「講開又講，你已經買咗巴士飛未？」`Tukizungumzia hilo` 係講開嗰件事，`umeshanunua`
+          係你已經買咗（`u-me-sha-nunua`），`tiketi ya basi` 係巴士飛。
+        note: >-
+          **改一改。** `Kabla sijasahau`（「趁我未唔記得」）適合突然諗起嘅新話題。
+
+
+          **試吓。** 順住問對方訂咗房未（`umeshahifadhi chumba`）。答案：`Tukizungumzia hilo, umeshahifadhi
+          chumba?`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

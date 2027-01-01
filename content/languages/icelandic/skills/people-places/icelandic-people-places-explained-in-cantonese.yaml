@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: icelandic-teaching-cantonese-2026-12-28
+language: icelandic
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 介紹人嗰陣，`Þetta er`（呢位係）無論介紹男定女都保持中性。物主代詞通常放喺名詞後面（`systir mín`），親屬詞前面唔使加定冠詞。
+    examples:
+      - text: Þetta er systir mín, Katrín; hún er kennari.
+        meaning: 意思係「呢位係我妹妹 Katrín；佢係老師。」`Þetta er` 係呢位係，`systir mín` 係我姊妹，`hún` 係佢（女），`kennari`
+          係老師（冰島文冇不定冠詞「一個」）。
+        note: >-
+          **改一改。** 介紹兄弟就轉陽性：`Þetta er bróðir minn, Jón; hann er kennari.`。非親屬名詞要先加定冠詞：`bókin
+          mín`（我本書）。
+
+
+          **試吓。** 介紹你阿媽（`móðir mín`），佢係醫生（`læknir`）。答案：`Þetta er móðir mín; hún er læknir.`。
+  - subskill_id: qualities_states
+    explanation: 表語形容詞要同所形容嘅名詞喺性、數上一致。`Herbergið`（間房）係中性單數，所以三個形容詞都用中性 `-t` 形式。
+    examples:
+      - text: Herbergið er stórt og bjart, en svolítið kalt.
+        meaning: 意思係「間房又大又光猛，不過有少少凍。」`Herbergið` 係間房（中性 `-ið`），`stórt` 係大，`bjart` 係光猛，`en`
+          係不過，`svolítið kalt` 係有少少凍。
+        note: >-
+          **比較。** 如果換做陰性名詞 `búðin`（舖頭），形容詞就轉陰性：`Búðin er stór og björt, en svolítið köld.`。
+
+
+          **試吓。** 形容間屋（`húsið`，中性）細（`lítið`）又靜（`rólegt`）。答案：`Húsið er lítið og rólegt.`。
+  - subskill_id: location_movement
+    explanation: 冰島文分開「靜止喺某處」同「行去某處」。`Þar` 係「喺嗰度」（位置），`þangað` 係「去嗰度」（方向移動）。
+    examples:
+      - text: Bakaríið er við hliðina á torginu; ég er að fara þangað núna.
+        meaning: 意思係「間麵包舖喺廣場隔離；我而家去緊嗰度。」`Bakaríið` 係麵包舖，`við hliðina á torginu` 係廣場隔離（與格），`ég
+          er að fara` 係我去緊，`þangað` 係去嗰度。
+        note: >-
+          **比較。** `Í` 同 `á` 後面都有同樣分別：`í garðinum`（與格：喺公園入面）對比 `í garðinn`（賓格：行入公園）。
+
+
+          **試吓。** 講藥房（`Apótekið`）喺銀行（`bankanum`）隔離。答案：`Apótekið er við hliðina á bankanum.`。
+  - subskill_id: possession_relations
+    explanation: 冰島文講擁有、家人同朋友要用 `eiga`（現在式 `á`），而唔係用同一個「有」字走天涯。數字 1 至 4 仲要跟性別同格位變化：`tvo` 係陽性賓格嘅「兩個」。
+    examples:
+      - text: Ég á tvo vini sem búa í Reykjavík.
+        meaning: 意思係「我有兩個朋友住喺雷克雅未克。」`Ég á` 係我有，`tvo vini` 係兩個朋友（陽性賓格），`sem búa` 係住喺……嘅，`í
+          Reykjavík` 係喺雷克雅未克。
+        note: >-
+          **比較。** 講抽象嘢例如時間用 `hafa`（`Ég hef lítinn tíma`），講隨身帶住嘅嘢用 `vera með`（`Ég er með
+          lyklana`）。
+
+
+          **試吓。** 講你有單車（`reiðhjól`），但冇車（`ekki bíl`）。答案：`Ég á reiðhjól, en ég á ekki bíl.`。
+  - subskill_id: quantity_comparison
+    explanation: 比較級形容詞通常以 `-ri` 或者 `-ari` 結尾（詞幹元音成日會變，例如 `langur` 變 `lengri`），後面加 `en`（比）。
+    examples:
+      - text: Þessi leið er lengri en hin, en hún er rólegri.
+        meaning: 意思係「呢條路長過另一條，但係靜啲。」`Þessi leið` 係呢條路（陰性），`lengri` 係長啲，`en hin` 係比另一條，`rólegri`
+          係靜啲。
+        note: >-
+          **比較。** `Stór`（大）變 `stærri`（大啲），`góður`（好）變 `betri`（好啲）。講數量用 `margir` / `mikið`（多）同
+          `fáir` / `lítið`（少）。
+
+
+          **試吓。** 用 `stærri en`（大過）比較兩個袋：`Þessi taska er stærri en hin.`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: tagalog-skills-2026-12-28
+language: tagalog
+skill_id: feelings_viewpoints
+guidance: Identify desires or intentions, preferences, emotions, opinions, and agreement or
+  disagreement. Gusto kong matutong magluto or Balak kong umuwi nang maaga expresses a wish or
+  plan; note that pseudo-verbs gusto and ayaw take ng-form actors (ko, mo, niya) plus linker
+  -ng/na before an infinitive. Mas gusto ko ang tsaa kaysa kape compares preferences explicitly,
+  while Gusto ko ng tsaa states liking without ranking. Masaya ako ngayon or Nag-aalala ako sa
+  pagsusulit names an emotion clearly. Sa tingin ko, masyadong maingay ang lugar na ito or Para
+  sa akin, maganda ang pelikula frames a personal viewpoint. Sang-ayon ako sa iyo agrees, while
+  Hindi ako lubos na sang-ayon dahil kulang ang oras disagrees politely with a reason. Check
+  linker placement (-ng vs na) and distinguish ng from adverbial nang without over-penalising
+  natural spoken register.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

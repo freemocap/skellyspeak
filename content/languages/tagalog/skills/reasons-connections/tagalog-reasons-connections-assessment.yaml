@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: tagalog-skills-2026-12-28
+language: tagalog
+skill_id: reasons_connections
+guidance: Identify causes and reasons, consequences, conditions, contrast or concession, and
+  evidence supporting claims. Nahuli kami dahil matindi ang trapiko or Umuwi ako nang maaga kasi
+  malakas ang ulan links cause with dahil or conversational kasi. Malakas ang ulan, kaya naghintay
+  kami sa loob expresses consequence with kaya. Kung maganda ang panahon bukas, puwede tayong
+  pumunta sa dagat states a condition with kung. Kahit maliit ang tindahan, masarap ang pagkain or
+  Malayo ang lugar, pero tahimik expresses concession or contrast using kahit, bagaman, pero, or
+  ngunit. Maganda maglakad sa lugar na ito; halimbawa, malawak at malilim ang bangketa supports a
+  claim with halimbawa. Accept both everyday kasi/pero and formal dahil/ngunit according to
+  setting.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

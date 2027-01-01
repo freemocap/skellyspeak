@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swahili-teaching-english-2026-12-28
+language: swahili
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: Swahili openings take greetings seriously before business starts. `Habari za`
+      (“news of”) pairs with the time of day, and the standard reply is `Nzuri` (good). To close,
+      `Kwaheri ya kuonana` says goodbye until we see each other again.
+    examples:
+      - text: Habari za asubuhi? U hali gani leo?
+        meaning: “Good morning! How are you today?” `Habari za asubuhi` is morning news / good
+          morning, `u hali gani` is how is your state, and `leo` is today.
+        note: >-
+          **Adapt it.** Switch `asubuhi` to `mchana` (afternoon) or `jioni` (evening). When
+          greeting an elder, use `Shikamoo` (replied to with `Marahaba`).
+
+
+          **Try it.** Greet someone in the evening (`jioni`). Answer: `Habari za jioni? U hali
+          gani leo?`. Only the time word changes.
+  - subskill_id: acknowledging
+    explanation: The `-me-` prefix marks a completed change of state, so `nimeelewa` means “I have
+      understood / I get it now”, showing your partner they can move on.
+    examples:
+      - text: Aha, kumbe. Sasa nimeelewa, asante.
+        meaning: “Aha, I see. Now I understand, thank you.” `Kumbe` expresses mild surprise or
+          realisation, `sasa` is now, `nimeelewa` is I have understood, and `asante` is thank you.
+        note: >-
+          **Compare.** `Sawa, nimesikia` (“Okay, I’ve heard / got it”) acknowledges an instruction
+          or schedule cleanly.
+
+
+          **Try it.** Acknowledge that you understand the route (`njia hiyo`). Answer: `Aha,
+          kumbe. Sasa nimeelewa njia hiyo, asante`.
+  - subskill_id: clarification
+    explanation: >-
+      `Samahani` (excuse me, sorry) softens an interruption, and `unaweza` plus an
+      infinitive asks politely to slow down or repeat.
+    examples:
+      - text: Samahani, unaweza kusema polepole kidogo?
+        meaning: “Sorry, could you speak a little more slowly?” `Samahani` is sorry, `unaweza` is
+          can you, `kusema` is to speak, and `polepole kidogo` is a little slowly.
+        note: >-
+          **Adapt it.** `Samahani, unaweza kurudia tena?` asks someone to repeat again. `Neno hili
+          linamaanisha nini?` asks what a word means.
+
+
+          **Try it.** Ask someone to repeat that sentence (`sentensi hiyo`), using `kurudia`.
+          Answer: `Samahani, unaweza kurudia sentensi hiyo?`.
+  - subskill_id: rephrasing
+    explanation: >-
+      `Ninamaanisha` (I mean) tells your listener you are putting the same idea into
+      clearer words. Here `tukutane` is the `tu-...-e` subjunctive (“that we meet”).
+    examples:
+      - text: Ninamaanisha tukutane mlangoni mwa kituo.
+        meaning: “I mean let’s meet at the entrance of the station.” `Ninamaanisha` is I mean,
+          `tukutane` is let us meet, and `mlangoni mwa kituo` is at the doorway of the station.
+        note: >-
+          **Compare.** `Kwa maneno mengine` (“In other words”) works neatly in longer or more
+          formal explanations.
+
+
+          **Try it.** Rephrase to say let’s meet near the ticket office (`karibu na ofisi ya
+          tiketi`). Answer: `Ninamaanisha tukutane karibu na ofisi ya tiketi`.
+  - subskill_id: correcting_misunderstanding
+    explanation: Negating a past action in Swahili uses `si-` + `-ku-` (`sikumaanisha`, I did not
+      mean). For contrasting two nouns or days, use the single word `si` (not).
+    examples:
+      - text: Samahani, sikumaanisha hivyo. Nilisema Alhamisi, si Jumanne.
+        meaning: “Sorry, I didn’t mean that. I said Thursday, not Tuesday.” `Sikumaanisha hivyo`
+          is I didn’t mean so, `nilisema` is I said, and `Alhamisi, si Jumanne` is Thursday, not
+          Tuesday.
+        note: >-
+          **Compare.** Notice the past affirmative `ni-li-sema` (I said) beside the past negative
+          `si-ku-maanisha` (I did not mean): negative past replaces `-li-` with `-ku-`.
+
+
+          **Try it.** Correct the time to eight o’clock (`saa mbili`), not nine (`saa tatu`).
+          Answer: `Samahani, sikumaanisha hivyo. Nilisema saa mbili, si saa tatu`.
+  - subskill_id: turns_topics
+    explanation: >-
+      `Tukizungumzia hilo` uses the `-ki-` prefix (“while/if we speak about that”) to
+      link smoothly to a related question without breaking the flow.
+    examples:
+      - text: Tukizungumzia hilo, umeshanunua tiketi ya basi?
+        meaning: “Speaking of that, have you already bought a bus ticket?” `Tukizungumzia hilo` is
+          speaking of that, `umeshanunua` is have you already bought (`u-me-sha-nunua`), and
+          `tiketi ya basi` is bus ticket.
+        note: >-
+          **Adapt it.** `Kabla sijasahau` (“Before I forget”) opens a fresh topic that just came
+          to mind.
+
+
+          **Try it.** Shift to ask whether they have booked a room (`umeshahifadhi chumba`).
+          Answer: `Tukizungumzia hilo, umeshahifadhi chumba?`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

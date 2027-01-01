@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: swahili-teaching-english-2026-12-28
+language: swahili
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: >-
+      `Ninaweza` (I can) pairs with any `ku-` infinitive verb to state what you can do,
+      while `ninajua` (I know how to) highlights a learned skill. Their negatives are `siwezi` and
+      `sijui`.
+    examples:
+      - text: Ninaweza kutengeneza baiskeli mwenyewe.
+        meaning: “I can repair a bicycle myself.” `Ninaweza` is I can, `kutengeneza` is to repair
+          or make, `baiskeli` is bicycle, and `mwenyewe` is myself.
+        note: >-
+          **Compare.** `Ninajua kuogelea` means I know how to swim. Negate ability cleanly with
+          `Siwezi kuogelea` (“I cannot swim”).
+
+
+          **Try it.** Say you can speak Swahili (`kuzungumza Kiswahili`). Answer: `Ninaweza
+          kuzungumza Kiswahili`. Keep `Ninaweza` and swap the infinitive phrase.
+  - subskill_id: permission
+    explanation: >-
+      `Ninaweza` also asks “may I?” in polite everyday speech, and `unaweza` grants
+      permission. Prohibitions use the negative subjunctive (`usi-` + final `-e`, “don’t”) or
+      `hairuhusiwi` (it is not allowed).
+    examples:
+      - text: Ninaweza kuweka mkoba wangu kwenye kiti hiki?
+        meaning: “May I put my bag on this chair?” `Ninaweza` is may I, `kuweka` is to put,
+          `mkoba wangu` is my bag, and `kwenye kiti hiki` is on this chair.
+        note: >-
+          **Compare.** `Unaweza kukaa hapa` grants permission (“You may sit here”). `Usiweke mkoba
+          wako hapa` forbids it (“Don’t put your bag here”).
+
+
+          **Try it.** Ask if you may open this window (`kufungua dirisha hili`). Answer: `Ninaweza
+          kufungua dirisha hili?`.
+  - subskill_id: obligation
+    explanation: >-
+      `Lazima` (must) is followed by a subjunctive verb ending in `-e` (`tufike`, that
+      we arrive) rather than a `-na-` verb. To remove an obligation, use `huna haja ya` (“you have
+      no need to”).
+    examples:
+      - text: Lazima tufike kituoni kabla ya saa mbili asubuhi.
+        meaning: “We must arrive at the station before eight in the morning.” `Lazima` is must,
+          `tufike` is that we arrive (`tu-` + `fik-` + `-e`), `kituoni` is at the station, and
+          `kabla ya saa mbili asubuhi` is before 8:00 a.m.
+        note: >-
+          **Compare.** `Huna haja ya kuleta mwavuli` means you don’t need to bring an umbrella,
+          whereas `Usilete mwavuli` tells someone not to bring one.
+
+
+          **Try it.** Say we must finish this work (`tumalize kazi hii`) today (`leo`). Answer:
+          `Lazima tumalize kazi hii leo`.
+  - subskill_id: possibility
+    explanation: >-
+      `Labda` (maybe, perhaps) at the start of a sentence marks a possibility without
+      changing the verb structure that follows.
+    examples:
+      - text: Labda mvua kubwa itanyesha alasiri hii.
+        meaning: “Perhaps heavy rain will fall this afternoon.” `Labda` is maybe/perhaps, `mvua
+          kubwa` is heavy rain, `itanyesha` is it will rain (`i-` + `-ta-` + `nyesha`), and
+          `alasiri hii` is this afternoon.
+        note: >-
+          **Adapt it.** `Labda atachelewa kidogo` means she or he might be a little late.
+
+
+          **Try it.** Say the shop (`duka hilo`) might already be closed (`limefungwa tayari`).
+          Answer: `Labda duka hilo limefungwa tayari`.
+  - subskill_id: certainty
+    explanation: >-
+      `Nina hakika` (literally “I have certainty”) expresses strong confidence, and
+      `sina hakika` (“I have no certainty”) expresses honest doubt.
+    examples:
+      - text: Nina hakika duka hilo linabaki wazi hadi usiku.
+        meaning: “I’m sure that shop stays open until night.” `Nina hakika` is I am sure, `duka
+          hilo` is that shop, `linabaki wazi` is stays open, and `hadi usiku` is until night.
+        note: >-
+          **Compare.** `Sina hakika kama duka hilo liko wazi` uses `kama` (whether) to express
+          uncertainty.
+
+
+          **Try it.** Say you are sure they (`yeye`) have already arrived (`amefika tayari`).
+          Answer: `Nina hakika amefika tayari`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

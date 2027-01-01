@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: malay-teaching-cantonese-2026-12-28
+language: malay
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: 馬來文問候語會跟早午晚轉，配埋 `apa khabar?` 就可以自然開場。臨走嗰陣加句道別同祝福，對話就收得好乾淨。
+    examples:
+      - text: Selamat pagi! Apa khabar hari ini?
+        meaning: 意思係「早晨！今日好嗎？」`Selamat pagi` 係早晨，`apa khabar` 係你好嗎（字面係有咩消息），`hari ini`
+          係今日。
+        note: >-
+          **改一改。** 下晝將 `pagi` 換做 `petang`，夜晚換做 `malam`。道別可以講 `Jumpa lagi, hati-hati di
+          jalan`（「再見，路上小心」）。
+
+
+          **試吓。** 夜晚同人打招呼，用 `selamat malam`。答案：`Selamat malam! Apa khabar hari ini?`。只換時段字。
+  - subskill_id: acknowledging
+    explanation: 短短嘅回應可以話畀對方知你有留心聽，又唔會搶走發言權。`Oh, begitu` 順住接住新資料，再加 `faham` 就確認自己明白。
+    examples:
+      - text: Oh, begitu. Sekarang saya faham, terima kasih.
+        meaning: 意思係「哦，原來係咁。而家我明喇，多謝」。`Oh, begitu` 係哦、原來係咁，`sekarang` 係而家，`saya faham`
+          係我明，`terima kasih` 係多謝。
+        note: >-
+          **比較。** `Baiklah`（「好啦」）用嚟應承計劃或者指示；`Oh, begitu` 就係接收對方嘅解釋。
+
+
+          **試吓。** 表示你而家明點行嗰條路（`jalan itu`）。答案：`Oh, begitu. Sekarang saya faham jalan itu,
+          terima kasih`。喺 `faham` 後面加名詞。
+  - subskill_id: clarification
+    explanation: 對方講得太快或者聽唔清嗰陣，用 `maaf` 開頭可以緩和打斷，跟住用 `boleh` 有禮貌咁請對方講慢啲或者重複。
+    examples:
+      - text: Maaf, boleh cakap perlahan sedikit?
+        meaning: 意思係「唔好意思，可唔可以講慢少少？」`Maaf` 係唔好意思，`boleh` 係可以，`cakap` 係講，`perlahan
+          sedikit` 係慢少少。
+        note: >-
+          **改一改。** `Maaf, boleh ulang sekali lagi?` 請對方再講多一次。`Apa maksud perkataan ini?`
+          問某個字係乜意思。
+
+
+          **試吓。** 用 `ulang` 請對方重複嗰句（`ayat itu`）。答案：`Maaf, boleh ulang ayat itu?`。換走 `cakap
+          perlahan sedikit`。
+  - subskill_id: rephrasing
+    explanation: 見到對方一臉疑惑，用 `maksud saya`（「我意思係」）講明你會用更簡單或者更清楚嘅講法再講一次。
+    examples:
+      - text: Maksud saya, kita jumpa di pintu depan stesen.
+        meaning: 意思係「我意思係，我哋喺車站正門見」。`Maksud saya` 係我嘅意思，`kita jumpa` 係我哋見面，`di pintu depan
+          stesen` 係喺車站正門。
+        note: >-
+          **比較。** 正式解釋會用 `Dengan kata lain`（「換句話講」），日常傾偈用 `maksud saya` 最自然。
+
+
+          **試吓。** 換個講法話喺售票處附近（`berdekatan kaunter tiket`）見。答案：`Maksud saya, kita jumpa
+          berdekatan kaunter tiket`。只換地點。
+  - subskill_id: correcting_misunderstanding
+    explanation: 馬來文否定名詞或者成件事（例如 `itu`）要用 `bukan`，唔用 `tidak`。先講 `bukan itu maksud saya`
+      澄清誤會，再補返正確資料。
+    examples:
+      - text: Eh, bukan itu maksud saya. Saya kata hari Khamis, bukan Selasa.
+        meaning: 意思係「喂，我唔係嗰個意思。我講係星期四，唔係星期二」。`Bukan itu maksud saya` 係嗰個唔係我意思，`saya
+          kata` 係我講，`hari Khamis, bukan Selasa` 係星期四，唔係星期二。
+        note: >-
+          **比較。** 否定名詞同對比用 `bukan`（`bukan Selasa`、`bukan itu`）；否定動詞同形容詞用 `tidak`（`tidak
+          datang`、`tidak jauh`）。
+
+
+          **試吓。** 更正時間做八點（`pukul lapan`），唔係九點（`sembilan`）。答案：`Eh, bukan itu maksud saya.
+          Saya kata pukul lapan, bukan sembilan`。換兩個時間。
+  - subskill_id: turns_topics
+    explanation: >-
+      `Bercakap tentang itu` 順住啱啱講過嘅嘢轉去相關話題，唔會顯得突兀。
+    examples:
+      - text: Bercakap tentang itu, awak sudah beli tiket bas?
+        meaning: 意思係「講開又講，你買咗巴士飛未呀？」`Bercakap tentang itu` 係講開嗰件事，`sudah` 係已經，`beli tiket
+          bas` 係買巴士飛。
+        note: >-
+          **改一改。** `Sebelum saya terlupa`（「趁我未唔記得」）適合轉去一個同前一句無關嘅新話題。
+
+
+          **試吓。** 順住問對方訂咗酒店未（`tempah hotel`）。答案：`Bercakap tentang itu, awak sudah tempah
+          hotel?`。保留過渡語，只換動作。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

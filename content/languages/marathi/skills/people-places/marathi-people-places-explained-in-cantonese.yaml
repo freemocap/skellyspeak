@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: marathi-teaching-cantonese-2026-12-28
+language: marathi
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: >-
+      馬拉地文介紹人或物件會用指示詞（陽性 `हा`、陰性 `ही`、中性 `हे`），跟住講名或者身分，最後加 `आहे`（「係」）。
+    examples:
+      - text: ही माझी मैत्रीण आशा आहे.
+        meaning: >-
+          意思係「呢位係我朋友阿莎」。`ही` 同 `माझी` 都用陰性 `-ई` 配合陰性名詞 `मैत्रीण`（「女性朋友」），`आहे` 係「係」。
+        note: >-
+          **改一改。** 介紹男性朋友要轉陽性：`हा माझा मित्र राहुल आहे.`。對長輩表示尊重，就用複數 `हे` 同 `आहेत`。
+
+
+          **試吓。** 介紹你家姐或細妹，用 `बहीण`。答案：`ही माझी बहीण आहे.`。
+  - subskill_id: qualities_states
+    explanation: >-
+      以 `-आ` 結尾嘅形容詞會跟名詞性別變成 `-आ / -ई / -ए`，而唔變形嘅形容詞好似 `शांत`（「安靜」）就永遠唔變。
+    examples:
+      - text: ही खोली मोठी आणि शांत आहे.
+        meaning: >-
+          意思係「呢間房又大又靜」。`खोली`（「房」）係陰性，所以 `मोठा` 變成 `मोठी`，而 `शांत` 唔使變。
+        note: >-
+          **比較。** 如果換成中性名詞 `घर`（「屋」），句子就會變成 `हे घर मोठे आणि शांत आहे.`。留意指示詞同形容詞一齊轉。
+
+
+          **試吓。** 形容一間細而靜嘅房，用唔變形嘅 `लहान`。答案：`ही खोली लहान आणि शांत आहे.`。
+  - subskill_id: location_movement
+    explanation: >-
+      馬拉地文嘅位置後置詞連住名詞嘅斜格詞幹寫：`टेबल` 變成 `टेबलावर`（「喺枱上面」），`घर` 變成 `घरात`（「喺屋入面」）。
+    examples:
+      - text: चाव्या टेबलावर आहेत आणि मी आता बाजारात जात आहे.
+        meaning: >-
+          意思係「啲鎖匙喺枱面，我而家去街市」。`टेबलावर` 係喺枱面，`आहेत` 係複數「喺」，`बाजारात` 係去街市，`जात आहे` 係去緊。
+        note: >-
+          **比較。** `बाजारातून` 係「由街市出嚟」，而 `बाजारात` 係「去街市」或者「喺街市入面」。
+
+
+          **試吓。** 講本書喺枱上面，用 `पुस्तक` 同單數 `आहे`。答案：`पुस्तक टेबलावर आहे.`。
+  - subskill_id: possession_relations
+    explanation: >-
+      講自己擁有或者帶住嘅物件，馬拉地文用 `-कडे`（「喺……度」），例如 `माझ्याकडे`（「我有」）。
+    examples:
+      - text: माझ्याकडे दोन मराठी पुस्तके आहेत.
+        meaning: >-
+          意思係「我有兩本馬拉地文書」。`माझ्याकडे` 係喺我度，`दोन मराठी पुस्तके` 係兩本馬拉地文書，複數動詞 `आहेत` 配合啲書。
+        note: >-
+          **比較。** 講家人關係通常用 `माझे दोन भाऊ आहेत` 或者 `मला दोन भाऊ आहेत`，而唔會用 `माझ्याकडे`。
+
+
+          **試吓。** 講你有一架單車，用單數 `एक सायकल`。答案：`माझ्याकडे एक सायकल आहे.`。
+  - subskill_id: quantity_comparison
+    explanation: >-
+      比較兩樣嘢嗰陣，喺作為比較對象嗰樣後面加 `-पेक्षा`（「比」），再配 `जास्त`（「更」）或者形容詞好似 `उंच`（「高」）。
+    examples:
+      - text: ही इमारत त्या इमारतीपेक्षा जास्त उंच आहे.
+        meaning: >-
+          意思係「呢棟大廈比嗰棟大廈高啲」。`ही इमारत` 係呢棟大廈，`त्या इमारतीपेक्षा` 係比嗰棟大廈，`जास्त उंच आहे` 係高啲。
+        note: >-
+          **比較。** `ही इमारत खूप उंच आहे` 只係講呢棟大廈好高，冇同另一棟比較。
+
+
+          **試吓。** 講呢條街（`हा रस्ता`）比嗰條街（`त्या रस्त्यापेक्षा`）闊啲（`रुंद`）。答案：`हा रस्ता त्या रस्त्यापेक्षा जास्त रुंद आहे.`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

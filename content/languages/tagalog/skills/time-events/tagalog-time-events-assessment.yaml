@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: tagalog-skills-2026-12-28
+language: tagalog
+skill_id: time_events
+guidance: >-
+  Identify ongoing/present events, completed/past events, contemplated/future events,
+  duration and frequency, event sequence, and event phases. Tagalog marks aspect rather than pure
+  English tense on the verb itself: nagbabasa (incompleted/ongoing), nagbasa (completed/past),
+  magbabasa (contemplated/future), and katitigil lang (recent perfective with ka- + reduplication).
+  Nagbabasa siya ng diyaryo ngayon locates an ongoing event. Kahapon, pumunta kami sa museo marks
+  a completed event. Sa susunod na linggo, pupunta ako sa Cebu marks a contemplated future event.
+  Tumira ako sa Batangas nang tatlong taon or Naglalakad siya tuwing umaga expresses duration and
+  frequency, using nang before duration phrases. Una, bumili kami ng tiket, tapos sumakay kami sa
+  barko orders steps clearly. Katitigil lang ng ulan, pero basa pa ang daan marks event phases with
+  ka- + lang and pa (still). Check aspect morphology accurately while accepting natural spoken
+  variants such as tapos alongside pagkatapos.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

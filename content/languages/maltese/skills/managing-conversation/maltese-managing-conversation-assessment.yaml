@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: maltese-skills-2026-12-28
+language: maltese
+skill_id: managing_conversation
+guidance: Evaluate openings and closings, acknowledging, asking for clarification, rephrasing,
+  correcting misunderstandings and managing turns or topics. Bonġu, kif int? opens naturally, and
+  saħħa or narak għada closes a conversation cleanly. Fhimt, grazzi or iva, tajjeb acknowledges
+  what was said without automatically agreeing to a proposal. Skużani, tista' tirrepeti aktar bil-mod?
+  requests repetition or clarification politely. Jiġifieri qed tgħid li... or fi kliem ieħor
+  rephrases to check or restate meaning. Skużani, ma kontx qed ngħid hekk; ridt ngħid... repairs a
+  misunderstanding without blaming the listener. Mill-banda l-oħra or qabel nispiċċaw, nixtieq
+  nistaqsi... shifts topics or holds a turn clearly. Accept everyday greetings such as bonġu,
+  bonswa, aw or ħelow according to register, and do not penalize brief backchannels when they keep
+  the exchange flowing.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

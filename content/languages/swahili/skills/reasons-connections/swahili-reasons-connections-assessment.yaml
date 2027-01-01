@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: swahili-skills-2026-12-28
+language: swahili
+skill_id: reasons_connections
+guidance: Identify causes and reasons, consequences, conditions, contrast or concession, and
+  evidence supporting claims. Tulichelewa kwa sababu kulikuwa na msongamano wa magari links cause
+  with kwa sababu or maana. Mvua ilinyesha sana, kwa hiyo tulisubiri ndani expresses consequence
+  using kwa hiyo or ndiyo maana. Kama hali ya hewa itakuwa nzuri kesho, tunaweza kwenda pwani or
+  verb-internal -ki- (Ukija mapema, tutakula pamoja) states a condition. Ingawa duka hilo ni dogo,
+  chakula chake ni kitamu sana or Mahali hapo ni mbali, lakini panapendeza expresses concession or
+  contrast. Eneo hili ni zuri kwa kutembea; kwa mfano, njia za watembea kwa miguu ni pana na zina
+  kivuli supports a claim with kwa mfano. Accept both kama-clauses and -ki- conditional prefixes
+  for open conditions, and -nge- for counterfactual conditions.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - ashton_swahili1947
+    - thompson_schleicher_swahili2001
+  generation: null
+  review:
+    status: needs_review
+    revision: swahili-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  swahili-east-africa:
+    disposition: use_core
+    provenance: *a1

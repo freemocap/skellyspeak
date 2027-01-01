@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: latvian-teaching-english-2026-12-28
+language: latvian
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: Latvian has a single question word, `cikos`, for “at what time”. Put it first so
+      the listener knows you want a clock time rather than a day.
+    examples:
+      - text: Cikos atveras bibliotēka?
+        meaning: “What time does the library open?” `Cikos` is at what time, `atveras` is opens, and
+          `bibliotēka` is the library.
+        note: >-
+          **Adapt it.** `Kur ir bibliotēka?` asks where it is, and `Kad atveras bibliotēka?` asks
+          more broadly when it opens.
+
+
+          **Try it.** Ask what time the shop opens, with `veikals`. Answer: `Cikos atveras
+          veikals?`. Only the place changes.
+  - subskill_id: answering_information
+    explanation: Clock times in Latvian use the locative plural ending `-os`, matching `cikos`.
+      `Deviņos` means at nine, and `no rīta` adds in the morning.
+    examples:
+      - text: Bibliotēka atveras deviņos no rīta.
+        meaning: “The library opens at nine in the morning.” `Deviņos` is at nine, from `deviņi`,
+          and `no rīta` is in the morning.
+        note: >-
+          **Compare.** Right after a question, `Deviņos` works on its own. `Bibliotēka šodien ir
+          slēgta` gives a different answer: closed today.
+
+
+          **Try it.** Say that it opens at ten in the morning, with `desmitos`. Answer: `Bibliotēka
+          atveras desmitos no rīta.`. Only the hour changes.
+  - subskill_id: checking_facts
+    explanation: Before boarding a train, check one specific fact rather than asking an open
+      question. `Vai` turns a statement into a yes-or-no question without changing word order.
+    examples:
+      - text: Vai šis vilciens brauc uz Siguldu?
+        meaning: “Does this train go to Sigulda?” `Vai` marks the yes-or-no question, `šis vilciens`
+          is this train, `brauc` is goes, and `uz Siguldu` is to Sigulda (`Sigulda` becomes
+          `Siguldu` after `uz`).
+        note: >-
+          **Compare.** `Šis vilciens brauc uz Siguldu, vai ne?` states what you think and checks it
+          with `vai ne?`, right? `Uz kurieni brauc šis vilciens?` asks an open question.
+
+
+          **Try it.** Check whether the train goes to Riga, `uz Rīgu`. Answer: `Vai šis vilciens
+          brauc uz Rīgu?`. Replace only the destination.
+  - subskill_id: useful_detail
+    explanation: A bare direction can leave someone searching. Adding a visible landmark after
+      `blakus`, next to, narrows the spot down; `blakus` takes the dative case.
+    examples:
+      - text: Ieeja ir no pagalma puses, blakus zilajām durvīm.
+        meaning: “The entrance is from the courtyard side, next to the blue door.” `Ieeja` is the
+          entrance, `no pagalma puses` is from the courtyard side, and `blakus zilajām durvīm` is
+          next to the blue door, where `durvis`, door, is plural in Latvian.
+        note: >-
+          **Compare.** `Ieeja ir no pagalma puses` gives the side of the building without the
+          landmark.
+
+
+          **Try it.** Put the entrance next to the green door, `zaļajām durvīm`. Answer: `Ieeja ir
+          no pagalma puses, blakus zaļajām durvīm.`. Only the color word changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

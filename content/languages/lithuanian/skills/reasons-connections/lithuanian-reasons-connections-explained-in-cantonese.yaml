@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: lithuanian-teaching-cantonese-2026-12-28
+language: lithuanian
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: 解釋點解會發生一件事，用 `nes`（因為）連接結果同原因。`nes` 前面一定要加逗號。
+    examples:
+      - text: Likome namuose, nes visą vakarą lijo.
+        meaning: 意思係「我哋留咗喺屋企，因為成晚都落雨」。`Likome` 係我哋留咗，`namuose` 係喺屋企，`nes` 係因為，`visą vakarą`
+          係成晚，`lijo` 係落咗雨。
+        note: >-
+          **比較。** `Likome namuose dėl lietaus` 用介詞 `dėl` 加屬格名詞 `lietaus` 講原因，唔使寫成句。答 `Kodėl
+          likote namuose?` 嗰陣直接講 `Nes lijo` 都得。
+
+
+          **試吓。** 換個理由做吹大風，用 `pūtė stiprus vėjas`。答案：`Likome namuose, nes pūtė stiprus
+          vėjas.`。保留前半句，換原因。
+  - subskill_id: consequences
+    explanation: 原因擺前面嗰陣，用 `todėl`（所以）引出跟住出現嘅結果。`todėl` 前面要加逗號。
+    examples:
+      - text: Traukinys vėlavo, todėl atvykome vėliau.
+        meaning: 意思係「火車遲咗，所以我哋遲啲先到」。`Traukinys` 係火車，`vėlavo` 係遲咗，`todėl` 係所以，`atvykome`
+          係我哋到咗，`vėliau` 係遲啲。
+        note: >-
+          **比較。** `Atvykome vėliau, nes traukinys vėlavo` 將先後調轉，原因放後面。`Paskui` 淨係講時間先後，冇講因果。
+
+
+          **試吓。** 講我哋遲啲先開始，用 `pradėjome vėliau`。答案：`Traukinys vėlavo, todėl pradėjome vėliau.`。只換結果。
+  - subskill_id: conditions
+    explanation: 講將來真實嘅條件，句首用 `jei`（如果），立陶宛文兩個分句都會用將來式。兩個分句中間用逗號隔開。
+    examples:
+      - text: Jei rytoj bus saulėta, važiuosime prie jūros.
+        meaning: 意思係「如果聽日天晴，我哋會去海邊」。`Jei` 係如果，`bus saulėta` 係會天晴，`važiuosime` 係我哋會搭車／揸車去，`prie
+          jūros` 係去海邊。
+        note: >-
+          **比較。** 假設唔真實嘅情況就用條件式詞尾：`Jei turėčiau laiko, važiuočiau prie jūros`（如果我有時間，我就會去海邊）。
+
+
+          **試吓。** 將目的地改去森林，用 `į mišką`。答案：`Jei rytoj bus saulėta, važiuosime į mišką.`。兩個將來式動詞保留。
+  - subskill_id: contrast
+    explanation: 先承認一個事實，再講出意想不到嘅結果，句首用 `nors`（雖然）。逗號標示轉入主句。
+    examples:
+      - text: Nors kelias buvo ilgas, mes nepavargome.
+        meaning: 意思係「雖然條路好長，但係我哋冇攰」。`Nors` 係雖然，`kelias buvo ilgas` 係條路好長，`nepavargome` 係我哋冇攰。
+        note: >-
+          **比較。** `Kelias buvo ilgas, bet mes nepavargome` 用中間嘅 `bet`（但係）表達同一個對比。
+
+
+          **試吓。** 將前半句換成 `diena buvo šalta`（嗰日好凍）。答案：`Nors diena buvo šalta, mes
+          nepavargome.`。保留 `nors` 同逗號。
+  - subskill_id: supporting_claims
+    explanation: 講完一個概括說法，補個具體細節會更有說服力。`Pavyzdžiui`（例如）兩邊加逗號，引出例子。
+    examples:
+      - text: Ši vieta yra rami, pavyzdžiui, čia beveik nėra automobilių.
+        meaning: 意思係「呢個地方好靜，例如呢度幾乎冇車」。`Ši vieta yra rami` 係呢度好靜，`pavyzdžiui` 係例如，`beveik nėra`
+          係幾乎冇，`automobilių` 係 `nėra` 後面嘅複數屬格。
+        note: >-
+          **比較。** `Ši vieta yra rami, nes čia nėra eismo` 用 `nes` 講直接原因，而唔係舉例。
+
+
+          **試吓。** 改舉幾乎冇噪音做例子，用屬格 `triukšmo`。答案：`Ši vieta yra rami, pavyzdžiui, čia beveik nėra
+          triukšmo.`。只換最後一個字。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

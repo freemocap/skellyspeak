@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: tagalog-teaching-cantonese-2026-12-28
+language: tagalog
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: >-
+      `Gusto`（想）後面要跟 `ng` 組代詞（用 `ko`，唔用 `ako`），再喺 `ko` 後面貼連接尾 `-ng` 連去後面嘅動詞。留意
+      `mag-aral` 中間嘅連字號，用嚟隔開輔音結尾嘅前綴同元音開頭嘅字根。
+    examples:
+      - text: Gusto kong mag-aral magmaneho ngayong taon.
+        meaning: 意思係「我今年想學揸車」。`Gusto kong` 係我想（`ko` + `-ng`），`mag-aral` 係學，`magmaneho`
+          係揸車，`ngayong taon` 係今年。
+        note: >-
+          **改一改。** 將 `gusto` 換成 `balak`（打算），`Balak kong mag-aral magmaneho ngayong taon`
+          聽落更有計劃。
+
+
+          **試吓。** 講你今年想學煮飯（`magluto`）。答案：`Gusto kong mag-aral magluto ngayong taon`。只換第二個動詞。
+  - subskill_id: preferences
+    explanation: >-
+      `Gusto` 前面加 `mas`（更加）就係「更鍾意」，後面用 `kaysa`（比起）引出冇咁鍾意嗰樣。
+    examples:
+      - text: Mas gusto ko ang tsaa kaysa kape.
+        meaning: 意思係「比起咖啡，我更鍾意茶」。`Mas gusto ko` 係我更鍾意，`ang tsaa` 係茶，`kaysa` 係比起，`kape` 係咖啡。
+        note: >-
+          **比較。** `Gusto ko ng tsaa` 只係話鍾意或者想要茶，冇比較。`Ayaw ko ng kape` 係完全唔鍾意或者唔要咖啡。
+
+
+          **試吓。** 講你鍾意踩單車（`ang pagbibisikleta`）多過揸車（`pagmamaneho`）。答案：`Mas gusto ko ang
+          pagbibisikleta kaysa pagmamaneho`。保留 `Mas gusto ko ... kaysa`。
+  - subskill_id: emotions
+    explanation: 塔加洛文將形容情緒嘅字放最前，人稱代詞放喺後面，中間唔需要加「係」。
+    examples:
+      - text: Masaya ako na nakita kita ulit.
+        meaning: 意思係「好開心再見到你」。`Masaya ako` 係我開心，`na` 連住原因，`nakita kita` 係我見到你（`kita`
+          一個字包埋「我對你」），`ulit` 係再一次。
+        note: >-
+          **比較。** `Nag-aalala ako` 係我擔心，`pagod ako` 係我攰。留意 `kita` 係專門表示「我→你」嘅單一代詞。
+
+
+          **試吓。** 講你對聽日（`para bukas`）覺得緊張（`kinakabahan`）。答案：`Kinakabahan ako para
+          bukas`。情緒詞放最前。
+  - subskill_id: opinions
+    explanation: >-
+      `Sa tingin ko`（「以我睇法」）同 `para sa akin`（「對我嚟講」）講明後面係你個人意見，唔係絕對定論。
+    examples:
+      - text: Sa tingin ko, masyadong maingay ang tindahang iyon.
+        meaning: 意思係「以我睇法，嗰間舖太嘈」。`Sa tingin ko` 係以我睇法，`masyadong` 係太（`masyado` + `-ng`），`maingay`
+          係嘈，`ang tindahang iyon` 係嗰間舖。
+        note: >-
+          **比較。** 省咗開頭變 `Masyadong maingay ang tindahang iyon` 就變直接斷言。留意 `tindahan` 加連接尾
+          `-ng` 會合做 `tindahang`。
+
+
+          **試吓。** 講以你睇法，呢本書（`ang librong ito`）好精彩（`napakaganda`）。答案：`Sa tingin ko,
+          napakaganda ang librong ito`。
+  - subskill_id: agreement_disagreement
+    explanation: >-
+      `Sang-ayon`（同意）中間有連字號隔開元音 `a`。用 `hindi ... lubos na`（「唔係完全」）緩和反對，再用
+      `dahil`（因為）補理由，傾落會順耳好多。
+    examples:
+      - text: Hindi ako lubos na sang-ayon dahil kulang ang oras.
+        meaning: 意思係「我唔係完全同意，因為時間唔夠」。`Hindi ako` 係我唔係，`lubos na sang-ayon` 係完全同意，`dahil`
+          係因為，`kulang ang oras` 係時間唔夠。
+        note: >-
+          **比較。** `Sang-ayon ako sa iyo` 係直接同意（「我同意你」）。唔加 `lubos na` 直接講 `Hindi ako
+          sang-ayon` 語氣會硬啲。
+
+
+          **試吓。** 禮貌表示唔完全同意，因為價錢（`ang presyo`）太貴（`masyadong mataas`）。答案：`Hindi ako
+          lubos na sang-ayon dahil masyadong mataas ang presyo`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

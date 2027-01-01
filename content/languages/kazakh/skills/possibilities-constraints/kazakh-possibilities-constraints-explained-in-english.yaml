@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: kazakh-teaching-english-2026-12-28
+language: kazakh
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: To say what someone can or cannot do, Kazakh attaches `-а/-е/-й` to the action verb
+      and conjugates the helper verb `алу` (can). Negation attaches to `алу`, giving `алмаймын` (I
+      cannot).
+    examples:
+      - text: Мен қазақша еркін сөйлей аламын.
+        meaning: “I can speak Kazakh fluently.” `Қазақша` means in Kazakh. `Еркін` is freely /
+          fluently. `Сөйлей аламын` pairs `сөйлеу` (speak) with `аламын` (I can).
+        note: >-
+          **Compare.** `Мен сөйлей алмаймын` means I cannot speak, whereas `мен сөйлемеймін` means I
+          do not speak.
+
+
+          **Try it.** Say you can swim (`жүзе`). Answer: `Мен жүзе аламын`.
+  - subskill_id: permission
+    explanation: Asking or granting permission uses the verbal noun `-у` in the dative case
+      (`-уға/-уге`) with `болады` (it is allowed) or `болмайды` (it is forbidden). For a polite
+      personal request, `-сам/-сем бола ма?` ("if I do X, is it okay?") is also common.
+    examples:
+      - text: Мұнда суретке түсіруге бола ма?
+        meaning: “Is it allowed to take photos here?” `Мұнда` is here. `Суретке түсіруге` is to
+          take photos (dative `-ге`). `Бола ма?` asks whether it is permitted.
+        note: >-
+          **Compare.** `Болады` grants permission ("yes, you may"), and `болмайды` refuses or
+          prohibits ("no, it is not allowed").
+
+
+          **Try it.** Ask if you may sit here, using `отыруға`. Answer: `Мұнда отыруға бола ма?`.
+  - subskill_id: obligation
+    explanation: To state what someone must or needs to do, Kazakh uses the verbal noun `-у` plus
+      `керек` (necessary) or `тиіс` (obligated). You can mark who has the duty either with a dative
+      pronoun (`маған ... керек`) or a possessive ending on the verbal noun (`баруым керек`).
+    examples:
+      - text: Ертең таңертең ерте тұруым керек.
+        meaning: “I have to get up early tomorrow morning.” `Ертең таңертең` is tomorrow morning.
+          `Тұруым` is my getting up (`тұру` + `-ым`). `Керек` marks necessity.
+        note: >-
+          **Compare.** `Тұруым керек емес` means I do not have to get up, while `тұрмауым керек`
+          means I must not get up.
+
+
+          **Try it.** Say you have to finish work today, using `бүгін жұмысты аяқтауым`. Answer:
+          `Бүгін жұмысты аяқтауым керек`.
+  - subskill_id: possibility
+    explanation: To talk about something that might happen, add a third-person possessive ending
+      (`-ы/-і`) to the verbal noun `-у` and follow it with `мүмкін` (possible). `Бәлкім` (perhaps)
+      can open the clause as well.
+    examples:
+      - text: Кешке қарай жаңбыр жаууы мүмкін.
+        meaning: “It might rain toward evening.” `Кешке қарай` is toward evening. `Жаңбыр жаууы` is
+          the falling of rain (`жауу` + `-ы`). `Мүмкін` means possible.
+        note: >-
+          **Compare.** `Кешке жаңбыр жауады` states it as a plain fact or forecast without hedging.
+
+
+          **Try it.** Say the train (`пойыз`) might be late (`кешігуі`). Answer: `Пойыз кешігуі
+          мүмкін`.
+  - subskill_id: certainty
+    explanation: To show how sure you are, Kazakh uses adverbs like `міндетті түрде` (definitely /
+      without fail), `әрине` (of course), or verbs like `сенімдімін` (I am sure) with the clause
+      ending in `-ғанына/-геніне`.
+    examples:
+      - text: Оның уақытында келетініне сенімдімін.
+        meaning: “I am sure that he/she will arrive on time.” `Оның` is his/her. `Уақытында` means
+          on time. `Келетініне` is to his/her arriving (`келетін` + `-і` + dative `-не`).
+          `Сенімдімін` is I am certain.
+        note: >-
+          **Compare.** `Сенімді емеспін` reverses the stance to uncertainty ("I am not sure").
+
+
+          **Try it.** Say you are sure she will help (`көмектесетініне`). Answer: `Оның
+          көмектесетініне сенімдімін`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,96 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: armenian-teaching-english-2026-12-28
+language: armenian
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: To give a reason after stating a result, use `որովհետև` (because) after a comma.
+      When you want to state the reason first, `քանի որ` (since) opens the sentence cleanly.
+    examples:
+      - text: Այսօր տանը մնացինք, որովհետև ուժեղ անձրև էր գալիս։
+        meaning: “We stayed home today because it was raining heavily.” `Տանը մնացինք` is we stayed
+          at home. `Որովհետև` is because. `Ուժեղ անձրև էր գալիս` means heavy rain was falling.
+        note: >-
+          **Adapt it.** Reason first: `Քանի որ ուժեղ անձրև էր գալիս, այսօր տանը մնացինք։`.
+
+
+          **Try it.** Explain you stayed home because you were tired (`հոգնած էի`). Answer: `Այսօր
+          տանը մնացի, որովհետև հոգնած էի։`.
+  - subskill_id: consequences
+    explanation: To move from a cause to its outcome, link the second clause with `այդ պատճառով`
+      (for that reason / therefore) or `դրա համար` (so / because of that).
+    examples:
+      - text: Փողոցում խցանում էր, այդ պատճառով մի քիչ ուշացանք։
+        meaning: “There was a traffic jam on the street, so we arrived a bit late.” `Խցանում` is
+          traffic jam. `Այդ պատճառով` means for that reason. `Մի քիչ ուշացանք` is we were slightly
+          late.
+        note: >-
+          **Compare.** `Ուստի` ("therefore") carries a more formal written tone in the same slot.
+
+
+          **Try it.** Connect "it got cold" (`ցրտեց`) with "so I put on a coat" (`վերարկու հագա`).
+          Answer: `Ցրտեց, այդ պատճառով վերարկու հագա։`.
+  - subskill_id: conditions
+    explanation: Conditional sentences open with `եթե` (if). Real present or future conditions take
+      an indicative or subjunctive verb in the if-clause, followed by a plan, suggestion or `կ-`
+      future in the main clause.
+    examples:
+      - text: Եթե ժամանակ ունես, երեկոյան թեյ խմենք։
+        meaning: “If you have time, let’s have tea in the evening.” `Եթե` is if. `Ժամանակ ունես` is
+          you have time. `Երեկոյան թեյ խմենք` means let's drink tea in the evening.
+        note: >-
+          **Compare.** For polite address, change `ունես` to `ունեք`. Unreal conditions use the
+          past subjunctive (`եթե ժամանակ ունենայի`, if I had time).
+
+
+          **Try it.** Say "if the weather is good (`եղանակը լավ լինի`), we will go to the park
+          (`այգի կգնանք`)". Answer: `Եթե եղանակը լավ լինի, այգի կգնանք։`.
+  - subskill_id: contrast
+    explanation: Join opposing facts with `բայց` (but), or begin the sentence with `թեև` (although)
+      to set up a concession before the main conclusion.
+    examples:
+      - text: Թեև ճանապարհը երկար էր, ուղևորությունը շատ հետաքրքիր անցավ։
+        meaning: “Although the road was long, the trip turned out very interesting.” `Թեև` is
+          although. `Ճանապարհը երկար էր` is the road was long. `Անցավ` means passed / went.
+        note: >-
+          **Compare.** Two coordinate clauses with `բայց` give a simpler everyday version: `Ճանապարհը
+          երկար էր, բայց ուղևորությունը շատ հետաքրքիր անցավ։`.
+
+
+          **Try it.** Contrast "the room is small" (`սենյակը փոքր է`) with "it is very cozy" (`շատ
+          հարմարավետ է`). Answer: `Թեև սենյակը փոքր է, շատ հարմարավետ է։`.
+  - subskill_id: supporting_claims
+    explanation: Back up a general claim with a concrete illustration introduced by `օրինակ՝` (for
+      example), followed by the bout (`՝`) punctuation mark.
+    examples:
+      - text: Այս թաղամասը շատ հարմար է. օրինակ՝ դպրոցն ու խանութը մոտ են գտնվում։
+        meaning: “This neighborhood is very convenient; for example, a school and a shop are
+          located nearby.” `Թաղամասը` is the neighborhood. `Օրինակ` is for example. `Մոտ են գտնվում`
+          means are located nearby.
+        note: >-
+          **Compare.** Notice the single Armenian middle dot/period (`.`) used as a semicolon before
+          `օրինակ՝`, while the full stop `։` closes the whole sentence.
+
+
+          **Try it.** Illustrate with the park (`այգին`) and bus stop (`կանգառը`). Answer: `Այս
+          թաղամասը շատ հարմար է. օրինակ՝ այգին ու կանգառը մոտ են գտնվում։`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dum_tragut_armenian2009
+    - ala_lc_armenian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: armenian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  armenian-armenia:
+    disposition: use_core
+    provenance: *a1

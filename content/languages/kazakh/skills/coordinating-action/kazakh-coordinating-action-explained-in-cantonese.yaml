@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: kazakh-teaching-cantonese-2026-12-28
+language: kazakh
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: 間房凍，請朋友閂窗最直接。哈薩克文講「可唔可以做某件事」，會將主要動詞加 `-а/-е/-й` 連住助動詞 `алу`（能夠），再喺 `ң` 後面加獨立嘅疑問助詞 `ба`。
+    examples:
+      - text: Терезені жаба аласың ба?
+        meaning: 意思係「你可唔可以閂窗？」`Терезені` 係受格嘅「隻窗」（`-ні`）。`Жаба аласың` 由 `жабу`（閂）同 `аласың`（你可以，熟人形式）組成。`Ба`
+          將句子變成是非題。
+        note: >-
+          **改一改。** 有禮貌咁講可以改做 `Терезені жаба аласыз ба?`，或者用柔和命令式 `-шы/-ші`：`Терезені жабыңызшы`。
+
+
+          **試吓。** 用 `есікті`（道門）同 `аша`（開）請朋友開門。答案：`Есікті аша аласың ба?`。助動詞同疑問助詞唔變。
+  - subskill_id: offers_invitations
+    explanation: 邀請係畀對方揀。哈薩克文講「想唔想做……」，會喺動詞後加 `-ғы/-гі/-қы/-кі` 同領屬字尾，再加 `келе ме?`，當中 `ме` 係配合前元音嘅疑問助詞。
+    examples:
+      - text: Бізбен бірге шеберханаға барғың келе ме?
+        meaning: 意思係「你想唔想同我哋一齊去工作坊？」`Бізбен бірге` 係同我哋一齊。`Шеберханаға` 係去工作坊（`-ға`）。`Барғың келе ме?` 字面係問你有冇想去嘅念頭。
+        note: >-
+          **比較。** `Бізбен бірге баруың керек` 話你一定要一齊去，唔係邀請。敬稱就將 `барғың` 改做 `барғыңыз`。
+
+
+          **試吓。** 請朋友去公園，用 `саябаққа`。答案：`Бізбен бірге саябаққа барғың келе ме?`。只換目的地。
+  - subskill_id: suggestions
+    explanation: 一齊做嘢嗰陣，提議下一步可以用第一人稱複數祈願字尾 `-(а)йық/-(е)йік`（不如我哋）。前元音詞幹用 `-ейік`，後元音詞幹用 `-айық`。
+    examples:
+      - text: Бақшада аздап демалайық.
+        meaning: 意思係「不如我哋喺花園休息一陣」。`Бақшада` 係喺花園（方位格 `-да`）。`Аздап` 係少少、一陣。`Демалайық` 係不如我哋休息。
+        note: >-
+          **比較。** `Демалуымыз керек` 係話我哋必須休息，`демалайық` 就係一齊商量嘅提議。
+
+
+          **試吓。** 用 `шай ішейік` 提議飲茶。答案：`Бақшада шай ішейік`。留意 `-ейік` 配合 `іш-` 嘅前元音。
+  - subskill_id: commitments
+    explanation: 分工嗰陣講明自己帶乜，就係立下承諾。將 `мен`（我）放喺動詞前面強調由自己負責，現在將來式 `-а/-е/-й` 加 `-мын/-мін` 表達明確承諾。
+    examples:
+      - text: Қылқаламдарды мен әкелемін.
+        meaning: 意思係「啲畫筆由我帶」。`Қылқаламдарды` 係複數受格嘅畫筆（`-дар` 加 `-ды`）。`Мен` 強調「我」。`Әкелемін` 係我會帶。
+        note: >-
+          **比較。** `Әр аптада әкелемін` 講每星期習慣，唔係新承諾。加 `уәде беремін` 就明確應承。
+
+
+          **試吓。** 負責帶茶，用 `шайды`。答案：`Шайды мен әкелемін`。
+  - subskill_id: accepting_declining
+    explanation: 禮貌拒絕要先多謝，再簡短講明原因。`Рахмет` 係多謝，`бірақ` 係但係，`бара алмаймын` 由 `бару`（去）加否定能力形式 `алмаймын`（我唔可以）組成。
+    examples:
+      - text: Рахмет, бірақ ертең бара алмаймын.
+        meaning: 意思係「多謝，但係我聽日去唔到」。`Ертең` 係聽日。`Бара алмаймын` 係我去唔到，用 `-ма-` 否定助動詞 `алу`。
+        note: >-
+          **比較。** `Иә, қуана-қуана!` 係樂意接受。`Барғым келмейді` 係話唔想去，語氣生硬啲。
+
+
+          **試吓。** 推掉星期五，用 `жұмада`。答案：`Рахмет, бірақ жұмада бара алмаймын`。
+  - subskill_id: negotiating_plans
+    explanation: 星期五唔得，講明撞期再提新日子，計劃先可以繼續。`Ауыстыра аламыз ба?` 問「我哋可唔可以改期？」，字尾 `-мыз` 表示「我哋」。
+    examples:
+      - text: Жұмада қолым бос емес. Кездесуді сенбіге ауыстыра аламыз ба?
+        meaning: 意思係「我星期五冇空。我哋可唔可以將會面改到星期六？」`Қолым бос емес` 字面係「我隻手唔得閒」。`Кездесуді` 係會面（受格），`сенбіге` 係改到星期六（與格 `-ге`）。
+        note: >-
+          **比較。** `Кездесу сенбіде болады` 係宣布時間，唔係商量。淨係講 `қолым бос емес` 就冇提出替代方案。
+
+
+          **試吓。** 提議星期日，用 `жексенбіге`。答案：`Жұмада қолым бос емес. Кездесуді жексенбіге ауыстыра аламыз ба?`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

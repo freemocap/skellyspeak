@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: kazakh-teaching-cantonese-2026-12-28
+language: kazakh
+skill_id: time_events
+explanation_language: cantonese
+shared_explanation: skills/time-events/time-events-explained-in-cantonese.yaml
+sections:
+  - subskill_id: present_events
+    explanation: 哈薩克文會區分依家做緊嘅動作同平時習慣。依家做緊嘅事，會用 `-ып/-іп/-п` 配四個狀態助動詞之一（`отыр` 坐緊、`тұр` 企緊、`жүр` 行緊、`жатыр`
+      處於進行中）。
+    examples:
+      - text: Мен қазір досқа хат жазып отырмын.
+        meaning: 意思係「我依家寫緊信畀朋友」。`Қазір` 係依家。`Досқа` 係畀朋友。`Жазып отырмын` 由 `жазу`（寫）配 `отырмын`（坐喺度做緊）組成。
+        note: >-
+          **比較。** `Мен апта сайын хат жазамын`（「我每個禮拜都寫信」）用 `-амын` 表達習慣，唔係進行緊嘅動作。
+
+
+          **試吓。** 用 `кітап оқып` 講你依家睇緊書。答案：`Мен қазір кітап оқып отырмын`。
+  - subskill_id: past_events
+    explanation: 確定發生咗嘅過去事件用 `-ды/-ді/-ты/-ті` 加短人稱字尾（`-м` 我、`-ң` 你、`-қ/-к` 我哋）。清輔音詞幹後用 `-ты/-ті`，濁輔音同元音詞幹後用 `-ды/-ді`。
+    examples:
+      - text: Кеше кешке кітапханаға бардым.
+        meaning: 意思係「尋晚我去咗圖書館」。`Кеше кешке` 係尋日夜晚。`Кітапханаға` 係去圖書館。`Бардым` 係我去咗（`бар-` 加 `-ды` 加 `-м`）。
+        note: >-
+          **比較。** `Барғанмын`（用 `-ған`）多數強調過往經歷（「我去過」）。
+
+
+          **試吓。** 用 `базарға` 同 `бардық` 講「我哋尋日去咗街市」。答案：`Кеше базарға бардық`。
+  - subskill_id: future_events
+    explanation: 配搭 `ертең`（聽日）或者 `келесі аптада`（下個禮拜）呢類未來時間詞，`-а/-е/-й` 時態就係日常表達確定計劃嘅將來式。
+    examples:
+      - text: Ертең таңертең Алматыға ұшамын.
+        meaning: 意思係「聽朝我會飛去阿拉木圖」。`Ертең таңертең` 係聽日朝早。`Алматыға` 係去阿拉木圖。`Ұшамын` 係我會飛（`ұш-` 加 `-а` 加 `-мын`）。
+        note: >-
+          **比較。** `Ұшармын`（用 `-ар/-ер`）帶推測語氣（「我可能會飛」）。
+
+
+          **試吓。** 講你星期一會返嚟（`дүйсенбіде қайтамын`）。答案：`Дүйсенбіде қайтамын`。
+  - subskill_id: duration_frequency
+    explanation: 講持續幾耐常用時間段加 `бойы`（成段時間內），頻率副詞如 `жиі`（經常）、`сирек`（好少）或者 `күн сайын`（每日）就放喺動詞前面。
+    examples:
+      - text: Мен бұл қалада үш жыл бойы тұрамын және тауға жиі барамын.
+        meaning: 意思係「我喺呢個城市住咗三年，仲成日去行山」。`Үш жыл бойы` 係三年嚟。`Тұрамын` 係我住。`Жиі` 係經常。
+        note: >-
+          **比較。** `Үш жыл бұрын` 係三年前（時間點），`үш жыл бойы` 係持續三年（時間長度）。
+
+
+          **試吓。** 講你每日讀書（`күн сайын оқимын`）兩個鐘（`екі сағат бойы`）。答案：`Мен күн сайын екі сағат бойы оқимын`。
+  - subskill_id: event_sequence
+    explanation: "`Алдымен`（首先）、`содан кейін`（之後）同 `соңында`（最後）呢類次序詞可以清楚串起步驟，唔使複雜從句。"
+    examples:
+      - text: Алдымен шай ішеміз, содан кейін серуенге шығамыз.
+        meaning: 意思係「我哋先飲茶，之後出去散步」。`Алдымен` 係首先。`Содан кейін` 係之後。`Серуенге шығамыз` 係我哋出去散步。
+        note: >-
+          **比較。** 亦可以用 `-(ы)п` 喺同一句入面連起先後動作：`Шай ішіп, серуенге шығамыз`（飲完茶就出去散步）。
+
+
+          **試吓。** 講你先休息（`демаламын`），之後再做嘢（`жұмыс істеймін`）。答案：`Алдымен демаламын, содан кейін жұмыс істеймін`。
+  - subskill_id: event_phase
+    explanation: 哈薩克文直接用 `бастау`（開始）、`жалғастыру`（繼續）同 `аяқтау`（完成）標示事情階段，亦會配 `әлі`（仲）同 `енді ғана`（啱啱）。
+    examples:
+      - text: Жобаны кеше бастадық, бүгін әлі істеп жатырмыз.
+        meaning: 意思係「我哋尋日開始個項目，今日仲做緊」。`Жобаны` 係個項目（受格）。`Бастадық` 係我哋開始咗。`Әлі` 係仲。`Істеп жатырмыз` 係我哋做緊。
+        note: >-
+          **比較。** 做完嗰陣轉用 `Жобаны енді ғана аяқтадық`（「我哋啱啱完成個項目」）。
+
+
+          **試吓。** 講你今日（`бүгін`）睇完本書（`кітапты аяқтадым`）。答案：`Мен кітапты бүгін аяқтадым`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: icelandic-skills-2026-12-28
+language: icelandic
+skill_id: possibilities_constraints
+guidance: Evaluate ability, permission, obligation, possibility and certainty. Icelandic
+  distinguishes learned skill with kunna að + infinitive (Ég kann að keyra) from practical ability
+  with geta + supine (Ég get ekki tekið bílinn í dag); note that geta requires the supine rather
+  than the infinitive. Permission uses mega + bare infinitive (Má ég skilja töskuna hér?, Hér má
+  ekki leggja). Obligation uses þurfa að + infinitive (Ég þarf að klára verkefnið) or verða að +
+  infinitive for stronger necessity, while eiga að + infinitive expresses expectation or duty.
+  Possibility uses the past subjunctive gæti + supine (Það gæti rignt síðdegis) or kannski with
+  V2 word order (Kannski rignir síðdegis). Certainty contrasts ég er viss um að or örugglega with
+  ég er ekki viss um. Accept both gæti and kannski for possibility, and do not mark masculine or
+  feminine forms of öruggur/örugg wrong unless speaker gender is fixed.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

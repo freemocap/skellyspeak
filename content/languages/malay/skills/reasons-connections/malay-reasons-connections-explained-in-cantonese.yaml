@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: malay-teaching-cantonese-2026-12-28
+language: malay
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: >-
+      `Kerana`（因為）喺口語同書面語都可以順滑咁連住結果同原因。日常馬來西亞馬來文亦會喺同一個位用 `sebab`。
+    examples:
+      - text: Kami tiba lewat kerana jalan sangat sesak.
+        meaning: 意思係「我哋遲到，因為條路好塞車」。`Tiba lewat` 係遲到，`kerana` 係因為，`jalan` 係路，`sangat
+          sesak` 係好擠塞。
+        note: >-
+          **改一改。** `Kami tiba lewat sebab jalan sangat sesak` 意思一樣，口吻更輕鬆日常。
+
+
+          **試吓。** 解釋你哋留喺屋企（`duduk di rumah`），因為落大雨（`hujan lebat`）。答案：`Kami duduk di
+          rumah kerana hujan lebat`。
+  - subskill_id: consequences
+    explanation: >-
+      `Jadi`（所以）將情況同跟住發生嘅結果連起嚟。原因放前面，結果緊貼喺 `jadi` 後面。
+    examples:
+      - text: Hujan turun dengan lebat, jadi kami tunggu di dalam kedai.
+        meaning: 意思係「落好大雨，所以我哋喺舖頭入面等」。`Hujan turun dengan lebat` 係落大雨，`jadi` 係所以，`kami
+          tunggu di dalam kedai` 係我哋喺舖入面等。
+        note: >-
+          **比較。** 書面或者正式場合多用 `oleh itu`（「因此」），日常講嘢用 `jadi` 最自然。
+
+
+          **試吓。** 講巴士滿咗（`bas sudah penuh`），所以我哋搭火車（`kami naik kereta api`）。答案：`Bas
+          sudah penuh, jadi kami naik kereta api`。
+  - subskill_id: conditions
+    explanation: 日常馬來文用 `kalau`（如果）帶出條件，逗號後面講結果。正式書寫多數喺同一個位用 `jika` 或者 `sekiranya`。
+    examples:
+      - text: Kalau cuaca elok esok, kita boleh pergi ke pantai.
+        meaning: 意思係「如果聽日天氣好，我哋可以去沙灘」。`Kalau` 係如果，`cuaca elok` 係好天氣，`esok` 係聽日，`pergi
+          ke pantai` 係去沙灘。
+        note: >-
+          **比較。** `Jika cuaca elok esok, kita boleh pergi ke pantai` 正式少少。馬來文兩邊動詞都唔使變形。
+
+
+          **試吓。** 講如果你有時間（`awak ada masa`），我哋可以一齊食飯（`kita boleh makan bersama`）。答案：`Kalau
+          awak ada masa, kita boleh makan bersama`。
+  - subskill_id: contrast
+    explanation: >-
+      `Walaupun`（雖然）放喺句首帶出讓步，令聽嘅人預咗後半句會有轉折。標準馬來文用咗 `walaupun` 就唔使再加 `tetapi`（但係）。
+    examples:
+      - text: Walaupun kedai itu kecil, makanannya sangat sedap.
+        meaning: 意思係「雖然嗰間舖細，但佢啲嘢食好好味」。`Walaupun` 係雖然，`kedai itu kecil` 係嗰間舖細，`makanannya
+          sangat sedap` 係佢啲嘢食好好味。
+        note: >-
+          **比較。** 亦可以唔用 `walaupun`，直接用 `tetapi`（口語 `tapi`）連住兩半：`Kedai itu kecil, tetapi
+          makanannya sangat sedap`。
+
+
+          **試吓。** 對比路途遠（`perjalanan itu jauh`）同好好玩（`sangat seronok`）。答案：`Walaupun
+          perjalanan itu jauh, sangat seronok`。
+  - subskill_id: supporting_claims
+    explanation: 用 `contohnya`（例如）或者 `sebagai bukti`（作為證據）補上具體例子，講法就會實在得多。
+    examples:
+      - text: Kawasan ini sangat mesra pejalan kaki; contohnya, laluan pejalan kakinya teduh dan lebar.
+        meaning: 意思係「呢區好適合行路；例如，佢啲行人路又闊又有遮陰」。`Kawasan ini` 係呢區，`mesra pejalan kaki`
+          係行人友善，`contohnya` 係例如，`teduh dan lebar` 係有遮陰又闊。
+        note: >-
+          **改一改。** `Misalnya` 同 `contohnya` 用法一樣，都係引出具體例子。
+
+
+          **試吓。** 支持圖書館好有用（`perpustakaan ini berguna`），加例子話佢開到九點（`contohnya, ia buka
+          sampai pukul sembilan`）。答案：`Perpustakaan ini berguna; contohnya, ia buka sampai pukul
+          sembilan`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: latvian-teaching-cantonese-2026-12-28
+language: latvian
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: 解釋點解會發生一件事，用 `jo`（因為）連接結果同原因。`jo` 前面一定要加逗號。
+    examples:
+      - text: Mēs palikām mājās, jo visu vakaru lija.
+        meaning: 意思係「我哋留咗喺屋企，因為成晚都落雨」。`Mēs palikām` 係我哋留咗，`mājās` 係喺屋企，`jo` 係因為，`visu
+          vakaru` 係成晚，`lija` 係落咗雨。
+        note: >-
+          **比較。** `Mēs palikām mājās lietus dēļ` 用屬格名詞 `lietus` 加後置詞 `dēļ`（因為）講原因。答 `Kāpēc jūs
+          palikāt mājās?` 嗰陣直接講 `Jo lija` 都得。
+
+
+          **試吓。** 換個理由做吹大風，用 `pūta stiprs vējš`。答案：`Mēs palikām mājās, jo pūta stiprs
+          vējš.`。保留前半句，換原因。
+  - subskill_id: consequences
+    explanation: 原因擺前面嗰陣，用 `tāpēc`（所以）引出跟住出現嘅結果。`tāpēc` 前面要加逗號。
+    examples:
+      - text: Vilciens kavējās, tāpēc mēs ieradāmies vēlāk.
+        meaning: 意思係「火車遲咗，所以我哋遲啲先到」。`Vilciens` 係火車，`kavējās` 係遲咗，`tāpēc` 係所以，`mēs ieradāmies`
+          係我哋到咗，`vēlāk` 係遲啲。
+        note: >-
+          **比較。** `Mēs ieradāmies vēlāk, jo vilciens kavējās` 將先後調轉，原因放後面。`Pēc tam`
+          淨係講時間先後，冇講因果。
+
+
+          **試吓。** 講我哋遲啲先開始，用 `sākām vēlāk`。答案：`Vilciens kavējās, tāpēc mēs sākām vēlāk.`。只換結果。
+  - subskill_id: conditions
+    explanation: 講將來真實嘅條件，句首用 `ja`（如果），拉脫維亞文兩個分句都會用將來式。兩個分句中間用逗號隔開。
+    examples:
+      - text: Ja rīt būs saulains laiks, mēs brauksim pie jūras.
+        meaning: 意思係「如果聽日天晴，我哋會去海邊」。`Ja` 係如果，`būs saulains laiks` 係會天晴，`mēs brauksim`
+          係我哋會搭車／揸車去，`pie jūras` 係去海邊。
+        note: >-
+          **比較。** 假設唔真實嘅情況就兩邊都用 `-tu` 條件式：`Ja man būtu laiks, es brauktu pie
+          jūras`（如果我有時間，我就會去海邊）。
+
+
+          **試吓。** 將目的地改去森林，用 `uz mežu`。答案：`Ja rīt būs saulains laiks, mēs brauksim uz
+          mežu.`。兩個將來式動詞保留。
+  - subskill_id: contrast
+    explanation: 先承認一個事實，再講出意想不到嘅結果，句首用 `lai gan`（雖然）。逗號標示轉入主句。
+    examples:
+      - text: Lai gan ceļš bija garš, mēs nenogurām.
+        meaning: 意思係「雖然條路好長，但係我哋冇攰」。`Lai gan` 係雖然，`ceļš bija garš` 係條路好長，`mēs nenogurām` 係我哋冇攰。
+        note: >-
+          **比較。** `Ceļš bija garš, bet mēs nenogurām` 用中間嘅 `bet`（但係）表達同一個對比。
+
+
+          **試吓。** 將前半句換成 `diena bija auksta`（嗰日好凍）。答案：`Lai gan diena bija auksta, mēs
+          nenogurām.`。保留 `lai gan` 同逗號。
+  - subskill_id: supporting_claims
+    explanation: 講完一個概括說法，補個具體細節會更有說服力。`Piemēram`（例如）兩邊加逗號，引出例子。
+    examples:
+      - text: Šī vieta ir klusa, piemēram, šeit gandrīz nav mašīnu.
+        meaning: 意思係「呢個地方好靜，例如呢度幾乎冇車」。`Šī vieta ir klusa` 係呢度好靜，`piemēram` 係例如，`gandrīz nav`
+          係幾乎冇，`mašīnu` 係 `nav` 後面嘅複數屬格。
+        note: >-
+          **比較。** `Šī vieta ir klusa, jo šeit nav satiksmes` 用 `jo` 講直接原因，而唔係舉例。
+
+
+          **試吓。** 改舉幾乎冇噪音做例子，用屬格 `trokšņa`。答案：`Šī vieta ir klusa, piemēram, šeit gandrīz nav
+          trokšņa.`。只換最後一個字。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

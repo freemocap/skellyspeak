@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: marathi-teaching-cantonese-2026-12-28
+language: marathi
+skill_id: information_exchange
+explanation_language: cantonese
+shared_explanation: skills/information-exchange/information-exchange-explained-in-cantonese.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: >-
+      喺馬拉地文入面，`कधी`（「幾時」）同 `कुठे`（「邊度」）呢類疑問詞通常放喺動詞前面，而唔係句首。
+    examples:
+      - text: पुण्याची गाडी कधी सुटते?
+        meaning: >-
+          意思係「去浦那班車幾時開？」`पुण्याची गाडी` 係浦那班車，`कधी` 係幾時，`सुटते` 係開出。
+        note: >-
+          **改一改。** 將 `कधी` 換成 `कुठून`（「由邊度」）就可以問喺邊度開：`पुण्याची गाडी कुठून सुटते?`。
+
+
+          **試吓。** 問車站在邊度，用 `स्टेशन` 同 `कुठे आहे`。答案：`स्टेशन कुठे आहे?`。疑問詞緊貼喺 `आहे` 前面。
+  - subskill_id: answering_information
+    explanation: >-
+      直接回答嗰陣，抽走疑問詞，喺同一個位置放入具體資料就得。
+    examples:
+      - text: ती गाडी सकाळी आठ वाजता सुटते.
+        meaning: >-
+          意思係「嗰班車朝早八點開」。`ती गाडी` 係嗰班車，`सकाळी आठ वाजता` 係朝早八點，`सुटते` 係開出。
+        note: >-
+          **比較。** `गाडी वेळेवर सुटते` 只係話準時開，冇講幾點。將 `आठ वाजता` 放返去 `कधी` 嘅位，答案就清楚。
+
+
+          **試吓。** 答朝早九點開，用 `नऊ वाजता`。答案：`ती गाडी सकाळी नऊ वाजता सुटते.`。
+  - subskill_id: checking_facts
+    explanation: >-
+      想核實一件事係咪真，先講出你理解嘅陳述句，再喺句尾加 `का?` 變成是非問句。
+    examples:
+      - text: ही बस स्थानकावर थांबते का?
+        meaning: >-
+          意思係「呢架巴士停唔停車站？」`ही बस` 係呢架巴士，`स्थानकावर` 係喺車站，`थांबते` 係停，`का` 係是非問句標記。
+        note: >-
+          **比較。** `ही बस स्थानकावर थांबते ना?` 用 `ना?` 表示你本身已經覺得係真，只係想對方確認。
+
+
+          **試吓。** 問呢架巴士去唔去街市，用 `बाजारात जाते`。答案：`ही बस बाजारात जाते का?`。
+  - subskill_id: useful_detail
+    explanation: >-
+      喺簡單答案後面補多一個具體地標或者條件，資訊就真正幫到人。
+    examples:
+      - text: हो, पण ती मुख्य दरवाजाबाहेर थांबते.
+        meaning: >-
+          意思係「係呀，不過佢停喺正門出面」。`हो` 係係，`पण` 引出關鍵補充，`मुख्य दरवाजाबाहेर` 講清楚確實位置。
+        note: >-
+          **比較。** 淨係答 `हो`，對方可能會企錯位等車。加埋地標就即時避免誤會。
+
+
+          **試吓。** 補充話佢停喺郵局附近，用 `पोस्ट ऑफिसजवळ`。答案：`हो, पण ती पोस्ट ऑफिसजवळ थांबते.`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: persian-skills-2026-12-28
+language: persian
+skill_id: reasons_connections
+guidance: >-
+  Identify causes and reasons, consequences, conditions, contrast or concession, and supporting
+  evidence for claims in Persian. چون introduces a reason clause and به خاطرِ marks a noun-phrase
+  cause (به خاطر باران در خانه ماندیم). برای همین or بنابراین introduces a consequence (خیابان
+  اصلی بسته بود، برای همین از راه دیگری رفتیم). Conditions open with اگر (اگر فردا وقت داشته
+  باشم، حتماً می‌بینمت). اما and ولی mark direct contrast, while با اینکه or هرچند marks
+  concession. Supporting claims connects a recommendation or viewpoint to concrete reasons or
+  examples via چون or مثلاً. Merely linking two clauses with و (and) does not establish cause,
+  condition or contrast.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

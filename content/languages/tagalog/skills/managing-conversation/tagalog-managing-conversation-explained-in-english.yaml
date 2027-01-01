@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: tagalog-teaching-english-2026-12-28
+language: tagalog
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: Tagalog pairs `magandang` (good/beautiful) with the time of day, followed by
+      `kumusta ka?` to open warmly. When parting, `ingat ka` (take care) closes an exchange
+      naturally.
+    examples:
+      - text: Magandang umaga! Kumusta ka ngayon?
+        meaning: “Good morning! How are you today?” `Magandang umaga` is good morning, `kumusta
+          ka` is how are you, and `ngayon` is today or now.
+        note: >-
+          **Adapt it.** Switch `umaga` to `hapon` (afternoon) or `gabi` (evening), and add `po`
+          for respect (`Magandang umaga po! Kumusta po kayo?`). To close, say `Sige, ingat ka!`.
+
+
+          **Try it.** Greet someone in the evening (`gabi`). Answer: `Magandang gabi! Kumusta ka
+          ngayon?`. Only the time word changes.
+  - subskill_id: acknowledging
+    explanation: The small particle `pala` signals “oh, I see now!”, showing that you just took in
+      something new. Adding `na` (now/already) confirms you have understood.
+    examples:
+      - text: A, ganoon pala. Naiintindihan ko na, salamat.
+        meaning: “Oh, I see. I understand now, thank you.” `Ganoon pala` is oh, so that’s how it
+          is, `naiintindihan ko na` is I understand now, and `salamat` is thank you.
+        note: >-
+          **Compare.** `Sige, malinaw na` (“Alright, that’s clear now”) works well when confirming
+          a plan or instructions.
+
+
+          **Try it.** Acknowledge that you understand the directions (`ang direksiyon`). Answer:
+          `A, ganoon pala. Naiintindihan ko na ang direksiyon, salamat`.
+  - subskill_id: clarification
+    explanation: >-
+      `Pasensya na` softens an interruption, and `paki-` on a verb makes a polite request
+      to repeat or slow down. Note `nang kaunti` (a little) using adverbial `nang`.
+    examples:
+      - text: Pasensya na, puwede bang pakibagalan nang kaunti?
+        meaning: “Sorry, could you slow down a little?” `Pasensya na` is sorry, `puwede bang` is
+          could you, `pakibagalan` is please slow down, and `nang kaunti` is a little.
+        note: >-
+          **Adapt it.** `Pakiulit nga po` asks politely for a repetition, and `Ano ang ibig
+          sabihin ng salitang ito?` asks what a word means.
+
+
+          **Try it.** Ask someone to repeat that sentence (`ang pangungusap na iyon`), using
+          `pakiulit`. Answer: `Pasensya na, puwede bang pakiulit ang pangungusap na iyon?`.
+  - subskill_id: rephrasing
+    explanation: >-
+      `Ang ibig kong sabihin` (“what I mean to say”) signals clearly that you are
+      putting your point into plainer words.
+    examples:
+      - text: Ang ibig kong sabihin, magkita tayo sa harap ng istasyon.
+        meaning: “What I mean is, let’s meet in front of the station.” `Ang ibig kong sabihin` is
+          what I mean, `magkita tayo` is let’s meet, and `sa harap ng istasyon` is in front of the
+          station.
+        note: >-
+          **Compare.** `Sa madaling salita` (“In short”) summarizes a longer point, while `ang ibig
+          kong sabihin` clarifies a specific detail.
+
+
+          **Try it.** Rephrase to say let’s meet near the ticket window (`malapit sa bilihan ng
+          tiket`). Answer: `Ang ibig kong sabihin, magkita tayo malapit sa bilihan ng tiket`.
+  - subskill_id: correcting_misunderstanding
+    explanation: Put `Hindi iyon ang ibig kong sabihin` (“That’s not what I meant”) first to clear
+      the air, then contrast the right fact with `hindi` before the wrong one.
+    examples:
+      - text: Hindi iyon ang ibig kong sabihin. Huwebes ang sinabi ko, hindi Martes.
+        meaning: “That’s not what I meant. Thursday is what I said, not Tuesday.” `Hindi iyon` is
+          not that, `Huwebes ang sinabi ko` is Thursday is what I said, and `hindi Martes` is not
+          Tuesday.
+        note: >-
+          **Adapt it.** Putting `Huwebes` first emphasizes the corrected day clearly against
+          `Martes`.
+
+
+          **Try it.** Correct the time to eight o’clock (`alas-otso`), not nine (`alas-nuwebe`).
+          Answer: `Hindi iyon ang ibig kong sabihin. Alas-otso ang sinabi ko, hindi alas-nuwebe`.
+  - subskill_id: turns_topics
+    explanation: >-
+      `Siya nga pala` (“By the way”) is the everyday Tagalog bridge for bringing up a
+      related point or something you just remembered.
+    examples:
+      - text: Siya nga pala, nakabili ka na ba ng tiket sa bus?
+        meaning: “By the way, have you bought a bus ticket yet?” `Siya nga pala` is by the way,
+          `nakabili ka na ba` is have you managed to buy yet, and `ng tiket sa bus` is a bus
+          ticket.
+        note: >-
+          **Compare.** Notice the enclitic order after the verb: short pronoun `ka` comes first,
+          then `na` (already), then `ba` (question marker).
+
+
+          **Try it.** Shift to ask whether they have reserved a room (`nakapagpareserba ... ng
+          kuwarto`). Answer: `Siya nga pala, nakapagpareserba ka na ba ng kuwarto?`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

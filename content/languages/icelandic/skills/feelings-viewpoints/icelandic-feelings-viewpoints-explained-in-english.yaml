@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: icelandic-teaching-english-2026-12-28
+language: icelandic
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: Icelandic uses `mig langar að` (literally “it longs me to”) to express a natural
+      wish or desire, taking the accusative pronoun `mig` and the invariant verb `langar`. For a
+      concrete plan, switch to `ég ætla að` (I intend to).
+    examples:
+      - text: Mig langar að læra að elda fisk.
+        meaning: "“I want to learn to cook fish.” `Mig` is me (accusative subject), `langar` is
+          wants/longs, `að læra` is to learn, `að elda` is to cook, and `fisk` is fish (accusative)."
+        note: >-
+          **Compare.** `Ég ætla að elda fisk í kvöld` states a firm intention for tonight. `Ég vil
+          læra íslensku` uses `vil` + bare infinitive (no `að`) and sounds more determined.
+
+
+          **Try it.** Say you want to learn Icelandic, `íslensku`. Answer: `Mig langar að læra
+          íslensku.`.
+  - subskill_id: preferences
+    explanation: To state a preference between two things, put `frekar` (rather / preferably) before
+      your choice and `en` (than) before the alternative.
+    examples:
+      - text: Ég vil frekar te en kaffi á kvöldin.
+        meaning: "“I prefer tea to coffee in the evenings.” `Ég vil frekar` is I would rather have,
+          `te` is tea, `en` is than, `kaffi` is coffee, and `á kvöldin` is in the evenings."
+        note: >-
+          **Compare.** `Mér finnst te gott` says you like tea without comparing two options. `Ég
+          vil frekar ganga en taka strætó` compares two actions.
+
+
+          **Try it.** Say you prefer water, `vatn`, to juice, `safa`, in the mornings, `á
+          morgnana`. Answer: `Ég vil frekar vatn en safa á morgnana.`.
+  - subskill_id: emotions
+    explanation: "Predicate adjectives agree with the speaker's gender in Icelandic: `ánægð`
+      (feminine) and `ánægður` (masculine) both mean happy / pleased."
+    examples:
+      - text: Ég er mjög ánægð með árangurinn.
+        meaning: "“I am very happy with the result.” `Ég er` is I am, `mjög` is very, `ánægð` is
+          pleased/happy (feminine; a man says `ánægður`), and `með árangurinn` is with the result."
+        note: >-
+          **Adapt it.** A man says `Ég er mjög ánægður með árangurinn.`. To say how you feel
+          generally, use the dative construction `Mér líður vel` (I feel good).
+
+
+          **Try it.** Say you are tired (`þreytt` feminine / `þreyttur` masculine) today, `í dag`.
+          Answer: `Ég er mjög þreytt í dag.` (or `þreyttur`).
+  - subskill_id: opinions
+    explanation: "`Mér finnst` (to me it seems / I think) is the everyday Icelandic way to give a
+      personal opinion. It takes a dative subject (`mér`, `þér`, `okkur`) while the verb stays
+      `finnst`."
+    examples:
+      - text: Mér finnst þessi hugmynd vera mjög góð.
+        meaning: "“I think this idea is very good.” `Mér finnst` is I think/find, `þessi hugmynd` is
+          this idea (feminine), `vera` is to be (often optional here), and `mjög góð` is very good."
+        note: >-
+          **Compare.** `Mér finnst þessi hugmynd mjög góð` drops `vera` and is just as natural. `Ég
+          held að...` expresses a guess about a fact rather than a taste or judgment.
+
+
+          **Try it.** Say you think this book, `þessi bók` (feminine), is very good. Answer: `Mér
+          finnst þessi bók mjög góð.`.
+  - subskill_id: agreement_disagreement
+    explanation: "`Sammála` (in agreement) and `ósammála` (in disagreement) stay unchanged for
+      gender and number, and the person you agree or disagree with takes the dative (`þér`)."
+    examples:
+      - text: Ég er sammála þér í þessu, en ég hef smá efasemdir.
+        meaning: "“I agree with you on this, but I have slight doubts.” `Ég er sammála þér` is I
+          agree with you, `í þessu` is on this, `en` is but, and `ég hef smá efasemdir` is I have
+          small doubts."
+        note: >-
+          **Compare.** `Ég er ósammála þér` states direct disagreement. `Ég er ekki alveg sammála`
+          softens it to “I don't quite agree”.
+
+
+          **Try it.** Say you completely agree with a friend, adding `alveg` before `sammála`.
+          Answer: `Ég er alveg sammála þér.`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

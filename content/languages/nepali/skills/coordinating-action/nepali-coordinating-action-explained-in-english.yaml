@@ -1,0 +1,118 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: nepali-teaching-english-2026-12-28
+language: nepali
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: >-
+      When a room gets cold, `-नुहोस्` on the verb makes a clear, respectful request in Nepali.
+      Adding `कृपया` (“please”) softens it further.
+    examples:
+      - text: कृपया झ्याल बन्द गर्नुहोस्।
+        meaning: >-
+          “Please close the window.” `कृपया` is please, `झ्याल` is window, and `बन्द गर्नुहोस्` is
+          the polite imperative for closing.
+        note: >-
+          **Adapt it.** `झ्याल बन्द गरिदिनुहुन्छ?` (“Would you close the window for me?”) turns
+          the request into an even softer question. With a close friend you can use `बन्द गर न`.
+
+
+          **Try it.** Ask politely to open the door, using `ढोका` and `खोल्नुहोस्`. Answer: `कृपया
+          ढोका खोल्नुहोस्।`.
+  - subskill_id: offers_invitations
+    explanation: >-
+      To offer your own help, Nepali uses the first-person optative `-ऊँ` (“shall I …?”) with
+      rising question intonation, leaving the decision to the listener.
+    examples:
+      - text: म तपाईंलाई मद्दत गरूँ?
+        meaning: >-
+          “Shall I help you?” `म` is I, `तपाईंलाई` is polite you (object), and `मद्दत गरूँ` asks
+          whether I should help.
+        note: >-
+          **Compare.** `तपाईंले मलाई मद्दत गर्नुहोस्` asks the listener to help you instead. `म
+          मद्दत गर्छु` states what you will do without asking first.
+
+
+          **Try it.** Offer to bring tea, using `चिया ल्याऊँ`. Answer: `म चिया ल्याऊँ?`.
+  - subskill_id: suggestions
+    explanation: >-
+      Attaching `-औँ` to the verb stem makes a shared “let’s” suggestion that includes both you
+      and the people you are talking with.
+    examples:
+      - text: हामी एकछिन बगैँचामा बसौँ।
+        meaning: >-
+          “Let’s sit in the garden for a moment.” `हामी` is we, `एकछिन` is a moment, `बगैँचामा` is
+          in the garden, and `बसौँ` means let’s sit.
+        note: >-
+          **Compare.** `हामी बगैँचामा बस्छौँ` reports a habit or plan rather than suggesting it.
+          Adding `न` at the end (`बसौँ न`) makes the suggestion even warmer.
+
+
+          **Try it.** Suggest drinking tea, using `चिया पिऔँ`. Answer: `हामी चिया पिऔँ।`.
+  - subskill_id: commitments
+    explanation: >-
+      In Nepali, the non-past form (`-छु` for “I”) commonly states a clear personal commitment when
+      a group is dividing responsibilities.
+    examples:
+      - text: म सबैका लागि टिकट ल्याउँछु।
+        meaning: >-
+          “I will bring the tickets for everyone.” `म` is I, `सबैका लागि` is for everyone, `टिकट`
+          is tickets, and `ल्याउँछु` is I will bring.
+        note: >-
+          **Compare.** `सायद टिकट पाइन्छ` only guesses that tickets might be available without
+          promising to get them.
+
+
+          **Try it.** Take responsibility for water, `पानी`. Answer: `म सबैका लागि पानी ल्याउँछु।`.
+  - subskill_id: accepting_declining
+    explanation: >-
+      To turn down an invitation politely, start with `माफ गर्नुहोस्` (“excuse me / sorry”) and
+      name the obstacle concisely.
+    examples:
+      - text: माफ गर्नुहोस्, भोलि मेरो समय छैन।
+        meaning: >-
+          “Sorry, I do not have time tomorrow.” `माफ गर्नुहोस्` softens the refusal, `भोलि` is
+          tomorrow, and `मेरो समय छैन` means I have no time.
+        note: >-
+          **Compare.** `हुन्छ, म अवश्य आउँछु!` accepts gladly. `म आउन चाहन्नँ` says you do not want
+          to come, which sounds blunt.
+
+
+          **Try it.** Decline for today, `आज`. Answer: `माफ गर्नुहोस्, आज मेरो समय छैन।`.
+  - subskill_id: negotiating_plans
+    explanation: >-
+      When a proposed day clashes, `मिल्दैन` (“does not work / fit”) turns down that day cleanly,
+      and `-औँ न?` proposes a new day right away.
+    examples:
+      - text: मङ्गलबार मिल्दैन, बुधबार भेटौँ न?
+        meaning: >-
+          “Tuesday doesn’t work; shall we meet on Wednesday?” `मङ्गलबार मिल्दैन` rules out
+          Tuesday, and `बुधबार भेटौँ न` proposes Wednesday warmly.
+        note: >-
+          **Compare.** `हामी बुधबार भेट्छौँ` states a regular schedule instead of proposing a
+          change. Saying only `मिल्दैन` offers no alternative.
+
+
+          **Try it.** Propose Thursday, `बिहीबार`, instead. Answer: `मङ्गलबार मिल्दैन, बिहीबार
+          भेटौँ न?`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

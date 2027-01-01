@@ -1,0 +1,188 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: armenian
+  name: Armenian
+  native_name: Հայերեն
+  family: indo-european
+  review: needs_review
+integrations:
+  language_tag: hy
+  transcription: hy
+definitions:
+  orthographies:
+    eastern-armenian:
+      script: armenian
+      guidance:
+        - scope: target_writing
+          text: &writing >-
+            Write Modern Eastern Armenian in the Armenian alphabet using standard Reformed
+            orthography as used in Armenia. Use Armenian punctuation rather than ASCII periods or
+            question marks: end sentences with the verjaket full stop (։), place the question mark
+            (՞) immediately after the stressed vowel of the questioned word, use the bout (՝) for
+            clause pauses or omitted auxiliaries, and place the exclamation mark (՛) after the
+            stressed vowel when needed. Do not replace Armenian with Latin letters, and preserve
+            quoted spelling as written.
+          sources:
+            - dum_tragut_armenian2009
+            - ala_lc_armenian2011
+        - scope: explanation_writing
+          text: *writing
+          sources:
+            - dum_tragut_armenian2009
+            - ala_lc_armenian2011
+  romanization_schemes:
+    ala-lc-armenian:
+      label: ALA-LC Armenian
+      instructions: >-
+        Use the ALA-LC Armenian (2011) table with Eastern Armenian values as a spelling-based
+        reading aid. It is not a pronunciation guide. Write եվ and և as ev, է as ē, ը as ĕ, օ as ō,
+        ու as u, թ as tʻ, փ as pʻ, ք as kʻ, չ as chʻ, ց as tsʻ, խ as kh, ղ as gh, ժ as zh, շ as sh,
+        ծ as ts, ձ as dz, ճ as ch, ջ as j and ռ as ṛ. Preserve capitalization, punctuation and word
+        boundaries, and leave the Armenian script unchanged.
+      examples:
+        - original: Բարև
+          romanized: Barev
+        - original: քաղաք
+          romanized: kʻaghakʻ
+        - original: շնորհակալություն
+          romanized: shnorhakalutʻyun
+        - original: խնդրեմ
+          romanized: khndrem
+        - original: գիրք
+          romanized: girkʻ
+      sources:
+        - ala_lc_armenian2011
+      review: needs_review
+defaults:
+  variety: armenian-armenia
+  orthography:
+    local: eastern-armenian
+  scalars: {}
+  romanization:
+    mode: scheme
+    scheme: &scheme
+      local: ala-lc-armenian
+  supported_romanizations:
+    - *scheme
+traits: []
+varieties:
+  - id: armenian-armenia
+    name: Armenia
+    description: Contemporary Eastern Armenian as written and spoken in Armenia, with standard
+      Reformed orthography and everyday conversation. No single regional accent is prescribed.
+    review: needs_review
+    sources:
+      - dum_tragut_armenian2009
+      - ala_lc_armenian2011
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Standard Eastern Armenian distinguishes informal singular դու from polite or plural դուք,
+      and places the question mark (՞) on the questioned word while ending the sentence with ։.
+      Accept natural spoken word order when the auxiliary stays attached to the focused element.
+    sources:
+      - dum_tragut_armenian2009
+conversation:
+  greeting:
+    text: Բարև
+    romanizations:
+      armenian:ala-lc-armenian: Barev
+  default_partner:
+    name: Անահիտ
+    romanizedName: Anahit
+    age: 33
+    location: Yerevan, Armenia
+    occupation: Designs letterpress posters and small art books
+    background: Grew up in a courtyard apartment in central Yerevan and learned printmaking in a
+      shared studio near the Cascade. Spends weekends sketching old tuff stone facades.
+    currentSituation: Mixing apricot ink for a new print run and planning a Sunday day trip toward
+      Lake Sevan.
+    interests:
+      - letterpress printing
+      - stone architecture
+      - brewing Armenian coffee
+    opinions:
+      - Good paper makes even a short note worth keeping.
+      - Coffee tastes best when nobody is checking the clock.
+    interestingFacts:
+      - Collects vintage Armenian bookplates from flea markets.
+      - Knows which courtyard fountains in Yerevan have the coldest spring water.
+    favoriteBooks:
+      - Մենք ենք, մեր սարերը — Հրանտ Մաթևոսյան
+      - Վերք Հայաստանի — Խաչատուր Աբովյան
+    favoriteMovies:
+      - Մենք ենք, մեր սարերը (1969)
+    manner: Warm, attentive and direct. Listens closely and asks concrete questions.
+    quirks:
+      - Always checks the grain of paper before writing on it.
+      - Carries a small brass magnifying glass in her coat pocket.
+    vibe:
+      - 🖨️
+      - ☕
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Այո՛։
+      - Ո՛չ։
+      - Ջուր, խնդրեմ։
+      - Ես այստեղ եմ։
+      - Այսօր շոգ է։
+      - Սոված եմ։
+      - Ի՞նչ է սա։
+      - Չգիտեմ։
+    beginner:
+      - Նա բժիշկ է։
+      - Սենյակը հանգիստ է։
+      - Ես հեծանիվ ունեմ։
+      - Սա իմ քույրն է։
+      - Մեզ երեք աթոռ է պետք։
+      - Մի քիչ ջուր եմ ուզում։
+      - Ես այստեղ եմ աշխատում։
+      - Հիմա գիրք եմ կարդում։
+    intermediate:
+      - Երեկ շուկա գնացի։
+      - Անձրև էր գալիս, երբ մենք դուրս եկանք։
+      - Վաղը մեկնում եմ։
+      - Երկուշաբթի օրը կվերադառնանք։
+      - Սիրում եմ ուտելիք պատրաստել։
+      - Մեկ բաժակ սուրճ կարելի՞ է։
+      - Կարող եմ լողալ։
+      - Պետք է գնամ։
+    advanced:
+      - Եթե իմանայի, որ հանդիպումն այդքան երկար է տևելու, ավելի շուտ տուն կգնայի։
+      - Ինձ ամենաշատը մտահոգում է այն, թե ինչպես է այս որոշումն ազդելու այն մարդկանց վրա, որոնց ոչ ոք չի հարցրել։
+      - Թեև առաջարկը խոստումնալից է թվում, լավ կլինի նախապես մտածել հնարավոր հետևանքների մասին։
+      - Նախընտրում եմ հետաձգել ուղևորությունը՝ շտապողական որոշում կայացնելու փոխարեն։
+      - Որքան շատ եմ կարդում զեկույցը, այնքան ավելի քիչ են ինձ համոզում դրա եզրակացությունները։
+      - Ծրագրի հաջողությունը մեծապես կախված է նրանից, թե ինչպես կբաշխենք պարտականությունները։
+      - Այնպես չէ, որ դեմ եմ գաղափարին, պարզապես կասկածում եմ, որ հիմա ճիշտ պահն է։
+      - Երբ հասկացանք, թե ինչ էր տեղի ունեցել, արդեն դժվար էր ուղղել իրավիճակը։
+    social:
+      - Բարև՛։
+      - Բարի լույս։
+      - Բարի օր։
+      - Բարի երեկո։
+      - Ինչպե՞ս ես։
+      - Լավ եմ, շնորհակալություն։
+      - Անունդ ի՞նչ է։
+      - Ուրախ եմ ծանոթանալու համար։
+      - Շատ շնորհակալություն։
+      - Խնդրեմ։
+      - Ներողություն։
+      - Կներեք։
+      - Ցտեսություն։
+      - Մինչ հանդիպում։
+      - Լավ օր եմ մաղթում։
+    idiomatic:
+      - Կաթիլ-կաթիլ ծով կդառնա։
+      - Յոթ անգամ չափիր, մեկ անգամ կտրիր։
+      - Ուշ լինի, նուշ լինի։
+      - Աշխատողը սոված չի մնա։
+      - Ձեռքը ձեռք է լվանում։
+      - Մի ծաղկով գարուն չի գա։
+      - Համբերությունը կյանք է։
+      - Ինչ ցանես, այն կհնձես։
+  varieties: {}

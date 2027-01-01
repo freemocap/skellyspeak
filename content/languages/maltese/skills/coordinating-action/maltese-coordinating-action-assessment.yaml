@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: maltese-skills-2026-12-28
+language: maltese
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, undertakings, acceptance or
+  refusal, and revisions of shared plans. Tista' tagħlaq it-tieqa, jekk jogħġbok? asks for an
+  action with both verbs inflected for the second-person singular. A mismatched pair such as tista'
+  jagħlaq it-tieqa, meant for the listener, breaks agreement and is unsuccessful alone. Trid tiġi
+  magħna fil-ħanut? invites, and ejja nieħdu waqfa proposes a shared step. Jien se nġib il-pniezel
+  għal kulħadd undertakes a contribution when tasks are divided, while għada se tagħmel ix-xita
+  only predicts. Grazzi, imma għada ma nistax niġi declines clearly, while grazzi alone may only
+  acknowledge. Nistgħu nimxu l-laqgħa għas-Sibt? negotiates a change once another day is in play. A
+  bare irrid states a wish and settles no joint action. Accept imperatives, questions with tista'
+  or trid, and plural forms when addressing a group. Standard article assimilation (it-tieqa,
+  is-Sibt) is expected in writing, though a minor assimilation slip does not undo an otherwise clear
+  request. Without context, do not turn a future report into a promise.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

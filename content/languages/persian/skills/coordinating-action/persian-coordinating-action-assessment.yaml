@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: persian-skills-2026-12-28
+language: persian
+skill_id: coordinating_action
+guidance: >-
+  Identify requests, offers or invitations, suggestions, commitments, acceptance or refusal, and
+  negotiation of shared plans in Persian. Polite requests use می‌توانید + subjunctive (لطفاً
+  می‌توانید پنجره را ببندید؟) or polite imperatives (لطفاً پنجره را ببندید); bare descriptions like
+  پنجره بسته است do not request action. First-person subjunctive questions offer help (کمکتان کنم؟
+  / چای بیاورم؟) and می‌خواهید با ما بیایید؟ invites the listener. بیا / بیایید + first-person
+  plural subjunctive proposes a shared step (بیایید کمی در باغ بنشینیم). Present indicative with a
+  future frame undertakes a task during planning (من بلیت‌ها را می‌آورم), whereas فردا باران
+  می‌آید only predicts. ببخشید، فردا وقت ندارم declines an invitation, while ممنون alone may only
+  acknowledge. سه‌شنبه نمی‌توانم، چهارشنبه همدیگر را ببینیم؟ negotiates a new day. Accept both
+  standard written and natural conversational Persian forms (e.g. می‌توانم / می‌تونم) and polite
+  شما or informal تو matched to the setting.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: malay-skills-2026-12-28
+language: malay
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, commitments, acceptance or
+  refusal, and revisions of shared plans. Boleh tolong tutup tingkap? requests an action politely,
+  whereas Tolong tutup tingkap is a direct request; both are valid according to relationship.
+  Awak nak ikut kami ke bengkel? invites, and Mari kita berehat sekejap or Jom berehat sekejap
+  suggests a shared step. Saya akan bawa berus untuk semua orang undertakes a task when duties are
+  being divided, while Esok akan hujan only predicts. Terima kasih, tapi esok saya tidak boleh
+  datang declines clearly; terima kasih alone may merely acknowledge. Boleh kita tukar mesyuarat
+  ke hari Sabtu? negotiates a revised day once another day is blocked. Distinguish inclusive kita
+  from exclusive kami when judging who is included in a plan or commitment. Accept natural spoken
+  Malaysian forms such as nak, tak, jom and dropped meN- prefixes alongside standard forms.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

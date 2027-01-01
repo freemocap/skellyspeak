@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: latvian-teaching-cantonese-2026-12-28
+language: latvian
+skill_id: feelings_viewpoints
+explanation_language: cantonese
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: 講自己嘅目標嗰陣，`es gribu` 係我想，後面嘅動詞保持原形。`Maizi` 由 `maize` 變嚟，因為佢係焗麵包嘅受詞。
+    examples:
+      - text: Es gribu iemācīties cept maizi.
+        meaning: 意思係「我想學焗麵包」。`Es gribu` 係我想，`iemācīties` 係學識，`cept` 係焗，`maizi` 係做受詞嘅麵包。
+        note: >-
+          **比較。** `Es gribētu iemācīties cept maizi` 用 `-tu` 條件式，語氣柔和啲，而且所有人都用同一個詞尾。`Es
+          plānoju cept maizi` 講具體計劃。
+
+
+          **試吓。** 講你想學游水，用 `peldēt`。答案：`Es gribu iemācīties peldēt.`。保留頭兩個動詞，換最後個動作。
+  - subskill_id: preferences
+    explanation: 講嘢食同飲品，拉脫維亞文用 `man garšo`（啱我口味）加 `labāk`（好啲）同 `nekā`（過）。講活動或者非食物，就改用 `man
+      patīk`。
+    examples:
+      - text: Man labāk garšo tēja nekā kafija.
+        meaning: 意思係「我鍾意茶多過咖啡」。`Man` 係對我嚟講（與格），`labāk` 係好啲，`garšo` 係好味，`tēja` 同 `kafija` 喺
+          `nekā` 兩邊保持原形。
+        note: >-
+          **比較。** `Man garšo tēja` 淨係話鍾意飲茶，冇比較。講活動用 `patīk`：`Man labāk patīk braukt ar
+          vilcienu`（我鍾意搭火車多啲）。
+
+
+          **試吓。** 講你鍾意蘋果 `āboli` 多過梨 `bumbieri`。答案：`Man labāk garšo āboli nekā bumbieri.`。`Garšo`
+          對複數名詞都唔變。
+  - subskill_id: emotions
+    explanation: 你同朋友講見到佢好開心。`Priecājos` 係我好高興，`ka`（話）前面一定要加逗號。
+    examples:
+      - text: Es ļoti priecājos, ka tu atnāci.
+        meaning: 意思係「我好開心你嚟咗」。`Ļoti` 係好，`priecājos` 係我高興，`ka` 係連詞，`tu atnāci` 係你嚟咗，對一個朋友用嘅過去式。
+        note: >-
+          **改一改。** `Es ļoti priecājos, ka jūs atnācāt` 係對幾個人或者有禮貌咁講。講攰嗰陣分詞要分男女：男士講 `Esmu
+          noguris`，女士講 `Esmu nogurusi`。
+
+
+          **試吓。** 講你好開心佢打電話嚟，用 `piezvanīji`。答案：`Es ļoti priecājos, ka tu piezvanīji.`。只換最後一個動詞。
+  - subskill_id: opinions
+    explanation: 講明係自己睇法，就留返空間畀人討論。`Manuprāt` 係我認為，後面嘅形容詞要配合名詞嘅陰陽性。
+    examples:
+      - text: Manuprāt, šī grāmata ir pārāk gara.
+        meaning: 意思係「我認為呢本書太長」。`Manuprāt` 標明個人睇法，`šī grāmata` 係呢本書，`pārāk gara` 係太長，詞尾 `-a`
+          配合陰性詞 `grāmata`。
+        note: >-
+          **比較。** `Es domāju, ka šī grāmata ir pārāk gara` 用動詞「我諗」，`ka` 前面加逗號。`Šī grāmata ir
+          gara` 只係描述，冇標明係意見。
+
+
+          **試吓。** 講呢個故事 `šis stāsts` 太長，用陽性 `pārāk garš`。答案：`Manuprāt, šis stāsts ir pārāk
+          garš.`。`šis` 同 `garš` 都要配合陽性名詞。
+  - subskill_id: agreement_disagreement
+    explanation: 你可以同意對方嘅觀點，同時加上實際限制。`Piekrītu` 後面配與格 `tev`（對你），逗號後面用 `bet` 引出轉折。
+    examples:
+      - text: Es piekrītu tev, bet mums jāsteidzas.
+        meaning: 意思係「我同意你，但係我哋要快啲」。`Es piekrītu tev` 係我同意你，`mums` 係對我哋（與格），`jāsteidzas` 係必須快啲（`jā-`
+          必須式）。
+        note: >-
+          **比較。** `Es pilnībā piekrītu` 係完全同意。`Es nepiekrītu, jo laika vēl ir` 係唔同意並畀理由，`ne-`
+          直接黐喺 `piekrītu` 前面。
+
+
+          **試吓。** 同意但係話我哋要等吓，用 `jāpagaida`。答案：`Es piekrītu tev, bet mums jāpagaida.`。只換最後一個字。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

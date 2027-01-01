@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: nepali-teaching-english-2026-12-28
+language: nepali
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: >-
+      To say what you want to do, Nepali pairs the `-न` infinitive with `चाहन्छु` (“I want”). For
+      wanting an object, use `मलाई ... चाहिन्छ`.
+    examples:
+      - text: म आज छिट्टै घर जान चाहन्छु।
+        meaning: >-
+          “I want to go home early today.” `म` is I, `आज छिट्टै` is early today, `घर जान` is to go
+          home, and `चाहन्छु` is I want.
+        note: >-
+          **Adapt it.** For wanting an item, use `मलाई`: `मलाई एक कप पानी चाहिन्छ।` (“I need/want a
+          cup of water.”).
+
+
+          **Try it.** Say you want to read a book, using `किताब पढ्न चाहन्छु`. Answer: `म किताब पढ्न
+          चाहन्छु।`.
+  - subskill_id: preferences
+    explanation: >-
+      Attach `भन्दा` (“than”) to the option you like less, and follow it with your preferred item
+      and `धेरै मन पर्छ` (“pleases much”).
+    examples:
+      - text: मलाई कफीभन्दा चिया धेरै मन पर्छ।
+        meaning: >-
+          “I like tea more than coffee.” `मलाई` is to me, `कफीभन्दा` is than coffee, `चिया` is tea,
+          and `धेरै मन पर्छ` means is very pleasing.
+        note: >-
+          **Compare.** `मलाई चिया मन पर्छ` states a single liking without comparing two options.
+          `चिया तातो छ` only describes the tea.
+
+
+          **Try it.** Say you prefer coffee over tea, using `चियाभन्दा` and `कफी`. Answer: `मलाई
+          चियाभन्दा कफी धेरै मन पर्छ।`.
+  - subskill_id: emotions
+    explanation: >-
+      Nepali often expresses feelings with `मलाई` (“to me”), the feeling word, and `लाग्यो` (“felt /
+      struck”) or `लागेको छ` (“is feeling”).
+    examples:
+      - text: तपाईंलाई भेटेर मलाई धेरै खुशी लाग्यो।
+        meaning: >-
+          “I felt very happy meeting you.” `तपाईंलाई भेटेर` is having met you, `मलाई` is to me,
+          `धेरै खुशी` is very happy, and `लाग्यो` means felt.
+        note: >-
+          **Compare.** `आज मलाई अलि चिन्ता लागेको छ` uses `लागेको छ` for an ongoing feeling of
+          worry. `हामी आज भेट्यौँ` only reports the meeting.
+
+
+          **Try it.** Say you feel tired today, using `थकान लागेको छ`. Answer: `आज मलाई धेरै थकान
+          लागेको छ।`.
+  - subskill_id: opinions
+    explanation: >-
+      Starting with `मेरो विचारमा` (“in my opinion”) marks what follows as your personal view
+      rather than an uncontested fact.
+    examples:
+      - text: मेरो विचारमा यो बाटो अझ सजिलो छ।
+        meaning: >-
+          “In my opinion, this road is easier.” `मेरो विचारमा` is in my view, `यो बाटो` is this
+          way, and `अझ सजिलो छ` is even easier.
+        note: >-
+          **Compare.** `यो बाटो सजिलो छ` states a claim directly without marking it as an opinion.
+          `मलाई लाग्छ कि ...` is another common way to frame a viewpoint.
+
+
+          **Try it.** Give your opinion that this book is good, using `यो किताब राम्रो छ`. Answer:
+          `मेरो विचारमा यो किताब राम्रो छ।`.
+  - subskill_id: agreement_disagreement
+    explanation: >-
+      `मलाई त्यस्तो लाग्दैन` (“it does not seem so to me”) disagrees politely without sounding
+      confrontational, especially when followed by a brief reason.
+    examples:
+      - text: मलाई त्यस्तो लाग्दैन, यो योजना अलि गाह्रो छ।
+        meaning: >-
+          “I do not think so; this plan is a bit difficult.” `मलाई त्यस्तो लाग्दैन` literally means
+          it does not feel like that to me, and the second clause explains why.
+        note: >-
+          **Compare.** `तपाईंको कुरा ठीक हो` agrees with the other speaker. `यो गलत हो` disagrees
+          much more sharply.
+
+
+          **Try it.** Agree and add that the plan is good, using `तपाईंको कुरा ठीक हो` and `राम्रो`.
+          Answer: `तपाईंको कुरा ठीक हो, यो योजना राम्रो छ।`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

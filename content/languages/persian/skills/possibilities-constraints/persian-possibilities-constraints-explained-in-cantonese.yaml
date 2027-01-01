@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: persian-teaching-cantonese-2026-12-28
+language: persian
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: >-
+      `می‌توانم`（「我可以」）配 `بـ-` 虛擬式動詞，而且第二個動詞都要加人稱詞尾 `-م`（「我」）。講做唔到嗰陣只需要否定前面嘅 `نمی‌توانم`。
+    examples:
+      - text: "من کمی فارسی می‌توانم بخوانم."
+        meaning: >-
+          意思係「我睇得明少少波斯文」。`کمی` 係少少，`می‌توانم` 係我可以，`بخوانم` 係虛擬式「我讀」。
+        note: >-
+          **改一改。** 講唔得嗰陣只係否定 `می‌توانم`：`من نمی‌توانم آن را بخوانم.`。
+
+
+          **試吓。** 講你識游水，用 `شنا کنم`。答案：`من می‌توانم شنا کنم.`。
+  - subskill_id: permission
+    explanation: >-
+      問一件事准唔准做，波斯文常用 `می‌شود ...؟`（「可唔可以／得唔得？」）或者 `می‌توانم ...؟`，後面配虛擬式動詞。
+    examples:
+      - text: "می‌شود کمی اینجا بنشینم؟"
+        meaning: >-
+          意思係「我可唔可以喺度坐一陣？」`می‌شود` 問准唔准，`کمی اینجا` 係喺呢度一陣，`بنشینم` 係我坐。
+        note: >-
+          **比較。** `اینجا اجازهٔ نشستن نیست` 明確講唔准坐。`می‌شود` 無論對邊個講都唔變形。
+
+
+          **試吓。** 問可唔可以入嚟，用 `داخل بیایم`。答案：`می‌شود داخل بیایم؟`。
+  - subskill_id: obligation
+    explanation: >-
+      `باید`（「必須／一定要」）永遠唔會跟人稱變化，由後面嘅虛擬式動詞交代係邊個要做。否定 `نباید` 意思係「唔應該／唔准」。
+    examples:
+      - text: "فردا صبح زود باید حرکت کنم."
+        meaning: >-
+          意思係「我聽朝一早一定要出發」。`فردا صبح زود` 係聽朝一早，`باید` 係必須，`حرکت کنم` 係虛擬式「我出發」。
+        note: >-
+          **比較。** `می‌خواهم زود حرکت کنم` 係個人意願，而 `باید` 講嘅係必要或者限制。
+
+
+          **試吓。** 講你今日一定要做完份工，用 `امروز کار را تمام کنم`。答案：`امروز باید کار را تمام کنم.`。
+  - subskill_id: possibility
+    explanation: >-
+      `شاید`（「可能」）後面配虛擬式動詞，表示件事有機會發生，但仲未肯定。
+    examples:
+      - text: "شاید امشب باران بیاید."
+        meaning: >-
+          意思係「今晚可能會落雨」。`شاید` 係可能，`امشب` 係今晚，`باران بیاید` 係虛擬式「落雨」。
+        note: >-
+          **比較。** `الان باران می‌آید` 係講而家落緊雨。`حتماً باران می‌آید` 用直陳式 `می‌آید` 表示肯定。
+
+
+          **試吓。** 講班火車可能會遲到，用 `قطار دیر برسد`。答案：`شاید قطار دیر برسد.`。
+  - subskill_id: certainty
+    explanation: >-
+      `مطمئنم که`（「我肯定……」）同 `حتماً`（「一定」）表達好有信心，後面通常用直陳式 `می‌-` 動詞。
+    examples:
+      - text: "مطمئنم که او حتماً سر وقت می‌رسد."
+        meaning: >-
+          意思係「我肯定佢一定會準時到」。`مطمئنم` 係我好肯定，`که` 連接子句，`حتماً` 係一定，`سر وقت می‌رسد` 係準時到。
+        note: >-
+          **比較。** `شاید سر وقت برسد` 仲未肯定，所以用虛擬式 `برسد`；而 `مطمئنم` 就用直陳式 `می‌رسد`。
+
+
+          **試吓。** 講你肯定佢會嚟，用 `حتماً می‌آید`。答案：`مطمئنم که او حتماً می‌آید.`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

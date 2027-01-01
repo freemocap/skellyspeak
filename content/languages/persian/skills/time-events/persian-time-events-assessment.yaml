@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: persian-skills-2026-12-28
+language: persian
+skill_id: time_events
+guidance: >-
+  Identify present, past and future time reference, duration and frequency, event sequence, and
+  event phase in Persian. Present habitual uses می‌- + present stem (هر روز کتاب می‌خوانم), while
+  ongoing right-now actions often add داشتن (دارم شام درست می‌کنم). Simple past uses the past stem
+  plus personal endings (دیروز نامه‌ای نوشت) and past imperfective uses می‌- + past stem. Everyday
+  future commonly uses می‌- + present stem with a future time adverb (ماه آینده به اصفهان می‌رویم),
+  while formal future uses خواهم + short infinitive. Duration uses از (since) or به مدت / دو ساعت
+  (for two hours) and frequency uses هر روز، همیشه، گاهی. Sequence uses اول ... بعد or بعد از اینکه.
+  Phase uses شروع کرده‌ام (started), هنوز ادامه دارد (still ongoing) and تمام شده است (finished).
+  Accept either present indicative with a future adverb or formal خواهم for future events.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

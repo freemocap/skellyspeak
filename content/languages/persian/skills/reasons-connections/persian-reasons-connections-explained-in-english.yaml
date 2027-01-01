@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: persian-teaching-english-2026-12-28
+language: persian
+skill_id: reasons_connections
+explanation_language: english
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-english.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: >-
+      `چون` (“because”) links what happened to the clause that explains why. For a short noun cause,
+      you can use `به خاطر` (“because of”).
+    examples:
+      - text: "ما در خانه ماندیم، چون بیرون باران شدیدی می‌بارید."
+        meaning: >-
+          “We stayed at home because heavy rain was falling outside.” `ما در خانه ماندیم` is we
+          stayed home, `چون` is because, and `بیرون باران شدیدی می‌بارید` gives the reason.
+        note: >-
+          **Adapt it.** With `به خاطر` you can shorten the cause: `به خاطر باران در خانه ماندیم.`
+          (“We stayed home because of the rain.”).
+
+
+          **Try it.** Explain that you stayed home because you were very tired, using `خیلی خسته
+          بودم`. Answer: `من در خانه ماندم، چون خیلی خسته بودم.`.
+  - subskill_id: consequences
+    explanation: >-
+      `برای همین` (“for this reason / so”) puts the cause first and leads smoothly into the
+      consequence.
+    examples:
+      - text: "خیابان اصلی بسته بود، برای همین از راه دیگری رفتیم."
+        meaning: >-
+          “The main street was closed, so we went by another way.” `خیابان اصلی بسته بود` states
+          the cause, `برای همین` is so/therefore, and `از راه دیگری رفتیم` states the result.
+        note: >-
+          **Compare.** With `چون`, the result comes first; with `برای همین`, the cause comes first
+          and the consequence follows.
+
+
+          **Try it.** Say you were late, so you took a taxi (`دیرم شده بود`, `تاکسی گرفتم`).
+          Answer: `دیرم شده بود، برای همین تاکسی گرفتم.`.
+  - subskill_id: conditions
+    explanation: >-
+      `اگر` (“if”) opens a condition clause; for an open future condition, the verb after `اگر`
+      normally stands in the subjunctive (`داشته باشیم`, `ببارد`).
+    examples:
+      - text: "اگر فردا وقت داشته باشیم، حتماً همدیگر را می‌بینیم."
+        meaning: >-
+          “If we have time tomorrow, we will definitely see each other.” `اگر` is if, `وقت داشته
+          باشیم` is subjunctive “we have time”, and `حتماً همدیگر را می‌بینیم` is the outcome.
+        note: >-
+          **Compare.** `فردا وقت داریم و همدیگر را می‌بینیم` states two facts with “and” without
+          making one conditional on the other.
+
+
+          **Try it.** Say if it rains (`اگر باران ببارد`), we will stay inside (`داخل می‌مانیم`).
+          Answer: `اگر باران ببارد، داخل می‌مانیم.`.
+  - subskill_id: contrast
+    explanation: >-
+      `ولی` or `اما` (“but”) places two points in direct contrast, while `با اینکه` (“even though”)
+      shows that the second fact holds despite the first.
+    examples:
+      - text: "این مغازه کوچک است، ولی همه‌چیزش تازه است."
+        meaning: >-
+          “This shop is small, but everything in it is fresh.” `این مغازه کوچک است` sets up the
+          expectation, and `ولی` turns to the contrasting strength.
+        note: >-
+          **Adapt it.** With `با اینکه`: `با اینکه این مغازه کوچک است، همه‌چیزش تازه است.` (“Even
+          though this shop is small, everything in it is fresh.”).
+
+
+          **Try it.** Contrast a long street (`این خیابان طولانی است`) with it being quiet (`ولی
+          آرام است`). Answer: `این خیابان طولانی است، ولی آرام است.`.
+  - subskill_id: supporting_claims
+    explanation: >-
+      To support a recommendation, state your judgment and connect it right away to concrete
+      evidence using `چون` (“because”) or `مثلاً` (“for example”).
+    examples:
+      - text: "سفر با قطار بهتر است، چون هم راحت‌تر است و هم وقت کمتری می‌گیرد."
+        meaning: >-
+          “Traveling by train is better, because it is both more comfortable and takes less time.”
+          The first clause states the claim, and the `چون` clause backs it up with two reasons.
+        note: >-
+          **Compare.** `سفر با قطار خوب است` states an opinion without giving any evidence your
+          partner can weigh.
+
+
+          **Try it.** Support taking the morning bus (`اتوبوس صبح بهتر است`) because there is less
+          traffic (`چون ترافیک کمتر است`). Answer: `اتوبوس صبح بهتر است، چون ترافیک کمتر است.`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

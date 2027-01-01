@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: kazakh-skills-2026-12-28
+language: kazakh
+skill_id: people_places
+guidance: >-
+  Identify descriptions of people, places and things: naming and identification, qualities
+  and states, locations and movement, possession and relationships, and quantity or comparison.
+  Бұл — менің ағам, ол сәулетші identifies a person cleanly; Kazakh uses no copula in the third
+  person present. Бөлме жарық әрі тыныш states qualities, and кітапхана вокзалдың қасында locates a
+  place using a genitive-plus-postposition frame. Менде екі кітап бар or менің екі кітабым бар
+  expresses possession with бар (and жоқ for absence). Алматы Астанадан жылырақ compares two places
+  using ablative -дан/-ден and the comparative suffix -(ы)рақ/-(і)рек. Check case suffixes for
+  location (-да/-де), direction (-ға/-ге) and origin (-дан/-ден), as well as noun-plus-possessive
+  matching in relational phrases.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

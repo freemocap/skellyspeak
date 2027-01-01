@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: lithuanian-teaching-cantonese-2026-12-28
+language: lithuanian
+skill_id: possibilities_constraints
+explanation_language: cantonese
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-cantonese.yaml
+sections:
+  - subskill_id: ability
+    explanation: 立陶宛文會區分「識得做」同「當下做到」。`Moku` 嚟自 `mokėti`，專講學返嚟嘅技能，後面直接跟 `-ti` 原形動詞。
+    examples:
+      - text: Moku taisyti dviračius.
+        meaning: 意思係「我識整單車」。`Moku` 係我識得，`taisyti` 係修理，`dviračius` 係做複數受詞嘅單車。
+        note: >-
+          **比較。** `Galiu pataisyti tavo dviratį` 用 `galėti`，話你而家有條件幫佢整，唔淨係講技能。`Nemoku plaukti`
+          否定技能。
+
+
+          **試吓。** 講你識焗麵包，用 `kepti duoną`。答案：`Moku kepti duoną.`。換後面嘅動詞同物件。
+  - subskill_id: permission
+    explanation: 喺公共地方想問准唔准做一件事，可以用 `ar galima`（可唔可以／准唔准）。`Galima` 對任何人都唔使變位。
+    examples:
+      - text: Ar galima čia palikti dviratį?
+        meaning: 意思係「呢度可唔可以放低架單車？」`Ar galima` 問准唔准，`čia` 係呢度，`palikti` 係放低，`dviratį` 係單車。
+        note: >-
+          **比較。** `Čia negalima palikti dviračio` 表示唔准，否定 `negalima` 後面受詞要轉屬格 `dviračio`。`Ar galiu čia
+          palikti dviratį?` 就係特別問自己可唔可以。
+
+
+          **試吓。** 問呢度可唔可以放低個袋，用 `palikti krepšį`。答案：`Ar galima čia palikti krepšį?`。只換受詞。
+  - subskill_id: obligation
+    explanation: 講需要或者死線，用 `reikia`（需要）配與格人稱 `man`（對我嚟講）。`Iki` 係截止到，後面配屬格。
+    examples:
+      - text: Man reikia baigti šį darbą iki penktadienio.
+        meaning: 意思係「我要喺星期五之前做完呢份工」。`Man reikia` 係我需要，`baigti` 係完成，`šį darbą` 係呢份工，`iki
+          penktadienio` 係星期五之前。
+        note: >-
+          **比較。** `Aš turiu baigti šį darbą` 用主格 `aš` 配 `turiu`（我必須）。`Man nereikia skubėti` 係我唔使急。
+
+
+          **試吓。** 將死線改去星期一，用 `iki pirmadienio`。答案：`Man reikia baigti šį darbą iki
+          pirmadienio.`。只換日子。
+  - subskill_id: possibility
+    explanation: 天氣未定，用 `gali`（可能會）留低空間。逗號後面嘅 `todėl`（所以）連住相應嘅實際準備。
+    examples:
+      - text: Rytoj gali lyti, todėl pasiimk skėtį.
+        meaning: 意思係「聽日可能會落雨，所以帶把遮」。`Rytoj` 係聽日，`gali lyti` 係可能落雨，`todėl` 係所以，`pasiimk` 係帶埋，`skėtį`
+          係遮。
+        note: >-
+          **比較。** `Galbūt rytoj lis` 用副詞 `galbūt`（可能）配將來式 `lis`。`Rytoj tikrai lis` 就冇疑問，講實聽日一定落雨。
+
+
+          **試吓。** 建議帶件褸，用 `striukę`。答案：`Rytoj gali lyti, todėl pasiimk striukę.`。只換最後一個字。
+  - subskill_id: certainty
+    explanation: 對一件事好有把握，可以用 `esu tikra` 或 `esu tikras` 講明確定，然後加逗號同 `kad`（話）。
+    examples:
+      - text: Esu tikra, kad raktai liko ant stalo.
+        meaning: 意思係「我肯定啲鎖匙留咗喺枱面」。`Esu tikra` 係我肯定（女士講），`raktai` 係鎖匙，`liko` 係留低咗，`ant stalo` 係喺枱面。
+        note: >-
+          **改一改。** 男士講 `Esu tikras, kad raktai liko ant stalo`。講唔肯定就改用 `Nesu tikra, ar raktai liko
+          ant stalo`，用 `ar`（係咪）。
+
+
+          **試吓。** 講你肯定啲鎖匙留咗喺門邊，用 `prie durų`。答案：`Esu tikra, kad raktai liko prie durų.`。只換位置短語。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

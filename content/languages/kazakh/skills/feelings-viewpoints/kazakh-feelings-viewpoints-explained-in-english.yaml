@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: kazakh-teaching-english-2026-12-28
+language: kazakh
+skill_id: feelings_viewpoints
+explanation_language: english
+shared_explanation: skills/feelings-viewpoints/feelings-viewpoints-explained-in-english.yaml
+sections:
+  - subskill_id: wants_intentions
+    explanation: To state what you want to do, Kazakh attaches `-ғы/-гі/-қы/-кі` plus a possessive
+      ending (`-м` for "my") to the verb stem, followed by `келеді`. The verb `келеді` stays in the
+      third person while the possessive ending shows who wants it.
+    examples:
+      - text: Биыл қазақ тілін тереңірек үйренгім келеді.
+        meaning: “This year I want to learn Kazakh more deeply.” `Биыл` is this year. `Қазақ тілін`
+          is the Kazakh language (accusative). `Тереңірек` means more deeply. `Үйренгім келеді`
+          means I want to learn.
+        note: >-
+          **Compare.** `Жазда тауға бармақпын` uses `-мақпын` to express a firmer intention ("I plan
+          to go to the mountains in summer").
+
+
+          **Try it.** Say you want to read a book, using `кітап оқығым`. Answer: `Кітап оқығым
+          келеді`. Notice `-ғым` matches the back vowel in `оқы-`.
+  - subskill_id: preferences
+    explanation: To say you prefer one thing over another, put the less preferred item in the
+      ablative case (`-дан/-ден/-тан/-тен`) before `гөрі` (rather than), and use `маған ... ұнайды`
+      (to me ... is pleasing).
+    examples:
+      - text: Маған кофеден гөрі шай ұнайды.
+        meaning: “I prefer tea over coffee.” `Маған` is to me (dative of `мен`). `Кофеден гөрі`
+          means rather than coffee. `Шай ұнайды` means tea is pleasing.
+        note: >-
+          **Compare.** `Шай ішемін` only states a habit or choice without comparing preferences.
+          `Шайды жақсы көремін` says you love tea.
+
+
+          **Try it.** Say you prefer winter over summer, using `жаздан гөрі қыс`. Answer: `Маған
+          жаздан гөрі қыс ұнайды`.
+  - subskill_id: emotions
+    explanation: Kazakh expresses emotions with adjectives taking personal endings (`-мын/-мін` for I)
+      or with short fixed verbal expressions. Because `қуанышты` ends in a back vowel, "I am" takes
+      `-мын`.
+    examples:
+      - text: Достарымды көргеніме өте қуаныштымын.
+        meaning: “I am very happy to see my friends.” `Достарымды` is my friends (accusative).
+          `Көргеніме` is at my having seen (`-ген` + `-ім` + dative `-е`). `Өте қуаныштымын` means I
+          am very glad.
+        note: >-
+          **Compare.** `Мен шаршадым` uses a past verb ("I got tired") to describe a current feeling
+          of fatigue.
+
+
+          **Try it.** Say you are happy to meet someone, with `танысқаныма`. Answer: `Танысқаныма
+          өте қуаныштымын`.
+  - subskill_id: opinions
+    explanation: Framing a view as your own softens a statement and invites discussion. `Меніңше`
+      (in my view) or `менің ойымша` (in my opinion) stands at the start of the clause, followed by
+      a comma.
+    examples:
+      - text: Меніңше, бұл өте тиімді шешім.
+        meaning: “In my opinion, this is a very effective decision.” `Меніңше` means in my view.
+          `Бұл` is this. `Өте тиімді` is very effective, and `шешім` is decision.
+        note: >-
+          **Compare.** Dropping `меніңше` turns it into a direct claim: `Бұл өте тиімді шешім`. For
+          a question, ask `Сеніңше қалай?` (What do you think?).
+
+
+          **Try it.** Frame the view that the film is interesting, `бұл фильм қызықты`. Answer:
+          `Меніңше, бұл фильм қызықты`.
+  - subskill_id: agreement_disagreement
+    explanation: "`Келісемін` (I agree) and `келіспеймін` (I disagree) take the instrumental case
+      (`-мен/-бен/-пен`) for the person or view you agree or disagree with. Adding `толық`
+      (completely) strengthens agreement; `бірақ` softens disagreement."
+    examples:
+      - text: Сенімен толық келісемін, бірақ асықпау керек.
+        meaning: “I completely agree with you, but we shouldn’t rush.” `Сенімен` is with you.
+          `Толық келісемін` is I fully agree. `Асықпау керек` means one must not hurry.
+        note: >-
+          **Compare.** `Келіспеймін` states direct disagreement, while `бұл пікірмен келісе
+          алмаймын` ("I cannot agree with this view") is more measured.
+
+
+          **Try it.** Agree with a polite speaker using `сізбен`. Answer: `Сізбен толық келісемін`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

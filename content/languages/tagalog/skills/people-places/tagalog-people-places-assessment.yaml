@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: tagalog-skills-2026-12-28
+language: tagalog
+skill_id: people_places
+guidance: Identify naming and identification, qualities and states, location and movement,
+  possession and relationships, and quantity or comparison. Ito ang ate ko; arkitekto siya
+  identifies people in predicate-initial order without a copula; accept ay-inverted equivalents
+  such as Ang ate ko ay arkitekto when natural. Malawak at tahimik ang kuwartong ito describes
+  qualities clearly. Nasa ikatlong palapag ang opisina gives location with nasa, while Naglakad
+  kami mula sa istasyon papunta sa palengke expresses movement with mula sa and papunta sa. May
+  dalawa akong bisikleta or Bisikleta ito ng kapatid ko expresses possession using may/mayroon and
+  ng/ni possessives; wala negates possession or existence. Mas mabilis ang tren kaysa sa bus
+  compares with mas ... kaysa sa. Note personal markers si/ni/kay for proper names versus
+  ang/ng/sa for common nouns.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance, English explanations and original examples,
+    informed by the cited sources; no independent linguistic review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, English meanings,
+      conversational contexts and declared variety applicability. Source-informed AI editorial
+      review does not certify linguistic correctness.
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: nepali-teaching-english-2026-12-28
+language: nepali
+skill_id: time_events
+explanation_language: english
+shared_explanation: skills/time-events/time-events-explained-in-english.yaml
+sections:
+  - subskill_id: present_events
+    explanation: >-
+      For something happening right now, Nepali uses the `-दै` participle plus `छु / छ / हुनुहुन्छ`.
+      This separates an action in progress from a daily habit (`-छु`).
+    examples:
+      - text: म अहिले बेलुकाको खाना पकाउँदै छु।
+        meaning: >-
+          “I am cooking dinner right now.” `अहिले` is now, `बेलुकाको खाना` is dinner, and `पकाउँदै
+          छु` shows the cooking is in progress.
+        note: >-
+          **Compare.** `म सधैँ खाना पकाउँछु` describes a routine habit (“I always cook”), whereas
+          `पकाउँदै छु` points to this very moment.
+
+
+          **Try it.** Say you are reading a book right now, using `किताब पढ्दै छु`. Answer: `म अहिले
+          किताब पढ्दै छु।`.
+  - subskill_id: past_events
+    explanation: >-
+      In past transitive clauses, Nepali adds `-ले` to the actor (`उहाँले`, “he/she”), and the
+      past verb still agrees with that actor (`लेख्नुभयो` for respectful `उहाँ`).
+    examples:
+      - text: उहाँले हिजो हजुरआमालाई चिठी लेख्नुभयो।
+        meaning: >-
+          “He/she wrote a letter to grandmother yesterday.” `उहाँले` marks the subject as actor,
+          `हिजो` is yesterday, `चिठी` is letter, and `लेख्नुभयो` is the polite past verb.
+        note: >-
+          **Compare.** With `म` (“I”), the same frame uses `मैले` and `-एँ`: `मैले हिजो चिठी
+          लेखेँ।` (“I wrote a letter yesterday.”).
+
+
+          **Try it.** Say you read a book yesterday, using `मैले`, `किताब` and `पढेँ`. Answer: `मैले
+          हिजो किताब पढेँ।`.
+  - subskill_id: future_events
+    explanation: >-
+      Nepali often uses a future time word like `अर्को महिना` (“next month”) with the simple
+      non-past (`जान्छौँ`), or uses `-नेछौँ` for formal or emphatic future.
+    examples:
+      - text: हामी अर्को महिना ललितपुर जान्छौँ।
+        meaning: >-
+          “We will go to Lalitpur next month.” `हामी` is we, `अर्को महिना` is next month, and
+          `जान्छौँ` states the planned future trip.
+        note: >-
+          **Adapt it.** The explicit future `हामी अर्को महिना ललितपुर जानेछौँ।` is also standard,
+          especially in formal speech and writing.
+
+
+          **Try it.** Say we will go to Pokhara tomorrow, using `भोलि` and `पोखरा`. Answer: `हामी
+          भोलि पोखरा जान्छौँ।`.
+  - subskill_id: duration_frequency
+    explanation: >-
+      Duration uses `-देखि` (“since / from”) and a span like `दुई घण्टा` (“two hours”), while
+      frequency uses adverbs like `सधैँ` (“always”) or `कहिलेकाहीँ` (“sometimes”).
+    examples:
+      - text: म बिहान छ बजेदेखि दुई घण्टा पढ्छु।
+        meaning: >-
+          “I study for two hours starting from six in the morning.” `छ बजेदेखि` is from six
+          o’clock, `दुई घण्टा` is two hours, and `पढ्छु` is I study.
+        note: >-
+          **Compare.** `म कहिलेकाहीँ पढ्छु` expresses occasional frequency, while `दुई घण्टा`
+          measures how long the session lasts.
+
+
+          **Try it.** Say you walk for one hour every morning, using `हरेक बिहान एक घण्टा हिँड्छु`.
+          Answer: `म हरेक बिहान एक घण्टा हिँड्छु।`.
+  - subskill_id: event_sequence
+    explanation: >-
+      Attaching `-एर` (“having done …”) to the first verb links two actions in order without
+      needing a separate word for “and then”.
+    examples:
+      - text: खाना खाएर हामी घुम्न गयौँ।
+        meaning: >-
+          “After eating, we went for a walk.” `खाना खाएर` means having eaten the meal, and `हामी
+          घुम्न गयौँ` is the action that followed.
+        note: >-
+          **Adapt it.** You can also spell out the sequence explicitly with `पहिले` (“first”) and
+          `त्यसपछि` (“after that”): `पहिले खाना खायौँ, त्यसपछि घुम्न गयौँ।`.
+
+
+          **Try it.** Say after drinking tea (`चिया पिएर`), we left (`हामी निस्कियौँ`). Answer:
+          `चिया पिएर हामी निस्कियौँ।`.
+  - subskill_id: event_phase
+    explanation: >-
+      Nepali shows which stage an activity is in using `सुरु गरेँ` (“started”), `अझै` (“still /
+      yet”) and `सकिएको छैन` (“is not finished”).
+    examples:
+      - text: मैले काम सुरु गरेको छु, तर अझै सकिएको छैन।
+        meaning: >-
+          “I have started the work, but it is not finished yet.” `सुरु गरेको छु` marks the start,
+          `अझै` is yet, and `सकिएको छैन` shows it is not complete.
+        note: >-
+          **Compare.** `काम सकियो` reports completion, while `काम अझै चलिरहेको छ` reports that it
+          is still underway.
+
+
+          **Try it.** Say the meeting has started (`बैठक सुरु भएको छ`) and is not over yet (`तर अझै
+          सकिएको छैन`). Answer: `बैठक सुरु भएको छ, तर अझै सकिएको छैन।`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

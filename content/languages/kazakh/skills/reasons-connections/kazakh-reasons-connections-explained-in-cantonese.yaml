@@ -1,0 +1,78 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: kazakh-teaching-cantonese-2026-12-28
+language: kazakh
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: 哈薩克文講原因有兩種常見方法：可以喺結果後面加 `өйткені` 或者 `себебі`（因為），亦可以將原因擺前面，喺動詞加分詞字尾 `-ғандықтан/-гендіктен`（由於）。
+    examples:
+      - text: Бүгін үйде қалдық, өйткені қатты жаңбыр жауды.
+        meaning: 意思係「我哋今日留喺屋企，因為落大雨」。`Үйде қалдық` 係我哋留喺屋企。`Өйткені` 係因為。`Қатты жаңбыр жауды` 係落咗大雨。
+        note: >-
+          **改一改。** 將原因放前面：`Қатты жаңбыр жауғандықтан, бүгін үйде қалдық`。兩種講法都好自然。
+
+
+          **試吓。** 講你留喺屋企係因為攰（`шаршадым`）。答案：`Бүгін үйде қалдым, өйткені шаршадым`。
+  - subskill_id: consequences
+    explanation: 由情況帶出結果，喺逗號之後用 `сондықтан`（所以、因此）放喺第二句開頭。
+    examples:
+      - text: Көшеде кептеліс көп болды, сондықтан сәл кешігіп келдік.
+        meaning: 意思係「條街好塞車，所以我哋遲咗少少到」。`Кептеліс` 係塞車。`Сондықтан` 係所以。`Сәл кешігіп келдік` 係我哋遲咗少少嚟到。
+        note: >-
+          **比較。** `Сол себепті`（「因為呢個原因」）放喺同一位置，語氣正式少少。
+
+
+          **試吓。** 連接「天氣轉凍」（`күн суытты`）同「所以我著咗大褸」（`пальто кидім`）。答案：`Күн суытты, сондықтан пальто кидім`。
+  - subskill_id: conditions
+    explanation: 條件句喺假設子句嘅動詞加 `-са/-се` 同人稱字尾（`-м、-ң、-ңыз、-、-қ/-к`）。句首可以加 `егер`（如果）講清楚啲，唔加都已經有條件意思。
+    examples:
+      - text: Егер уақытың болса, кешке шай ішейік.
+        meaning: 意思係「如果你得閒，今晚不如一齊飲茶」。`Уақытың болса` 係如果你有時間（`бол-` 加 `-са`）。`Кешке шай ішейік` 係今晚不如飲茶。
+        note: >-
+          **比較。** 敬稱將 `уақытың` 改做 `уақытыңыз`。講與事實相反嘅假設，主句動詞加 `еді`。
+
+
+          **試吓。** 講「如果天氣好（`ауа райы жақсы болса`），我哋會去公園（`саябаққа барамыз`）」。答案：`Егер ауа райы жақсы болса,
+          саябаққа барамыз`。
+  - subskill_id: contrast
+    explanation: 對比兩件事，可以用 `бірақ`（但係）連接兩句，或者喺第一個動詞加 `-(ғ)анымен/-(г)енімен`（雖然），引出轉折。
+    examples:
+      - text: Жол ұзақ болғанымен, сапар өте қызықты өтті.
+        meaning: 意思係「雖然路途遙遠，但係旅程過得好有趣」。`Болғанымен` 由 `бол-`（係）加 `-ған` 加 `-ы` 加 `-мен`（雖然係）組成。`Өтті` 係度過。
+        note: >-
+          **比較。** 用並列句更簡單：`Жол ұзақ болды, бірақ сапар өте қызықты өтті`。
+
+
+          **試吓。** 對比「間房細」（`бөлме кішкентай болғанымен`）同「好舒服」（`өте жайлы`）。答案：`Бөлме кішкентай болғанымен,
+          өте жайлы`。
+  - subskill_id: supporting_claims
+    explanation: 有具體例子支撐嘅講法更易令人明白。`Мысалы`（例如）放喺補充句開頭，用逗號隔開。
+    examples:
+      - text: Бұл аудан өте қолайлы; мысалы, мектеп пен дүкен жақын орналасқан.
+        meaning: 意思係「呢區好方便；例如學校同舖頭都喺附近」。`Қолайлы` 係方便。`Мысалы` 係例如。`Жақын орналасқан` 係位於附近。
+        note: >-
+          **比較。** `Айталық`（「譬如話」）多數引出假設例子，唔係實際事例。
+
+
+          **試吓。** 用公園（`саябақ`）同巴士站（`аялдама`）做例子。答案：`Бұл аудан өте қолайлы; мысалы, саябақ пен аялдама жақын
+          орналасқан`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - muhamedowa_kazakh2016
+    - ala_lc_kazakh2011
+  generation: null
+  review:
+    status: needs_review
+    revision: kazakh-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  kazakh-kazakhstan:
+    disposition: use_core
+    provenance: *a1

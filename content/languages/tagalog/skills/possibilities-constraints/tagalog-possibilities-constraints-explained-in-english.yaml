@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: tagalog-teaching-english-2026-12-28
+language: tagalog
+skill_id: possibilities_constraints
+explanation_language: english
+shared_explanation: skills/possibilities-constraints/possibilities-constraints-explained-in-english.yaml
+sections:
+  - subskill_id: ability
+    explanation: Tagalog separates practical ability (`kaya`, able to handle) from learned skill
+      (`marunong`, know how to). `Kaya` takes `ko` + `-ng` (`kong`), while `marunong` takes `ako`
+      + `-ng` (`akong`).
+    examples:
+      - text: Kaya kong mag-ayos ng bisikleta nang mag-isa.
+        meaning: “I can repair a bicycle by myself.” `Kaya kong` is I can, `mag-ayos` is fix or
+          repair, `ng bisikleta` is a bicycle, and `nang mag-isa` is by myself.
+        note: >-
+          **Compare.** `Marunong akong lumangoy` means I know how to swim (a learned skill).
+          Notice the hyphens in `mag-ayos` and `mag-isa` before vowel-initial roots.
+
+
+          **Try it.** Say you know how to speak Tagalog (`magsalita ng Tagalog`), using `marunong
+          akong`. Answer: `Marunong akong magsalita ng Tagalog`.
+  - subskill_id: permission
+    explanation: >-
+      `Puwede ba` asks whether something is allowed, `puwede` grants permission, and
+      `bawal` (forbidden) or `huwag` (don’t) marks a rule against it.
+    examples:
+      - text: Puwede ba akong maglagay ng bag sa silyang ito?
+        meaning: “May I put my bag on this chair?” `Puwede ba akong` is may I (`ako` + `-ng`),
+          `maglagay` is put, `ng bag` is a bag, and `sa silyang ito` is on this chair.
+        note: >-
+          **Compare.** `Puwede kang umupo rito` grants permission (“You may sit here”). `Bawal
+          maglagay ng bag dito` states a rule (“Putting bags here is not allowed”).
+
+
+          **Try it.** Ask if you may open the window (`magbukas ng bintana`). Answer: `Puwede ba
+          akong magbukas ng bintana?`.
+  - subskill_id: obligation
+    explanation: >-
+      `Kailangan` (need to, must) takes `ng`-series pronouns like `natin` (inclusive we)
+      plus the linker `-ng` (`nating`) before the verb. Negating it with `hindi kailangan` means
+      you don’t have to.
+    examples:
+      - text: Kailangan nating makarating sa istasyon bago mag-alas-otso.
+        meaning: “We need to reach the station before eight o’clock.” `Kailangan nating` is we
+          need to, `makarating` is manage to arrive, and `bago mag-alas-otso` is before eight
+          o’clock.
+        note: >-
+          **Compare.** `Hindi mo kailangang magdala ng payong` means you don’t need to bring an
+          umbrella, whereas `Huwag kang magdala ng payong` tells someone not to bring one.
+
+
+          **Try it.** Say we need to finish this work (`tapusin ang trabahong ito`) today
+          (`ngayon`). Answer: `Kailangan nating tapusin ang trabahong ito ngayon`.
+  - subskill_id: possibility
+    explanation: >-
+      `Baka` at the start of a sentence means maybe or might. It pairs naturally with
+      the basic or future verb form to signal an open possibility.
+    examples:
+      - text: Baka umulan nang malakas mamayang hapon.
+        meaning: “It might rain heavily later this afternoon.” `Baka` is might or maybe, `umulan`
+          is rain, `nang malakas` is heavily (with adverbial `nang`), and `mamayang hapon` is
+          later this afternoon.
+        note: >-
+          **Adapt it.** `Baka mahuli siya nang kaunti` means she or he might be a little late.
+
+
+          **Try it.** Say the shop (`ang tindahan`) might already be closed (`sarado na`). Answer:
+          `Baka sarado na ang tindahan`. Keep `baka` at the front.
+  - subskill_id: certainty
+    explanation: >-
+      `Sigurado` (sure) links to the following clause with `-ng` after `ako`
+      (`Sigurado akong`). Putting `hindi` before `ako sigurado` expresses honest uncertainty.
+    examples:
+      - text: Sigurado akong bukas ang tindahang iyon hanggang gabi.
+        meaning: “I’m sure that shop is open until evening.” `Sigurado akong` is I am sure that,
+          `bukas` is open, `ang tindahang iyon` is that shop, and `hanggang gabi` is until night.
+        note: >-
+          **Compare.** `Hindi ako sigurado kung bukas ang tindahang iyon` uses `kung` (whether/if)
+          to express doubt.
+
+
+          **Try it.** Say you are sure they (`siya`) have already arrived (`dumating na`). Answer:
+          `Sigurado akong dumating na siya`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - schachter_otanes_tagalog1972
+    - kwf_ortograpiya2014
+  generation: null
+  review:
+    status: needs_review
+    revision: tagalog-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  tagalog-philippines:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,113 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: maltese-teaching-english-2026-12-28
+language: maltese
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: A simple greeting opens a chat easily, and a clear goodbye wraps it up. `Bonġu`
+      works through the morning, `kif int?` asks how you are, and `saħħa` is the standard farewell.
+    examples:
+      - text: Bonġu, kif int? Narak għada, saħħa!
+        meaning: "“Good morning, how are you? See you tomorrow, bye!” `Bonġu` is good morning, `kif
+          int?` is how are you, `narak` is I see you, `għada` is tomorrow, and `saħħa` is bye
+          (literally health)."
+        note: >-
+          **Adapt it.** In the evening use `Bonswa` or `Il-lejla t-tajba`. When addressing several
+          people, say `kif intom?` and `narakom`.
+
+
+          **Try it.** Say see you on Saturday, `is-Sibt`, and bye. Answer: `Narak is-Sibt, saħħa!`.
+  - subskill_id: acknowledging
+    explanation: Letting the other person know you followed their point keeps the talk smooth.
+      `Fhimt` (I understood) uses the past tense of `fehem` (understand) and pairs naturally with
+      `grazzi`.
+    examples:
+      - text: Fhimt, grazzi ħafna tal-ispjegazzjoni.
+        meaning: "“Got it, thanks a lot for the explanation.” `Fhimt` is I understood, `grazzi ħafna`
+          is thank you very much, and `tal-ispjegazzjoni` combines `ta'` (of/for) with
+          `l-ispjegazzjoni` (the explanation)."
+        note: >-
+          **Compare.** `Iva, sewwa` (yes, right) shows you are following along without stopping the
+          other speaker. `Fhimt` signals the point landed.
+
+
+          **Try it.** Acknowledge help, `tal-għajnuna`. Answer: `Fhimt, grazzi ħafna
+          tal-għajnuna.`.
+  - subskill_id: clarification
+    explanation: When someone speaks fast or a word slips past you, asking directly saves confusion.
+      `Skużani` gets attention politely, and `tista' tirrepeti` asks them to say it again.
+    examples:
+      - text: Skużani, tista' tirrepeti aktar bil-mod?
+        meaning: "“Excuse me, can you repeat that more slowly?” `Skużani` is excuse me, `tista'` is
+          you can, `tirrepeti` is you repeat, and `aktar bil-mod` is more slowly."
+        note: >-
+          **Compare.** `Xi tfisser din il-kelma?` asks what a specific word means. `Ma fhimtx` says
+          plainly that you did not understand.
+
+
+          **Try it.** Ask someone to say the last part again, `tista' tgħidha mill-ġdid?`. Answer:
+          `Skużani, tista' tgħidha mill-ġdid?`.
+  - subskill_id: rephrasing
+    explanation: Putting an idea into other words lets both speakers check they mean the same thing.
+      `Fi kliem ieħor` (in other words) or `jiġifieri` (that is / meaning) signals a restatement.
+    examples:
+      - text: Fi kliem ieħor, nibdew fis-sebgħa minflok fis-sitta.
+        meaning: "“In other words, we start at seven instead of six.” `Fi kliem ieħor` is in other
+          words, `nibdew` is we start, `fis-sebgħa` is at seven, and `minflok fis-sitta` is instead
+          of at six."
+        note: >-
+          **Compare.** `Jiġifieri nibdew fis-sebgħa?` turns the restatement into a quick check.
+
+
+          **Try it.** Restate that you meet at the harbour, `niltaqgħu fil-port`, instead of the
+          square, `minflok fil-pjazza`. Answer: `Fi kliem ieħor, niltaqgħu fil-port minflok
+          fil-pjazza.`.
+  - subskill_id: correcting_misunderstanding
+    explanation: When someone takes your words the wrong way, calmly stating what you meant fixes
+      the mix-up without friction. `Ridt ngħid` (I meant to say) redirects the focus cleanly.
+    examples:
+      - text: Skużani, ma kontx qed ngħid hekk; ridt ngħid it-Tlieta.
+        meaning: "“Sorry, I wasn't saying that; I meant Tuesday.” `Ma kontx qed ngħid hekk` is I was
+          not saying that, `ridt ngħid` is I meant to say, and `it-Tlieta` is Tuesday."
+        note: >-
+          **Compare.** `Le, mhux hekk` corrects a short fact directly. Adding `ridt ngħid` explains
+          your own intended wording.
+
+
+          **Try it.** Clarify that you meant Wednesday, `l-Erbgħa`. Answer: `Skużani, ma kontx qed
+          ngħid hekk; ridt ngħid l-Erbgħa.`.
+  - subskill_id: turns_topics
+    explanation: Signalling a shift in topic helps your partner follow without feeling cut off.
+      `Qabel nispiċċaw` (before we finish) opens space for one more question or subject.
+    examples:
+      - text: Qabel nispiċċaw, nixtieq nistaqsik dwar il-vjaġġ.
+        meaning: "“Before we finish, I'd like to ask you about the trip.” `Qabel nispiċċaw` is before
+          we finish, `nixtieq` is I would like, `nistaqsik` is I ask you (with `-k` attached), and
+          `dwar il-vjaġġ` is about the trip."
+        note: >-
+          **Compare.** `Mument wieħed, jekk jogħġbok` holds the floor briefly while you gather your
+          thought.
+
+
+          **Try it.** Shift to ask about the keys, `dwar iċ-ċwievet`. Answer: `Qabel nispiċċaw,
+          nixtieq nistaqsik dwar iċ-ċwievet.`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

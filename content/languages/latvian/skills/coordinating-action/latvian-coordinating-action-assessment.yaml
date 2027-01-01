@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: latvian-skills-2026-12-28
+language: latvian
+skill_id: coordinating_action
+guidance: Identify requests, offers or invitations, suggestions, undertakings, acceptance or refusal,
+  and revisions of shared plans. Vai tu vari aizvērt logu? asks for an action with a finite modal
+  and an infinitive; vai tu varēt aizvērt logu leaves the modal unconjugated and is unsuccessful
+  alone. Vai tu gribi nākt ar mums? invites, and first-person plural future forms such as
+  atpūtīsimies propose a shared step. Es atnesīšu otas visiem undertakes a contribution when tasks
+  are divided, while rīt līs only predicts. Paldies, bet rīt es nevaru atnākt declines, whereas
+  paldies alone may only acknowledge. Vai mēs varam pārcelt tikšanos uz sestdienu? negotiates a
+  change once another day is at issue. A bare es gribu states a wish and settles no joint action.
+  Accept imperatives, questions with vai tu vari or vai jūs varat, and conditional requests with
+  varētu according to relationship and setting. A case slip on an object does not undo an otherwise
+  clear request. Without context, do not turn a future report into a promise.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

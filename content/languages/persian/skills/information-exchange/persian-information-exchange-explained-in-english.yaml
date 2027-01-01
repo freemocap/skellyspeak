@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: persian-teaching-english-2026-12-28
+language: persian
+skill_id: information_exchange
+explanation_language: english
+shared_explanation: skills/information-exchange/information-exchange-explained-in-english.yaml
+sections:
+  - subskill_id: asking_information
+    explanation: >-
+      In Persian, question words like `کی` (“when”) and `کجا` (“where”) stay inside the sentence
+      right before the verb, where the answer will go.
+    examples:
+      - text: "قطار شیراز کی حرکت می‌کند؟"
+        meaning: >-
+          “When does the train to Shiraz depart?” `قطار شیراز` is the Shiraz train, `کی` is when,
+          and `حرکت می‌کند` means departs.
+        note: >-
+          **Adapt it.** Replace `کی` with `از کجا` (“from where”) to ask where it leaves from:
+          `قطار شیراز از کجا حرکت می‌کند؟`.
+
+
+          **Try it.** Ask where the station is, using `ایستگاه` and `کجاست`. Answer: `ایستگاه
+          کجاست؟`.
+  - subskill_id: answering_information
+    explanation: >-
+      To give a clear answer, replace the question word with the exact time or fact in the same
+      position before the verb.
+    examples:
+      - text: "آن قطار ساعت هشت صبح حرکت می‌کند."
+        meaning: >-
+          “That train leaves at eight in the morning.” `آن قطار` is that train, `ساعت هشت صبح` is
+          at eight in the morning, and `حرکت می‌کند` is departs.
+        note: >-
+          **Compare.** `قطار سر وقت حرکت می‌کند` says it leaves on time without giving the actual
+          hour asked for.
+
+
+          **Try it.** Answer that it leaves at nine in the morning, using `ساعت نه صبح`. Answer:
+          `آن قطار ساعت نه صبح حرکت می‌کند.`.
+  - subskill_id: checking_facts
+    explanation: >-
+      Everyday Persian checks yes-no facts with statement word order and rising intonation. In
+      more formal style, `آیا` can be placed at the start.
+    examples:
+      - text: "این اتوبوس در ایستگاه توقف می‌کند؟"
+        meaning: >-
+          “Does this bus stop at the station?” `این اتوبوس` is this bus, `در ایستگاه` is at the
+          station, and `توقف می‌کند` means stops.
+        note: >-
+          **Compare.** Adding `درست است؟` (“is that right?”) at the end checks something you
+          already expect to be true.
+
+
+          **Try it.** Check whether this bus goes to the bazaar, using `به بازار می‌رود`. Answer:
+          `این اتوبوس به بازار می‌رود؟`.
+  - subskill_id: useful_detail
+    explanation: >-
+      Following `بله` (“yes”) with `ولی` (“but”) and one specific landmark or condition turns a
+      short answer into practical help.
+    examples:
+      - text: "بله، ولی بیرون درِ اصلی توقف می‌کند."
+        meaning: >-
+          “Yes, but it stops outside the main gate.” `بله` confirms yes, `ولی` introduces the
+          important qualification, and `بیرون درِ اصلی` gives the exact spot.
+        note: >-
+          **Compare.** Answering only `بله` could leave the listener waiting inside the wrong
+          courtyard or entrance.
+
+
+          **Try it.** Add that it stops near the post office, using `نزدیک ادارهٔ پست`. Answer:
+          `بله، ولی نزدیک ادارهٔ پست توقف می‌کند.`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

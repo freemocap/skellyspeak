@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: georgian-teaching-english-2026-12-28
+language: georgian
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: "`გამარჯობა` (hello) works in both casual and formal settings, while the verbs that
+      follow signal politeness: `-თ` on `გაქვთ` (you have, polite/plural) addresses a stranger or
+      elder respectfully. `ნახვამდის` is the standard goodbye."
+    examples:
+      - text: გამარჯობა! თუ დრო გაქვთ, შეიძლება ერთი კითხვა დაგისვათ?
+        meaning: “Hello! If you have time, may I ask you a question?” `თუ დრო გაქვთ` is if you have
+          time (polite). `შეიძლება` is may I. `ერთი კითხვა დაგისვათ` means ask you one question.
+        note: >-
+          **Adapt it.** To close politely, say `დიდი მადლობა, ნახვამდის!`. With a friend, `გამარჯობა,
+          როგორ ხარ?` opens informally.
+
+
+          **Try it.** Open casually with a friend and ask how they are. Answer: `გამარჯობა, როგორ
+          ხარ?`.
+  - subskill_id: acknowledging
+    explanation: Confirming that you understood keeps the exchange moving smoothly. `გასაგებია`
+      (it is clear / understood) and `გავიგე` (I understood) both work naturally.
+    examples:
+      - text: გასაგებია, მადლობა. ყველაფერი ნათელია.
+        meaning: “Understood, thank you. Everything is clear.” `გასაგებია` means it is understood.
+          `ყველაფერი` is everything, and `ნათელია` means is clear.
+        note: >-
+          **Compare.** `კი, გისმენ.` ("Yes, I’m listening to you") shows attention while the other
+          person is still speaking.
+
+
+          **Try it.** Acknowledge briefly with `კარგი` (okay) and `გავიგე`. Answer: `კარგი,
+          გავიგე.`.
+  - subskill_id: clarification
+    explanation: Asking someone to slow down or repeat avoids guesswork. Open with `უკაცრავად`
+      (excuse me), then pair `შეგიძლიათ` (can you, polite) with the optative `გაიმეოროთ` (repeat).
+    examples:
+      - text: უკაცრავად, შეგიძლიათ ცოტა ნელა გაიმეოროთ?
+        meaning: “Excuse me, could you repeat that a little slowly?” `უკაცრავად` is excuse me.
+          `ცოტა ნელა` is a bit slowly. `გაიმეოროთ` is you repeat (polite).
+        note: >-
+          **Compare.** To ask what one word means, say `რას ნიშნავს ეს სიტყვა?`.
+
+
+          **Try it.** Ask a friend informally by dropping `-თ` from both verbs. Answer: `უკაცრავად,
+          შეგიძლია ცოტა ნელა გაიმეორო?`.
+  - subskill_id: rephrasing
+    explanation: Marking a restatement with `სხვა სიტყვებით რომ ვთქვათ` (to put it in other words)
+      signals that you are simplifying or reframing the same point.
+    examples:
+      - text: სხვა სიტყვებით რომ ვთქვათ, კიდევ ერთი დღე გვჭირდება.
+        meaning: “In other words, we need one more day.” `სხვა სიტყვებით` is with other words
+          (instrumental `-ით`). `რომ ვთქვათ` is that we say. `კიდევ ერთი დღე გვჭირდება` means we
+          need one more day.
+        note: >-
+          **Compare.** `უფრო მარტივად რომ ვთქვათ` ("to say it more simply") is useful when
+          simplifying technical detail.
+
+
+          **Try it.** Rephrase to say you need a larger room (`უფრო დიდი ოთახი`). Answer: `სხვა
+          სიტყვებით რომ ვთქვათ, უფრო დიდი ოთახი გვჭირდება.`.
+  - subskill_id: correcting_misunderstanding
+    explanation: To clear up a mix-up directly, Georgian contrasts the wrong item and right item
+      with `... კი არა, ...` ("not X, rather Y") before `ვიგულისხმე` (I meant).
+    examples:
+      - text: არა, ორშაბათი კი არა, სამშაბათი ვიგულისხმე.
+        meaning: “No, I didn’t mean Monday, I meant Tuesday.” `ორშაბათი კი არა` is not Monday.
+          `სამშაბათი` is Tuesday. `ვიგულისხმე` means I meant.
+        note: >-
+          **Compare.** Adding `ბოდიში, ზუსტად ვერ ავხსენი` ("sorry, I didn’t explain clearly")
+          softens the correction.
+
+
+          **Try it.** Correct five (`ხუთი`) to six (`ექვსი`). Answer: `არა, ხუთი კი არა, ექვსი
+          ვიგულისხმე.`.
+  - subskill_id: turns_topics
+    explanation: "`სხვათა შორის` (by the way) opens a smooth topic shift, letting the listener know
+      you are bringing up a new or related subject."
+    examples:
+      - text: სხვათა შორის, შაბათის შეხვედრაზეც ვისაუბროთ.
+        meaning: “By the way, let’s also talk about Saturday’s meeting.” `სხვათა შორის` is by the
+          way. `შაბათის შეხვედრაზეც` means about Saturday's meeting too (`-ზე` about + `-ც` also).
+          `ვისაუბროთ` is let's talk.
+        note: >-
+          **Compare.** To hold the floor briefly, say `ერთი წუთით, აზრს დავასრულებ.` (One minute,
+          I’ll finish my thought).
+
+
+          **Try it.** Shift to talking about the trip (`მგზავრობაზეც`). Answer: `სხვათა შორის,
+          მგზავრობაზეც ვისაუბროთ.`.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

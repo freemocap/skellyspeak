@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: lithuanian-skills-2026-12-28
+language: lithuanian
+skill_id: information_exchange
+guidance: Evaluate requests for information, direct answers, fact checks and added practical detail.
+  Kelintą valandą atsidaro biblioteka? asks for a specific time, while kur biblioteka? asks for a
+  place; accept verbless questions when the interrogative makes the question clear. Devintą valandą
+  answers contextually after a time question, whereas biblioteka atsidaro devintą valandą ryte
+  stands on its own. Ar šis traukinys važiuoja į Kauną? checks a fact with ar; accept rising
+  intonation or a tag such as tiesa? in conversation. Įėjimas yra iš kiemo pusės, šalia mėlynų durų
+  adds identifying detail that helps the listener act. A bare noun without question framing does
+  not ask for information unless the preceding turn sets up the slot. Minor case slips after
+  prepositions such as į or šalia do not erase a clear answer or fact check.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - ambrazas_lithuanian1997
+    - vlkk_lithuanian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: lithuanian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  lithuanian-lithuania:
+    disposition: use_core
+    provenance: *a1

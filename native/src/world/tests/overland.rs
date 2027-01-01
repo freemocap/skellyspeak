@@ -1155,6 +1155,19 @@ fn people_in_a_city_speak_what_is_spoken_there() {
         ("seoul", "korean", "korean-south-korea"),
         ("hanoi", "vietnamese", "vietnamese-vietnam"),
         ("bangkok", "thai", "thai-thailand"),
+        ("pune", "marathi", "marathi-india"),
+        ("kuala-lumpur", "malay", "malay-malaysia"),
+        ("tehran", "persian", "persian-iran"),
+        ("manila", "tagalog", "tagalog-philippines"),
+        ("kathmandu", "nepali", "nepali-nepal"),
+        ("nairobi", "swahili", "swahili-east-africa"),
+        ("almaty", "kazakh", "kazakh-kazakhstan"),
+        ("yerevan", "armenian", "armenian-armenia"),
+        ("vilnius", "lithuanian", "lithuanian-lithuania"),
+        ("tbilisi", "georgian", "georgian-georgia"),
+        ("riga", "latvian", "latvian-latvia"),
+        ("valletta", "maltese", "maltese-malta"),
+        ("reykjavik", "icelandic", "icelandic-iceland"),
     ] {
         let entered = enter(&workspace, &format!("city-{city}"), None, Some(false));
         let village = village_of(&entered.snapshot, &entered.village_id);

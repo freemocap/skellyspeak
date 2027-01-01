@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: marathi-skills-2026-12-28
+language: marathi
+skill_id: time_events
+guidance: >-
+  Identify present, past and future time reference, duration and frequency, event sequence, and
+  event phase (starting, continuing, finishing) in Marathi. Present habitual uses -तो/-ते/-तात
+  (मी रोज वाचतो) while ongoing present uses -त आहे (मी आता वाचत आहे). Past transitive verbs take
+  ergative -ने on the subject and agree in gender-number with the unmarked object (तिने पत्र
+  लिहिले), while intransitive past verbs agree with the subject (तो काल आला). Future uses
+  -ईन/-ईल/-तील (आम्ही उद्या जाऊ). Duration uses पासून (since) or तासभर / दोन तास (for two hours)
+  and frequency uses रोज, नेहमी, कधीकधी. Sequence uses आधी ... नंतर or the conjunctive participle
+  -ऊन (जेवून आम्ही फिरायला गेलो). Phase uses सुरू केले (started), अजूनही ... आहे (still going)
+  and पूर्ण झाले / संपले (finished). Accept small ergative agreement errors if tense and aspect
+  are unmistakable, but do not credit a bare present verb as past without past morphology.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

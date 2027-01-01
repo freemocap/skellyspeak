@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: malay-teaching-cantonese-2026-12-28
+language: malay
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 馬來文介紹人名或者職業嗰陣唔需要加「係」。主語後面直接放名詞短語已經完整又自然，`seorang` 係計人嘅量詞「一個」。
+    examples:
+      - text: Ini kakak saya; dia seorang arkitek.
+        meaning: 意思係「呢位係我家姐；佢係建築師」。`Ini` 係呢個，`kakak saya` 係我家姐，`dia` 係佢，`seorang
+          arkitek` 係一位建築師。
+        note: >-
+          **改一改。** 正式書面語可以喺名詞前面加 `ialah`（`Kakak saya ialah seorang arkitek`），但日常傾偈通常唔加。
+
+
+          **試吓。** 介紹細佬妹（`adik saya`）係老師（`seorang guru`）。答案：`Ini adik saya; dia seorang
+          guru`。照跟句型，唔使加「係」。
+  - subskill_id: qualities_states
+    explanation: 馬來文形容詞放喺名詞後面（`rumah lama`，舊屋），亦可以直接跟喺主語後面做謂語，唔使加連繫動詞。
+    examples:
+      - text: Bilik ini sangat luas dan tenang.
+        meaning: 意思係「呢間房好闊落又寧靜」。`Bilik ini` 係呢間房，`sangat` 係好、非常，`luas` 係闊落，`dan` 係同埋，`tenang`
+          係寧靜。
+        note: >-
+          **比較。** `Bilik luas ini` 係「呢間闊落嘅房」（名詞短語）；`Bilik ini luas` 係完整句子「呢間房好闊落」。
+
+
+          **試吓。** 形容呢間咖啡店（`kafe ini`）細細間（`kecil`）又舒服（`selesa`）。答案：`Kafe ini kecil dan
+          selesa`。將形容詞直接放喺後面。
+  - subskill_id: location_movement
+    explanation: 馬來文三個地點介詞分得好清：`di` 係「喺（靜止位置）」，`ke` 係「去（方向）」，`dari` 係「由、從（起點）」。
+    examples:
+      - text: Kami berjalan dari stesen ke pejabat pos di hujung jalan.
+        meaning: 意思係「我哋由車站行去街尾間郵局」。`Dari` 係由，`ke` 係去，`di hujung jalan` 係喺街尾。
+        note: >-
+          **比較。** 地點介詞 `di` 要同名詞分開寫（`di rumah`，喺屋企）；被動動詞前綴 `di-` 就一定要連住寫（`dibuka`，被打開）。
+
+
+          **試吓。** 講你哋由馬六甲（`dari Melaka`）揸車（`memandu`）去檳城（`ke Pulau Pinang`）。答案：`Kami
+          memandu dari Melaka ke Pulau Pinang`。起點用 `dari`，終點用 `ke`。
+  - subskill_id: possession_relations
+    explanation: 講自己「有」乜，喺主語後面用 `ada`。講某樣嘢屬於邊個，將物主直接放喺名詞後面就得，中間唔使加「嘅」。
+    examples:
+      - text: Saya ada dua buah basikal, dan ini basikal adik saya.
+        meaning: 意思係「我有兩架單車，而呢架係我細佬妹架單車」。`Ada` 係有，`dua buah` 係兩架（`buah`
+          係車同大型物件量詞），`basikal adik saya` 係我細佬妹嘅單車。
+        note: >-
+          **比較。** 留意次序：`basikal adik saya` 由物件（`basikal`）向外數到物主（`adik`），再到 `saya`。
+
+
+          **試吓。** 講你有三本書（`tiga buah buku`），呢本係你朋友嘅書（`buku kawan saya`）。答案：`Saya ada tiga
+          buah buku, dan ini buku kawan saya`。
+  - subskill_id: quantity_comparison
+    explanation: 形容詞前面加 `lebih` 係「更加」，`daripada` 引出比較對象。馬來文形容詞唔使變形。
+    examples:
+      - text: Kereta api lebih cepat daripada bas pada waktu pagi.
+        meaning: 意思係「朝早搭火車快過搭巴士」。`Lebih cepat` 係更快，`daripada` 係比起，`pada waktu pagi` 係朝早。
+        note: >-
+          **比較。** 講一樣快用 `sama cepat dengan`；講最快用 `paling cepat`。
+
+
+          **試吓。** 講踩單車（`berbasikal`）平過（`lebih murah`）揸車（`memandu kereta`）。答案：`Berbasikal
+          lebih murah daripada memandu kereta`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - dbp_tatabahasa2015
+    - omar_malay_grammar2009
+  generation: null
+  review:
+    status: needs_review
+    revision: malay-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  malay-malaysia:
+    disposition: use_core
+    provenance: *a1

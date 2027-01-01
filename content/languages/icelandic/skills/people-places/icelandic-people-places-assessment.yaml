@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: icelandic-skills-2026-12-28
+language: icelandic
+skill_id: people_places
+guidance: Evaluate identifying people or things, describing qualities or states, expressing
+  location and movement, stating possession or relationships, and expressing quantity or
+  comparison. Identification uses Þetta er + nominative without an article on professions (Þetta er
+  systir mín; hún er kennari), and kinship nouns omit the definite article before post-nominal
+  possessives (systir mín, bróðir minn) whereas ordinary nouns keep it (bókin mín). Predicate
+  adjectives agree in gender, number and case with the subject (Herbergið er stórt og bjart).
+  Location vs. movement distinguishes static dative (í garðinum, þar) from directional accusative
+  or adverbs (í garðinn, þangað). Possession distinguishes eiga (own, family, friends), hafa
+  (abstract time/interest) and vera með (have with oneself). Numbers one through four inflect for
+  gender and case (tvo vini), and comparison uses comparative adjectives + en (lengri en hin). Minor
+  gender or case slips that leave the meaning clear should be noted without erasing successful
+  communication.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - neijmann_icelandic2022
+    - arnastofnun_is2026
+  generation: null
+  review:
+    status: needs_review
+    revision: icelandic-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  icelandic-iceland:
+    disposition: use_core
+    provenance: *a1

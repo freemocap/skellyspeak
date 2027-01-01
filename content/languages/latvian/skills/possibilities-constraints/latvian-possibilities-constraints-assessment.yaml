@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: latvian-skills-2026-12-28
+language: latvian
+skill_id: possibilities_constraints
+guidance: Evaluate ability, permission, obligation or necessity, possibility, and certainty or
+  uncertainty. Es protu labot velosipēdus marks a learned skill with prast, while es varu salabot
+  tavu velosipēdu marks practical capability with varēt; accept varēt when practical ability is
+  meant, and distinguish prast from varēt when skill versus opportunity is at issue. Vai šeit drīkst
+  atstāt velosipēdu? asks permission with drīkstēt, and nedrīkst forbids; accept personal vai es
+  drīkstu...? or polite vai es varu...? in everyday requests. Man jāpabeidz šis darbs uses the
+  debitive prefix jā- with dative man and nominative noun object šis darbs; man vajag pabeigt šo
+  darbu is also valid, while es jāpabeidz mixes nominative subject with the debitive. Rīt var līt
+  and varbūt rīt līs express possibility rather than certainty. Es esmu pārliecināts, ka... and es
+  esmu pārliecināta, ka... express certainty, and neesmu pārliecināts, vai... marks doubt; accept
+  either gender unless the exchange fixes who speaks.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

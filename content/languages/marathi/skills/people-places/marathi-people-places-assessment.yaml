@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: marathi-skills-2026-12-28
+language: marathi
+skill_id: people_places
+guidance: >-
+  Identify identification of people or things, descriptions of qualities and states, location and
+  movement, possession and relationships, and quantity or comparison in Marathi. Marathi marks
+  three genders (masculine, feminine, neuter) on variable adjectives and genitives (-चा/-ची/-चे):
+  ही माझी मैत्रीण आहे identifies a person, and ही खोली मोठी आणि शांत आहे describes qualities.
+  Postpositions attach to oblique noun stems (टेबलावर on the table, बागेत in the garden, पुण्याहून
+  from Pune). Possession uses -कडे for alienable objects (माझ्याकडे दोन चाव्या आहेत) and genitive
+  or dative patterns for family relations (तिला दोन भाऊ आहेत / हा तिचा भाऊ आहे). Comparisons attach
+  -पेक्षा to the standard of comparison (ही इमारत त्या इमारतीपेक्षा उंच आहे). Accept small oblique
+  or gender-ending errors when the meaning is clear, but do not credit a bare noun list without
+  predicate structure as a full description or comparison.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

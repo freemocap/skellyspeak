@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: latvian-teaching-english-2026-12-28
+language: latvian
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: When a room is cold, asking a friend to close the window gives them one clear step.
+      `Vai` opens a yes-or-no question, `vari` is you can, and the action verb stays in its `-t`
+      base form.
+    examples:
+      - text: Vai tu vari aizvērt logu, lūdzu?
+        meaning: “Can you close the window, please?” `Vai` marks the question, `tu vari` is you can,
+          and `aizvērt` is to close. `Logu` is the window as the object, from `logs`. `Lūdzu` is
+          please.
+        note: >-
+          **Adapt it.** `Vai jūs varat aizvērt logu, lūdzu?` speaks to several people or politely to
+          one adult. `Aizver logu, lūdzu!` uses the command form and sounds more direct.
+
+
+          **Try it.** Ask a friend to open the door, with `atvērt durvis`. Answer: `Vai tu vari
+          atvērt durvis, lūdzu?`. Keep the opening and swap the action and object.
+  - subskill_id: offers_invitations
+    explanation: An invitation leaves the choice to the other person. `Vai tu gribi` asks whether a
+      friend wants to do something, and `ar mums`, with us, names who is going.
+    examples:
+      - text: Vai tu gribi nākt ar mums uz darbnīcu?
+        meaning: “Do you want to come with us to the workshop?” `Vai tu gribi` is do you want,
+          `nākt` is to come, `ar mums` is with us, and `uz darbnīcu` is to the workshop.
+        note: >-
+          **Compare.** `Tev jānāk` uses the `jā-` obligation form to say you have to come and is not
+          an invitation. `Vai tu nāksi ar mums?` asks more directly whether you will come.
+
+
+          **Try it.** Invite a friend to the park, `uz parku`. Answer: `Vai tu gribi nākt ar mums uz
+          parku?`. Replace only the destination.
+  - subskill_id: suggestions
+    explanation: During shared work, a short break is one possible next step. Latvian uses the
+      first-person plural future ending `-sim` (or reflexive `-simies`) to say “let’s”.
+    examples:
+      - text: Atpūtīsimies dārzā.
+        meaning: “Let’s take a break in the garden.” `Atpūtīsimies` comes from `atpūsties`, to rest,
+          in the let’s form. `Dārzā` means in the garden, using the long locative ending `-ā` with
+          no separate word for in.
+        note: >-
+          **Compare.** `Mums jāatpūšas` says that we need to rest. `Mēs varam atpūsties dārzā` names
+          it as one option and leaves more room.
+
+
+          **Try it.** Suggest having coffee, with `dzersim kafiju`. Answer: `Dzersim kafiju.`. The
+          `-sim` form carries the shared suggestion on its own.
+  - subskill_id: commitments
+    explanation: When a group divides up supplies, saying what you will bring makes it your task.
+      The future tense adds `-s-` or `-š-`, here `atnesīšu`.
+    examples:
+      - text: Es atnesīšu otas visiem.
+        meaning: “I will bring the brushes for everyone.” `Es atnesīšu` is I will bring, from
+          `atnest`. `Otas` is the brushes as the plural object, and `visiem` means for everyone.
+        note: >-
+          **Compare.** `Katru nedēļu es nesu otas` describes a weekly routine and promises nothing
+          new. `Es apsolu atnest otas` makes the promise explicit.
+
+
+          **Try it.** Take on the paints, `krāsas`. Answer: `Es atnesīšu krāsas visiem.`. Change
+          only the object.
+  - subskill_id: accepting_declining
+    explanation: Someone who invites you needs a clear answer. `Paldies` thanks them, `bet` is but,
+      and `nevaru` says that you cannot. In Latvian, `ne-` attaches directly to the verb.
+    examples:
+      - text: Paldies, bet rīt es nevaru atnākt.
+        meaning: “Thank you, but I can’t come tomorrow.” `Rīt` is tomorrow, `nevaru` is I cannot,
+          and `atnākt` is to come. A comma comes before `bet`.
+        note: >-
+          **Compare.** `Jā, labprāt!` accepts gladly. `Es negribu atnākt` says that you do not want
+          to come, which sends a different message.
+
+
+          **Try it.** Decline for Friday, `piektdien`. Answer: `Paldies, bet piektdien es nevaru
+          atnākt.`. Replace only the time word.
+  - subskill_id: negotiating_plans
+    explanation: When Friday does not work, proposing another day keeps the plan alive. The first
+      sentence states the problem, and `Vai mēs varam` asks whether everyone can shift the meeting.
+    examples:
+      - text: Piektdien es nevaru. Vai mēs varam pārcelt tikšanos uz sestdienu?
+        meaning: “I can’t on Friday. Can we move the meeting to Saturday?” `Piektdien` is on Friday,
+          `pārcelt` is to move, `tikšanos` is the meeting, and `uz sestdienu` gives the new day.
+        note: >-
+          **Compare.** `Tikšanās ir sestdien` announces the day and asks nothing. `Es nevaru` alone
+          offers no alternative.
+
+
+          **Try it.** Suggest Sunday instead, `svētdienu`. Answer: `Piektdien es nevaru. Vai mēs
+          varam pārcelt tikšanos uz svētdienu?`. Only the new day changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: nepali-teaching-cantonese-2026-12-28
+language: nepali
+skill_id: coordinating_action
+explanation_language: cantonese
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-cantonese.yaml
+sections:
+  - subskill_id: requests
+    explanation: >-
+      間房凍嗰陣，尼泊爾文喺動詞後面加 `-नुहोस्`，就可以禮貌又清楚咁請求人幫手。開頭加 `कृपया`（「唔該」）會更加客氣。
+    examples:
+      - text: कृपया झ्याल बन्द गर्नुहोस्।
+        meaning: >-
+          意思係「唔該閂窗」。`कृपया` 係唔該，`झ्याल` 係窗，`बन्द गर्नुहोस्` 係禮貌祈使式「請閂」。
+        note: >-
+          **改一改。** `झ्याल बन्द गरिदिनुहुन्छ?`（「可唔可以幫我閂窗？」）變成問句，語氣更柔和。對熟朋友可以講 `बन्द गर न`。
+
+
+          **試吓。** 禮貌請人開門，用 `ढोका` 同 `खोल्नुहोस्`。答案：`कृपया ढोका खोल्नुहोस्।`。
+  - subskill_id: offers_invitations
+    explanation: >-
+      想主動提出幫手，尼泊爾文用第一身祈願式 `-ऊँ`（「使唔使我……？」）配合疑問語調，畀對方自由決定。
+    examples:
+      - text: म तपाईंलाई मद्दत गरूँ?
+        meaning: >-
+          意思係「使唔使我幫你手？」`म` 係我，`तपाईंलाई` 係禮貌嘅「你」（賓語），`मद्दत गरूँ` 問應該唔應該幫。
+        note: >-
+          **比較。** `तपाईंले मलाई मद्दत गर्नुहोस्` 係請對方幫你。`म मद्दत गर्छु` 係直接話我會幫，冇問過對方。
+
+
+          **試吓。** 主動問使唔使拎茶，用 `चिया ल्याऊँ`。答案：`म चिया ल्याऊँ?`。
+  - subskill_id: suggestions
+    explanation: >-
+      喺動詞詞幹後面加 `-औँ`，就變成包括自己同對方嘅共同提議，好似廣東話嘅「不如我哋」。
+    examples:
+      - text: हामी एकछिन बगैँचामा बसौँ।
+        meaning: >-
+          意思係「不如我哋喺花園坐一陣」。`हामी` 係我哋，`एकछिन` 係一陣，`बगैँचामा` 係喺花園，`बसौँ` 係不如坐低。
+        note: >-
+          **比較。** `हामी बगैँचामा बस्छौँ` 係講習慣或者既定安排，唔係提議。句尾加 `न`（`बसौँ न`）聽落更親切。
+
+
+          **試吓。** 提議飲茶，用 `चिया पिऔँ`。答案：`हामी चिया पिऔँ।`。
+  - subskill_id: commitments
+    explanation: >-
+      喺尼泊爾文，非過去式（第一身 `-छु`）喺大家分工嗰陣常用嚟表達明確承諾，話畀人知件事由你負責。
+    examples:
+      - text: म सबैका लागि टिकट ल्याउँछु।
+        meaning: >-
+          意思係「我會帶大家嘅飛」。`म` 係我，`सबैका लागि` 係畀所有人，`टिकट` 係飛，`ल्याउँछु` 係我會帶。
+        note: >-
+          **比較。** `सायद टिकट पाइन्छ` 只係估可能有飛，冇承諾過自己去攞。
+
+
+          **試吓。** 負責帶水，用 `पानी`。答案：`म सबैका लागि पानी ल्याउँछु।`。
+  - subskill_id: accepting_declining
+    explanation: >-
+      禮貌婉拒邀請嗰陣，先講 `माफ गर्नुहोस्`（「唔好意思」），再簡短交代唔得閒嘅原因。
+    examples:
+      - text: माफ गर्नुहोस्, भोलि मेरो समय छैन।
+        meaning: >-
+          意思係「唔好意思，聽日我冇時間」。`माफ गर्नुहोस्` 放輕拒絕語氣，`भोलि` 係聽日，`मेरो समय छैन` 係我冇時間。
+        note: >-
+          **比較。** `हुन्छ, म अवश्य आउँछु!` 係好樂意答應。`म आउन चाहन्नँ` 話我唔想嚟，聽落太生硬。
+
+
+          **試吓。** 推掉今日，用 `आज`。答案：`माफ गर्नुहोस्, आज मेरो समय छैन।`。
+  - subskill_id: negotiating_plans
+    explanation: >-
+      對方提出嘅日子唔夾，用 `मिल्दैन`（「唔夾／唔得」）直接交代，跟住即刻用 `-औँ न?` 提議新日子。
+    examples:
+      - text: मङ्गलबार मिल्दैन, बुधबार भेटौँ न?
+        meaning: >-
+          意思係「星期二唔得，不如星期三見？」`मङ्गलबार मिल्दैन` 排除星期二，`बुधबार भेटौँ न` 親切提議改喺星期三。
+        note: >-
+          **比較。** `हामी बुधबार भेट्छौँ` 係講平時固定時間，唔係商量改期。淨係講 `मिल्दैन` 就冇畀替代方案。
+
+
+          **試吓。** 提議星期四，用 `बिहीबार`。答案：`मङ्गलबार मिल्दैन, बिहीबार भेटौँ न?`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - acharya_nepali1991
+  generation: null
+  review:
+    status: needs_review
+    revision: nepali-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  nepali-nepal:
+    disposition: use_core
+    provenance: *a1

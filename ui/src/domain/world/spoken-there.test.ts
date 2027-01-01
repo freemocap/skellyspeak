@@ -36,10 +36,10 @@ it('talks in one of the learner’s own only where that is spoken', () => {
 
 it('lets the nearest language stand in for one that is missing: next door, or related, or both', () => {
   const missing: Record<string, string> = {
-    fa: 'urdu', ps: 'urdu', pa: 'urdu', mr: 'hindi', gu: 'hindi', ne: 'hindi', ta: 'malayalam', as: 'bengali',
-    az: 'turkish', tk: 'turkish', uz: 'russian', kk: 'russian', hy: 'russian', ka: 'russian', lt: 'russian',
-    ku: 'arabic', he: 'arabic', am: 'arabic', so: 'arabic', sq: 'macedonian', sl: 'bosnian-croatian-serbian', is: 'danish',
-    km: 'vietnamese', lo: 'thai', my: 'thai', jv: 'indonesian', tl: 'english', sw: 'english', ha: 'english', mg: 'french', qu: 'spanish',
+    ps: 'persian', pa: 'urdu', gu: 'hindi', ta: 'malayalam', as: 'bengali',
+    az: 'turkish', tk: 'persian', uz: 'kazakh',
+    ku: 'persian', he: 'arabic', am: 'arabic', so: 'arabic', sq: 'macedonian', sl: 'bosnian-croatian-serbian',
+    km: 'vietnamese', lo: 'thai', my: 'thai', jv: 'indonesian', ha: 'english', mg: 'french', qu: 'spanish',
   }
   expect(Object.fromEntries(Object.keys(missing).map(code => [code, standInFor(code, regions.open_languages)]))).toEqual(missing)
   // Everybody can be talked with, however few languages are ready.

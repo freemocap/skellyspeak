@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: persian-skills-2026-12-28
+language: persian
+skill_id: feelings_viewpoints
+guidance: >-
+  Identify wants and intentions, preferences, emotions, opinions, and agreement or disagreement in
+  Persian. Wants and intentions use می‌خواهم + subjunctive (می‌خواهم امروز زود به خانه بروم) or
+  قصد دارم. Preferences use ترجیح می‌دهم or بیشتر دوست دارم with از (چای را از قهوه بیشتر دوست
+  دارم). Emotions use predicates such as خوشحالم, نگرانم or احساس ... می‌کنم (از دیدن شما خیلی
+  خوشحال شدم). Opinions are framed with به نظر من or فکر می‌کنم که (به نظر من این راه ساده‌تر
+  است). Agreement and disagreement use حق با شماست / موافقم and من این‌طور فکر نمی‌کنم / موافق
+  نیستم. A bare factual report like چای داغ است shows neither preference nor opinion. Accept both
+  formal written and natural spoken Persian variants when the speaker's stance is unmistakable.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored language-specific guidance, English explanations and original examples, informed
+    by the cited sources; no independent linguistic review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-skills-2026-12-28
+    scope: >-
+      Entire document, including constructions, original examples, English meanings, conversational
+      contexts and declared variety applicability. Source-informed AI editorial review does not
+      certify linguistic correctness.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

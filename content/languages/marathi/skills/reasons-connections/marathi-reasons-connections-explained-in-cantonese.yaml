@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: marathi-teaching-cantonese-2026-12-28
+language: marathi
+skill_id: reasons_connections
+explanation_language: cantonese
+shared_explanation: skills/reasons-connections/reasons-connections-explained-in-cantonese.yaml
+sections:
+  - subskill_id: causes_reasons
+    explanation: >-
+      `कारण`（「因為」）用嚟將一件事同解釋原因嘅完整子句連起來。如果原因只係一個名詞，亦可以加 `-मुळे`（「因為……嘅緣故」）。
+    examples:
+      - text: आम्ही घरी थांबलो, कारण बाहेर जोराचा पाऊस होता.
+        meaning: >-
+          意思係「我哋留咗喺屋企，因為出面落大雨」。`आम्ही घरी थांबलो` 係我哋留喺屋企，`कारण` 係因為，`बाहेर जोराचा पाऊस होता` 講出原因。
+        note: >-
+          **改一改。** 用 `-मुळे` 可以寫得簡潔啲：`पावसामुळे आम्ही घरी थांबलो.`（「因為落雨，我哋留喺屋企」）。
+
+
+          **試吓。** 解釋你留喺屋企因為好攰，用 `मी खूप थकलो होतो`。答案：`मी घरी थांबलो, कारण मी खूप थकलो होतो.`。
+  - subskill_id: consequences
+    explanation: >-
+      `म्हणून`（「所以」）先講原因，再喺後半句引出結果。
+    examples:
+      - text: मुख्य रस्ता बंद होता, म्हणून आम्ही दुसऱ्या वाटेने गेलो.
+        meaning: >-
+          意思係「大路封咗，所以我哋行咗另一條路」。`मुख्य रस्ता बंद होता` 講原因，`म्हणून` 係所以，`दुसऱ्या वाटेने गेलो` 講結果。
+        note: >-
+          **比較。** 用 `कारण` 係先講結果再講原因；用 `म्हणून` 就先講原因，再接結果。
+
+
+          **試吓。** 講你遲咗，所以搭咗的士（`उशीर झाला होता`、`मी टॅक्सी घेतली`）。答案：`मला उशीर झाला होता, म्हणून मी टॅक्सी घेतली.`。
+  - subskill_id: conditions
+    explanation: >-
+      馬拉地文用配對連詞 `जर ... तर`（「如果……就」）表達條件句。口語入面就算省去 `जर`，`तर` 依然清楚標示結果子句。
+    examples:
+      - text: जर उद्या वेळ मिळाला, तर आपण नक्की भेटू.
+        meaning: >-
+          意思係「如果聽日有時間，我哋一定見面」。`जर` 開啟條件，`वेळ मिळाला` 係搵到時間，`तर` 引出結果 `आपण नक्की भेटू`。
+        note: >-
+          **比較。** `उद्या वेळ मिळेल आणि आपण भेटू` 只係用「同埋」連住兩個預測，冇講明條件關係。
+
+
+          **試吓。** 講如果落雨（`जर पाऊस पडला`），我哋就留喺室內（`तर आपण आत राहू`）。答案：`जर पाऊस पडला, तर आपण आत राहू.`。
+  - subskill_id: contrast
+    explanation: >-
+      `पण`（「但係」）直接對比兩件事；`जरी ... तरी`（「雖然……但係依然」）強調就算有阻礙都照樣成立。
+    examples:
+      - text: हे दुकान लहान आहे, पण इथे सगळे ताजे मिळते.
+        meaning: >-
+          意思係「呢間舖頭細，但係呢度啲嘢全部都新鮮」。`हे दुकान लहान आहे` 設下鋪墊，`पण` 轉折去正面重點。
+        note: >-
+          **改一改。** 用 `जरी ... तरी`：`जरी हे दुकान लहान असले, तरी इथे सगळे ताजे मिळते.`（「雖然間舖細，但呢度咩都新鮮」）。
+
+
+          **試吓。** 對比條路長（`रस्ता लांब आहे`）但係好靜（`पण तो शांत आहे`）。答案：`रस्ता लांब आहे, पण तो शांत आहे.`。
+  - subskill_id: supporting_claims
+    explanation: >-
+      想支持自己嘅建議或者判斷，講完立場之後即刻用 `कारण` 或者 `उदाहरणार्थ`（「例如」）補上具體根據。
+    examples:
+      - text: रेल्वेने जाणे चांगले राहील, कारण त्यामुळे वेळ वाचतो आणि प्रवास आरामदायक होतो.
+        meaning: >-
+          意思係「搭火車去會好啲，因為慳時間又坐得舒服」。前半句提出建議，`कारण` 後面用兩個具體理由支持。
+        note: >-
+          **比較。** 淨係講 `रेल्वेने जाणे चांगले आहे` 只係個人意見，冇畀對方衡量嘅根據。
+
+
+          **試吓。** 支持搭早班巴士（`सकाळची बस घेणे चांगले राहील`），因為人少唔逼（`कारण गर्दी कमी असते`）。答案：`सकाळची बस घेणे चांगले राहील, कारण गर्दी कमी असते.`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

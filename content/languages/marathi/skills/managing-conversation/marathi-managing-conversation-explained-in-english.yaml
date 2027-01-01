@@ -1,0 +1,123 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: marathi-teaching-english-2026-12-28
+language: marathi
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: >-
+      In Marathi, people commonly leave by saying they will come again or meet again rather than
+      simply disappearing. `पुन्हा भेटू या` closes a chat warmly.
+    examples:
+      - text: छान गप्पा झाल्या. आता मी निघतो, पुन्हा भेटू या.
+        meaning: >-
+          “It was a nice chat. I am heading off now; let’s meet again.” `छान गप्पा झाल्या` means
+          the conversation went well, `आता मी निघतो` is I am leaving now (male speaker), and
+          `पुन्हा भेटू या` is let’s meet again.
+        note: >-
+          **Adapt it.** A female speaker says `आता मी निघते`. To open a conversation politely, use
+          `नमस्कार, तुम्ही कसे आहात?`.
+
+
+          **Try it.** Close a conversation as a female speaker saying you will leave now. Answer:
+          `आता मी निघते, पुन्हा भेटू या.`.
+  - subskill_id: acknowledging
+    explanation: >-
+      Short responses like `हो, समजले` let your partner know you followed their point before the
+      conversation moves on.
+    examples:
+      - text: हो, मला नीट समजले, धन्यवाद.
+        meaning: >-
+          “Yes, I understood clearly, thank you.” `मला नीट समजले` literally means it became clearly
+          understood to me, and `धन्यवाद` closes with thanks.
+        note: >-
+          **Compare.** `ठीक आहे` accepts a point casually. `नाही समजले` signals that you did not
+          understand and need help.
+
+
+          **Try it.** Acknowledge briefly with “okay, understood”, using `ठीक आहे`. Answer: `ठीक
+          आहे, समजले.`.
+  - subskill_id: clarification
+    explanation: >-
+      When someone speaks quickly or uses an unfamiliar phrase, `कृपया पुन्हा सांगाल का?` asks them
+      to repeat politely without breaking the flow.
+    examples:
+      - text: माफ करा, कृपया ते पुन्हा हळू सांगाल का?
+        meaning: >-
+          “Excuse me, could you please say that again slowly?” `माफ करा` softens the interruption,
+          `पुन्हा` is again, `हळू` is slowly, and `सांगाल का` asks politely if they will say it.
+        note: >-
+          **Adapt it.** To ask about one specific word, say `या शब्दाचा अर्थ काय आहे?` (“What does
+          this word mean?”).
+
+
+          **Try it.** Ask politely to repeat the name, replacing `ते` with `नाव`. Answer: `माफ करा,
+          कृपया नाव पुन्हा हळू सांगाल का?`.
+  - subskill_id: rephrasing
+    explanation: >-
+      The word `म्हणजे` (“that means / in other words”) signals that you are about to say the same
+      idea in simpler words.
+    examples:
+      - text: म्हणजे, आपल्याला सातच्या आधी पोहोचावे लागेल.
+        meaning: >-
+          “In other words, we will need to arrive before seven.” `म्हणजे` links to what came
+          before, `सातच्या आधी` is before seven, and `पोहोचावे लागेल` is will have to arrive.
+        note: >-
+          **Compare.** Saying the exact same sentence louder does not rephrase it. `सोप्या शब्दांत
+          सांगायचे तर` (“to put it in simple words”) also introduces a restatement.
+
+
+          **Try it.** Rephrase to say we need to leave before eight, using `आठच्या आधी निघावे लागेल`.
+          Answer: `म्हणजे, आपल्याला आठच्या आधी निघावे लागेल.`.
+  - subskill_id: correcting_misunderstanding
+    explanation: >-
+      If your listener took the wrong meaning, correct it calmly with `माझे म्हणणे तसे नव्हते`
+      (“that was not what I meant”) and immediately supply what you did mean.
+    examples:
+      - text: नाही, माझे म्हणणे तसे नव्हते; मला उद्याची बैठक म्हणायची होती.
+        meaning: >-
+          “No, I did not mean that; I meant tomorrow’s meeting.” `माझे म्हणणे तसे नव्हते` clears
+          the mistake, and `मला ... म्हणायचे होते` states what you intended to say.
+        note: >-
+          **Compare.** `तुम्ही चुकीचे ऐकले` (“you heard wrong”) blames the listener, whereas `माझे
+          म्हणणे तसे नव्हते` keeps the repair cooperative.
+
+
+          **Try it.** Clarify that you meant Tuesday’s meeting, `मंगळवारची बैठक`. Answer: `नाही,
+          माझे म्हणणे तसे नव्हते; मला मंगळवारची बैठक म्हणायची होती.`.
+  - subskill_id: turns_topics
+    explanation: >-
+      A short signal like `एक मिनिट` (“one minute”) or `आणखी एक गोष्ट` (“one more thing”) lets you
+      hold a turn or shift smoothly to a new topic.
+    examples:
+      - text: आणखी एक गोष्ट, आपण प्रवासाबद्दल बोलू या का?
+        meaning: >-
+          “One more thing, shall we talk about the trip?” `आणखी एक गोष्ट` opens a new topic
+          smoothly, and `प्रवासाबद्दल बोलू या का` proposes talking about the trip.
+        note: >-
+          **Compare.** `त्याआधी एक विचारू का?` (“May I ask something before that?”) holds the turn
+          without changing the subject completely.
+
+
+          **Try it.** Shift to talking about the food, `जेवणाबद्दल`. Answer: `आणखी एक गोष्ट, आपण
+          जेवणाबद्दल बोलू या का?`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - dhongde_wali_marathi2009
+  generation: null
+  review:
+    status: needs_review
+    revision: marathi-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  marathi-india:
+    disposition: use_core
+    provenance: *a1

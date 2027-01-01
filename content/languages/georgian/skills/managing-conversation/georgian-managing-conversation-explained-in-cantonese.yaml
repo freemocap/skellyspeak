@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: georgian-teaching-cantonese-2026-12-28
+language: georgian
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: "`გამარჯობა`（你好）喺熟人同正式場合都用得，禮貌程度由後面動詞決定：`გაქვთ`（你有，敬稱／複數）加 `-თ` 就係對陌生人或者長輩有禮貌咁講。`ნახვამდის`
+      係標準再見。"
+    examples:
+      - text: გამარჯობა! თუ დრო გაქვთ, შეიძლება ერთი კითხვა დაგისვათ?
+        meaning: 意思係「你好！如果你有時間，我可唔可以問個問題？」`თუ დრო გაქვთ` 係如果你有時間（敬稱）。`შეიძლება` 係可唔可以。`ერთი კითხვა
+          დაგისვათ` 係問你一個問題。
+        note: >-
+          **改一改。** 禮貌道別可以講 `დიდი მადლობა, ნახვამდის!`。同朋友隨意打招呼就講 `გამარჯობა, როგორ ხარ?`。
+
+
+          **試吓。** 同朋友輕鬆打招呼並問佢近排點。答案：`გამარჯობა, როგორ ხარ?`。
+  - subskill_id: acknowledging
+    explanation: 確認自己聽明，對話先會暢順。`გასაგებია`（明白、清楚）同 `გავიგე`（我聽明咗）都好自然。
+    examples:
+      - text: გასაგებია, მადლობა. ყველაფერი ნათელია.
+        meaning: 意思係「明白喇，多謝。全部都清楚」。`გასაგებია` 係明白。`ყველაფერი` 係全部，`ნათელია` 係清楚。
+        note: >-
+          **比較。** `კი, გისმენ.`（「係，我聽緊你講」）喺對方仲講緊嗰陣表示留心聽。
+
+
+          **試吓。** 用 `კარგი`（好呀）同 `გავიგე` 簡短回應。答案：`კარგი, გავიგე.`。
+  - subskill_id: clarification
+    explanation: 請人講慢啲或者重複好過自己估。開頭用 `უკაცრავად`（唔好意思），再配 `შეგიძლიათ`（你可以嗎，敬稱）同願望式 `გაიმეოროთ`（重複）。
+    examples:
+      - text: უკაცრავად, შეგიძლიათ ცოტა ნელა გაიმეოროთ?
+        meaning: 意思係「唔好意思，你可唔可以講慢少少重複一次？」`უკაცრავად` 係唔好意思。`ცოტა ნელა` 係慢少少。`გაიმეოროთ` 係你重複（敬稱）。
+        note: >-
+          **比較。** 問某個字乜意思可以講 `რას ნიშნავს ეს სიტყვა?`。
+
+
+          **試吓。** 對朋友講，將兩個動詞尾嘅 `-თ` 拎走。答案：`უკაცრავად, შეგიძლია ცოტა ნელა გაიმეორო?`。
+  - subskill_id: rephrasing
+    explanation: 用 `სხვა სიტყვებით რომ ვთქვათ`（換句話講）起頭，可以標示自己會用簡單啲嘅講法重述重點。
+    examples:
+      - text: სხვა სიტყვებით რომ ვთქვათ, კიდევ ერთი დღე გვჭირდება.
+        meaning: 意思係「換句話講，我哋需要多一日」。`სხვა სიტყვებით` 係用其他字眼（工具格 `-ით`）。`რომ ვთქვათ` 係咁講。`კიდევ ერთი დღე
+          გვჭირდება` 係我哋需要多一日。
+        note: >-
+          **比較。** `უფრო მარტივად რომ ვთქვათ`（「講簡單啲」）好啱簡化複雜內容。
+
+
+          **試吓。** 換個講法話需要大啲嘅房（`უფრო დიდი ოთახი`）。答案：`სხვა სიტყვებით რომ ვთქვათ, უფრო დიდი ოთახი
+          გვჭირდება.`。
+  - subskill_id: correcting_misunderstanding
+    explanation: 直接澄清誤會，格魯吉亞文喺 `ვიგულისხმე`（我指嘅係）前面用 `... კი არა, ...`（「唔係甲，而係乙」）清楚對比。
+    examples:
+      - text: არა, ორშაბათი კი არა, სამშაბათი ვიგულისხმე.
+        meaning: 意思係「唔係，我講嘅唔係星期一，係星期二」。`ორშაბათი კი არა` 係唔係星期一。`სამშაბათი` 係星期二。`ვიგულისხმე` 係我嘅意思係。
+        note: >-
+          **比較。** 加句 `ბოდიში, ზუსტად ვერ ავხსენი`（「唔好意思，我冇解釋清楚」）可以令語氣溫和啲。
+
+
+          **試吓。** 將五（`ხუთი`）更正做六（`ექვსი`）。答案：`არა, ხუთი კი არა, ექვსი ვიგულისხმე.`。
+  - subskill_id: turns_topics
+    explanation: "`სხვათა შორის`（講起上嚟、順便提吓）可以自然轉話題，話畀對方知你要提起另一件事。"
+    examples:
+      - text: სხვათა შორის, შაბათის შეხვედრაზეც ვისაუბროთ.
+        meaning: 意思係「講起上嚟，不如傾埋星期六個會面」。`სხვათა შორის` 係順便講句。`შაბათის შეხვედრაზეც` 係關於星期六嘅會面（`-ზე` 關於加 `-ც`
+          埋）。`ვისაუბროთ` 係不如我哋傾吓。
+        note: >-
+          **比較。** 想保住發言權可以講 `ერთი წუთით, აზრს დავასრულებ.`（等一分鐘，畀我講埋先）。
+
+
+          **試吓。** 轉傾埋旅程（`მგზავრობაზეც`）。答案：`სხვათა შორის, მგზავრობაზეც ვისაუბროთ.`。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - hewitt_georgian1995
+    - ala_lc_georgian2011
+  generation: null
+  review:
+    status: needs_review
+    revision: georgian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  georgian-georgia:
+    disposition: use_core
+    provenance: *a1

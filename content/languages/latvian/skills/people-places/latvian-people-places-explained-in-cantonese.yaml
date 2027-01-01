@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: latvian-teaching-cantonese-2026-12-28
+language: latvian
+skill_id: people_places
+explanation_language: cantonese
+shared_explanation: skills/people-places/people-places-explained-in-cantonese.yaml
+sections:
+  - subskill_id: identification
+    explanation: 介紹同事嗰陣，`tā ir` 指向女士，`tas ir` 指向男士。所有格 `mana` 同名詞 `kolēģe` 都要配合佢嘅性別。
+    examples:
+      - text: Tā ir mana kolēģe Ilze.
+        meaning: 意思係「呢位係我同事 Ilze」。`Tā` 係呢位（陰性），`ir` 係係，`mana kolēģe` 係我嘅女同事，個名放最後。亦可以把個名放前面：`Ilze
+          ir mana kolēģe`。
+        note: >-
+          **改一改。** 介紹男同事講 `Tas ir mans kolēģis Māris`：`tas` 換 `tā`，`mans` 換 `mana`，`kolēģis` 換
+          `kolēģe`。
+
+
+          **試吓。** 介紹女同事 Līga。答案：`Tā ir mana kolēģe Līga.`。只換個名。
+  - subskill_id: qualities_states
+    explanation: 出門前睇吓啲窗有冇開。`Ir` 單數同複數用同一個字，但形容詞詞尾要配合名詞嘅陰陽性同單複數。
+    examples:
+      - text: Logi ir atvērti.
+        meaning: 意思係「啲窗開咗」。`Logi` 係 `logs`（窗）嘅陽性複數，`ir` 係係，`atvērti` 帶陽性複數詞尾 `-i`。
+        note: >-
+          **改一改。** 一隻窗係 `Logs ir atvērts`。閂咗係 `Logi ir aizvērti`。陰性複數 `durvis`（門）詞尾係
+          `-as`：`Durvis ir atvērtas`。
+
+
+          **試吓。** 講舖頭 `veikals` 開咗門，用陽性單數 `atvērts`。答案：`Veikals ir atvērts.`。形容詞配合單數名詞。
+  - subskill_id: location_movement
+    explanation: 有人搵藥房，用佢識嘅地標講位置。`Blakus` 係隔離，後面嘅名詞要轉做與格。
+    examples:
+      - text: Aptieka ir blakus stacijai.
+        meaning: 意思係「藥房喺車站隔離」。`Aptieka` 係藥房，`ir` 講佢喺邊。`Stacijai` 係 `stacija`（車站）嘅與格，跟喺 `blakus`
+          後面用。
+        note: >-
+          **比較。** `Es eju uz staciju` 係去緊車站（`uz` 加賓格），`Es esmu stacijā` 係已經喺車站，靠長元音地點格 `-ā`，唔使加介詞。
+
+
+          **試吓。** 講藥房喺博物館隔離，用與格 `muzejam`。答案：`Aptieka ir blakus muzejam.`。只換地標。
+  - subskill_id: possession_relations
+    explanation: 拉脫維亞文冇日常用嘅「擁有」動詞，而係將物主轉做與格再配 `ir`（有／係），字面係「對我姊妹嚟講有一部衣車」。
+    examples:
+      - text: Manai māsai ir šujmašīna.
+        meaning: 意思係「我姊妹有一部衣車」。`Manai māsai` 係 `mana māsa`（我姊妹）嘅與格，`ir` 係有，`šujmašīna`（衣車）保持主格。
+        note: >-
+          **比較。** `Manai māsai nav šujmašīnas` 話佢冇：`nav` 後面嘅物件要轉屬格 `šujmašīnas`。`Tā ir manas
+          māsas šujmašīna` 講部衣車係邊個嘅。
+
+
+          **試吓。** 講你兄弟有一部衣車，用與格 `manam brālim`。答案：`Manam brālim ir šujmašīna.`。只換物主。
+  - subskill_id: quantity_comparison
+    explanation: 數物件嗰陣，四張呢類數字後面用複數主格，而 `desmit`（十）傳統上配複數屬格。比較兩樣嘢時，形容詞加 `-āks` 或 `-āka`，再用 `nekā`（過）連接。
+    examples:
+      - text: Mums ir četri krēsli. Šis krēsls ir vieglāks nekā tie.
+        meaning: 意思係「我哋有四張櫈。呢張櫈輕過嗰啲」。`Mums ir četri krēsli` 用與格 `mums` 配 `ir` 表達我哋有。`Vieglāks`
+          係輕啲（陽性配 `krēsls`），`nekā tie` 係過嗰啲。
+        note: >-
+          **改一改。** 十張櫈係 `Mums ir desmit krēslu`，用複數屬格 `krēslu`。`Vieglāks par tiem` 意思一樣，用 `par`
+          配複數與格。
+
+
+          **試吓。** 講呢張櫈重過嗰啲，用 `smagāks`。答案：`Šis krēsls ir smagāks nekā tie.`。只換比較級形容詞。
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - kalnaca_lokmane_latvian2021
+    - vvc_latvian2026
+  generation: null
+  review:
+    status: needs_review
+    revision: latvian-teaching-cantonese-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  latvian-latvia:
+    disposition: use_core
+    provenance: *a1

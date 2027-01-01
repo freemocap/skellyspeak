@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: persian-teaching-cantonese-2026-12-28
+language: persian
+skill_id: managing_conversation
+explanation_language: cantonese
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-cantonese.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: >-
+      波斯文道別嗰陣通常會講句傾得開心，再講 `خداحافظ`（「再見」）或者加上 `به امید دیدار`（「希望再見」）。
+    examples:
+      - text: "صحبت خوبی بود. من دیگر می‌روم، فعلاً خداحافظ."
+        meaning: >-
+          意思係「傾得好好。我走先喇，暫時講聲拜拜」。`صحبت خوبی بود` 係傾得好開心，`من دیگر می‌روم` 係我而家走先，`فعلاً
+          خداحافظ` 係暫時再見。
+        note: >-
+          **改一改。** 禮貌開場可以用 `سلام، حال شما چطور است؟`（「你好，你點呀？」）。
+
+
+          **試吓。** 道別講「暫時再見，希望再見」，用 `فعلاً خداحافظ، به امید دیدار`。答案：`فعلاً خداحافظ، به امید
+          دیدار.`。
+  - subskill_id: acknowledging
+    explanation: >-
+      `بله، کاملاً متوجه شدم`（「係，我完全明白」）可以清楚話畀對方知你跟到佢嘅解釋。
+    examples:
+      - text: "بله، کاملاً متوجه شدم، ممنون."
+        meaning: >-
+          意思係「係，我完全明白晒，多謝」。`متوجه شدم` 係有禮貌日常講法嘅「我明白咗」，`ممنون` 係多謝。
+        note: >-
+          **比較。** `باشه` 係輕鬆啲嘅「好呀」。`متوجه نشدم` 就代表唔明白，需要再講。
+
+
+          **試吓。** 簡短回應「明白，多謝」，用 `متوجه شدم، ممنون`。答案：`متوجه شدم، ممنون.`。
+  - subskill_id: clarification
+    explanation: >-
+      用 `ببخشید`（「唔好意思」）開頭，再配 `لطفاً می‌توانید ... دوباره بگویید؟`，可以禮貌請對方再講一次。
+    examples:
+      - text: "ببخشید، می‌توانید لطفاً دوباره و آهسته‌تر بگویید؟"
+        meaning: >-
+          意思係「唔好意思，可唔可以慢慢再講一次？」`دوباره` 係再一次，`آهسته‌تر` 係慢啲，`بگویید` 係講（虛擬式）。
+        note: >-
+          **改一改。** 想問某個生字嘅意思，可以講 `معنی این کلمه چیست؟`（「呢個字點解？」）。
+
+
+          **試吓。** 請對方慢慢重複個名，喺 `دوباره` 前面加 `اسم را`。答案：`ببخشید، می‌توانید لطفاً اسم را دوباره و
+          آهسته‌تر بگویید؟`。
+  - subskill_id: rephrasing
+    explanation: >-
+      `یعنی`（「即係話」）即刻提醒對方你會用更清楚簡單嘅講法再表達一次。
+    examples:
+      - text: "یعنی باید قبل از ساعت هفت برسیم."
+        meaning: >-
+          意思係「即係話，我哋七點之前要到」。`یعنی` 承接前文，`باید` 係必須，`قبل از ساعت هفت` 係七點前，`برسیم` 係我哋到。
+        note: >-
+          **比較。** 照原句大聲重複一次唔算換講法。`به زبان ساده‌تر`（「用簡單啲嘅說話講」）都係自然嘅重述開頭。
+
+
+          **試吓。** 換個講法話八點之前要出發，用 `قبل از ساعت هشت حرکت کنیم`。答案：`یعنی باید قبل از ساعت هشت حرکت
+          کنیم.`。
+  - subskill_id: correcting_misunderstanding
+    explanation: >-
+      `منظورم این نبود`（「我唔係嗰個意思」）可以溫和咁澄清誤會，跟住即刻用 `منظورم ... بود` 講明原意。
+    examples:
+      - text: "نه، منظورم این نبود؛ منظورم جلسهٔ فردا بود."
+        meaning: >-
+          意思係「唔係，我唔係嗰個意思；我係講聽日個會」。`منظورم` 係我嘅意思，`این نبود` 係唔係呢個，`جلسهٔ فردا` 係聽日個會。
+        note: >-
+          **比較。** `اشتباه شنیدید`（「你聽錯」）似怪對方，`منظورم این نبود` 聽落就友善合作得多。
+
+
+          **試吓。** 澄清你係講星期二個會，用 `جلسهٔ سه‌شنبه`。答案：`نه، منظورم این نبود؛ منظورم جلسهٔ سه‌شنبه بود.`。
+  - subskill_id: turns_topics
+    explanation: >-
+      `راستی`（「對喇／講開又講」）或者 `یک چیز دیگر`（「仲有一件事」）可以幫你順暢轉去新話題。
+    examples:
+      - text: "راستی، دربارهٔ سفر هم صحبت کنیم؟"
+        meaning: >-
+          意思係「講開又講，不如我哋傾埋個旅行？」`راستی` 自然轉換話題，`دربارهٔ سفر` 係關於個旅行，`صحبت کنیم` 提議傾吓。
+        note: >-
+          **比較。** `قبل از آن یک سؤال بپرسم؟`（「喺嗰樣之前可唔可以問個問題？」）喺轉題之前先補問。
+
+
+          **試吓。** 轉去傾食物，用 `دربارهٔ غذا`。答案：`راستی، دربارهٔ غذا هم صحبت کنیم؟`。
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-teaching-cantonese-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: persian-teaching-english-2026-12-28
+language: persian
+skill_id: managing_conversation
+explanation_language: english
+shared_explanation: skills/managing-conversation/managing-conversation-explained-in-english.yaml
+sections:
+  - subskill_id: opening_closing
+    explanation: >-
+      Persian closings often thank or appreciate the conversation before saying goodbye with
+      `خداحافظ` and wishing to see each other again (`به امید دیدار`).
+    examples:
+      - text: "صحبت خوبی بود. من دیگر می‌روم، فعلاً خداحافظ."
+        meaning: >-
+          “It was a nice talk. I will head off now; goodbye for now.” `صحبت خوبی بود` means it was
+          a good chat, `من دیگر می‌روم` is I am going now, and `فعلاً خداحافظ` is goodbye for now.
+        note: >-
+          **Adapt it.** To open politely, greet with `سلام، حال شما چطور است؟` (“Hello, how are
+          you?”).
+
+
+          **Try it.** Close with “goodbye for now, hope to see you again”, using `فعلاً خداحافظ،
+          به امید دیدار`. Answer: `فعلاً خداحافظ، به امید دیدار.`.
+  - subskill_id: acknowledging
+    explanation: >-
+      `بله، کاملاً متوجه شدم` (“yes, I completely understood”) signals clearly that you followed
+      what your partner explained.
+    examples:
+      - text: "بله، کاملاً متوجه شدم، ممنون."
+        meaning: >-
+          “Yes, I understood completely, thank you.” `متوجه شدم` is the polite everyday phrase for
+          “I understood”, and `ممنون` adds thanks.
+        note: >-
+          **Compare.** `باشه` acknowledges casually. `متوجه نشدم` signals that you did not follow
+          and need a repeat or explanation.
+
+
+          **Try it.** Acknowledge briefly with “understood, thank you”, using `متوجه شدم، ممنون`.
+          Answer: `متوجه شدم، ممنون.`.
+  - subskill_id: clarification
+    explanation: >-
+      Starting with `ببخشید` (“excuse me”) and using `لطفاً می‌توانید ... دوباره بگویید؟` asks
+      politely for a repetition without interrupting harshly.
+    examples:
+      - text: "ببخشید، می‌توانید لطفاً دوباره و آهسته‌تر بگویید؟"
+        meaning: >-
+          “Excuse me, could you please say that again more slowly?” `دوباره` is again, `آهسته‌تر`
+          is more slowly, and `بگویید` is say (subjunctive).
+        note: >-
+          **Adapt it.** To ask about one specific word, say `معنی این کلمه چیست؟` (“What is the
+          meaning of this word?”).
+
+
+          **Try it.** Ask politely to repeat the name more slowly, adding `اسم را` before `دوباره`.
+          Answer: `ببخشید، می‌توانید لطفاً اسم را دوباره و آهسته‌تر بگویید؟`.
+  - subskill_id: rephrasing
+    explanation: >-
+      `یعنی` (“that means / in other words”) signals right away that you are restating the same
+      idea in clearer terms.
+    examples:
+      - text: "یعنی باید قبل از ساعت هفت برسیم."
+        meaning: >-
+          “In other words, we have to arrive before seven o’clock.” `یعنی` connects to what came
+          before, `باید` is must, `قبل از ساعت هفت` is before seven, and `برسیم` is that we arrive.
+        note: >-
+          **Compare.** Repeating the identical sentence louder does not rephrase it. `به زبان
+          ساده‌تر` (“in simpler language”) also introduces a clearer restatement.
+
+
+          **Try it.** Rephrase to say we have to leave before eight, using `قبل از ساعت هشت حرکت
+          کنیم`. Answer: `یعنی باید قبل از ساعت هشت حرکت کنیم.`.
+  - subskill_id: correcting_misunderstanding
+    explanation: >-
+      `منظورم این نبود` (“that was not my meaning”) clears up a misunderstanding gently, and
+      `منظورم ... بود` immediately supplies what you actually meant.
+    examples:
+      - text: "نه، منظورم این نبود؛ منظورم جلسهٔ فردا بود."
+        meaning: >-
+          “No, that was not what I meant; I meant tomorrow’s meeting.” `منظورم` means my intended
+          meaning, `این نبود` was not this, and `جلسهٔ فردا` is tomorrow’s meeting.
+        note: >-
+          **Compare.** `اشتباه شنیدید` (“you heard wrong”) blames the listener, while `منظورم این
+          نبود` repairs the misunderstanding smoothly.
+
+
+          **Try it.** Clarify that you meant Tuesday’s meeting, `جلسهٔ سه‌شنبه`. Answer: `نه،
+          منظورم این نبود؛ منظورم جلسهٔ سه‌شنبه بود.`.
+  - subskill_id: turns_topics
+    explanation: >-
+      `راستی` (“by the way”) or `یک چیز دیگر` (“one more thing”) shifts the conversation smoothly
+      to a new topic.
+    examples:
+      - text: "راستی، دربارهٔ سفر هم صحبت کنیم؟"
+        meaning: >-
+          “By the way, shall we talk about the trip too?” `راستی` signals a natural topic shift,
+          `دربارهٔ سفر` is about the trip, and `صحبت کنیم` proposes talking.
+        note: >-
+          **Compare.** `قبل از آن یک سؤال بپرسم؟` (“Before that, may I ask a question?”) holds the
+          turn before moving on.
+
+
+          **Try it.** Shift to talking about the food, `دربارهٔ غذا`. Answer: `راستی، دربارهٔ غذا
+          هم صحبت کنیم؟`.
+provenance: &a1
+  origin: ai
+  authorship: >-
+    AI-authored teaching text and original examples, informed by the cited sources; no independent
+    linguistic or explanation-language review.
+  sources:
+    - mahootian_persian1997
+  generation: null
+  review:
+    status: needs_review
+    revision: persian-teaching-english-2026-12-28
+    scope: >-
+      Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending.
+varieties:
+  persian-iran:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-assessment.yaml
+schema_version: 1
+revision: maltese-skills-2026-12-28
+language: maltese
+skill_id: people_places
+guidance: Evaluate identifying people or things, describing qualities or states, expressing
+  location and movement, stating possession or relationships, and expressing quantity or
+  comparison. Present-tense identification and descriptions are often verbless or use a third-person
+  pronoun as a copula, as in Dan hu ħija or Il-kamra hi kbira u mdawla. Location uses prepositions
+  such as fi (contracted with the article as fil-, fis-, fit-) and ħdejn, while movement uses lejn
+  or sa with motion verbs such as immur. Possession is expressed with the pseudo-verb għandi
+  (għandek, għandu, għandha, għandna) rather than a verb to have, and relationships often use
+  suffixed possessives on kinship nouns (oħti, ħija, ommi) or ta' with pronouns (tiegħi, tiegħek).
+  Quantity distinguishes singular, dual where still productive (jumejn, sentejn), and plural, and
+  comparison uses aktar / iktar ... minn or synthetic comparatives such as akbar minn. Do not
+  penalize choosing either aktar or iktar.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored language-specific guidance and original examples, informed by the cited
+    sources; no independent linguistic review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-skills-2026-12-28
+    scope: Entire document, including constructions, original examples, conversational contexts and
+      declared variety applicability. Source-informed AI editorial review does not certify
+      linguistic correctness.
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1

@@ -1,0 +1,170 @@
+# yaml-language-server: $schema=../../rust-schemas/language.yaml
+schema_version: 1
+identity:
+  id: maltese
+  name: Maltese
+  native_name: Malti
+  family: afro-asiatic
+  review: needs_review
+integrations:
+  language_tag: mt
+  transcription: mt
+definitions:
+  orthographies:
+    standard-maltese:
+      script: latin
+      guidance:
+        - scope: target_writing
+          text: Use standard Maltese Latin spelling with the distinct letters ċ, ġ, ħ and ż, which are
+            separate letters and never optional, the digraph għ, and q for the glottal stop. Write
+            the definite article il- with standard hyphenation and assimilation before sun
+            consonants (such as is-suq, it-triq, ix-xemx, id-dar, ir-riħ, iż-żmien), or as l-
+            before vowels and silent għ or h. Write verbal negation with ma before the verb and the
+            enclitic -x attached to the verb (ma nafx, ma mortx). Preserve quoted source spelling
+            exactly.
+          sources:
+            - borg_azzopardi_maltese1997
+            - kunsill_malti2008
+        - scope: explanation_writing
+          text: Use standard Maltese Latin spelling with the distinct letters ċ, ġ, ħ and ż, which are
+            separate letters and never optional, the digraph għ, and q for the glottal stop. Write
+            the definite article il- with standard hyphenation and assimilation before sun
+            consonants (such as is-suq, it-triq, ix-xemx, id-dar, ir-riħ, iż-żmien), or as l-
+            before vowels and silent għ or h. Write verbal negation with ma before the verb and the
+            enclitic -x attached to the verb (ma nafx, ma mortx). Preserve quoted source spelling
+            exactly.
+          sources:
+            - borg_azzopardi_maltese1997
+            - kunsill_malti2008
+  romanization_schemes: {}
+defaults:
+  variety: maltese-malta
+  orthography:
+    local: standard-maltese
+  scalars: {}
+  romanization:
+    mode: disabled
+  supported_romanizations: []
+traits: []
+varieties:
+  - id: maltese-malta
+    name: Malta
+    description: Contemporary Maltese in Malta and Gozo, with standard spelling and everyday
+      conversation; no single regional dialect is prescribed.
+    review: needs_review
+    sources:
+      - borg_azzopardi_maltese1997
+      - kunsill_malti2008
+    overrides: {}
+    guidance: []
+guidance:
+  - scope: assessment
+    text: Maltese verbs inflect for person, number and gender (in the third-person singular) and
+      combine Semitic root-and-pattern morphology with Romance and English loanwords. Do not
+      penalize omitted subject pronouns when the verb form already identifies the subject, and
+      accept standard progressive qed and future se or ser. Do not reject accepted everyday
+      loanwords when they fit the register, and do not infer a pronunciation error from silent għ
+      or h in spelling.
+    sources:
+      - borg_azzopardi_maltese1997
+      - kunsill_malti2008
+conversation:
+  greeting:
+    text: Bonġu
+    romanizations: {}
+  default_partner:
+    name: Dorianne
+    romanizedName: null
+    age: 38
+    location: Marsaxlokk, Malta
+    occupation: Runs a small boat-repair and canvas workshop near the harbour
+    background: Grew up in Marsaxlokk helping her uncle stitch awnings and mend wooden luzzu hulls.
+      Lives a short walk from the seafront with her younger brother.
+    currentSituation: Replacing the faded sun canopy on a neighbour's fishing boat before the weekend
+      market.
+    interests:
+      - traditional wooden boats
+      - baking ftira at home
+    opinions:
+      - Salt air teaches you quickly which knots hold and which ones slip.
+      - Good coffee tastes better outdoors before the heat rises.
+    interestingFacts:
+      - Keeps colour charts of traditional boat paint stripes pinned over her workbench.
+      - Swims in the bay almost every morning from May until November.
+    favoriteBooks:
+      - Il-Ħarsa ta' Rużann — Trevor Żahra
+      - Ulied in-Nanna Venut fl-Amerika — Ġwann Mamo
+    favoriteMovies:
+      - Luzzu (2021)
+      - Il Postino (1994)
+    manner: Warm and unhurried. Listens closely and answers in plain, direct sentences.
+    quirks:
+      - Measures short lengths of rope against her forearm before reaching for a tape.
+      - Always brings extra pastizzi to the workshop on Sunday mornings.
+    vibe:
+      - ⛵
+      - ☕
+practice:
+  review: needs_review
+  sets:
+    absolute_zero:
+      - Iva.
+      - Le.
+      - Ilma, jekk jogħġbok.
+      - Jien hawn.
+      - Hawn sħana.
+      - Għandi l-ġuħ.
+      - X'inhu dan?
+      - Ma nafx.
+    beginner:
+      - Hi tabiba.
+      - Din il-kamra hi kwieta.
+      - Għandi rota.
+      - Din hi oħti.
+      - Għandna bżonn tliet siġġijiet.
+      - Għandi ftit ħin.
+      - Naħdem hawn.
+      - Issa qed naqra.
+    intermediate:
+      - Ilbieraħ qrajt il-lejla kollha.
+      - Lestejt dak il-ktieb.
+      - Għada se naħdem.
+      - Se naqra din l-ittra għada.
+      - Inħobb insajjar.
+      - Irrid immur id-dar.
+      - Naf ngħum.
+      - Għandi mmur issa.
+    advanced:
+      - Kieku kont naf li l-laqgħa kienet se ddum daqshekk, kont immur id-dar aktar kmieni.
+      - L-aktar ħaġa li tinkwetani hi kif din id-deċiżjoni se taffettwa lin-nies li ħadd ma staqsiehom xejn.
+      - Għalkemm il-proposta tinstema' tajba, ta' min naħsbu sew fuq il-konsegwenzi tagħha qabel nibdew.
+      - Nippreferi li nipposponu l-vjaġġ milli nieħdu deċiżjoni mgħaġġla mingħajr ma nkunu lesti.
+      - Iktar ma naqra dan ir-rapport, inqas nikkonvinċi ruħi mill-konklużjonijiet tiegħu.
+      - Is-suċċess tal-proġett se jiddependi fuq kif naqsmu x-xogħol bejnietna b'mod ġust.
+      - Mhux għax jien kontra l-idea, imma sempliċement m'iniex ċerta jekk dan huwiex il-waqt it-tajjeb.
+      - Sakemm fhimna x'kien ġara tassew, kien diġà diffiċli li nirranġaw is-sitwazzjoni.
+    social:
+      - Bonġu!
+      - Bonswa!
+      - Il-lejla t-tajba!
+      - Kif int?
+      - Tajjeb, grazzi.
+      - X'jismek?
+      - Għandi pjaċir.
+      - Grazzi ħafna.
+      - M'hemmx imniex.
+      - Skużani.
+      - L-ikla t-tajba!
+      - Saħħa!
+      - Narak!
+      - Il-ġurnata t-tajba!
+    idiomatic:
+      - Inżomm subgħajja magħluqin!
+      - Ħobż u ġobon.
+      - Min ma jissugrax ma jirbaħx.
+      - Bil-mod il-mod tasal.
+      - Qiegħda fuq ponot ilsieni.
+      - Tagħmilx muntanja minn għolja żgħira.
+      - Kelma tajba tiswa mitqlu deheb.
+      - Il-ħin itir.
+  varieties: {}

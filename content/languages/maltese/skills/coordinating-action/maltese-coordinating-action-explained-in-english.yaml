@@ -1,0 +1,117 @@
+# yaml-language-server: $schema=../../../../rust-schemas/language-skill-guide.yaml
+schema_version: 1
+revision: maltese-teaching-english-2026-12-28
+language: maltese
+skill_id: coordinating_action
+explanation_language: english
+shared_explanation: skills/coordinating-action/coordinating-action-explained-in-english.yaml
+sections:
+  - subskill_id: requests
+    explanation: When a room gets chilly, asking a friend to close the window gives a clear favour to
+      do. Maltese has no infinitive, so both `tista'` (you can) and `tagħlaq` (you close) carry the
+      person. `Jekk jogħġbok` adds please at the end.
+    examples:
+      - text: Tista' tagħlaq it-tieqa, jekk jogħġbok?
+        meaning: "“Can you close the window, please?” `Tista'` is you can, `tagħlaq` is you close, and
+          `it-tieqa` is the window, where the article `il-` assimilates to `it-` before `t`. `Jekk
+          jogħġbok` means please."
+        note: >-
+          **Adapt it.** `Tistgħu tagħlqu t-tieqa, jekk jogħġbok?` addresses more than one person,
+          and both verbs take the plural. `Agħlaq it-tieqa, jekk jogħġbok` uses a direct command.
+
+
+          **Try it.** Ask a friend to open the door, using `tiftaħ` and `il-bieb`. Answer: `Tista'
+          tiftaħ il-bieb, jekk jogħġbok?`. The frame stays; only the verb and object change.
+  - subskill_id: offers_invitations
+    explanation: An invitation gives the other person room to say yes or no. `Trid` asks whether you
+      want to do something, followed directly by the second verb in the same person. `Magħna` means
+      with us.
+    examples:
+      - text: Trid tiġi magħna fil-ħanut?
+        meaning: "“Do you want to come with us to the workshop?” `Trid` is you want, `tiġi` is you come,
+          `magħna` is with us, and `fil-ħanut` combines `fi` (in) with `il-ħanut` (the shop or
+          workshop)."
+        note: >-
+          **Compare.** `Trid tiġi` with falling tone can also express obligation, “you have to come”,
+          so rising question intonation and context mark the invitation. `Se tiġi magħna?` asks
+          straight whether you are coming.
+
+
+          **Try it.** Invite a friend to the garden, `fil-ġnien`. Answer: `Trid tiġi magħna
+          fil-ġnien?`. Replace the place and keep the rest.
+  - subskill_id: suggestions
+    explanation: During shared work, proposing a short break keeps everyone moving together. `Ejja`
+      before a we-form verb works like let's in English and invites the listener to join in.
+    examples:
+      - text: Ejja nieħdu waqfa fil-ġnien.
+        meaning: "“Let's take a break in the garden.” `Ejja` opens the suggestion, `nieħdu` is we take,
+          `waqfa` is a break, and `fil-ġnien` is in the garden."
+        note: >-
+          **Compare.** `Għandna nieħdu waqfa` says we should take a break. `Nistgħu nieħdu waqfa`
+          presents it as an open option.
+
+
+          **Try it.** Suggest having coffee, using `nixorbu kafè`. Answer: `Ejja nixorbu kafè.`.
+          Keep `ejja` and switch to the we-form of the new verb.
+  - subskill_id: commitments
+    explanation: When a group splits up tasks, stating what you will bring claims that job as yours.
+      `Se` before an imperfect verb marks the future and never changes form. Adding `jien` (I) puts
+      contrastive focus on who is taking it on.
+    examples:
+      - text: Jien se nġib il-pniezel għal kulħadd.
+        meaning: "“I'll bring the brushes for everyone.” `Se nġib` is I will bring, `il-pniezel` is the
+          brushes, and `għal kulħadd` is for everyone."
+        note: >-
+          **Compare.** `Inġib il-pniezel kull ġimgħa` describes a routine and makes no new
+          commitment. `Inwiegħed li nġib il-pniezel` makes the promise explicit.
+
+
+          **Try it.** Take on the paints, `iż-żebgħa`. Answer: `Jien se nġib iż-żebgħa għal
+          kulħadd.`. Only the item changes.
+  - subskill_id: accepting_declining
+    explanation: Someone who invites you needs a clear answer. `Grazzi` thanks them, `imma` is but,
+      and `ma nistax` wraps the verb with `ma ...-x` to say I cannot. Naming the day explains the
+      conflict without needing a long excuse.
+    examples:
+      - text: Grazzi, imma għada ma nistax niġi.
+        meaning: "“Thanks, but I can't come tomorrow.” `Għada` is tomorrow, `ma nistax` is I cannot,
+          and `niġi` is I come."
+        note: >-
+          **Compare.** `Iva, bil-qalb kollha!` accepts warmly. `Ma rridx niġi` says I don't want to
+          come, which sends a very different signal.
+
+
+          **Try it.** Decline for Friday, `il-Ġimgħa`. Answer: `Grazzi, imma l-Ġimgħa ma nistax
+          niġi.`. Only the day changes.
+  - subskill_id: negotiating_plans
+    explanation: When Friday does not work, naming another day keeps the plan alive. The first
+      sentence states the block, and `nistgħu` (can we) opens a joint proposal for a new day.
+    examples:
+      - text: Il-Ġimgħa ma nistax. Nistgħu nimxu l-laqgħa għas-Sibt?
+        meaning: "“I can't on Friday. Can we move the meeting to Saturday?” `Il-Ġimgħa` is Friday,
+          `nimxu` is we move, `l-laqgħa` is the meeting, and `għas-Sibt` combines `għal` (to/for)
+          with `is-Sibt` (Saturday)."
+        note: >-
+          **Compare.** `Il-laqgħa hi s-Sibt` announces the day without asking. `Ma nistax` alone
+          leaves the plan stuck.
+
+
+          **Try it.** Propose Sunday, `għall-Ħadd`, instead. Answer: `Il-Ġimgħa ma nistax. Nistgħu
+          nimxu l-laqgħa għall-Ħadd?`. Only the target day changes.
+provenance: &a1
+  origin: ai
+  authorship: AI-authored teaching text and original examples, informed by the cited sources; no
+    independent linguistic or explanation-language review.
+  sources:
+    - borg_azzopardi_maltese1997
+    - kunsill_malti2008
+  generation: null
+  review:
+    status: needs_review
+    revision: maltese-teaching-english-2026-12-28
+    scope: "Entire guide: meanings, forms, worked examples, adaptations and explained practice;
+      independent linguistic and explanation-language review pending."
+varieties:
+  maltese-malta:
+    disposition: use_core
+    provenance: *a1
