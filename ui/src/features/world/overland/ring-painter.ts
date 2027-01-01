@@ -341,8 +341,6 @@ export class RingScene {
   /** Pre-baked static terrain canvas (pale + live + static border edge), updated incrementally in `lay()`. */
   private baked: HTMLCanvasElement | null = null
   private bakedCtx: CanvasRenderingContext2D | null = null
-  private bakedImg: ImageData | null = null
-  private bakedOut: Uint32Array | null = null
   private bakedInit = false
   private bakedDirty = true
 
@@ -366,6 +364,16 @@ export class RingScene {
 
   /** Its grids, baked ground canvas, and about 200 bytes for each thing that stands on it. */
   get bytes(): number { return this.S.byteLength + this.owner.byteLength + this.mode.byteLength + this.plan.wet.byteLength + bytesIn(this.baked) + this.plan.things.length * 200 }
+
+  /** Releases the offscreen baked ground canvas when the map is not visible or evicted. */
+  rest(): void {
+    if (!this.baked) return
+    letGo(this.baked)
+    this.baked = null
+    this.bakedCtx = null
+    this.bakedInit = false
+    this.bakedDirty = true
+  }
 
   get isStirring(): boolean {
     return this.stirring.size > 0
@@ -491,7 +499,7 @@ export class RingScene {
     }
   }
 
-  /** Bakes static pale/live terrain onto `this.baked` incrementally (only dirty 8x8 blocks on updates). */
+  /** Bakes static pale/live terrain onto `this.baked` incrementally without retaining a permanent 6.5 MB ImageData buffer. */
   private ensureBaked(): void {
     if (!this.bakedDirty && this.baked) return
     this.bakedDirty = false
@@ -500,22 +508,20 @@ export class RingScene {
       const canvas = document.createElement('canvas')
       canvas.width = this.pw
       canvas.height = this.ph
-      const ctx = canvas.getContext('2d')
       this.baked = canvas
-      this.bakedCtx = ctx
-      this.bakedImg = ctx?.createImageData(this.pw, this.ph) ?? null
-      this.bakedOut = this.bakedImg ? new Uint32Array(this.bakedImg.data.buffer) : null
+      this.bakedCtx = canvas.getContext('2d')
     }
-    const { bakedCtx, bakedImg, bakedOut } = this
-    if (!bakedCtx || !bakedImg || !bakedOut) return
+    const { bakedCtx } = this
+    if (!bakedCtx) return
     const { tones, live, pale } = this.plan
     const { S, mode, prevMode, gw, gh, pw } = this
     const blocksW = gw - 1, blocksH = gh - 1
 
     if (!this.bakedInit) {
       this.bakedInit = true
-      // Fast full-page initial bake: fill pale first, then patch live/border blocks.
-      for (let p = 0, len = pw * this.ph; p < len; p += 1) bakedOut[p] = pale[tones[p]]
+      const img = bakedCtx.createImageData(pw, this.ph)
+      const out = new Uint32Array(img.data.buffer)
+      for (let p = 0, len = pw * this.ph; p < len; p += 1) out[p] = pale[tones[p]]
       prevMode.fill(0)
       for (let j = 0; j < blocksH; j += 1) {
         const rowOff = j * blocksW
@@ -523,10 +529,10 @@ export class RingScene {
           const m = mode[rowOff + i]
           if (m === 0) continue
           prevMode[rowOff + i] = m
-          this.bakeBlock(i, j, m, bakedOut, tones, live, pale, S, gw, pw)
+          this.bakeBlock(i, j, m, out, pw, 0, 0, tones, live, pale, S, gw, pw)
         }
       }
-      bakedCtx.putImageData(bakedImg, 0, 0)
+      bakedCtx.putImageData(img, 0, 0)
       noteRenderScene({ rimBlocks: this.rimBlocks.length >> 1 })
       noteRenderEvent('ring_bake', { full: true, ms: Math.round((performance.now() - bakeStart) * 10) / 10, rimBlocks: this.rimBlocks.length >> 1 })
       return
@@ -539,8 +545,6 @@ export class RingScene {
         const idx = rowOff + i
         const m = mode[idx]
         if (m === prevMode[idx] && m !== 2) continue
-        prevMode[idx] = m
-        this.bakeBlock(i, j, m, bakedOut, tones, live, pale, S, gw, pw)
         if (i < minI) minI = i
         if (i > maxI) maxI = i
         if (j < minJ) minJ = j
@@ -548,7 +552,20 @@ export class RingScene {
       }
     }
     if (maxI >= minI && maxJ >= minJ) {
-      bakedCtx.putImageData(bakedImg, 0, 0, minI << 3, minJ << 3, (maxI - minI + 1) << 3, (maxJ - minJ + 1) << 3)
+      const ox = minI << 3, oy = minJ << 3
+      const rw = (maxI - minI + 1) << 3, rh = (maxJ - minJ + 1) << 3
+      const subImg = bakedCtx.createImageData(rw, rh)
+      const subOut = new Uint32Array(subImg.data.buffer)
+      for (let j = minJ; j <= maxJ; j += 1) {
+        const rowOff = j * blocksW
+        for (let i = minI; i <= maxI; i += 1) {
+          const idx = rowOff + i
+          const m = mode[idx]
+          prevMode[idx] = m
+          this.bakeBlock(i, j, m, subOut, rw, ox, oy, tones, live, pale, S, gw, pw)
+        }
+      }
+      bakedCtx.putImageData(subImg, ox, oy)
       noteRenderScene({ rimBlocks: this.rimBlocks.length >> 1 })
     }
   }
@@ -558,6 +575,9 @@ export class RingScene {
     j: number,
     m: number,
     out: Uint32Array,
+    outStride: number,
+    ox: number,
+    oy: number,
     tones: Uint16Array,
     live: Uint32Array,
     pale: Uint32Array,
@@ -568,13 +588,15 @@ export class RingScene {
     const x0 = i << 3, y0 = j << 3
     if (m === 0) {
       for (let dy = 0; dy < 8; dy += 1) {
-        const row = (y0 + dy) * pw + x0
-        for (let dx = 0; dx < 8; dx += 1) out[row + dx] = pale[tones[row + dx]]
+        const srcRow = (y0 + dy) * pw + x0
+        const dstRow = (y0 + dy - oy) * outStride + (x0 - ox)
+        for (let dx = 0; dx < 8; dx += 1) out[dstRow + dx] = pale[tones[srcRow + dx]]
       }
     } else if (m === 1) {
       for (let dy = 0; dy < 8; dy += 1) {
-        const row = (y0 + dy) * pw + x0
-        for (let dx = 0; dx < 8; dx += 1) out[row + dx] = live[tones[row + dx]]
+        const srcRow = (y0 + dy) * pw + x0
+        const dstRow = (y0 + dy - oy) * outStride + (x0 - ox)
+        for (let dx = 0; dx < 8; dx += 1) out[dstRow + dx] = live[tones[srcRow + dx]]
       }
     } else {
       const n = j * gw + i
@@ -582,13 +604,14 @@ export class RingScene {
       for (let dy = 0; dy < 8; dy += 1) {
         const wy = y0 + dy
         const v = dy * 0.125
-        const row = wy * pw + x0
+        const srcRow = wy * pw + x0
+        const dstRow = (wy - oy) * outStride + (x0 - ox)
         const dotRow = (wy & 3) * 4
         for (let dx = 0; dx < 8; dx += 1) {
           const u = dx * 0.125
           const s = (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d2 * u) * v
           const dots = BAYER[dotRow + ((x0 + dx) & 3)]
-          out[row + dx] = (s - LINE + (dots - 0.5) * 0.22 > 0 ? live : pale)[tones[row + dx]]
+          out[dstRow + dx] = (s - LINE + (dots - 0.5) * 0.22 > 0 ? live : pale)[tones[srcRow + dx]]
         }
       }
     }

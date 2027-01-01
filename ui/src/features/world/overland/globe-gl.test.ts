@@ -76,7 +76,9 @@ function makeMockWebGL() {
     texParameteri: () => {},
     pixelStorei: () => {},
     texImage2D: () => { calls.texImage2D += 1 },
+    texSubImage2D: () => { calls.texImage2D += 1 },
     viewport: () => {},
+    getError: () => 0,
     uniform1i: () => { calls.uniforms += 1 },
     uniform1f: () => { calls.uniforms += 1 },
     uniform2f: () => { calls.uniforms += 1 },
@@ -93,7 +95,8 @@ beforeEach(() => { localStorage.clear(); resetRenderPerf() })
 afterEach(() => { localStorage.clear(); resetRenderPerf(); vi.restoreAllMocks() })
 
 describe('GlobeGL WebGL 1 backend', () => {
-  it('defaults to the CPU 2D painter unless WebGL is explicitly enabled', () => {
+  it('uses WebGL by default and honors explicit CPU preference', () => {
+    setGlobeRendererPreference('cpu')
     const { gl, calls } = makeMockWebGL()
     const put2d = vi.fn()
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(((kind: string) => {
@@ -117,8 +120,7 @@ describe('GlobeGL WebGL 1 backend', () => {
     expect(GlobeGL.create(cells)).toBeNull()
   })
 
-  it('draws on the GPU when enabled, skips stationary redraws, and paints both CPU halves cleanly on fallback', () => {
-    setGlobeRendererPreference('webgl')
+  it('draws on the GPU by default (including lightning and >4 tongues), skips stationary redraws, and paints both CPU halves cleanly on fallback', () => {
     const { gl, calls } = makeMockWebGL()
     let lastImage: ImageData | null = null
     const put2d = vi.fn((img: ImageData) => { lastImage = img })
@@ -133,22 +135,26 @@ describe('GlobeGL WebGL 1 backend', () => {
     const painter = new GlobePainter(makeGlobe())
     painter.moment = new Date('2026-12-27T12:00:00Z')
     painter.lay([{ lat: 18, lon: -96, r: 8, power: 1, flare: 0 }])
+    painter.thunder = [{ x: 0, y: 0, z: 1, often: 1 }]
     const pic = { eye: { lat: 18, lon: -96 }, radius: 180, width: 320, height: 200, cx: 160, cy: 100 }
 
-    // First frame uses WebGL with zero CPU putImageData and zero unfinished checkerboard halves.
+    // First frame uses WebGL by default even with live lightning and zero CPU putImageData.
     painter.paint(pic, 0, 0.4)
     expect(calls.drawArrays).toBe(1)
     expect(put2d).not.toHaveBeenCalled()
     expect(painter.unfinished).toBe(false)
 
-    // Stationary frame with same clock skips GPU drawArrays entirely.
+    // Stationary frame without active lightning skips GPU drawArrays entirely.
+    painter.thunder = []
     painter.paint(pic, 0, 0.4)
-    expect(calls.drawArrays).toBe(1)
+    const afterClearStorm = calls.drawArrays
+    painter.paint(pic, 0, 0.4)
+    expect(calls.drawArrays).toBe(afterClearStorm)
 
     // Spinning frame draws via WebGL without uploading static textures again.
     const uploadsBefore = calls.texImage2D
     painter.paint({ ...pic, eye: { lat: 18, lon: -95 } }, 0.05, 0.4)
-    expect(calls.drawArrays).toBe(2)
+    expect(calls.drawArrays).toBe(afterClearStorm + 1)
     // Only uSky uploads when spinning (at most 1 texImage2D call, not all 8).
     expect(calls.texImage2D - uploadsBefore).toBeLessThanOrEqual(1)
 

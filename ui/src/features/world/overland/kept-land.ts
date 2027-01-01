@@ -46,6 +46,7 @@ export function placesIn(spots: readonly OverlandSpot[]): number {
 
 export function keepLand(land: KeptLand): void {
   forgetLand()
+  land.sheet?.scene.rest()
   kept = land
 }
 /** Hands over what there is of this globe. Whoever takes it looks after it from then on. */
@@ -58,6 +59,7 @@ export function takeLand(globe: Globe): KeptLand | null {
 /** Nobody is going to come back to it. */
 export function forgetLand(): void {
   if (!kept) return
+  kept.sheet?.scene.rest()
   kept.client.dispose()
   dropLeaves(kept.leaves)
   kept = null

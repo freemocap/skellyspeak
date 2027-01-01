@@ -18,7 +18,7 @@ import { WEAVE, weave } from './globe-weave'
 import { coming } from './motion'
 import type { Coast } from './page-worker'
 import { ROOMY } from './ring-painter'
-import { Glimmer, type GlobeInPicture } from './weather-painter'
+import { Glimmer, activeLightning, type GlobeInPicture } from './weather-painter'
 
 /** Paints the globe at any zoom level, from full orbit down to where the map begins that one walks on: the
  * land and its shores, day and night as they are at that moment, clouds and lightning as somebody has
@@ -200,13 +200,11 @@ export class GlobePainter {
     const wantsGpu = globeRendererPreference() === 'webgl'
     const canUseGpu = wantsGpu
       && this.babel === null
-      && this.tongues.length <= 4
-      && !(clouds > 0 && this.thunder.length > 0)
       && !(outbreak !== null && !this.alone && !full)
 
     if (canUseGpu && this.gpu === undefined) {
       this.gpu = GlobeGL.create(this.cells)
-      if (this.gpu && this.discs.length > 0) this.gpu.uploadClear(this.cells, this.discs)
+      if (this.gpu && this.discs.length > 0) this.gpu.uploadClear(this.cells, this.discs, true)
     }
 
     if (canUseGpu && this.gpu?.available) {
@@ -217,13 +215,17 @@ export class GlobePainter {
       const sky = this.alone || full ? null : this.heavens.paint({ eye, at: this.moment, width, height, cx, cy, focal: this.focal, clock, shows: this.shows, behind: radius })
       if (sky !== null && this.heavens.changed) noteRenderPhase('sky', performance.now() - skyStart)
       const skyUpdated = sky !== null && this.heavens.changed
+      const storms = clouds > 0 && this.thunder.length > 0 ? activeLightning(picture, this.thunder, clock || null) : []
+      const lightningActive = storms.length > 0
+      const lightningUpdated = lightningActive || this.hadLightning
+      this.hadLightning = lightningActive
       const hasRims = !outbreak && !this.bare && this.discs.length > 0
       const rimStep = clock === 0 ? 0 : Math.floor(clock * 15)
       const rimsUpdated = hasRims && rimStep !== this.lastRimStep
       this.usingGpu = true
       this.behind = 0
       noteGlobeMode('webgl-1')
-      if (!moved && !skyUpdated && !rimsUpdated && this.gpuPainted) return
+      if (!moved && !skyUpdated && !rimsUpdated && !lightningUpdated && this.gpuPainted) return
       if (hasRims) this.lastRimStep = rimStep
       this.gpu.paint({
         picture,
@@ -236,12 +238,15 @@ export class GlobePainter {
         sky,
         skyUpdated,
         weather: this.weather,
+        storms,
         coast: this.coast,
         tongues: this.tongues,
         outbreak,
       })
-      this.gpuPainted = true
-      return
+      if (this.gpu.available) {
+        this.gpuPainted = true
+        return
+      }
     }
 
     const switchedFromGpu = this.usingGpu

@@ -573,7 +573,12 @@ export function createOverlandEngine({
 
   /** Lets go of the pages that were looked at longest ago, but for so many, the ones that are to be seen, and `next`. */
   function keepPages(most: number, next: Sheet | null = null): void {
-    for (const { at } of [...sheets.values()].filter(one => one !== sheet && one !== older && one !== next).sort((a, b) => a.used - b.used)) if (sheets.size > most) sheets.delete(at.key)
+    for (const one of [...sheets.values()].filter(one => one !== sheet && one !== older && one !== next).sort((a, b) => a.used - b.used)) {
+      if (sheets.size > most) {
+        one.scene.rest()
+        sheets.delete(one.at.key)
+      }
+    }
   }
 
   /** Where somebody who comes closer is going to be once they are down on the map, or nowhere while they do not. */
@@ -1236,6 +1241,7 @@ export function createOverlandEngine({
     if (globeGone > UNSEEN_S) globePainter.rest()
     if (mapGone > UNSEEN_S) {
       stage.rest()
+      for (const one of sheets.values()) one.scene.rest()
       letGo(between?.canvas, fine?.canvas)
       leaves.keep(0)
       if (!moves && eye.s < base() * 0.1) { sheet = older = null; keepPages(1) }

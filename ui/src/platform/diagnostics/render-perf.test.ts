@@ -21,14 +21,14 @@ describe('render-perf diagnostics', () => {
     resetRenderPerf()
   })
 
-  it('defaults globe renderer to CPU and persists preference and HUD toggles', () => {
-    expect(globeRendererPreference()).toBe('cpu')
+  it('defaults globe renderer to WebGL and persists preference and HUD toggles', () => {
+    expect(globeRendererPreference()).toBe('webgl')
     expect(perfHudEnabled()).toBe(false)
 
-    setGlobeRendererPreference('webgl')
-    expect(globeRendererPreference()).toBe('webgl')
     setGlobeRendererPreference('cpu')
     expect(globeRendererPreference()).toBe('cpu')
+    setGlobeRendererPreference('webgl')
+    expect(globeRendererPreference()).toBe('webgl')
 
     setPerfHudEnabled(true)
     expect(perfHudEnabled()).toBe(true)

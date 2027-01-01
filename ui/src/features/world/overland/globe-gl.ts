@@ -11,7 +11,7 @@ import { WEAVE, weave } from './globe-weave'
 import { coming } from './motion'
 import type { Coast } from './page-worker'
 import type { LitTongue, Outbreak } from './globe-painter'
-import type { GlobeInPicture } from './weather-painter'
+import type { ActiveStorm, GlobeInPicture } from './weather-painter'
 
 /** WebGL 1.0 GPU backend for `GlobePainter`: renders the exact same pixel-art globe,
  * day/night shading, ocean depths, smooth/exact coastlines, bramble weave, glowing
@@ -78,10 +78,20 @@ uniform float uHasOutbreak;
 uniform float uOutbreakNow;
 uniform vec2 uOutbreakSize;
 uniform float uTongueCount;
+uniform float uTongueMode;
 uniform vec3 uTongueColor0;
 uniform vec3 uTongueColor1;
 uniform vec3 uTongueColor2;
 uniform vec3 uTongueColor3;
+uniform float uStormCount;
+uniform vec4 uStorm0;
+uniform vec4 uStorm1;
+uniform vec4 uStorm2;
+uniform vec4 uStorm3;
+uniform vec4 uStorm4;
+uniform vec4 uStorm5;
+uniform vec4 uStormSeedsA;
+uniform vec2 uStormSeedsB;
 uniform float uDense;
 uniform float uFiner;
 uniform float uThrough;
@@ -116,6 +126,26 @@ float bayer4(vec2 p) {
 
 float hash2f(float x, float y, float seed) {
   return fract(sin(dot(vec2(x, y) + vec2(seed * 13.7, seed * 7.3), vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+float valueNoise2(vec2 p, float seed) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  float a = hash2f(i.x, i.y, seed);
+  float b = hash2f(i.x + 1.0, i.y, seed);
+  float c = hash2f(i.x, i.y + 1.0, seed);
+  float d = hash2f(i.x + 1.0, i.y + 1.0, seed);
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+float stormGlow(vec2 pxpy, vec4 storm, float seed) {
+  vec2 off = (pxpy + 0.5 - storm.xy) / storm.z;
+  float out2 = dot(off, off);
+  if (out2 >= 1.0) return 0.0;
+  float near = 1.0 - out2 - out2 * 1.1 * valueNoise2(vec2(off.x * 2.4 + seed * 7.3, off.y * 2.4), 79.0);
+  if (near <= 0.0) return 0.0;
+  return storm.w * near * sqrt(near);
 }
 
 vec3 pal(float col, float stepRow) {
@@ -195,10 +225,10 @@ void main() {
   float up = y * uCosLat + z * uSinLat;
   float front = z * uCosLat - y * uSinLat;
 
-  float turn = atan(x, front);
+  float turn = (abs(x) + abs(front) < 1e-6) ? 0.0 : atan(x, front);
   float column = fract(turn * INV_TWO_PI + uHome) * GW;
   float outLen = sqrt(x * x + front * front);
-  float tilt = atan(up, outLen);
+  float tilt = atan(up, max(1e-6, outLen));
   float row = min(GH - 1.001, (0.5 - tilt * INV_PI) * GH);
 
   float day = x * uSun.x + y * uSun.y + z * uSun.z + dither * 0.09;
@@ -221,31 +251,32 @@ void main() {
   float gA = 0.0; float gB = 0.0; float gC = 0.0; float gD = 0.0;
   vec4 bA = baseC; vec4 bB = baseC; vec4 bC = baseC; vec4 bD = baseC;
   float u = 0.0; float v = 0.0;
-  bool corners = (smoothFlag > 0.5) || (s > -7.0);
-  if (corners) {
+  bool needBaseCorners = (smoothFlag > 0.5) && (ground > 0.5 || offshore <= 3.5);
+  bool needClearCorners = (s > -7.0) && (s < 4.5);
+  if (needBaseCorners || needClearCorners) {
     float fc = column - 0.5;
     float fr = row - 0.5;
     float ci = floor(fc);
     float cj = clamp(floor(fr), 0.0, GH - 2.0);
     u = fc - ci;
     v = fr - cj;
-    bA = sampleBase(ci, cj);
-    bB = sampleBase(ci + 1.0, cj);
-    bC = sampleBase(ci, cj + 1.0);
-    bD = sampleBase(ci + 1.0, cj + 1.0);
-    gA = floor(bA.r * 255.0 + 0.5);
-    gB = floor(bB.r * 255.0 + 0.5);
-    gC = floor(bC.r * 255.0 + 0.5);
-    gD = floor(bD.r * 255.0 + 0.5);
-    if (s > -7.0) {
+    if (needBaseCorners) {
+      bA = sampleBase(ci, cj);
+      bB = sampleBase(ci + 1.0, cj);
+      bC = sampleBase(ci, cj + 1.0);
+      bD = sampleBase(ci + 1.0, cj + 1.0);
+      gA = floor(bA.r * 255.0 + 0.5);
+      gB = floor(bB.r * 255.0 + 0.5);
+      gC = floor(bC.r * 255.0 + 0.5);
+      gD = floor(bD.r * 255.0 + 0.5);
+      offshore = mix(mix(bA.b, bB.b, u), mix(bC.b, bD.b, u), v) * 255.0;
+    }
+    if (needClearCorners) {
       float sA = decodeInside(sampleClear(ci, cj));
       float sB = decodeInside(sampleClear(ci + 1.0, cj));
       float sC = decodeInside(sampleClear(ci, cj + 1.0));
       float sD = decodeInside(sampleClear(ci + 1.0, cj + 1.0));
       s = mix(mix(sA, sB, u), mix(sC, sD, u), v);
-    }
-    if (smoothFlag > 0.5) {
-      offshore = mix(mix(bA.b, bB.b, u), mix(bC.b, bD.b, u), v) * 255.0;
     }
   }
 
@@ -271,7 +302,7 @@ void main() {
     }
   }
 
-  if (!knownCoast && smoothFlag > 0.5) {
+  if (!knownCoast && needBaseCorners) {
     bool aL = gA > 0.5; bool bL = gB > 0.5; bool cL = gC > 0.5; bool dL = gD > 0.5;
     if ((aL != bL) || (bL != cL) || (cL != dL)) {
       float wa = (1.0 - u) * (1.0 - v);
@@ -349,21 +380,28 @@ void main() {
     vec4 tReach = texture2D(uTongues, vec2((colI + 0.5) * INV_GW, (rowI + 0.5) * INV_GH));
     float mostT = 0.0;
     vec3 inkT = vec3(0.0);
-    if (tReach.r > 0.0) {
-      float m0 = tReach.r * (0.62 + 0.76 * hash2f(px, py, 21.0));
-      if (m0 > mostT) { mostT = m0; inkT = uTongueColor0; }
-    }
-    if (uTongueCount > 1.5 && tReach.g > 0.0) {
-      float m1 = tReach.g * (0.62 + 0.76 * hash2f(px, py, 22.0));
-      if (m1 > mostT) { mostT = m1; inkT = uTongueColor1; }
-    }
-    if (uTongueCount > 2.5 && tReach.b > 0.0) {
-      float m2 = tReach.b * (0.62 + 0.76 * hash2f(px, py, 23.0));
-      if (m2 > mostT) { mostT = m2; inkT = uTongueColor2; }
-    }
-    if (uTongueCount > 3.5 && tReach.a > 0.0) {
-      float m3 = tReach.a * (0.62 + 0.76 * hash2f(px, py, 24.0));
-      if (m3 > mostT) { mostT = m3; inkT = uTongueColor3; }
+    if (uTongueMode > 0.5) {
+      if (tReach.a > 0.0) {
+        mostT = tReach.a * (0.62 + 0.76 * hash2f(px, py, 21.0));
+        inkT = tReach.rgb;
+      }
+    } else {
+      if (tReach.r > 0.0) {
+        float m0 = tReach.r * (0.62 + 0.76 * hash2f(px, py, 21.0));
+        if (m0 > mostT) { mostT = m0; inkT = uTongueColor0; }
+      }
+      if (uTongueCount > 1.5 && tReach.g > 0.0) {
+        float m1 = tReach.g * (0.62 + 0.76 * hash2f(px, py, 22.0));
+        if (m1 > mostT) { mostT = m1; inkT = uTongueColor1; }
+      }
+      if (uTongueCount > 2.5 && tReach.b > 0.0) {
+        float m2 = tReach.b * (0.62 + 0.76 * hash2f(px, py, 23.0));
+        if (m2 > mostT) { mostT = m2; inkT = uTongueColor2; }
+      }
+      if (uTongueCount > 3.5 && tReach.a > 0.0) {
+        float m3 = tReach.a * (0.62 + 0.76 * hash2f(px, py, 24.0));
+        if (m3 > mostT) { mostT = m3; inkT = uTongueColor3; }
+      }
     }
     if (mostT > 0.04) {
       float kT = min(0.86, 0.34 + mostT * 0.62) * (stepRow < 2.0 ? 0.72 : 1.0) * uTint;
@@ -375,12 +413,30 @@ void main() {
     tone = mix(tone, pal(${COL_OUTBREAK.toFixed(1)} + (d > -1.1 ? 1.0 : 0.0), 0.0), 0.75);
   }
 
+  float cloudyLevel = 0.0;
   if (uHasWeather > 0.5 && uClouds > 0.0 && (uBare > 0.5 || uHasOutbreak > 0.5 || s <= -7.0)) {
     vec2 wUv = vec2(column * INV_GW, clamp(row * INV_GH, 0.0, 0.9999));
     float muchC = texture2D(uWeather, wUv).r * 255.0;
     if (muchC * 0.5 + dither > 0.45) {
+      cloudyLevel = max(1.0, floor(muchC + 0.5));
       vec3 cloudCol = pal(${COL_CLOUD.toFixed(1)} + (muchC > 2.5 ? 0.0 : 1.0), stepRow);
       tone = mix(tone, cloudCol, uClouds * min(1.0, 0.3 + muchC * 0.25));
+    }
+  }
+
+  if (uStormCount > 0.5 && uClouds > 0.0) {
+    vec2 pxpy = vec2(px, py);
+    float lit = stormGlow(pxpy, uStorm0, uStormSeedsA.x);
+    if (uStormCount > 1.5) lit = max(lit, stormGlow(pxpy, uStorm1, uStormSeedsA.y));
+    if (uStormCount > 2.5) lit = max(lit, stormGlow(pxpy, uStorm2, uStormSeedsA.z));
+    if (uStormCount > 3.5) lit = max(lit, stormGlow(pxpy, uStorm3, uStormSeedsA.w));
+    if (uStormCount > 4.5) lit = max(lit, stormGlow(pxpy, uStorm4, uStormSeedsB.x));
+    if (uStormCount > 5.5) lit = max(lit, stormGlow(pxpy, uStorm5, uStormSeedsB.y));
+    if (lit > 0.03) {
+      float insideCloud = cloudyLevel > 2.5 ? 0.56 : cloudyLevel > 1.5 ? 0.46 : cloudyLevel > 0.5 ? 0.34 : 0.1 + 0.16 * valueNoise2(pxpy / 9.0, 91.0);
+      float byNight = stepRow < 0.5 ? 1.0 : stepRow < 1.5 ? 0.9 : stepRow < 2.5 ? 0.6 : stepRow < 3.5 ? 0.38 : 0.34;
+      float kL = min(1.0, max(0.0, lit + dither * 0.16) * insideCloud * byNight * min(1.0, uClouds * 3.0));
+      tone = mix(tone, vec3(0.902, 0.925, 1.0), kL);
     }
   }
 
@@ -493,6 +549,7 @@ export interface GlobeGLDrawArgs {
   sky: Uint32Array | null
   skyUpdated: boolean
   weather: CloudCover | null
+  storms: readonly ActiveStorm[]
   coast: Coast | null
   tongues: readonly LitTongue[]
   outbreak: Outbreak | null
@@ -511,14 +568,15 @@ export class GlobeGL {
   private readonly texWeather: WebGLTexture
   private readonly texCoast: WebGLTexture
   private readonly texAux: WebGLTexture
-  private readonly clearScratch = new Uint8Array(GW * GH * 4)
-  private tongueScratch: Uint8Array | null = null
+  private clearInitialized = false
+  private checkedDrawError = false
   private lost = false
   private wide = 0
   private tall = 0
   private uploadedWeather: CloudCover | null = null
   private uploadedCoast: Coast | null = null
   private uploadedTongues: readonly LitTongue[] | null = null
+  private uploadedTongueMode = 0
   private uploadedOutbreak: Outbreak | null = null
   private uploadedSkyRef: Uint32Array | null = null
   private uploadedSkyW = 0
@@ -647,8 +705,10 @@ export class GlobeGL {
       'uSize', 'uCenter', 'uRadius', 'uSinLat', 'uCosLat', 'uHome', 'uSun', 'uClock',
       'uClouds', 'uTint', 'uBare', 'uAlone', 'uHasSky', 'uHasWeather', 'uSoftWeather',
       'uWeatherSize', 'uHasCoast', 'uCoastWin', 'uCoastSize', 'uHasOutbreak', 'uOutbreakNow',
-      'uOutbreakSize', 'uTongueCount', 'uTongueColor0', 'uTongueColor1', 'uTongueColor2',
-      'uTongueColor3', 'uDense', 'uFiner', 'uThrough', 'uThick',
+      'uOutbreakSize', 'uTongueCount', 'uTongueMode', 'uTongueColor0', 'uTongueColor1',
+      'uTongueColor2', 'uTongueColor3', 'uStormCount', 'uStorm0', 'uStorm1', 'uStorm2',
+      'uStorm3', 'uStorm4', 'uStorm5', 'uStormSeedsA', 'uStormSeedsB', 'uDense', 'uFiner',
+      'uThrough', 'uThick',
     ]
     this.u = Object.fromEntries(names.map(name => [name, gl.getUniformLocation(program, name)]))
     gl.uniform1i(this.u.uBase, 0)
@@ -666,7 +726,7 @@ export class GlobeGL {
   }
 
   get available(): boolean { return !this.lost && !this.gl.isContextLost() }
-  get bytes(): number { return bytesIn(this.canvas) + this.clearScratch.byteLength + (this.tongueScratch?.byteLength ?? 0) }
+  get bytes(): number { return bytesIn(this.canvas) }
 
   private uploadStatic(cells: GlobeCells): void {
     const { gl } = this
@@ -725,34 +785,61 @@ export class GlobeGL {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, zero4)
   }
 
-  uploadClear(cells: GlobeCells, discs: readonly GlobeDisc[]): void {
+  uploadClear(cells: GlobeCells, discs: readonly GlobeDisc[], full = false): void {
     if (!this.available) return
-    const { gl, clearScratch } = this
+    const { gl } = this
     const raw = cells.cells, owners = cells.owner
     const powers = discs.map(d => Math.min(255, Math.round((0.1 + 0.9 * d.power ** 0.8) * 255)))
     const flares = discs.map(d => Math.min(255, Math.round(Math.max(0, d.flare) * 255)))
-    for (let n = 0; n < raw.length; n += 1) {
-      const inside = raw[n] >>> INSIDE
-      const o = n * 4
-      clearScratch[o] = inside >>> 4
-      clearScratch[o + 1] = (inside & 15) * 17
-      if (inside > 0) {
-        const who = owners[n]
-        clearScratch[o + 2] = powers[who] ?? 255
-        clearScratch[o + 3] = flares[who] ?? 0
-      } else {
-        clearScratch[o + 2] = 0
-        clearScratch[o + 3] = 0
-      }
-    }
     gl.activeTexture(gl.TEXTURE1)
     gl.bindTexture(gl.TEXTURE_2D, this.texClear)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, GW, GH, 0, gl.RGBA, gl.UNSIGNED_BYTE, clearScratch)
+
+    if (!this.clearInitialized || full || typeof gl.texSubImage2D !== 'function') {
+      this.clearInitialized = true
+      if (discs.length === 0) {
+        // Initialize zeroed GPU texture without retaining an 11.5 MB JS scratch buffer.
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, GW, GH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+        return
+      }
+      const scratch = new Uint8Array(GW * GH * 4)
+      for (let n = 0; n < raw.length; n += 1) {
+        const inside = raw[n] >>> INSIDE
+        if (inside === 0) continue
+        const o = n * 4, who = owners[n]
+        scratch[o] = inside >>> 4
+        scratch[o + 1] = (inside & 15) * 17
+        scratch[o + 2] = powers[who] ?? 255
+        scratch[o + 3] = flares[who] ?? 0
+      }
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, GW, GH, 0, gl.RGBA, gl.UNSIGNED_BYTE, scratch)
+      return
+    }
+
+    const rect = cells.dirtyRect
+    if (!rect) return
+    const [minX, minY, maxX, maxY] = rect
+    const rw = maxX - minX + 1, rh = maxY - minY + 1
+    const sub = new Uint8Array(rw * rh * 4)
+    for (let y = 0; y < rh; y += 1) {
+      const rowOff = (minY + y) * GW + minX
+      const outRow = y * rw * 4
+      for (let x = 0; x < rw; x += 1) {
+        const n = rowOff + x
+        const inside = raw[n] >>> INSIDE
+        if (inside === 0) continue
+        const o = outRow + x * 4, who = owners[n]
+        sub[o] = inside >>> 4
+        sub[o + 1] = (inside & 15) * 17
+        sub[o + 2] = powers[who] ?? 255
+        sub[o + 3] = flares[who] ?? 0
+      }
+    }
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, minX, minY, rw, rh, gl.RGBA, gl.UNSIGNED_BYTE, sub)
   }
 
   paint(args: GlobeGLDrawArgs): void {
     const { gl, u } = this
-    const { picture: { width, height, cx, cy, radius, eye }, clock, clouds, sun, tint, bare, alone, sky, skyUpdated, weather, coast, tongues, outbreak } = args
+    const { picture: { width, height, cx, cy, radius, eye }, clock, clouds, sun, tint, bare, alone, sky, skyUpdated, weather, storms, coast, tongues, outbreak } = args
     if (width !== this.wide || height !== this.tall) {
       this.wide = this.canvas.width = width
       this.tall = this.canvas.height = height
@@ -760,17 +847,37 @@ export class GlobeGL {
     gl.viewport(0, 0, width, height)
     gl.useProgram(this.program)
 
-    // Sync optional textures only when their source object changes.
+    // Sync optional textures only when their source object changes; temporary buffers are GC'd immediately.
     if (tongues !== this.uploadedTongues) {
       this.uploadedTongues = tongues
-      const count = Math.min(4, tongues.length)
-      if (count > 0) {
-        this.tongueScratch ??= new Uint8Array(GW * GH * 4)
-        const buf = this.tongueScratch
-        buf.fill(0)
+      const count = tongues.length
+      if (count > 0 && count <= 4) {
+        this.uploadedTongueMode = 0
+        const buf = new Uint8Array(GW * GH * 4)
         for (let t = 0; t < count; t += 1) {
           const reach = tongues[t].reach
           for (let n = 0; n < reach.length; n += 1) buf[n * 4 + t] = reach[n]
+        }
+        gl.activeTexture(gl.TEXTURE4)
+        gl.bindTexture(gl.TEXTURE_2D, this.texTongues)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, GW, GH, 0, gl.RGBA, gl.UNSIGNED_BYTE, buf)
+      } else if (count > 4) {
+        // Pack winning language (R, G, B, reach) per cell so any number of languages works on GPU.
+        this.uploadedTongueMode = 1
+        const buf = new Uint8Array(GW * GH * 4)
+        for (let n = 0; n < GW * GH; n += 1) {
+          let best = 0, bestInk = 0
+          for (let t = 0; t < count; t += 1) {
+            const v = tongues[t].reach[n]
+            if (v > best) { best = v; bestInk = tongues[t].ink }
+          }
+          if (best > 0) {
+            const o = n * 4
+            buf[o] = bestInk & 255
+            buf[o + 1] = (bestInk >>> 8) & 255
+            buf[o + 2] = (bestInk >>> 16) & 255
+            buf[o + 3] = best
+          }
         }
         gl.activeTexture(gl.TEXTURE4)
         gl.bindTexture(gl.TEXTURE_2D, this.texTongues)
@@ -868,18 +975,39 @@ export class GlobeGL {
     gl.uniform1f(u.uOutbreakNow, outbreak?.now ?? 0)
     gl.uniform2f(u.uOutbreakSize, outbreak?.width ?? 1, outbreak?.height ?? 1)
 
-    const tCount = Math.min(4, tongues.length)
+    const tCount = tongues.length
     gl.uniform1f(u.uTongueCount, tCount)
+    gl.uniform1f(u.uTongueMode, this.uploadedTongueMode)
     for (let t = 0; t < 4; t += 1) {
-      const [r, g, b] = t < tCount ? colorVec3(tongues[t].ink) : [0, 0, 0]
+      const [r, g, b] = t < tCount && this.uploadedTongueMode === 0 ? colorVec3(tongues[t].ink) : [0, 0, 0]
       gl.uniform3f(u[`uTongueColor${t}`], r, g, b)
     }
+
+    const sCount = Math.min(6, storms.length)
+    gl.uniform1f(u.uStormCount, sCount)
+    for (let s = 0; s < 6; s += 1) {
+      const st = s < sCount ? storms[s] : null
+      gl.uniform4f(u[`uStorm${s}`], st?.x ?? 0, st?.y ?? 0, st?.reach ?? 1, st?.much ?? 0)
+    }
+    gl.uniform4f(u.uStormSeedsA, storms[0]?.nth ?? 0, storms[1]?.nth ?? 0, storms[2]?.nth ?? 0, storms[3]?.nth ?? 0)
+    gl.uniform2f(u.uStormSeedsB, storms[4]?.nth ?? 0, storms[5]?.nth ?? 0)
+
     gl.uniform1f(u.uDense, dense)
     gl.uniform1f(u.uFiner, finer)
     gl.uniform1f(u.uThrough, through)
     gl.uniform1f(u.uThick, thick)
 
     gl.drawArrays(gl.TRIANGLES, 0, 3)
+
+    if (!this.checkedDrawError && typeof gl.getError === 'function') {
+      this.checkedDrawError = true
+      const err = gl.getError()
+      if (err !== 0) {
+        this.lost = true
+        noteWebGLStatus({ error: `drawArrays gl.getError()=${err}` })
+        noteRenderEvent('gpu_draw_error', { err })
+      }
+    }
   }
 
   rest(): void {

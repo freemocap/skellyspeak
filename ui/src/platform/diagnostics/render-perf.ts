@@ -329,9 +329,9 @@ export async function runRenderBenchmark(): Promise<BenchmarkResult> {
 
 export function globeRendererPreference(): GlobeRendererPreference {
   try {
-    return localStorage.getItem(RENDERER_KEY) === 'webgl' ? 'webgl' : 'cpu'
+    return localStorage.getItem(RENDERER_KEY) === 'cpu' ? 'cpu' : 'webgl'
   } catch {
-    return 'cpu'
+    return 'webgl'
   }
 }
 

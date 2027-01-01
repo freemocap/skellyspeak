@@ -35,6 +35,7 @@
     "words:check": "node ui/tools/localization/plain-words.ts",
     "space:check": "node ui/tools/space/check-space.ts",
     "memory:check": "node ui/tools/memory/check-memory.ts",
+    "world:check": "node ui/tools/perf/check-world.ts",
     "styles:dead": "node ui/tools/prune-styles.ts",
     "styles:prune": "node ui/tools/prune-styles.ts --write",
     "design-system": "node ui/tools/design-system/build.ts",

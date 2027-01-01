@@ -27,6 +27,10 @@ export interface Tab {
   /** Waits until a piece of code is true in the page, for so many seconds at most. */
   until: (code: string, what: string, seconds?: number) => Promise<void>
   sleep: (ms: number) => Promise<unknown>
+  /** Throttles the browser's main-thread CPU to simulate low-end hardware (1 = normal, 4 = 4x slower). */
+  throttleCpu: (rate: number) => Promise<void>
+  /** Console errors and uncaught page exceptions recorded since the tab opened. */
+  errors: () => readonly string[]
   picture: () => Promise<Buffer>
 }
 
@@ -34,26 +38,41 @@ export interface Browser { tab: () => Promise<Tab>; close: () => Promise<void> }
 
 type Answer = { result: { value: unknown }; exceptionDetails?: { text: string; exception?: { description?: string } }; data: string; targetId: string }
 type Send = (method: string, params?: object) => Promise<Answer>
+type EventListener = (method: string, params: Record<string, unknown>) => void
 
 /** One line to the browser or to a page of it. */
-async function line(address: string): Promise<Send> {
+async function line(address: string, onEvent?: EventListener): Promise<Send> {
   const socket = new WebSocket(address)
   await new Promise((done, failed) => { socket.onopen = done; socket.onerror = failed })
   let last = 0
   const waiting = new Map<number, { done: (answer: Answer) => void; failed: (error: Error) => void }>()
   socket.onmessage = event => {
-    const { id, result, error } = JSON.parse(String(event.data)) as { id?: number; result: Answer; error?: { message: string } }
-    const call = id === undefined ? undefined : waiting.get(id)
+    const msg = JSON.parse(String(event.data)) as { id?: number; method?: string; params?: Record<string, unknown>; result?: Answer; error?: { message: string } }
+    if (msg.id === undefined) {
+      if (msg.method && onEvent) onEvent(msg.method, msg.params ?? {})
+      return
+    }
+    const call = waiting.get(msg.id)
     if (!call) return
-    waiting.delete(id!)
-    if (error) call.failed(new Error(error.message)); else call.done(result)
+    waiting.delete(msg.id)
+    if (msg.error) call.failed(new Error(msg.error.message)); else call.done(msg.result as Answer)
   }
   return (method, params = {}) => new Promise((done, failed) => { waiting.set(++last, { done, failed }); socket.send(JSON.stringify({ id: last, method, params })) })
 }
 
 async function connect(address: string): Promise<Tab> {
-  const send = await line(address)
+  const pageErrors: string[] = []
+  const send = await line(address, (method, params) => {
+    if (method === 'Runtime.exceptionThrown') {
+      const details = params.exceptionDetails as { text?: string; exception?: { description?: string } } | undefined
+      pageErrors.push(`exception: ${details?.exception?.description ?? details?.text ?? 'unknown'}`)
+    } else if (method === 'Runtime.consoleAPICalled' && params.type === 'error') {
+      const args = (params.args as { value?: unknown; description?: string }[] | undefined) ?? []
+      pageErrors.push(`console.error: ${args.map(a => a.value ?? a.description ?? '').join(' ')}`)
+    }
+  })
   await send('Page.enable')
+  await send('Runtime.enable')
   const run = async <T>(expression: string): Promise<T> => {
     const { result, exceptionDetails: thrown } = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true })
     if (thrown) throw new Error(thrown.exception?.description ?? thrown.text)
@@ -63,6 +82,8 @@ async function connect(address: string): Promise<Tab> {
     run, sleep,
     before: async source => { await send('Page.addScriptToEvaluateOnNewDocument', { source }) },
     tidy: async () => { await send('HeapProfiler.enable'); await send('HeapProfiler.collectGarbage') },
+    throttleCpu: async rate => { await send('Emulation.setCPUThrottlingRate', { rate }) },
+    errors: () => pageErrors,
     size: async (width, height, touch, ratio = 1) => {
       await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: ratio, mobile: false })
       await send('Emulation.setTouchEmulationEnabled', { enabled: touch, ...(touch ? { maxTouchPoints: 5 } : {}) })
@@ -78,11 +99,15 @@ async function connect(address: string): Promise<Tab> {
 }
 
 /** Starts an installed Chrome, Edge or Chromium without a window, with a profile of its own that goes with it. */
-export async function openBrowser(): Promise<Browser> {
+export async function openBrowser(extraArgs: readonly string[] = []): Promise<Browser> {
   const program = env.SPACE_BROWSER ?? PLACES.find(existsSync)
   if (!program) throw new Error('No Chrome, Edge or Chromium found. Name one in SPACE_BROWSER.')
   const profile = mkdtempSync(join(tmpdir(), 'skellyspeak-space-'))
-  const child: ChildProcess = spawn(program, ['--headless=new', '--hide-scrollbars', '--mute-audio', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${profile}`, '--remote-debugging-port=0', 'about:blank'], { stdio: 'ignore', windowsHide: true })
+  const child: ChildProcess = spawn(program, [
+    '--headless=new', '--hide-scrollbars', '--mute-audio', '--no-first-run', '--no-default-browser-check',
+    ...extraArgs,
+    `--user-data-dir=${profile}`, '--remote-debugging-port=0', 'about:blank',
+  ], { stdio: 'ignore', windowsHide: true })
   let failure: Error | null = null
   child.on('error', error => { failure = error })
   // It writes the port that it took into its profile.

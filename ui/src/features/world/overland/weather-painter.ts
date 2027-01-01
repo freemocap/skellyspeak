@@ -45,6 +45,43 @@ const UNHURRIED = 40
 const RAGGED = 1.1
 const LUMPS = 2.4
 
+export interface ActiveStorm {
+  nth: number
+  x: number
+  y: number
+  reach: number
+  much: number
+}
+
+/** Currently flashing thunderclouds on the visible hemisphere of the globe, sorted strongest first. */
+export function activeLightning(
+  { cx, cy, radius, eye }: GlobeInPicture,
+  clouds: readonly Thunder[],
+  clock: number | null,
+  limit = 6,
+): ActiveStorm[] {
+  if (clouds.length === 0) return []
+  const calm = Math.max(1, clouds.length / UNHURRIED)
+  const seen = turner(eye)
+  const struck: ActiveStorm[] = []
+  for (let nth = 0; nth < clouds.length; nth += 1) {
+    const { x, y, z, often } = clouds[nth]
+    const much = clock === null ? STEADY : flicker(nth, often, clock, calm)
+    if (much < 0.02) continue
+    const [a, b, front] = seen([x, y, z])
+    if (front < 0.05) continue
+    struck.push({
+      nth,
+      much: much * Math.min(1, front * 3),
+      x: cx + a * radius,
+      y: cy - b * radius,
+      reach: Math.max(6, radius * (0.046 + 0.032 * often)),
+    })
+  }
+  if (struck.length > limit) struck.sort((a, b) => b.much - a.much)
+  return struck.length > limit ? struck.slice(0, limit) : struck
+}
+
 /** Lightning as one sees it from space: nothing but clouds that light up from inside. It says for every pixel of the
  * picture how much light there is, from 0 to 1, and nothing at all while it is dark everywhere. */
 export class Glimmer {
