@@ -221,33 +221,35 @@ function holeAt(x: number, y: number, reach: number, width: number, height: numb
 export class Stage {
   readonly canvas = document.createElement('canvas')
   readonly paper = this.canvas.getContext('2d')!
-  readonly base = document.createElement('canvas')
-  readonly basePaper = this.base.getContext('2d')!
+  readonly rimCanvas = document.createElement('canvas')
+  readonly rimPaper = this.rimCanvas.getContext('2d')!
   readonly lit = document.createElement('canvas')
   readonly light = this.lit.getContext('2d')!
-  ground!: ImageData
+  rimImg!: ImageData
   over!: ImageData
-  out!: Uint32Array
+  rimBuf!: Uint32Array
   top!: Uint32Array
   w = 0
   h = 0
-  dirty: [number, number] | null = null
-  groundScene: RingScene | null = null
-  groundLights: Light[] | null = null
-  groundVersion = -1
-  groundKey = ''
+  dirty: [number, number, number, number] | null = null
+  rimDirty: [number, number, number, number] | null = null
+  rimScene: RingScene | null = null
+  rimLights: Light[] | null = null
+  rimVersion = -1
+  rimKey = ''
 
-  get bytes(): number { return bytesIn(this.canvas, this.base, this.lit) + this.w * this.h * 8 }
+  get bytes(): number { return bytesIn(this.canvas, this.rimCanvas, this.lit) + this.w * this.h * 8 }
   /** Lets go of all of it until there is something to draw again. */
   rest(): void {
     if (this.w === 0) return
     this.w = this.h = 0
-    letGo(this.canvas, this.base, this.lit)
-    this.groundScene = null
-    this.groundLights = null
-    this.groundVersion = -1
-    this.groundKey = ''
-    Object.assign(this, { ground: null, over: null, out: null, top: null, dirty: null })
+    letGo(this.canvas, this.rimCanvas, this.lit)
+    this.rimScene = null
+    this.rimLights = null
+    this.rimVersion = -1
+    this.rimKey = ''
+    this.rimDirty = null
+    Object.assign(this, { rimImg: null, over: null, rimBuf: null, top: null, dirty: null })
   }
 
   fit(w: number, h: number): void {
@@ -255,14 +257,15 @@ export class Stage {
     const [wide, tall] = [Math.max(this.w, w), Math.max(this.h, h)]
     ;[this.w, this.h] = wide * tall < w * h * ROOMY ? [wide, tall] : [w, h]
     this.dirty = null
-    this.groundKey = ''
-    for (const c of [this.canvas, this.base, this.lit]) {
+    this.rimDirty = null
+    this.rimKey = ''
+    for (const c of [this.canvas, this.rimCanvas, this.lit]) {
       c.width = this.w
       c.height = this.h
     }
-    this.ground = this.paper.createImageData(this.w, this.h)
+    this.rimImg = this.rimPaper.createImageData(this.w, this.h)
     this.over = this.light.createImageData(this.w, this.h)
-    this.out = new Uint32Array(this.ground.data.buffer)
+    this.rimBuf = new Uint32Array(this.rimImg.data.buffer)
     this.top = new Uint32Array(this.over.data.buffer)
   }
 }
@@ -271,13 +274,27 @@ export class Stage {
 export const ROOMY = 2.6
 const GLOW: readonly Color[] = [RAMPS.gold[3], RAMPS.gold[4], RAMPS.gold[5], color('ffffff')]
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16)
-const shine = (d: number): number =>
-  Math.abs(d) < 0.1
+const SHINE_MIN = -1.25
+const SHINE_MAX = 2.3
+const SHINE_STEPS = 256
+const SHINE_SCALE = SHINE_STEPS / (SHINE_MAX - SHINE_MIN)
+const SHINE_LUT = Float32Array.from({ length: SHINE_STEPS + 1 }, (_, i) => {
+  const d = SHINE_MIN + (i / SHINE_STEPS) * (SHINE_MAX - SHINE_MIN)
+  return Math.abs(d) < 0.1
     ? 1.25
     : d > 0
       ? d < 2.3 ? 0.86 * (1 - d / 2.3) ** 1.7 : 0
       : d > -1.25 ? 0.8 * (1 + d / 1.25) ** 1.5 : 0
+})
+const shine = (d: number): number =>
+  d <= SHINE_MIN || d >= SHINE_MAX
+    ? 0
+    : Math.abs(d) < 0.1
+      ? 1.25
+      : SHINE_LUT[((d - SHINE_MIN) * SHINE_SCALE + 0.5) | 0]
 const TINT = [0.3, 0.5, 0.68, 0.9] as const
+/** Pre-alpha-packed gold rim colors so source-over compositing matches `blend(base, GLOW[i], TINT[i])` exactly. */
+const GLOW_ALPHA = Uint32Array.from(GLOW, (g, i) => ((Math.round(TINT[i] * 255) << 24) | (g & 0x00ffffff)) >>> 0)
 const SHINE: readonly Color[] = [color('ffb45a', 44), color('ffc46a', 84), color('ffd98c', 128)]
 
 const WAVE_CSS = css(RAMPS.water[5])
@@ -313,10 +330,20 @@ export class RingScene {
   private readonly S: Float32Array
   private readonly owner: Uint8Array
   private readonly mode: Uint8Array
+  private readonly prevMode: Uint8Array
   private readonly stirring = new Set<Bush>()
   private rim: { x: number; y: number }[] = []
+  /** Flat pairs [i, j, ...] of 8x8 blocks on the shimmering border (`mode === 2`). */
+  private rimBlocks: number[] = []
   private readonly gw: number
   private readonly gh: number
+  /** Pre-baked static terrain canvas (pale + live + static border edge), updated incrementally in `lay()`. */
+  private baked: HTMLCanvasElement | null = null
+  private bakedCtx: CanvasRenderingContext2D | null = null
+  private bakedImg: ImageData | null = null
+  private bakedOut: Uint32Array | null = null
+  private bakedInit = false
+  private bakedDirty = true
 
   constructor(readonly plan: Plan) {
     this.w = plan.w
@@ -328,6 +355,7 @@ export class RingScene {
     this.S = new Float32Array(this.gw * this.gh).fill(-99)
     this.owner = new Uint8Array(this.gw * this.gh)
     this.mode = new Uint8Array(plan.w * 2 * plan.h * 2)
+    this.prevMode = new Uint8Array(plan.w * 2 * plan.h * 2).fill(255)
     this.rows = Array.from({ length: plan.h + 2 }, () => [])
     for (const t of plan.things) {
       this.rows[Math.max(0, Math.min(plan.h + 1, Math.floor(t.y / T)))].push(t)
@@ -335,8 +363,8 @@ export class RingScene {
     for (const row of this.rows) row.sort((a, b) => a.y - b.y || a.x - b.x)
   }
 
-  /** Its grids, and about 200 bytes for each thing that stands on it. */
-  get bytes(): number { return this.S.byteLength + this.owner.byteLength + this.mode.byteLength + this.plan.wet.byteLength + this.plan.things.length * 200 }
+  /** Its grids, baked ground canvas, and about 200 bytes for each thing that stands on it. */
+  get bytes(): number { return this.S.byteLength + this.owner.byteLength + this.mode.byteLength + this.plan.wet.byteLength + bytesIn(this.baked) + this.plan.things.length * 200 }
 
   get isStirring(): boolean {
     return this.stirring.size > 0
@@ -390,7 +418,9 @@ export class RingScene {
 
     for (let n = 0; n < S.length; n += 1) if (S[n] > -90) S[n] += rag[n]
 
+    this.rimBlocks = []
     for (let j = 0; j < gh - 1; j += 1) {
+      const rowOff = j * (gw - 1)
       for (let i = 0; i < gw - 1; i += 1) {
         const n = j * gw + i
         const a = S[n]
@@ -399,9 +429,12 @@ export class RingScene {
         const d = S[n + gw + 1]
         const low = Math.min(a, b, c, d)
         const high = Math.max(a, b, c, d)
-        mode[j * (gw - 1) + i] = high < LINE - 1.4 ? 0 : low > LINE + 2.5 ? 1 : 2
+        const m = high < LINE - 1.4 ? 0 : low > LINE + 2.5 ? 1 : 2
+        mode[rowOff + i] = m
+        if (m === 2) this.rimBlocks.push(i, j)
       }
     }
+    this.bakedDirty = true
 
     this.rim = []
     for (let y = 0; y < this.h; y += 1) {
@@ -457,130 +490,226 @@ export class RingScene {
     }
   }
 
+  /** Bakes static pale/live terrain onto `this.baked` incrementally (only dirty 8x8 blocks on updates). */
+  private ensureBaked(): void {
+    if (!this.bakedDirty && this.baked) return
+    this.bakedDirty = false
+    if (!this.baked) {
+      const canvas = document.createElement('canvas')
+      canvas.width = this.pw
+      canvas.height = this.ph
+      const ctx = canvas.getContext('2d')
+      this.baked = canvas
+      this.bakedCtx = ctx
+      this.bakedImg = ctx?.createImageData(this.pw, this.ph) ?? null
+      this.bakedOut = this.bakedImg ? new Uint32Array(this.bakedImg.data.buffer) : null
+    }
+    const { bakedCtx, bakedImg, bakedOut } = this
+    if (!bakedCtx || !bakedImg || !bakedOut) return
+    const { tones, live, pale } = this.plan
+    const { S, mode, prevMode, gw, gh, pw } = this
+    const blocksW = gw - 1, blocksH = gh - 1
+
+    if (!this.bakedInit) {
+      this.bakedInit = true
+      // Fast full-page initial bake: fill pale first, then patch live/border blocks.
+      for (let p = 0, len = pw * this.ph; p < len; p += 1) bakedOut[p] = pale[tones[p]]
+      prevMode.fill(0)
+      for (let j = 0; j < blocksH; j += 1) {
+        const rowOff = j * blocksW
+        for (let i = 0; i < blocksW; i += 1) {
+          const m = mode[rowOff + i]
+          if (m === 0) continue
+          prevMode[rowOff + i] = m
+          this.bakeBlock(i, j, m, bakedOut, tones, live, pale, S, gw, pw)
+        }
+      }
+      bakedCtx.putImageData(bakedImg, 0, 0)
+      return
+    }
+
+    let minI = blocksW, maxI = -1, minJ = blocksH, maxJ = -1
+    for (let j = 0; j < blocksH; j += 1) {
+      const rowOff = j * blocksW
+      for (let i = 0; i < blocksW; i += 1) {
+        const idx = rowOff + i
+        const m = mode[idx]
+        if (m === prevMode[idx] && m !== 2) continue
+        prevMode[idx] = m
+        this.bakeBlock(i, j, m, bakedOut, tones, live, pale, S, gw, pw)
+        if (i < minI) minI = i
+        if (i > maxI) maxI = i
+        if (j < minJ) minJ = j
+        if (j > maxJ) maxJ = j
+      }
+    }
+    if (maxI >= minI && maxJ >= minJ) {
+      bakedCtx.putImageData(bakedImg, 0, 0, minI << 3, minJ << 3, (maxI - minI + 1) << 3, (maxJ - minJ + 1) << 3)
+    }
+  }
+
+  private bakeBlock(
+    i: number,
+    j: number,
+    m: number,
+    out: Uint32Array,
+    tones: Uint16Array,
+    live: Uint32Array,
+    pale: Uint32Array,
+    S: Float32Array,
+    gw: number,
+    pw: number,
+  ): void {
+    const x0 = i << 3, y0 = j << 3
+    if (m === 0) {
+      for (let dy = 0; dy < 8; dy += 1) {
+        const row = (y0 + dy) * pw + x0
+        for (let dx = 0; dx < 8; dx += 1) out[row + dx] = pale[tones[row + dx]]
+      }
+    } else if (m === 1) {
+      for (let dy = 0; dy < 8; dy += 1) {
+        const row = (y0 + dy) * pw + x0
+        for (let dx = 0; dx < 8; dx += 1) out[row + dx] = live[tones[row + dx]]
+      }
+    } else {
+      const n = j * gw + i
+      const a = S[n], b = S[n + 1], c = S[n + gw], d2 = S[n + gw + 1]
+      for (let dy = 0; dy < 8; dy += 1) {
+        const wy = y0 + dy
+        const v = dy * 0.125
+        const row = wy * pw + x0
+        const dotRow = (wy & 3) * 4
+        for (let dx = 0; dx < 8; dx += 1) {
+          const u = dx * 0.125
+          const s = (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d2 * u) * v
+          const dots = BAYER[dotRow + ((x0 + dx) & 3)]
+          out[row + dx] = (s - LINE + (dots - 0.5) * 0.22 > 0 ? live : pale)[tones[row + dx]]
+        }
+      }
+    }
+  }
+
   /** `xray` is where the brambles are seen through, around somebody who walks behind them: they stay where they
    * are. `share` is how many of them are shown, `glows` are the places, in tiles, that light the ground, and
    * `standing` is how much there is of everything that stands on it. */
   paint(stage: Stage, cx: number, cy: number, vw: number, vh: number, clock: number, actors: Actor[], { xray = null, share = 1, glows = [], standing = 1 }: { xray?: { x: number; y: number; reach: number } | null; share?: number; glows?: readonly { x: number; y: number; wide: number; much?: number }[]; standing?: number } = {}): void {
-    const { paper, basePaper, light, out, top } = stage
-    const { tones, live, pale, wet } = this.plan
-    const { S, owner, mode, gw, pw, ph, lights } = this
+    const { paper, rimPaper, light, rimBuf, top } = stage
+    const { wet } = this.plan
+    const { S, owner, gw, pw, ph, lights } = this
     const stride = stage.w
     const thorns = getThorns()
     const hedges = getHedges()
 
-    const rimStep = this.rim.length === 0 || clock === 0 ? 0 : Math.floor(clock * 15)
-    const groundKey = `${cx}|${cy}|${vw}|${vh}|${rimStep}`
-    const groundCached = basePaper !== null
-      && stage.groundScene === this
-      && stage.groundLights === lights
-      && stage.groundVersion === this.groundVersion
-      && stage.groundKey === groundKey
+    this.ensureBaked()
 
-    let first = -1
-    let last = -1
-    if (groundCached) {
-      paper.drawImage(stage.base, 0, 0, vw, vh, 0, 0, vw, vh)
-      if (stage.dirty) { first = stage.dirty[0]; last = stage.dirty[1] }
+    const x0 = Math.max(0, -cx)
+    const x1 = Math.min(vw, pw - cx)
+    const y0 = Math.max(0, -cy)
+    const y1 = Math.min(vh, ph - cy)
+
+    if (x0 > 0 || y0 > 0 || x1 < vw || y1 < vh) paper.clearRect(0, 0, vw, vh)
+    if (this.baked && x1 > x0 && y1 > y0) {
+      paper.drawImage(this.baked, cx + x0, cy + y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0)
+    }
+
+    const rimStep = this.rimBlocks.length === 0 || clock === 0 ? 0 : Math.floor(clock * 15)
+    const rimKey = `${cx}|${cy}|${vw}|${vh}|${rimStep}`
+    const rimCached = stage.rimScene === this
+      && stage.rimLights === lights
+      && stage.rimVersion === this.groundVersion
+      && stage.rimKey === rimKey
+
+    let lx0 = vw, ly0 = vh, lx1 = -1, ly1 = -1
+    if (rimCached) {
+      if (stage.rimDirty) {
+        const [rx0, ry0, rx1, ry1] = stage.rimDirty
+        paper.drawImage(stage.rimCanvas, rx0, ry0, rx1 - rx0 + 1, ry1 - ry0 + 1, rx0, ry0, rx1 - rx0 + 1, ry1 - ry0 + 1)
+      }
+      if (stage.dirty) { [lx0, ly0, lx1, ly1] = stage.dirty }
     } else {
+      if (stage.rimDirty) {
+        const [px0, py0, px1, py1] = stage.rimDirty
+        for (let y = py0; y <= py1; y += 1) rimBuf.fill(0, y * stride + px0, y * stride + px1 + 1)
+        rimPaper.clearRect(px0, py0, px1 - px0 + 1, py1 - py0 + 1)
+      }
+      stage.rimDirty = null
       if (stage.dirty) {
-        top.fill(0, stage.dirty[0] * stride, (stage.dirty[1] + 1) * stride)
-        light.clearRect(0, stage.dirty[0], stride, stage.dirty[1] - stage.dirty[0] + 1)
+        const [px0, py0, px1, py1] = stage.dirty
+        for (let y = py0; y <= py1; y += 1) top.fill(0, y * stride + px0, y * stride + px1 + 1)
+        light.clearRect(px0, py0, px1 - px0 + 1, py1 - py0 + 1)
       }
       stage.dirty = null
 
-      const x0 = Math.max(0, -cx)
-      const x1 = Math.min(vw, pw - cx)
-      const y0 = Math.max(0, -cy)
-      const y1 = Math.min(vh, ph - cy)
-      const lightPowers = new Float32Array(lights.length)
-      for (let li = 0; li < lights.length; li += 1) lightPowers[li] = 0.1 + 0.9 * lights[li].power ** 0.8
+      let rx0 = vw, ry0 = vh, rx1 = -1, ry1 = -1
+      const blocks = this.rimBlocks
+      if (blocks.length > 0 && x1 > x0 && y1 > y0) {
+        const lightPowers = new Float32Array(lights.length)
+        for (let li = 0; li < lights.length; li += 1) lightPowers[li] = 0.1 + 0.9 * lights[li].power ** 0.8
+        const minI = (cx + x0) >> 3, maxI = (cx + x1 - 1) >> 3
+        const minJ = (cy + y0) >> 3, maxJ = (cy + y1 - 1) >> 3
 
-      for (let py = 0; py < vh; py += 1) {
-        const o = py * stride
-        if (py < y0 || py >= y1 || x1 <= x0) {
-          out.fill(0, o, o + vw)
-          continue
-        }
-        if (x0 > 0) out.fill(0, o, o + x0)
-        if (x1 < vw) out.fill(0, o + x1, o + vw)
-        const wy = cy + py
-        const j = wy >> 3
-        const v = (wy & 7) * 0.125
-        const base = wy * pw + cx
-        const row = j * (gw - 1)
-        const dotRow = (wy & 3) * 4
-        const wetRow = (wy >> 4) * this.w
+        for (let bi = 0; bi < blocks.length; bi += 2) {
+          const i = blocks[bi], j = blocks[bi + 1]
+          if (i < minI || i > maxI || j < minJ || j > maxJ) continue
+          const n = j * gw + i
+          const a = S[n], b = S[n + 1], c = S[n + gw], d2 = S[n + gw + 1]
+          const ownerIdx = owner[n]
+          const lit = lights[ownerIdx]
+          const power = lit ? lightPowers[ownerIdx] : 0
+          const flare = lit ? lit.flare : 0
+          const bx0 = Math.max(x0, (i << 3) - cx), bx1 = Math.min(x1, ((i + 1) << 3) - cx)
+          const by0 = Math.max(y0, (j << 3) - cy), by1 = Math.min(y1, ((j + 1) << 3) - cy)
+          const water = wet[(j >> 1) * this.w + (i >> 1)] === 1
 
-        for (let px = x0; px < x1;) {
-          const i = (cx + px) >> 3
-          const m = mode[row + i]
-          const e = Math.min(x1, ((i + 1) << 3) - cx)
-          if (m === 0) {
-            for (; px < e; px += 1) out[o + px] = pale[tones[base + px]]
-          } else if (m === 1) {
-            for (; px < e; px += 1) out[o + px] = live[tones[base + px]]
-          } else {
-            const n = j * gw + i
-            const a = S[n]
-            const b = S[n + 1]
-            const c = S[n + gw]
-            const d2 = S[n + gw + 1]
-            const ownerIdx = owner[n]
-            const lit = lights[ownerIdx]
-            const power = lit ? lightPowers[ownerIdx] : 0
-            const flare = lit ? lit.flare : 0
-            const water = wet[wetRow + (i >> 1)] === 1
-            for (; px < e; px += 1) {
+          for (let py = by0; py < by1; py += 1) {
+            const wy = cy + py
+            const v = (wy & 7) * 0.125
+            const o = py * stride
+            const dotRow = (wy & 3) * 4
+            for (let px = bx0; px < bx1; px += 1) {
               const wx = cx + px
               const u = (wx & 7) * 0.125
               const s = (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d2 * u) * v
-              const dots = BAYER[dotRow + (wx & 3)]
               const d = s - LINE
-              let tone = (d + (dots - 0.5) * 0.22 > 0 ? live : pale)[tones[base + px]]
-              if (d < 2.4 && d > -1.3) {
-                let l = shine(d) * power * (0.84 + 0.2 * Math.sin((wx + wy * 0.7) / 19 - clock * 2.4))
-                  + flare * 0.5 * Math.max(0, 1 - (d < 0 ? -d : d) / 2.2)
-                if (water) l *= 0.34
-                const level = Math.min(4, Math.floor(l * 4 + dots * 0.95))
-                if (level > 0) {
-                  const g = GLOW[level - 1]
-                  const k = TINT[level - 1]
-                  const r0 = tone & 255
-                  const g0 = (tone >>> 8) & 255
-                  const b0 = (tone >>> 16) & 255
-                  tone = (
-                    0xff000000
-                    | (((b0 + (((g >>> 16) & 255) - b0) * k + 0.5) | 0) << 16)
-                    | (((g0 + (((g >>> 8) & 255) - g0) * k + 0.5) | 0) << 8)
-                    | ((r0 + ((g & 255) - r0) * k + 0.5) | 0)
-                  ) >>> 0
-                }
-                if (l > 0.12) {
-                  top[o + px] = ((Math.min(255, (l * 120 + 0.5) | 0) << 24) | 0x0062c8ff) >>> 0
-                  if (first < 0) first = py
-                  last = py
-                }
+              if (d >= 2.4 || d <= -1.3) continue
+              let l = shine(d) * power * (0.84 + 0.2 * Math.sin((wx + wy * 0.7) / 19 - clock * 2.4))
+                + flare * 0.5 * Math.max(0, 1 - (d < 0 ? -d : d) / 2.2)
+              if (water) l *= 0.34
+              const dots = BAYER[dotRow + (wx & 3)]
+              const level = Math.min(4, Math.floor(l * 4 + dots * 0.95))
+              if (level > 0) {
+                rimBuf[o + px] = GLOW_ALPHA[level - 1]
+                if (px < rx0) rx0 = px
+                if (px > rx1) rx1 = px
+                if (py < ry0) ry0 = py
+                if (py > ry1) ry1 = py
               }
-              out[o + px] = tone
+              if (l > 0.12) {
+                top[o + px] = ((Math.min(255, (l * 120 + 0.5) | 0) << 24) | 0x0062c8ff) >>> 0
+                if (px < lx0) lx0 = px
+                if (px > lx1) lx1 = px
+                if (py < ly0) ly0 = py
+                if (py > ly1) ly1 = py
+              }
             }
           }
         }
       }
 
-      if (basePaper) {
-        basePaper.putImageData(stage.ground, 0, 0, 0, 0, vw, vh)
-        paper.drawImage(stage.base, 0, 0, vw, vh, 0, 0, vw, vh)
-        stage.groundScene = this
-        stage.groundLights = lights
-        stage.groundVersion = this.groundVersion
-        stage.groundKey = groundKey
-      } else {
-        paper.putImageData(stage.ground, 0, 0, 0, 0, vw, vh)
+      if (rx1 >= rx0 && ry1 >= ry0) {
+        const rw = rx1 - rx0 + 1, rh = ry1 - ry0 + 1
+        rimPaper.putImageData(stage.rimImg, 0, 0, rx0, ry0, rw, rh)
+        paper.drawImage(stage.rimCanvas, rx0, ry0, rw, rh, rx0, ry0, rw, rh)
+        stage.rimDirty = [rx0, ry0, rx1, ry1]
       }
-      if (first >= 0) {
-        light.putImageData(stage.over, 0, 0, 0, first, vw, last - first + 1)
-        stage.dirty = [first, last]
+      if (lx1 >= lx0 && ly1 >= ly0) {
+        light.putImageData(stage.over, 0, 0, lx0, ly0, lx1 - lx0 + 1, ly1 - ly0 + 1)
+        stage.dirty = [lx0, ly0, lx1, ly1]
       }
+      stage.rimScene = this
+      stage.rimLights = lights
+      stage.rimVersion = this.groundVersion
+      stage.rimKey = rimKey
     }
 
     // Open-water crests
@@ -680,9 +809,10 @@ export class RingScene {
     }
     while (next < actors.length) actors[next++].draw(paper, cx, cy)
 
-    if (first >= 0) {
+    if (lx1 >= lx0 && ly1 >= ly0) {
+      const lw = lx1 - lx0 + 1, lh = ly1 - ly0 + 1
       paper.globalCompositeOperation = 'lighter'
-      paper.drawImage(stage.lit, 0, first, vw, last - first + 1, 0, first, vw, last - first + 1)
+      paper.drawImage(stage.lit, lx0, ly0, lw, lh, lx0, ly0, lw, lh)
       paper.globalCompositeOperation = 'source-over'
     }
 

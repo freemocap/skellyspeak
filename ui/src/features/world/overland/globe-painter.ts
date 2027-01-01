@@ -11,6 +11,7 @@ import { Heavens, type SkyShows } from '../art/sky'
 import { dusk } from '../art/thorns'
 import { dotOf } from './babel-inks'
 import { FINE, GlobeCells, INSIDE, LEAST, OFFSHORE, RELIEF, type GlobeDisc } from './globe-cells'
+import { GlobeGL } from './globe-gl'
 import { BAYER, BRAMBLE, LAND, NIGHT, STEPS, TONES, blend, depthOf, heightOf } from './globe-tones'
 import { WEAVE, weave } from './globe-weave'
 import { coming } from './motion'
@@ -84,9 +85,15 @@ class Rim {
 }
 
 export class GlobePainter {
+  /** CPU fallback canvas (always available, used in jsdom/headless and for rare modes like Babel/lightning). */
+  private readonly cpuCanvas = document.createElement('canvas')
+  private readonly paper = this.cpuCanvas.getContext('2d')
+  /** Optional WebGL 1.0 GPU renderer (lazy-initialized on first paint; null if unavailable). */
+  private gpu: GlobeGL | null | undefined = undefined
+  private usingGpu = false
+  private gpuPainted = false
   /** The picture is in its upper left corner. */
-  readonly canvas = document.createElement('canvas')
-  private readonly paper = this.canvas.getContext('2d')
+  get canvas(): HTMLCanvasElement { return this.usingGpu && this.gpu ? this.gpu.canvas : this.cpuCanvas }
   private image: ImageData | null = null
   /** How many pixels there is room for, across and down. */
   private wide = 0
@@ -140,6 +147,8 @@ export class GlobePainter {
   lay(discs: readonly GlobeDisc[]): void {
     this.discs = discs
     this.cells.lay(discs)
+    if (this.gpu?.available) this.gpu.uploadClear(this.cells, discs)
+    this.gpuPainted = false
   }
 
   /** Whether it has water at a spot: by the exact coast where that is known, and by its cells everywhere else. */
@@ -156,12 +165,12 @@ export class GlobePainter {
   }
 
   /** What the picture takes, and everything that it is made in. */
-  get bytes(): number { return bytesIn(this.canvas) + this.out.byteLength + this.base.byteLength + this.air.byteLength + this.rims.reduce((sum, { at }) => sum + at.byteLength * 3, 0) + this.heavens.bytes + this.glimmer.bytes + (this.coast?.land.byteLength ?? 0) }
+  get bytes(): number { return bytesIn(this.cpuCanvas) + (this.gpu?.bytes ?? 0) + this.out.byteLength + this.base.byteLength + this.air.byteLength + this.rims.reduce((sum, { at }) => sum + at.byteLength * 3, 0) + this.heavens.bytes + this.glimmer.bytes + (this.coast?.land.byteLength ?? 0) }
   /** What it knows about every cell of the globe. */
   get cellBytes(): number { return this.cells.bytes }
   /** Lets go of the picture until somebody wants to see it again. */
   rest(): void {
-    if (this.wide === 0) return
+    if (this.wide === 0 && !this.gpuPainted) return
     this.wide = this.tall = this.behind = 0
     this.image = null
     this.out = this.base = new Uint32Array(0)
@@ -170,7 +179,10 @@ export class GlobePainter {
     this.lastRimStep = -1
     this.hadLightning = false
     this.hasUploaded = false
-    letGo(this.canvas)
+    this.gpuPainted = false
+    this.usingGpu = false
+    letGo(this.cpuCanvas)
+    this.gpu?.rest()
     this.heavens.rest()
     this.glimmer.rest()
   }
@@ -182,12 +194,57 @@ export class GlobePainter {
    * there are no halves, for whoever sees only a single picture. */
   paint(picture: GlobeInPicture, clock: number, clouds: number, whole = false): void {
     const { width, height, cx, cy, radius, eye } = picture
+    const { outbreak } = this
+    const full = radius * radius > (cx + 1) ** 2 + (cy + 1) ** 2
+    const canUseGpu = this.babel === null
+      && this.tongues.length <= 4
+      && !(clouds > 0 && this.thunder.length > 0)
+      && !(outbreak !== null && !this.alone && !full)
+
+    if (canUseGpu && this.gpu === undefined) {
+      this.gpu = GlobeGL.create(this.cells)
+      if (this.gpu && this.discs.length > 0) this.gpu.uploadClear(this.cells, this.discs)
+    }
+
+    if (canUseGpu && this.gpu?.available) {
+      const from = [width, height, cx, cy, radius, eye.lat, eye.lon, clouds, this.tint, this.bare, this.alone, this.babel, this.shown, this.weather, this.coast, this.tongues, this.discs, outbreak, outbreak?.now, Math.floor(this.moment.getTime() / 60_000)]
+      const moved = from.some((what, nth) => what !== this.from[nth])
+      this.from = from
+      const sky = this.alone || full ? null : this.heavens.paint({ eye, at: this.moment, width, height, cx, cy, focal: this.focal, clock, shows: this.shows, behind: radius })
+      const skyUpdated = sky !== null && this.heavens.changed
+      const hasRims = !outbreak && !this.bare && this.discs.length > 0
+      const rimStep = clock === 0 ? 0 : Math.floor(clock * 15)
+      const rimsUpdated = hasRims && rimStep !== this.lastRimStep
+      this.usingGpu = true
+      this.behind = 0
+      if (!moved && !skyUpdated && !rimsUpdated && this.gpuPainted) return
+      if (hasRims) this.lastRimStep = rimStep
+      this.gpu.paint({
+        picture,
+        clock,
+        clouds,
+        sun: seenAt(eye, sunOverhead(this.moment)),
+        tint: this.tint,
+        bare: this.bare,
+        alone: this.alone,
+        sky,
+        skyUpdated,
+        weather: this.weather,
+        coast: this.coast,
+        tongues: this.tongues,
+        outbreak,
+      })
+      this.gpuPainted = true
+      return
+    }
+
+    this.usingGpu = false
+    this.gpuPainted = false
     const sized = this.from[0] !== width || this.from[1] !== height
     if (width > this.wide || height > this.tall || this.wide * this.tall > width * height * ROOMY) {
       const [wide, tall] = [Math.max(this.wide, width), Math.max(this.tall, height)]
       if (wide * tall < width * height * ROOMY) this.fit(wide, tall); else this.fit(width, height)
     }
-    const { outbreak } = this
     const from = [width, height, cx, cy, radius, eye.lat, eye.lon, clouds, this.tint, this.bare, this.alone, this.babel, this.shown, this.weather, this.coast, this.tongues, this.discs, outbreak, outbreak?.now, Math.floor(this.moment.getTime() / 60_000)]
     const moved = from.some((what, nth) => what !== this.from[nth])
     this.from = from
@@ -201,7 +258,6 @@ export class GlobePainter {
     }
 
     const { base, out, air, wide: stride } = this
-    const full = radius * radius > (cx + 1) ** 2 + (cy + 1) ** 2
     const sky = this.alone || full ? null : this.heavens.paint({ eye, at: this.moment, width, height, cx, cy, focal: this.focal, clock, shows: this.shows, behind: radius })
     const skyUpdated = sky !== null && this.heavens.changed
     const lightning = clouds <= 0 || this.thunder.length === 0 ? null : this.glimmer.cast(picture, this.thunder, clock || null)
@@ -254,8 +310,8 @@ export class GlobePainter {
   }
 
   private fit(width: number, height: number): void {
-    this.wide = this.canvas.width = width
-    this.tall = this.canvas.height = height
+    this.wide = this.cpuCanvas.width = width
+    this.tall = this.cpuCanvas.height = height
     this.image = this.paper?.createImageData(width, height) ?? null
     this.out = this.image ? new Uint32Array(this.image.data.buffer) : new Uint32Array(width * height)
     this.base = new Uint32Array(width * height)
