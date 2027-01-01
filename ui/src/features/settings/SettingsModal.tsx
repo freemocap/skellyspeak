@@ -40,6 +40,7 @@ import { AiExecutionSettings } from '../../components/controls/AiExecutionSettin
 import { SettingsAccess } from './access/SettingsAccess'
 import { FactoryReset } from './workspace/FactoryReset'
 import { MemoryUse } from './workspace/MemoryUse'
+import { PerformanceUse } from './workspace/PerformanceUse'
 import { ResponseTimes } from './workspace/ResponseTimes'
 import { StorageUse } from './workspace/StorageUse'
 import { SaveDataCopy } from '../../components/persistence/SaveDataCopy'
@@ -465,6 +466,7 @@ export function SettingsModal({
     storage: { section: 'data', label: tr('Storage'), kw: 'storage space size cache speech audio recordings limit capacity clear delete backup', node: <StorageUse /> },
     memory: { section: 'data', label: tr('Memory'), kw: 'memory ram heap canvas', node: <MemoryUse /> },
     response_times: { section: 'data', label: tr('Response times'), kw: 'response times speed slow wait latency seconds', node: <ResponseTimes /> },
+    performance: { section: 'data', label: tr('Performance'), kw: 'performance fps benchmark webgl globe slow lag frame diagnostics stall', node: <PerformanceUse /> },
     data_reset: {
       section: 'data',
       label: tr('Delete my data'),

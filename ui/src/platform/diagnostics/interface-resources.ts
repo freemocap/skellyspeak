@@ -1,4 +1,5 @@
 import { logEvent } from './log'
+import { renderPerfSummary } from './render-perf'
 import { onRequest, takeRequests } from './requests'
 import { countedResources } from './resources'
 
@@ -53,6 +54,7 @@ function record(): void {
     pictures_per_second: movingMs > 0 ? Math.round(pictures / movingMs * 10_000) / 10 : null,
     moving_seconds: Math.round(movingMs / 100) / 10,
     app_mounts: mounts(),
+    render: renderPerfSummary(),
   })
   since = now
   if (longTasks) longTasks = { count: 0, ms: 0, longest_ms: 0 }

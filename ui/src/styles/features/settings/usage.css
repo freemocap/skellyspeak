@@ -19,3 +19,9 @@
 
 .usage-limit { margin-top: var(--space-4); }
 .usage-limit > input.field { flex: 0 0 6rem; width: 6rem; }
+
+.perf-panel { display: grid; gap: var(--space-4); margin-top: var(--space-3); }
+.perf-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.perf-actions > .btn[aria-pressed='true'] { background: var(--interaction-tint); border-color: var(--interaction-line); color: var(--interaction-ink); }
+.perf-renderer { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.perf-summary { margin: 0; padding: var(--space-4); border: var(--border-width) solid var(--line-soft); border-radius: var(--radius-sm); background: var(--chrome); font-family: var(--font-mono); font-size: var(--type-meta); line-height: var(--leading-snug); overflow-x: auto; white-space: pre-wrap; }

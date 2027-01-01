@@ -164,7 +164,7 @@ export class Heavens {
     const size = width * height
     if (this.data.length !== size) {
       this.data = new Uint32Array(size)
-      this.backdrop = new Uint32Array(size)
+      this.backdrop = new Uint32Array(size).fill(DEPTH[0])
       this.lastBackdrop = ''
     }
     const { data, backdrop } = this

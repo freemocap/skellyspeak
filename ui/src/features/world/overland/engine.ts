@@ -6,6 +6,7 @@ import { COUNTRY } from '../../../domain/world/outskirts'
 import { TILE } from '../../../domain/world/town'
 import { headingFor, type Point } from '../../../domain/world/walker'
 import { countsFor } from '../../../platform/diagnostics/resources'
+import { noteRenderEvent, noteRenderFrame, noteRenderScene, noteWorkerTiming } from '../../../platform/diagnostics/render-perf'
 import type { SkellyNetSnapshot } from '../../../state/world/board'
 import { FIRST_LAYERS, type EarthView } from '../../../state/world/sky'
 import { joinSight } from './network-join'
@@ -57,6 +58,7 @@ import { Dive, PER_TILE, partway } from './dive'
 import { planFlight, stepFlight, type Flight } from './flight'
 import { numbersOf } from './babel-inks'
 import { GlobePainter } from './globe-painter'
+import { installOverlandBenchmark } from './perf-benchmark'
 import { ahead, isAfloat, layOver, paceFrom, setOff, stepJourney, untilSeen, whereabouts, type Journey } from './journey'
 import { LEAVES_KEPT, keepLand, placesIn, takeLand, type Sheet } from './kept-land'
 import type { LeafAsk } from './leaf'
@@ -384,6 +386,7 @@ export function createOverlandEngine({
     }
   }
   const front: CanvasRenderingContext2D = ctx
+  installOverlandBenchmark(() => globe)
   const globePainter = new GlobePainter(globe)
   const skellyNetPainter = new SkellyNetPainter()
   /** Where each of the languages that glow is spoken. */
@@ -542,9 +545,13 @@ export function createOverlandEngine({
   function want(at: PageAt): void {
     if ((sheets.has(at.key) && stale?.at.key !== at.key) || asked.has(at.key) || disposed) return
     asked.add(at.key)
+    const reqStart = performance.now()
+    noteRenderEvent('page_requested', { key: at.key })
     void pageClient.request(at.row, at.col).then(page => {
       asked.delete(at.key)
+      noteWorkerTiming('page', performance.now() - reqStart)
       if (!page || disposed) return
+      const buildStart = performance.now()
       const localPlaces = world.near(at, 1700).map(s => {
         const p = onPage(at, s.place.lat, s.place.lon)
         return { x: Math.floor(p.x) + 0.5, y: Math.floor(p.y) + 1, wide: s.camp !== null ? 0 : extentOf(s)[0] / 2 / T }
@@ -559,6 +566,7 @@ export function createOverlandEngine({
       sheets.set(at.key, built)
       keepPages(2, built)
       layOn(built, true)
+      noteRenderEvent('page_ready', { key: at.key, workerMs: Math.round(buildStart - reqStart), sceneMs: Math.round(performance.now() - buildStart) })
       wake()
     })
   }
@@ -1202,11 +1210,15 @@ export function createOverlandEngine({
       if (Math.abs(middle) + across * wide * 0.55 < has.across * has.width / 2 && Math.abs(up) + step * tall * 0.55 < has.down * has.height / 2) return
     }
     looking = true
+    const coastStart = performance.now()
     const [width, height] = [Math.min(2200, Math.ceil(wide * 1.7)), Math.min(1600, Math.ceil(tall * 1.7), Math.ceil(180 / step))]
+    noteRenderEvent('coast_requested', { size: `${width}x${height}` })
     void pageClient.coast({ west: eye.lon - across * width / 2, north: eye.lat + step * height / 2, across, down: step, width, height }).then(coast => {
       looking = false
+      noteWorkerTiming('coast', performance.now() - coastStart)
       if (!coast || disposed) return
       globePainter.coast = coast
+      noteRenderEvent('coast_ready', { size: `${width}x${height}`, ms: Math.round(performance.now() - coastStart) })
       wake()
     })
   }
@@ -1229,22 +1241,24 @@ export function createOverlandEngine({
       if (!moves && eye.s < base() * 0.1) { sheet = older = null; keepPages(1) }
     } else if (!moves && !halfway) letGo(between?.canvas)
   }
-  function drawWorld(): void {
+  function drawWorld(): { globe: number; sheet: number; leaves: number; network: number; places: number } {
+    let globeMs = 0, sheetMs = 0, leavesMs = 0, networkMs = 0, placesMs = 0
     const alpha = sheet ? coming(eye.s / base(), ...GROUND_COMES) * soft(arrived) : 0
     // A village with its land can be all that there is to see.
     const alone = portraits.hides(vp, eye, plane())
     // While one page of the map takes the place of another, the first one is still under it.
     globeSeen = !alone && !(sheet && alpha === 1 && (fade === 1 ? covers(sheet) : older !== null && covers(older)))
+    let gw = 0, gh = 0, P = globeGrid(), clouds = 0
     if (globeSeen) {
+      const t0 = performance.now()
       globeGone = 0
-      const P = globeGrid()
       if (globeStale) {
         layGlobe()
         haloVersion += 1
         globeStale = false
       }
-      const gw = Math.ceil(vp.width / P)
-      const gh = Math.ceil(vp.height / P)
+      gw = Math.ceil(vp.width / P)
+      gh = Math.ceil(vp.height / P)
       lookCloser((ROUND * eye.s) / P, gw, gh)
       // From close by one wants to see the land, and not where a language is spoken.
       globePainter.tint = view.layers.languages ? 1 - coming(eye.s / base(), HOUSES, ABOVE) : 0
@@ -1252,22 +1266,30 @@ export function createOverlandEngine({
       // Whoever steps back sees more of the sky.
       globePainter.focal = Math.min(gw, gh) * (1.05 + 0.3 * clamp(eye.s / vp.fit, 0, 1))
       // Clouds are in the way of whoever wants to find a place.
-      const clouds = clamp(1.7 - eye.s / vp.fit / 1.6, 0, 1) * CLOUDY
+      clouds = clamp(1.7 - eye.s / vp.fit / 1.6, 0, 1) * CLOUDY
       globePainter.paint({ eye, radius: ROUND * eye.s / P, width: gw, height: gh, cx: vp.cx / P, cy: vp.cy / P }, still ? 0 : clock, clouds, still)
       front.imageSmoothingEnabled = false
       front.drawImage(globePainter.canvas, 0, 0, gw, gh, 0, 0, gw * P, gh * P)
       if (alpha < 1) {
         drawHalos()
       }
+      globeMs = performance.now() - t0
     }
     // From close by the land is drawn on its leaves. Until they are there one sees the same from farther off, only larger.
     const closer = sheet && alpha === 1 ? coming(eye.s, leavesFrom(vp), leavesTo(vp)) : 0
     if (sheet && alpha > 0 && !alone) {
       const p = onPage(sheet.at, eye.lat, eye.lon), done = closer === 1 && fade === 1 && leaves.covers(sheet.at, p.x - vp.cx / eye.s, p.y - vp.cy / eye.s, p.x + (vp.width - vp.cx) / eye.s, p.y + (vp.height - vp.cy) / eye.s)
+      const ts = performance.now()
       if (older && fade < 1) drawSheet(older, alpha, closer > 0)
       if (!done) drawSheet(sheet, older ? alpha * soft(fade) : alpha, closer > 0)
-      if (closer > 0) drawLeaves(sheet, closer)
+      sheetMs = performance.now() - ts
+      if (closer > 0) {
+        const tl = performance.now()
+        drawLeaves(sheet, closer)
+        leavesMs = performance.now() - tl
+      }
     }
+    const tn = performance.now()
     if (!view.layers.network && !skellyNetPainter.joining) skellyNetPainter.hide()
     else if (!alone) {
       skellyNetPainter.draw(front, {
@@ -1288,6 +1310,8 @@ export function createOverlandEngine({
         hold: flight !== null || way !== null,
       })
     }
+    networkMs = performance.now() - tn
+    const tp = performance.now()
     portraits.draw(front, vp, eye, plane())
     if (sheet && closer > 0) drawStanding(sheet)
     // Places never leave the screen on the way from the globe to the map: they go when the same ones are there.
@@ -1307,6 +1331,22 @@ export function createOverlandEngine({
       front.fillRect(0, 0, vp.width, vp.height)
       front.globalCompositeOperation = 'source-over'
     }
+    placesMs = performance.now() - tp
+    noteRenderScene({
+      scene: 'overland',
+      viewport: `${vp.width}x${vp.height}`,
+      dpr: vp.ratio,
+      globeSize: globeSeen ? `${gw}x${gh}` : '0x0',
+      globeGrain: P,
+      zoomScale: Math.round((eye.s / vp.fit) * 100) / 100,
+      diving: way !== null,
+      sheetLoaded: sheet !== null,
+      clouds: Math.round(clouds * 100) / 100,
+      thunder: globePainter.thunder.length,
+      tongues: globePainter.tongues.length,
+      discs: world.spots.length,
+    })
+    return { globe: globeMs, sheet: sheetMs, leaves: leavesMs, network: networkMs, places: placesMs }
   }
 
   // --- Names ---
@@ -1521,12 +1561,16 @@ export function createOverlandEngine({
       return true
     })
     firstLook = false
-    drawWorld()
+    const frameStart = performance.now()
+    const parts = drawWorld()
     const { linked } = skellyNetPainter
     if (linked !== null && linked !== links) callbacks.onLinked?.(linked)
     links = linked
+    const tagsStart = performance.now()
     drawTags()
+    const tagsMs = performance.now() - tagsStart
     tidy(dt)
+    noteRenderFrame(performance.now() - frameStart, { ...parts, tags: tagsMs })
     needsDraw = false
     // On the way to a village and back nothing of what that is for is to be seen.
     if (!way) callbacks.onZoomChange({ meter: zoomMeter(vp, eye.s), follow, far: eye.s < base() * 0.3, above: eye.s < base() * ABOVE, whole: isWhole(vp, eye.s) })
@@ -1672,6 +1716,7 @@ export function createOverlandEngine({
     covered = clear
     clear = NOTHING
     pointAt(null)
+    noteRenderEvent('dive_start', { place: s?.place.id ?? 'camp', zoom: Math.round((eye.s / vp.fit) * 100) / 100, hasSheet: sheet !== null })
     callbacks.onDive?.(true)
     if (callbacks.onEnter(at, s) === false) turnBack()
     wake()
@@ -1682,11 +1727,13 @@ export function createOverlandEngine({
     const { landed, before: { eye: from } } = way
     way = { ...way, up: true, landed: null, dive: new Dive(vp, eye, from, from.s) }
     steps = null
+    noteRenderEvent('dive_turn_back', { place: way.place ?? 'camp' })
     landed?.(false)
     wake()
   }
   function endWay(): void {
     if (!way) return
+    noteRenderEvent('dive_end', { place: way.place ?? 'camp', up: way.up })
     way = steps = null
     if (covered) { clear = covered; covered = null }
     callbacks.onDive?.(false)

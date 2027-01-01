@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GH, GW, type Globe } from '../../../domain/world/globe-grid'
+import { resetRenderPerf, setGlobeRendererPreference } from '../../../platform/diagnostics/render-perf'
 import { GlobeCells } from './globe-cells'
 import { GlobeGL } from './globe-gl'
 import { GlobePainter } from './globe-painter'
@@ -88,18 +89,39 @@ function makeMockWebGL() {
   return { gl, calls }
 }
 
-afterEach(() => { vi.restoreAllMocks() })
+beforeEach(() => { localStorage.clear(); resetRenderPerf() })
+afterEach(() => { localStorage.clear(); resetRenderPerf(); vi.restoreAllMocks() })
 
 describe('GlobeGL WebGL 1 backend', () => {
+  it('defaults to the CPU 2D painter unless WebGL is explicitly enabled', () => {
+    const { gl, calls } = makeMockWebGL()
+    const put2d = vi.fn()
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(((kind: string) => {
+      if (kind === 'webgl') return gl as unknown as WebGLRenderingContext
+      return {
+        createImageData: (w: number, h: number) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
+        putImageData: put2d,
+      } as unknown as CanvasRenderingContext2D
+    }) as typeof HTMLCanvasElement.prototype.getContext)
+
+    const painter = new GlobePainter(makeGlobe())
+    const pic = { eye: { lat: 18, lon: -96 }, radius: 180, width: 320, height: 200, cx: 160, cy: 100 }
+    painter.paint(pic, 0, 0.4)
+    expect(calls.drawArrays).toBe(0)
+    expect(put2d).toHaveBeenCalledTimes(1)
+  })
+
   it('returns null cleanly when WebGL is unavailable', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
     const cells = new GlobeCells(makeGlobe())
     expect(GlobeGL.create(cells)).toBeNull()
   })
 
-  it('draws on the GPU, skips stationary redraws, and falls back to CPU on context loss or Babel mode', () => {
+  it('draws on the GPU when enabled, skips stationary redraws, and paints both CPU halves cleanly on fallback', () => {
+    setGlobeRendererPreference('webgl')
     const { gl, calls } = makeMockWebGL()
-    const put2d = vi.fn()
+    let lastImage: ImageData | null = null
+    const put2d = vi.fn((img: ImageData) => { lastImage = img })
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(((kind: string) => {
       if (kind === 'webgl') return gl as unknown as WebGLRenderingContext
       return {
@@ -130,9 +152,15 @@ describe('GlobeGL WebGL 1 backend', () => {
     // Only uSky uploads when spinning (at most 1 texImage2D call, not all 8).
     expect(calls.texImage2D - uploadsBefore).toBeLessThanOrEqual(1)
 
-    // WebGL context loss falls back cleanly to the CPU 2D painter.
+    // WebGL context loss (with whole=false and same size!) must paint BOTH halves so no checkerboard holes appear.
     gl.setLost(true)
-    painter.paint({ ...pic, eye: { lat: 18, lon: -94 } }, 0.1, 0.4, true)
+    painter.paint({ ...pic, eye: { lat: 18, lon: -95 } }, 0.1, 0.4, false)
     expect(put2d).toHaveBeenCalled()
+    expect(painter.unfinished).toBe(false)
+    // Center pixel and its immediate neighbor must both be opaque (alpha = 255), never a checkerboard hole.
+    const px = lastImage!.data
+    const center = (100 * 320 + 160) * 4
+    expect(px[center + 3]).toBe(255)
+    expect(px[center + 7]).toBe(255)
   })
 })

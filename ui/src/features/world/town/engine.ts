@@ -6,6 +6,7 @@ import { hiding } from './hiding'
 import { advance, lookAt, nearestStand, newWalker, sendTo, standAt, steer, strideFrame, tileAt, type Heading, type Point } from '../../../domain/world/walker'
 import type { PersonLook } from '../../../generated/contracts'
 import { countsFor } from '../../../platform/diagnostics/resources'
+import { noteRenderFrame, noteRenderScene } from '../../../platform/diagnostics/render-perf'
 import { bytesIn, letGo, toCanvas } from '../art/canvas'
 import { person, skelly } from '../art/people'
 import { hushed } from '../art/thorns'
@@ -636,8 +637,12 @@ export function createTownEngine({ canvas, layer, events }: { canvas: HTMLCanvas
     before = now
     lastDraw = now
     const from = camera
+    const frameStart = performance.now()
     step(seconds)
     render()
+    const totalMs = performance.now() - frameStart
+    noteRenderScene({ scene: 'town', viewport: `${canvas.width}x${canvas.height}`, dpr: sharp })
+    noteRenderFrame(totalMs, { town: totalMs })
     calm = isCalm(from)
   }
 

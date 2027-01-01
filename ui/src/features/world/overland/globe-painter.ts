@@ -5,6 +5,7 @@ import { sunOverhead } from '../../../domain/world/sun'
 import { babel } from '../../../domain/world/tongues'
 import type { CloudCover } from '../../../platform/world/clouds'
 import type { Thunder } from '../../../platform/world/weather'
+import { globeRendererPreference, noteGlobeMode, noteRenderEvent, noteRenderPhase } from '../../../platform/diagnostics/render-perf'
 import { bytesIn, letGo } from '../art/canvas'
 import { GLOBE, RAMPS, color, mix, type Color } from '../art/palette'
 import { Heavens, type SkyShows } from '../art/sky'
@@ -196,7 +197,9 @@ export class GlobePainter {
     const { width, height, cx, cy, radius, eye } = picture
     const { outbreak } = this
     const full = radius * radius > (cx + 1) ** 2 + (cy + 1) ** 2
-    const canUseGpu = this.babel === null
+    const wantsGpu = globeRendererPreference() === 'webgl'
+    const canUseGpu = wantsGpu
+      && this.babel === null
       && this.tongues.length <= 4
       && !(clouds > 0 && this.thunder.length > 0)
       && !(outbreak !== null && !this.alone && !full)
@@ -210,13 +213,16 @@ export class GlobePainter {
       const from = [width, height, cx, cy, radius, eye.lat, eye.lon, clouds, this.tint, this.bare, this.alone, this.babel, this.shown, this.weather, this.coast, this.tongues, this.discs, outbreak, outbreak?.now, Math.floor(this.moment.getTime() / 60_000)]
       const moved = from.some((what, nth) => what !== this.from[nth])
       this.from = from
+      const skyStart = performance.now()
       const sky = this.alone || full ? null : this.heavens.paint({ eye, at: this.moment, width, height, cx, cy, focal: this.focal, clock, shows: this.shows, behind: radius })
+      if (sky !== null && this.heavens.changed) noteRenderPhase('sky', performance.now() - skyStart)
       const skyUpdated = sky !== null && this.heavens.changed
       const hasRims = !outbreak && !this.bare && this.discs.length > 0
       const rimStep = clock === 0 ? 0 : Math.floor(clock * 15)
       const rimsUpdated = hasRims && rimStep !== this.lastRimStep
       this.usingGpu = true
       this.behind = 0
+      noteGlobeMode('webgl-1')
       if (!moved && !skyUpdated && !rimsUpdated && this.gpuPainted) return
       if (hasRims) this.lastRimStep = rimStep
       this.gpu.paint({
@@ -238,15 +244,31 @@ export class GlobePainter {
       return
     }
 
+    const switchedFromGpu = this.usingGpu
+    if (switchedFromGpu) {
+      // Switching back from WebGL -> CPU must repaint both checkerboard halves from scratch
+      // so unpainted `0` pixels never leave a dot grid or reveal sky blocks through the globe.
+      this.from = []
+      this.hasUploaded = false
+      this.behind = 0
+      noteRenderEvent('gpu_cpu_fallback', {
+        wantsGpu,
+        babel: this.babel !== null,
+        tongues: this.tongues.length,
+        thunder: this.thunder.length,
+        clouds: Math.round(clouds * 100) / 100,
+      })
+    }
     this.usingGpu = false
     this.gpuPainted = false
-    const sized = this.from[0] !== width || this.from[1] !== height
+    noteGlobeMode('cpu-2d')
+    const sized = switchedFromGpu || !this.hasUploaded || this.from[0] !== width || this.from[1] !== height
     if (width > this.wide || height > this.tall || this.wide * this.tall > width * height * ROOMY) {
       const [wide, tall] = [Math.max(this.wide, width), Math.max(this.tall, height)]
       if (wide * tall < width * height * ROOMY) this.fit(wide, tall); else this.fit(width, height)
     }
     const from = [width, height, cx, cy, radius, eye.lat, eye.lon, clouds, this.tint, this.bare, this.alone, this.babel, this.shown, this.weather, this.coast, this.tongues, this.discs, outbreak, outbreak?.now, Math.floor(this.moment.getTime() / 60_000)]
-    const moved = from.some((what, nth) => what !== this.from[nth])
+    const moved = switchedFromGpu || !this.hasUploaded || from.some((what, nth) => what !== this.from[nth])
     this.from = from
     let baseUpdated = false
     if (moved && (whole || sized)) { this.look(picture, clouds, 0); this.look(picture, clouds, 1); this.behind = 0; baseUpdated = true }
@@ -258,7 +280,9 @@ export class GlobePainter {
     }
 
     const { base, out, air, wide: stride } = this
+    const skyStart = performance.now()
     const sky = this.alone || full ? null : this.heavens.paint({ eye, at: this.moment, width, height, cx, cy, focal: this.focal, clock, shows: this.shows, behind: radius })
+    if (sky !== null && this.heavens.changed) noteRenderPhase('sky', performance.now() - skyStart)
     const skyUpdated = sky !== null && this.heavens.changed
     const lightning = clouds <= 0 || this.thunder.length === 0 ? null : this.glimmer.cast(picture, this.thunder, clock || null)
     const hasRims = this.rims[0].count > 0 || this.rims[1].count > 0

@@ -27,6 +27,7 @@ import { useSaveSync } from './useSaveSync'
 import { ReadingTools } from './ReadingTools'
 import { UpdateBanner } from './shell/UpdateBanner'
 import { FaultBar } from './shell/FaultBar'
+import { PerfOverlay } from '../components/feedback/PerfOverlay'
 import { MoreDialog } from './shell/MoreDialog'
 import { PageBoundary } from './shell/PageBoundary'
 import { SurfaceHost } from './shell/SurfaceHost'
@@ -119,6 +120,7 @@ export function AppShell() {
       {overlay === 'languages' && <LanguageBrowser key={languageInfo} initialLanguage={languageInfo} onClose={closeOverlay} />}
       <AiViewPanel open={overlay === 'activity'} onOpenChange={open => open ? showOverlay('activity') : closeOverlay()} />
       <GraphHoverOverlay />
+      <PerfOverlay />
       {overlay === 'settings' && <SettingsModal onClose={closeOverlay} onBusyChange={setSettingsBusy} />}
       {TOUR_ENABLED && onboarding?.onboardingHelp && <Tour />}
     </div></EffortProgressContext></ReadingTools></I18nProvider>

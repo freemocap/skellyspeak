@@ -39,3 +39,8 @@
 .fault-resize > span { width: 48px; height: 3px; border-radius: var(--radius-sm); background: var(--fault-bar-line); }
 .fault-resize:hover > span, .fault-resize:focus-visible > span { background: var(--fault-bar-strong); }
 @media (pointer: coarse) { .fault-resize { height: var(--touch-target); } }
+
+.perf-overlay { position: fixed; inset-block-end: var(--space-5); inset-inline-start: var(--space-5); z-index: var(--z-popover); max-width: calc(100vw - var(--space-10)); padding: var(--space-3) var(--space-4); border: var(--border-width) solid var(--line); border-radius: var(--radius-sm); background: var(--sheet); box-shadow: var(--shadow-floating); color: var(--ink); font-family: var(--font-mono); font-size: var(--type-meta); line-height: var(--leading-snug); font-variant-numeric: tabular-nums; display: grid; gap: var(--space-2); }
+.perf-overlay-head { gap: var(--space-3); }
+.perf-overlay-head > .btn { padding: var(--space-1) var(--space-3); min-height: auto; font-size: var(--type-meta); }
+.perf-overlay-grid { display: flex; flex-wrap: wrap; gap: var(--space-3); color: var(--ink-2); }

@@ -1,5 +1,6 @@
 import { DEG, KINDS, KM, LINE, RAD } from '../../../domain/world/land'
 import { hash2, noise2 } from '../../../domain/world/noise'
+import { noteRenderEvent, noteRenderScene } from '../../../platform/diagnostics/render-perf'
 import { bytesIn, css, drawing, letGo, toCanvas } from '../art/canvas'
 import { groundShadow } from '../art/furniture'
 import { RAMPS, channels, color, type Color } from '../art/palette'
@@ -494,6 +495,7 @@ export class RingScene {
   private ensureBaked(): void {
     if (!this.bakedDirty && this.baked) return
     this.bakedDirty = false
+    const bakeStart = performance.now()
     if (!this.baked) {
       const canvas = document.createElement('canvas')
       canvas.width = this.pw
@@ -525,6 +527,8 @@ export class RingScene {
         }
       }
       bakedCtx.putImageData(bakedImg, 0, 0)
+      noteRenderScene({ rimBlocks: this.rimBlocks.length >> 1 })
+      noteRenderEvent('ring_bake', { full: true, ms: Math.round((performance.now() - bakeStart) * 10) / 10, rimBlocks: this.rimBlocks.length >> 1 })
       return
     }
 
@@ -545,6 +549,7 @@ export class RingScene {
     }
     if (maxI >= minI && maxJ >= minJ) {
       bakedCtx.putImageData(bakedImg, 0, 0, minI << 3, minJ << 3, (maxI - minI + 1) << 3, (maxJ - minJ + 1) << 3)
+      noteRenderScene({ rimBlocks: this.rimBlocks.length >> 1 })
     }
   }
 

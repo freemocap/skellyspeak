@@ -1,6 +1,7 @@
 import { GH, GW } from '../../../domain/world/globe-grid'
 import { KINDS, KM, LINE } from '../../../domain/world/land'
 import type { CloudCover } from '../../../platform/world/clouds'
+import { noteRenderEvent, noteWebGLStatus } from '../../../platform/diagnostics/render-perf'
 import { bytesIn, letGo } from '../art/canvas'
 import { GLOBE, RAMPS, color, mix, type Color } from '../art/palette'
 import { dusk } from '../art/thorns'
@@ -431,16 +432,43 @@ function colorVec3(c: Color): readonly [number, number, number] {
   return [(c & 255) / 255, ((c >>> 8) & 255) / 255, ((c >>> 16) & 255) / 255]
 }
 
-function compileShader(gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null {
+function compileShader(gl: WebGLRenderingContext, type: number, source: string): { shader: WebGLShader | null; log: string | null } {
   const shader = gl.createShader(type)
-  if (!shader) return null
+  if (!shader) return { shader: null, log: 'createShader returned null' }
   gl.shaderSource(shader, source)
   gl.compileShader(shader)
   if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    const info = typeof gl.getShaderInfoLog === 'function' ? gl.getShaderInfoLog(shader) : null
     gl.deleteShader(shader)
-    return null
+    return { shader: null, log: info || 'shader compile failed' }
   }
-  return shader
+  return { shader, log: null }
+}
+
+/** Tests compiling and linking the globe WebGL 1.0 shader on an existing context without allocating large textures. */
+export function testGlobeShader(gl: WebGLRenderingContext): string | null {
+  const vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC)
+  if (!vs.shader) return `vertex: ${vs.log}`
+  const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_SRC)
+  if (!fs.shader) {
+    gl.deleteShader(vs.shader)
+    return `fragment: ${fs.log}`
+  }
+  const program = gl.createProgram()
+  if (!program) {
+    gl.deleteShader(vs.shader)
+    gl.deleteShader(fs.shader)
+    return 'createProgram returned null'
+  }
+  gl.attachShader(program, vs.shader)
+  gl.attachShader(program, fs.shader)
+  gl.linkProgram(program)
+  const linked = gl.getProgramParameter(program, gl.LINK_STATUS)
+  const linkLog = !linked && typeof gl.getProgramInfoLog === 'function' ? gl.getProgramInfoLog(program) : null
+  gl.deleteShader(vs.shader)
+  gl.deleteShader(fs.shader)
+  gl.deleteProgram(program)
+  return linked ? null : `link: ${linkLog || 'program link failed'}`
 }
 
 function makeTexture(gl: WebGLRenderingContext, linear = false, repeat = false): WebGLTexture | null {
@@ -512,23 +540,50 @@ export class GlobeGL {
     } catch {
       return null
     }
-    if (!gl || typeof gl.createProgram !== 'function') return null
+    if (!gl || typeof gl.createProgram !== 'function') {
+      noteWebGLStatus({ shaderCompiled: false, error: 'WebGL 1.0 context unavailable' })
+      noteRenderEvent('gpu_init_failed', { reason: 'no_context' })
+      return null
+    }
+    const debugInfo = typeof gl.getExtension === 'function' ? gl.getExtension('WEBGL_debug_renderer_info') : null
+    const renderer = typeof gl.getParameter === 'function' ? String(debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER) ?? '') || null : null
+    const vendor = typeof gl.getParameter === 'function' ? String(debugInfo ? gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR) ?? '') || null : null
+    const version = typeof gl.getParameter === 'function' ? String(gl.getParameter(gl.VERSION) ?? '') || null : null
+    const maxTextureSize = typeof gl.getParameter === 'function' ? Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || null : null
+    const maxTextureUnits = typeof gl.getParameter === 'function' ? Number(gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)) || null : null
+    if (maxTextureSize !== null && maxTextureSize < GW) {
+      const error = `MAX_TEXTURE_SIZE (${maxTextureSize}) < ${GW}`
+      noteWebGLStatus({ renderer, vendor, version, maxTextureSize, maxTextureUnits, shaderCompiled: false, error })
+      noteRenderEvent('gpu_init_failed', { reason: error })
+      return null
+    }
     const vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC)
     const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_SRC)
-    if (!vs || !fs) {
-      if (vs) gl.deleteShader(vs)
-      if (fs) gl.deleteShader(fs)
+    if (!vs.shader || !fs.shader) {
+      if (vs.shader) gl.deleteShader(vs.shader)
+      if (fs.shader) gl.deleteShader(fs.shader)
+      const error = vs.log ? `vertex: ${vs.log}` : `fragment: ${fs.log}`
+      noteWebGLStatus({ renderer, vendor, version, maxTextureSize, maxTextureUnits, shaderCompiled: false, error })
+      noteRenderEvent('gpu_init_failed', { reason: error })
       return null
     }
     const program = gl.createProgram()
-    if (!program) return null
-    gl.attachShader(program, vs)
-    gl.attachShader(program, fs)
+    if (!program) {
+      gl.deleteShader(vs.shader)
+      gl.deleteShader(fs.shader)
+      return null
+    }
+    gl.attachShader(program, vs.shader)
+    gl.attachShader(program, fs.shader)
     gl.linkProgram(program)
-    gl.deleteShader(vs)
-    gl.deleteShader(fs)
+    gl.deleteShader(vs.shader)
+    gl.deleteShader(fs.shader)
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      const info = typeof gl.getProgramInfoLog === 'function' ? gl.getProgramInfoLog(program) : null
+      const error = `link: ${info || 'program link failed'}`
       gl.deleteProgram(program)
+      noteWebGLStatus({ renderer, vendor, version, maxTextureSize, maxTextureUnits, shaderCompiled: false, error })
+      noteRenderEvent('gpu_init_failed', { reason: error })
       return null
     }
     const texBase = makeTexture(gl, false, false)
@@ -541,8 +596,12 @@ export class GlobeGL {
     const texAux = makeTexture(gl, false, false)
     if (!texBase || !texClear || !texPalette || !texWeave || !texTongues || !texWeather || !texCoast || !texAux) {
       gl.deleteProgram(program)
+      noteWebGLStatus({ renderer, vendor, version, maxTextureSize, maxTextureUnits, shaderCompiled: false, error: 'createTexture returned null' })
+      noteRenderEvent('gpu_init_failed', { reason: 'texture_alloc' })
       return null
     }
+    noteWebGLStatus({ renderer, vendor, version, maxTextureSize, maxTextureUnits, shaderCompiled: true, error: null })
+    noteRenderEvent('gpu_init_ok', { renderer, maxTextureSize })
     return new GlobeGL(canvas, gl, program, { texBase, texClear, texPalette, texWeave, texTongues, texWeather, texCoast, texAux }, cells)
   }
 
@@ -568,7 +627,12 @@ export class GlobeGL {
     this.texCoast = textures.texCoast
     this.texAux = textures.texAux
 
-    canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); this.lost = true })
+    canvas.addEventListener('webglcontextlost', event => {
+      event.preventDefault()
+      this.lost = true
+      noteWebGLStatus({ contextLost: true, error: 'webglcontextlost' })
+      noteRenderEvent('gpu_context_lost')
+    })
 
     gl.useProgram(program)
     const vbo = gl.createBuffer()
