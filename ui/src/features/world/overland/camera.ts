@@ -1,16 +1,18 @@
-import { EARTH,KM,turned,type At } from '../../../domain/world/land'
-import { atSpot,seenAt } from './globe-painter'
-import { clamp, soft } from './motion'
-import { LT,T,offPage,onPage,pageNear,type PageAt } from './page'
+import { EARTH, KM, RAD, turned, type At } from '../../../domain/world/land'
+import { quatFromAt, setEyeQuat, type LookEye } from '../../../domain/world/quat'
+import { atSpot, seenAt } from './globe-painter'
+import { clamp, coming, soft } from './motion'
+import { LT, T, offPage, onPage, pageNear, type PageAt } from './page'
 
-/** One camera for both the globe and the overland map: one place `(lat, lon)`
- * and one scale `s` (device pixels per 15 km tile). */
+/** One camera for both the globe and the overland map: one place `(lat, lon)`,
+ * north-up orientation quaternion `q` for singularity-free globe rendering, and one scale `s`
+ * (device pixels per 15 km tile). */
 
 export const ROUND = EARTH / KM
+/** Maximum globe latitude so north-up orientation stays well-defined while still showing both poles clearly. */
+export const MAX_GLOBE_LAT = 85
 
-export interface Camera {
-  lat: number
-  lon: number
+export interface Camera extends LookEye {
   /** Device pixels per 15 km overland tile. */
   s: number
 }
@@ -153,8 +155,22 @@ export function grainOn(vp: Viewport, s: number, end: number): number {
 export const placeGrain = (vp: Viewport, s: number): number => grainOn(vp, s, Math.ceil(leavesFrom(vp) / T)) * Math.max(1, s / closest(vp))
 export const heroGrain = (vp: Viewport, s: number): number => grainOn(vp, s, Math.max(2, Math.round(1.35 * vp.kmin)))
 
-/** Whether all of the globe is to be seen, and about as large as it can be. */
-export const isWhole = (vp: Viewport, s: number): boolean => Math.abs(Math.log(s / vp.fit)) < 0.22
+/** Whether all of the globe is to be seen, and about as large as it can be.
+ * Pass `was = true` for hysteresis so scales near the boundary never chatter between modes. */
+export const isWhole = (vp: Viewport, s: number, was = false): boolean => Math.abs(Math.log(s / vp.fit)) < (was ? 0.30 : 0.22)
+
+/** Maps a scale from `before` to `after` when panels open/close or the window resizes.
+ * Keeps `s / vp.fit` invariant across the whole-globe and marble range so layout changes
+ * (such as mounting or dismissing the title overlay) can never flip `isWhole` back and forth. */
+export function scaleForRefit(s: number, before: Viewport, after: Viewport): number {
+  const rFit = after.fit / before.fit
+  const rBase = baseScale(after) / baseScale(before)
+  const u = s / before.fit
+  if (u <= 1.4) return s * rFit
+  if (u >= 3.0) return s * rBase
+  const t = coming(u, 1.4, 3.0)
+  return s * Math.exp(Math.log(rFit) * (1 - t) + Math.log(rBase) * t)
+}
 
 /** Whether the camera is currently using flat overland projection rather than the sphere. */
 export function isFlat(vp: Viewport, s: number, hasSheet: boolean): boolean {
@@ -190,14 +206,104 @@ export function projectPoint(
   return { x: vp.cx + (q.x - c.x) * cam.s, y: vp.cy + (q.y - c.y) * cam.s, front: 1 }
 }
 
-/** Adjusts `cam` so geographic point `at` stays directly under device pixel `(px, py)`. */
-export function pinPoint(vp: Viewport, cam: Camera, sheetAt: PageAt | null, at: At, px: number, py: number): void {
-  for (let i = 0; i < 3; i += 1) {
-    const g = geoAt(vp, cam, sheetAt, px, py)
-    if (!g) return
-    cam.lat = clamp(cam.lat + clamp(at.lat - g.lat, -20, 20), -84, 84)
-    cam.lon = turned(cam.lon + clamp(turned(at.lon - g.lon), -40, 40))
+/** Exact closed-form north-up spherical solve placing geographic `at` at unit-disc point `(sx, sy)`.
+ * Never iterates in Euler `(lat, lon)` space, avoids wrong-sign polar jumps on the far side of a pole,
+ * and reports `clamped = true` if the requested screen point exceeds the polar cap or latitude circle of `at`. */
+function solveNorthUpPin(
+  cam: At,
+  at: At,
+  sx: number,
+  sy: number,
+): { lat: number; lon: number; clamped: boolean } | null {
+  const r2 = sx * sx + sy * sy
+  if (r2 >= 1) return null
+  const sz = Math.sqrt(1 - r2)
+  const sinP = Math.sin(at.lat * RAD)
+  const cosP = Math.cos(at.lat * RAD)
+  const viewAngle = Math.atan2(sy, sz)
+  if (cosP <= 1e-6) {
+    const rawLat = (Math.atan2(sinP, 0) - viewAngle) / RAD
+    return {
+      lat: clamp(rawLat, -MAX_GLOBE_LAT, MAX_GLOBE_LAT),
+      lon: turned(cam.lon),
+      clamped: Math.abs(rawLat) > MAX_GLOBE_LAT,
+    }
   }
+  const ratio = sx / cosP
+  const lonClamped = Math.abs(ratio) > 0.96
+  const d1 = Math.asin(clamp(ratio, -1, 1))
+  const candidates = [d1, Math.PI - d1]
+  let best: { lat: number; lon: number; clamped: boolean; lonStep: number; err: number } | null = null
+  for (const d of candidates) {
+    const lon = turned(at.lon - d / RAD)
+    const B = cosP * Math.cos(d)
+    const rawLat = (((Math.atan2(sinP, B) - viewAngle) / RAD + 540) % 360) - 180
+    const lat = clamp(rawLat, -MAX_GLOBE_LAT, MAX_GLOBE_LAT)
+    const seen = seenAt({ lat, lon }, at)
+    const err = Math.hypot(seen.x - sx, -seen.y - sy, seen.front - sz)
+    const lonStep = Math.abs(turned(lon - cam.lon))
+    const clamped = lonClamped || Math.abs(rawLat) > MAX_GLOBE_LAT
+    // Prefer the hemisphere that does not flip longitude by ~180° across a pole, breaking ties by screen accuracy.
+    if (
+      !best
+      || (lonStep < 90 && best.lonStep >= 90)
+      || ((lonStep < 90) === (best.lonStep < 90) && (err < best.err - 1e-4 || (Math.abs(err - best.err) <= 1e-4 && lonStep < best.lonStep)))
+    ) {
+      best = { lat, lon, clamped, lonStep, err }
+    }
+  }
+  return best ? { lat: best.lat, lon: best.lon, clamped: best.clamped } : null
+}
+
+/** Adjusts `cam` so geographic point `at` stays directly under device pixel `(px, py)` while keeping north up. */
+export function pinPoint(vp: Viewport, cam: Camera, sheetAt: PageAt | null, at: At, px: number, py: number): void {
+  if (isFlat(vp, cam.s, sheetAt !== null)) {
+    const p = sheetAt ?? pageNear(cam.lat, cam.lon)
+    const q = onPage(p, at.lat, at.lon)
+    const next = offPage(p, q.x - (px - vp.cx) / cam.s, q.y - (py - vp.cy) / cam.s)
+    cam.lat = clamp(next.lat, -84, 84)
+    cam.lon = turned(next.lon)
+    cam.q = undefined
+    return
+  }
+  const R = ROUND * cam.s
+  const solved = solveNorthUpPin(cam, at, (px - vp.cx) / R, -(py - vp.cy) / R)
+  if (!solved) return
+  setEyeQuat(cam, quatFromAt(solved.lat, solved.lon))
+}
+
+/** Drags the globe while keeping north strictly up, without polar sticking, gimbal lock, or freezing in space:
+ * pins `anchor` cleanly inside the disc when feasible, and transitions seamlessly to bounded-speed north-up
+ * spherical panning near/outside the limb or pole circle (re-anchoring immediately on clamp so reversing
+ * direction off a pole responds on the very first pixel). */
+export function dragGlobe(
+  vp: Viewport,
+  cam: Camera,
+  anchor: At | null,
+  px: number,
+  py: number,
+  lastPx: number,
+  lastPy: number,
+): At | null {
+  const R = ROUND * cam.s
+  const nx = (px - vp.cx) / R
+  const ny = -(py - vp.cy) / R
+  const r2 = nx * nx + ny * ny
+  if (anchor && r2 < 0.92 && Math.abs(nx) < Math.cos(anchor.lat * RAD) * 0.94) {
+    const solved = solveNorthUpPin(cam, anchor, nx, ny)
+    if (solved && !solved.clamped) {
+      setEyeQuat(cam, quatFromAt(solved.lat, solved.lon))
+      return anchor
+    }
+  }
+  // Outside the limb, near a polar circle boundary, or pushed against ±MAX_GLOBE_LAT: pan smoothly with bounded speed.
+  const dLat = (py - lastPy) / R / RAD
+  const nextLat = clamp(cam.lat + dLat, -MAX_GLOBE_LAT, MAX_GLOBE_LAT)
+  const cosScale = Math.max(0.25, Math.cos(nextLat * RAD))
+  const dLon = -(px - lastPx) / R / cosScale / RAD
+  setEyeQuat(cam, quatFromAt(nextLat, turned(cam.lon + dLon)))
+  // Re-anchor immediately once inside the disc so reversing off a pole or returning from space never has a dead zone.
+  return r2 < 0.88 ? geoAt(vp, cam, null, px, py) : null
 }
 
 /** So much room there is for somebody at the edges of the picture, in CSS pixels. They are taller than wide. */

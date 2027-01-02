@@ -1,9 +1,11 @@
 import { EARTH, KM, RAD, v3, type V3 } from '../../../domain/world/land'
+import { eyeBasis, eyeQuat } from '../../../domain/world/quat'
 import { bytesIn, letGo } from '../art/canvas'
 import { color, type Color } from '../art/palette'
 import type { Net } from '../board/net'
 import { Holds } from '../board/net-holds'
 import { ROUND, isFlat, type Camera, type Viewport } from './camera'
+import { seenAt } from './globe-painter'
 import type { Grid } from './network-pixels'
 import { offPage, onPage, type PageAt } from './page'
 
@@ -61,7 +63,8 @@ export class Territory {
   draw(over: CanvasRenderingContext2D, look: TerritoryLook, wave: Wave | null): void {
     const { vp, eye, grid, net, chosen, onMap, sheetAt } = look
     const step = grid.grain * Math.max(2, Math.ceil(Math.sqrt(vp.width * vp.height / MOST) / grid.grain))
-    const view = [vp.width, vp.height, vp.cx, vp.cy, eye.lat, eye.lon, eye.s, sheetAt?.key ?? '', step, wave?.from ?? '', net.edges.length, ...net.nodes.map(({ villageId, radiusKm }) => `${villageId}:${radiusKm}`)].join('|')
+    const q = eyeQuat(eye)
+    const view = [vp.width, vp.height, vp.cx, vp.cy, q[0], q[1], q[2], q[3], eye.s, sheetAt?.key ?? '', step, wave?.from ?? '', net.edges.length, ...net.nodes.map(({ villageId, radiusKm }) => `${villageId}:${radiusKm}`)].join('|')
     if (view !== this.surveyed) {
       this.surveyed = view
       this.painted = ''
@@ -153,14 +156,15 @@ export class Territory {
       }
       return
     }
-    const radius = eye.s * ROUND, sinLat = Math.sin(eye.lat * RAD), cosLat = Math.cos(eye.lat * RAD), sinLon = Math.sin(eye.lon * RAD), cosLon = Math.cos(eye.lon * RAD)
+    const radius = eye.s * ROUND
+    const { right: [rx, ry, rz], up: [ux, uy, uz], front: [fx, fy, fz] } = eyeBasis(eye)
     // Compute the exact screen-square bounding box of all visible hub discs so empty ocean/space skips spherical math.
     let minGx = width, maxGx = -1, minGy = height, maxGy = -1
     for (let i = 0; i < near.length; i += 1) {
       const { lat, lon, radiusKm } = near[i]
-      const t = (lon - eye.lon) * RAD, l = Math.cos(lat * RAD), up = Math.sin(lat * RAD), out = l * Math.cos(t)
-      const sx = vp.cx + l * Math.sin(t) * radius
-      const sy = vp.cy - (up * cosLat - out * sinLat) * radius
+      const seen = seenAt(eye, { lat, lon })
+      const sx = vp.cx + seen.x * radius
+      const sy = vp.cy + seen.y * radius
       const pad = 2 * Math.sin(Math.min(Math.PI, radiusKm / EARTH) * 0.5) * radius + step * 2
       const x0 = Math.max(0, Math.floor((sx - pad - left) / step))
       const x1 = Math.min(width - 1, Math.ceil((sx + pad - left) / step))
@@ -183,11 +187,15 @@ export class Territory {
       const span = Math.sqrt(1 - yy) * radius
       const gx0 = Math.max(minGx, Math.floor((vp.cx - span - left) / step))
       const gx1 = Math.min(maxGx, Math.ceil((vp.cx + span - left) / step))
+      const yux = y * ux, yuy = y * uy, yuz = y * uz
       for (let gx = gx0; gx <= gx1; gx += 1) {
         const x = (left + (gx + 0.5) * step - vp.cx) * invRadius, flat = x * x + yy
         if (flat >= 1) { space(rowBase + gx); continue }
-        const z = Math.sqrt(1 - flat), up = y * cosLat + z * sinLat, out = z * cosLat - y * sinLat
-        visit(rowBase + gx, out * cosLon - x * sinLon, up, out * sinLon + x * cosLon)
+        const z = Math.sqrt(1 - flat)
+        const wx = x * rx + yux + z * fx
+        const wy = x * ry + yuy + z * fy
+        const wz = x * rz + yuz + z * fz
+        visit(rowBase + gx, wx, wz, wy)
       }
     }
   }

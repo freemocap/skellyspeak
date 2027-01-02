@@ -89,6 +89,7 @@ export class Dive {
     const left = 1 - soft(this.turn), at = partway(this.from, { lat: this.to.lat + this.shift.lat * left, lon: turned(this.to.lon + this.shift.lon * left) }, share)
     eye.lat = clamp(at.lat, -84, 84)
     eye.lon = turned(at.lon)
+    eye.q = undefined
     eye.s = this.done ? this.s1 : this.scale(way) * Math.exp(this.nearer * left * way)
   }
 }

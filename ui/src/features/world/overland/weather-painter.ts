@@ -1,5 +1,5 @@
-import { RAD, type At } from '../../../domain/world/land'
 import { hash2, noise2 } from '../../../domain/world/noise'
+import { eyeBasis, type LookEye } from '../../../domain/world/quat'
 import type { Thunder } from '../../../platform/world/weather'
 
 /** The light of lightning in the clouds. Nothing else is ever drawn for the weather: storms are clouds, and the
@@ -13,15 +13,15 @@ export interface GlobeInPicture {
   cy: number
   /** Of the globe, in pixels. */
   radius: number
-  eye: At
+  eye: LookEye
 }
 
 type Way = readonly [number, number, number]
 
 /** The directions of a globe that somebody looks at, seen by them. */
-function turner({ lat, lon }: At): (way: Way) => Way {
-  const [s, c, sl, cl] = [Math.sin(lat * RAD), Math.cos(lat * RAD), Math.sin(lon * RAD), Math.cos(lon * RAD)]
-  return ([x, y, z]) => { const out = x * cl + y * sl; return [y * cl - x * sl, z * c - out * s, z * s + out * c] }
+function turner(eye: LookEye): (way: Way) => Way {
+  const { right: [rx, ry, rz], up: [ux, uy, uz], front: [fx, fy, fz] } = eyeBasis(eye)
+  return ([x, y, z]) => [x * rx + y * ry + z * rz, x * ux + y * uy + z * uz, x * fx + y * fy + z * fz]
 }
 
 /** How brightly a cloud glows from inside at a moment, from 0 to 1: a weak light, a stronger one right after it, and

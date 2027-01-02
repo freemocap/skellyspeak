@@ -1,5 +1,6 @@
 import { cellAt, type Globe } from '../../../domain/world/globe-grid'
 import { DEG, KINDS, KM, RAD, kmTo, turned, type At } from '../../../domain/world/land'
+import { eyeQuat, quatFromAt, setEyeQuat } from '../../../domain/world/quat'
 import { everybodyAt } from '../../../domain/world/spoken-there'
 import { heardAt, homeOf, reachOf } from '../../../domain/world/tongues'
 import { COUNTRY } from '../../../domain/world/outskirts'
@@ -22,6 +23,7 @@ import { gameSign, type GameRole } from '../town-range'
 import {
   GROUND_COMES,
   LIGHTS_COME,
+  MAX_GLOBE_LAT,
   NOTHING,
   PICTURES_GROW,
   PLACES_COME,
@@ -29,6 +31,7 @@ import {
   THINGS_COME,
   baseScale,
   closest,
+  dragGlobe,
   farthest,
   geoAt,
   globeGrain,
@@ -46,6 +49,7 @@ import {
   placeGrain,
   projectPoint,
   restingZoom,
+  scaleForRefit,
   sharpness,
   isWhole,
   turnAlong,
@@ -122,6 +126,8 @@ export interface Looking {
   above: boolean
   /** All of the globe is to be seen, and as large as it can be. */
   whole: boolean
+  /** Zoomed out farther than the whole globe (marble view). */
+  marble?: boolean
 }
 
 export interface OverlandCallbacks {
@@ -432,6 +438,7 @@ export function createOverlandEngine({
       lon: initialEye?.lon ?? turned(hero.lon - 40),
       s: initialEye?.s ?? vp.fit,
     }
+  let wholeState = isWhole(vp, eye.s)
 
   let active = true
   let still = false
@@ -780,8 +787,9 @@ export function createOverlandEngine({
     flight = null
     follow = false
     attended = false
-    eye.lon = turned(eye.lon + k.x * by / Math.max(0.2, Math.cos(eye.lat * RAD)))
-    eye.lat = clamp(eye.lat - k.y * by, -84, 84)
+    const lat = clamp(eye.lat - k.y * by, -MAX_GLOBE_LAT, MAX_GLOBE_LAT)
+    const lon = turned(eye.lon + k.x * by / Math.max(0.25, Math.cos(lat * RAD)))
+    setEyeQuat(eye, quatFromAt(lat, lon))
     hovered = hit(vp.cx, vp.cy, KEYS)
     byKeys = true
   }
@@ -813,8 +821,7 @@ export function createOverlandEngine({
     wish = null
     follow = false
     if (still) {
-      eye.lat = clamp(to.lat, -84, 84)
-      eye.lon = turned(to.lon)
+      setEyeQuat(eye, quatFromAt(clamp(to.lat, -84, 84), turned(to.lon)))
       eye.s = clamp(s1, farthest(vp), closest(vp))
       if (s1 > base() * 0.6) want(pageNear(to.lat, to.lon))
       flight = null
@@ -1380,9 +1387,10 @@ export function createOverlandEngine({
     if (way && (way.up ? eye.s > closest(vp) : performance.now() - way.since > 200)) { lastTagKey = ''; placeNames.hide(); skyNames.hide(); names.hide(); return }
     const taken = panels()
     const dynamicTags = presence.moving || way !== null || skellyNetPainter.joining || globeStale
+    const qTag = eyeQuat(eye)
     const tagKey = dynamicTags
       ? ''
-      : `${vp.width}|${vp.height}|${vp.cx}|${vp.cy}|${eye.lat.toFixed(4)}|${eye.lon.toFixed(4)}|${eye.s.toFixed(3)}|${hero.lat.toFixed(4)}|${hero.lon.toFixed(4)}|${shown?.place.id ?? ''}|${hovered?.place.id ?? ''}|${there?.place.id ?? ''}|${askedAt}|${view.layers.names}|${view.layers.games}|${view.layers.skyNames}|${view.layers.languages}|${view.chart ? 1 : 0}|${skellyNetPainter.naming.size}`
+      : `${vp.width}|${vp.height}|${vp.cx}|${vp.cy}|${qTag[0].toFixed(5)}|${qTag[1].toFixed(5)}|${qTag[2].toFixed(5)}|${qTag[3].toFixed(5)}|${eye.s.toFixed(3)}|${hero.lat.toFixed(4)}|${hero.lon.toFixed(4)}|${shown?.place.id ?? ''}|${hovered?.place.id ?? ''}|${there?.place.id ?? ''}|${askedAt}|${view.layers.names}|${view.layers.games}|${view.layers.skyNames}|${view.layers.languages}|${view.chart ? 1 : 0}|${skellyNetPainter.naming.size}`
     if (tagKey !== '' && tagKey === lastTagKey) return
     lastTagKey = tagKey
     const closeness = eye.s / base(), far = closeness < HOUSES, { layers } = view
@@ -1453,14 +1461,20 @@ export function createOverlandEngine({
   let clear = NOTHING
   function refit(): void {
     const before = vp
-    const close = eye.s / baseScale(before)
     vp = measured(under)
     if (canvas.width !== vp.width || canvas.height !== vp.height) {
       canvas.width = vp.width
       canvas.height = vp.height
     }
-    // All of the globe stays all of the globe, whatever room there is for it.
-    eye.s = eye.s < before.fit * 1.12 ? eye.s / before.fit * vp.fit : clamp(close * base(), farthest(vp), way ? Infinity : closest(vp))
+    // All of the globe stays all of the globe, whatever room there is for it — including in-flight zoom targets.
+    const maxScale = way ? Infinity : closest(vp)
+    eye.s = clamp(scaleForRefit(eye.s, before, vp), farthest(vp), maxScale)
+    if (wish) wish.s = clamp(scaleForRefit(wish.s, before, vp), farthest(vp), maxScale)
+    if (pinch) pinch.s = clamp(scaleForRefit(pinch.s, before, vp), farthest(vp), maxScale)
+    if (flight) {
+      flight.s0 = clamp(scaleForRefit(flight.s0, before, vp), farthest(vp), maxScale)
+      flight.s1 = clamp(scaleForRefit(flight.s1, before, vp), farthest(vp), maxScale)
+    }
     if (way && !way.up && (before.width !== vp.width || before.height !== vp.height)) { way.full = groundScale(way.portrait); way.dive = new Dive(vp, eye, way.dive.goal, way.full) }
     presence.again()
   }
@@ -1542,15 +1556,16 @@ export function createOverlandEngine({
     if (steps) stepOn(dt)
     else go(dt)
     traveller.tick(dt, hero, { afloat: hero.afloat, haste: steps ? (steps.k < 1 ? 0.7 : 0) : journey ? Math.min(1.2, journey.pace / paceFrom(nearness(vp, eye.s))) : strolls ? 0.5 : 0, still })
+    if (!way && !flight && eye.s > base() * 0.62 && Math.abs(eye.lat) > 84) {
+      setEyeQuat(eye, quatFromAt(clamp(eye.lat, -84, 84), eye.lon))
+    }
     following = follow && !flight && !way ? Math.min(1, following + dt / FOLLOWS) : 0
     if (following > 0) {
       const k = 1 - Math.exp(-dt * 5 * soft(following))
-      eye.lat += (hero.lat - eye.lat) * k
-      eye.lon = turned(eye.lon + turned(hero.lon - eye.lon) * k)
-      if (Math.abs(eye.lat - hero.lat) < 0.0005 && Math.abs(turned(eye.lon - hero.lon)) < 0.0005) {
-        eye.lat = hero.lat
-        eye.lon = hero.lon
-      }
+      const nextLat = eye.lat + (hero.lat - eye.lat) * k
+      const nextLon = turned(eye.lon + turned(hero.lon - eye.lon) * k)
+      const doneFollow = Math.abs(nextLat - hero.lat) < 0.0005 && Math.abs(turned(nextLon - hero.lon)) < 0.0005
+      setEyeQuat(eye, quatFromAt(doneFollow ? hero.lat : nextLat, doneFollow ? hero.lon : nextLon))
     }
     keepInPicture(dt)
 
@@ -1578,8 +1593,9 @@ export function createOverlandEngine({
     tidy(dt)
     noteRenderFrame(performance.now() - frameStart, { ...parts, tags: tagsMs })
     needsDraw = false
+    wholeState = isWhole(vp, eye.s, wholeState)
     // On the way to a village and back nothing of what that is for is to be seen.
-    if (!way) callbacks.onZoomChange({ meter: zoomMeter(vp, eye.s), follow, far: eye.s < base() * 0.3, above: eye.s < base() * ABOVE, whole: isWhole(vp, eye.s) })
+    if (!way) callbacks.onZoomChange({ meter: zoomMeter(vp, eye.s), follow, far: eye.s < base() * 0.3, above: eye.s < base() * ABOVE, whole: wholeState, marble: !wholeState && eye.s < vp.fit })
   }
 
   function frame(nowMs: number): void {
@@ -1862,7 +1878,7 @@ export function createOverlandEngine({
   let lastTap: Tap | null = null
   const fingers = new Map<number, { x: number; y: number }>()
   /** `first`: this is the second of two presses, and that was the one before it. */
-  let grip: { x: number; y: number; at: At | null; far: boolean; long: number; name: OverlandSpot | null; first: Tap | null } | null = null
+  let grip: { x: number; y: number; lastX: number; lastY: number; at: At | null; far: boolean; long: number; name: OverlandSpot | null; first: Tap | null } | null = null
   let pinch: { d: number; s: number; at: At | null } | null = null
   /** The name that the mouse has come down on, until it turns out that it pulls the map along. */
   let pressing: OverlandSpot | null = null
@@ -1941,6 +1957,8 @@ export function createOverlandEngine({
     grip = {
       x: px,
       y: py,
+      lastX: px,
+      lastY: py,
       at: geoAt(vp, eye, sheet?.at ?? null, px, py),
       far: false,
       name,
@@ -1995,14 +2013,19 @@ export function createOverlandEngine({
       surface.style.cursor = 'grabbing'
     }
     if (!grip.far) return
-    if (grip.at) {
-      pinPoint(vp, eye, sheet?.at ?? null, grip.at, px, py)
+    if (flat()) {
+      if (grip.at) {
+        pinPoint(vp, eye, sheet?.at ?? null, grip.at, px, py)
+      } else {
+        eye.lon = turned(eye.lon - (px - grip.lastX) / (ROUND * eye.s) / RAD)
+        eye.lat = clamp(eye.lat + (py - grip.lastY) / (ROUND * eye.s) / RAD, -84, 84)
+        eye.q = undefined
+      }
     } else {
-      eye.lon = turned(eye.lon - (px - grip.x) / (ROUND * eye.s) / RAD)
-      eye.lat = clamp(eye.lat + (py - grip.y) / (ROUND * eye.s) / RAD, -84, 84)
-      grip.x = px
-      grip.y = py
+      grip.at = dragGlobe(vp, eye, grip.at, px, py, grip.lastX, grip.lastY)
     }
+    grip.lastX = px
+    grip.lastY = py
     wake()
   }
 

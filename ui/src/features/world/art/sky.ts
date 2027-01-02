@@ -1,7 +1,7 @@
 import { CONSTELLATIONS, type Constellation } from '../../../domain/world/constellations'
-import type { At } from '../../../domain/world/land'
 import { hash2, noise2 } from '../../../domain/world/noise'
 import { planetsAt, type PlanetId } from '../../../domain/world/planets'
+import { eyeBasis, eyeQuat, toward, type LookEye } from '../../../domain/world/quat'
 import { STARS } from '../../../domain/world/stars'
 import { moonOverhead, skyTime, sunOverhead } from '../../../domain/world/sun'
 import { GLOBE, color, mix, type Color } from './palette'
@@ -72,19 +72,18 @@ const JOINED = color('7f97ea')
 type Way = readonly [number, number, number]
 const wayOf = ({ x, y, z }: { x: number; y: number; z: number }): Way => [x, y, z]
 const dot = (a: Way, b: Way) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-const toward = ({ lat, lon }: At): Way => [Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD)]
 
 /** Where the eye is, what time it is there, and where in the picture the world hangs. `focal` is how many pixels one
  * radian is wide. */
-export interface Outlook { eye: At; at: Date; cx: number; cy: number; focal: number }
+export interface Outlook { eye: LookEye; at: Date; cx: number; cy: number; focal: number }
 type Spot = readonly [x: number, y: number]
 
 /** Finds where in the picture something in the sky is seen, or null if it is behind whoever looks. `over` is asked for
  * what is known by the place on Earth that it stands over, and `among` for what is known by its place among the stars. */
-function through({ eye: { lat, lon }, at, cx, cy, focal }: Outlook) {
-  const [s, c, sl, cl] = [Math.sin(lat * RAD), Math.cos(lat * RAD), Math.sin(lon * RAD), Math.cos(lon * RAD)]
+function through({ eye, at, cx, cy, focal }: Outlook) {
   // From the middle of the Earth outward: to the right of the picture, up, and away from the eye.
-  const right: Way = [-sl, cl, 0], up: Way = [-s * cl, -s * sl, c], away: Way = [-c * cl, -c * sl, -s]
+  const { right, up, front } = eyeBasis(eye)
+  const away: Way = [-front[0], -front[1], -front[2]]
   const over = (way: Way): Spot | null => {
     const back = dot(way, away)
     return back > 0.12 ? [cx + dot(way, right) / back * focal, cy - dot(way, up) / back * focal] : null
@@ -156,7 +155,8 @@ export class Heavens {
   paint({ width, height, clock, shows, behind, ...outlook }: Outlook & { width: number; height: number; clock: number; shows: SkyShows; behind: number }): Uint32Array {
     const { eye, at, cx, cy, focal } = outlook
     const beat = Math.floor(clock * 3)
-    const backdropKey = `${eye.lat.toFixed(2)} ${eye.lon.toFixed(2)} ${Math.floor(at.getTime() / 60_000)} ${width} ${height} ${cx.toFixed(1)} ${cy.toFixed(1)} ${focal.toFixed(1)} ${behind.toFixed(0)} ${shows.stars} ${shows.planets} ${shows.constellations}`
+    const q = eyeQuat(eye)
+    const backdropKey = `${q[0].toFixed(4)} ${q[1].toFixed(4)} ${q[2].toFixed(4)} ${q[3].toFixed(4)} ${Math.floor(at.getTime() / 60_000)} ${width} ${height} ${cx.toFixed(1)} ${cy.toFixed(1)} ${focal.toFixed(1)} ${behind.toFixed(0)} ${shows.stars} ${shows.planets} ${shows.constellations}`
     const key = shows.stars || shows.constellations ? `${backdropKey} ${beat}` : backdropKey
     this.changed = key !== this.last
     if (!this.changed) return this.data

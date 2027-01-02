@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { GH, GW, cellAt, type Globe } from '../../../domain/world/globe-grid'
 import { babel } from '../../../domain/world/tongues'
 import { babelInks, numbersOf } from './babel-inks'
+import { quatFromAt } from '../../../domain/world/quat'
 import { FINE, GlobeCells, INSIDE, LEAST, OFFSHORE, RELIEF } from './globe-cells'
 import { GlobePainter, angle } from './globe-painter'
 import { SCRIPTS, WEAVE, weave } from './globe-weave'
@@ -120,4 +121,16 @@ it('gives a color to the languages that are wanted, and leaves the land of the o
   expect(colored(arabic)).toBeGreaterThan(500)
   expect(colored(every)).toBeGreaterThan(colored(arabic))
   expect(seen(numbersOf(new Set(['mi'])))).toEqual(none)
+})
+
+it('paints cleanly over both poles and repaints when rolled in place', () => {
+  const one = painter()
+  const north = pictureOf(one, { ...seenFrom(90, 0), eye: { lat: 90, lon: 0, q: quatFromAt(90, 0) } }, 0, 0, true)
+  const south = pictureOf(one, { ...seenFrom(-90, 0), eye: { lat: -90, lon: 0, q: quatFromAt(-90, 0) } }, 0, 0, true)
+  const upright = pictureOf(one, { ...seenFrom(10, 20), eye: { lat: 10, lon: 20, q: quatFromAt(10, 20, 0) } }, 0, 0, true)
+  const rolled = pictureOf(one, { ...seenFrom(10, 20), eye: { lat: 10, lon: 20, q: quatFromAt(10, 20, Math.PI / 2) } }, 0, 0, true)
+  const center = (SIZE / 2) * SIZE + (SIZE / 2)
+  expect(north[center] >>> 24).toBe(255)
+  expect(south[center] >>> 24).toBe(255)
+  expect(rolled).not.toEqual(upright)
 })

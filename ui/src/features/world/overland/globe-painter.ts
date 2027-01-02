@@ -1,6 +1,7 @@
 import { GH, GW, cellAt, type Globe } from '../../../domain/world/globe-grid'
 import { KINDS, KM, LINE, RAD, turned, type At } from '../../../domain/world/land'
 import { hash2, noise2 } from '../../../domain/world/noise'
+import { eyeBasis, eyeQuat, toward, type LookEye } from '../../../domain/world/quat'
 import { sunOverhead } from '../../../domain/world/sun'
 import { babel } from '../../../domain/world/tongues'
 import type { CloudCover } from '../../../platform/world/clouds'
@@ -208,7 +209,8 @@ export class GlobePainter {
     }
 
     if (canUseGpu && this.gpu?.available) {
-      const from = [width, height, cx, cy, radius, eye.lat, eye.lon, clouds, this.tint, this.bare, this.alone, this.babel, this.shown, this.weather, this.coast, this.tongues, this.discs, outbreak, outbreak?.now, Math.floor(this.moment.getTime() / 60_000)]
+      const q = eyeQuat(eye)
+      const from = [width, height, cx, cy, radius, q[0], q[1], q[2], q[3], clouds, this.tint, this.bare, this.alone, this.babel, this.shown, this.weather, this.coast, this.tongues, this.discs, outbreak, outbreak?.now, Math.floor(this.moment.getTime() / 60_000)]
       const moved = from.some((what, nth) => what !== this.from[nth])
       this.from = from
       const skyStart = performance.now()
@@ -272,7 +274,8 @@ export class GlobePainter {
       const [wide, tall] = [Math.max(this.wide, width), Math.max(this.tall, height)]
       if (wide * tall < width * height * ROOMY) this.fit(wide, tall); else this.fit(width, height)
     }
-    const from = [width, height, cx, cy, radius, eye.lat, eye.lon, clouds, this.tint, this.bare, this.alone, this.babel, this.shown, this.weather, this.coast, this.tongues, this.discs, outbreak, outbreak?.now, Math.floor(this.moment.getTime() / 60_000)]
+    const q = eyeQuat(eye)
+    const from = [width, height, cx, cy, radius, q[0], q[1], q[2], q[3], clouds, this.tint, this.bare, this.alone, this.babel, this.shown, this.weather, this.coast, this.tongues, this.discs, outbreak, outbreak?.now, Math.floor(this.moment.getTime() / 60_000)]
     const moved = switchedFromGpu || !this.hasUploaded || from.some((what, nth) => what !== this.from[nth])
     this.from = from
     let baseUpdated = false
@@ -361,7 +364,7 @@ export class GlobePainter {
     // Where the exact coast begins, in cells of the globe, and how many of its own there are to one of those.
     const shoresFrom = shores ? (shores.west + 180) / 360 - Math.floor((shores.west + 180) / 360) : 0
     const [acrossIn, downIn, northIn] = shores ? [360 / GW / shores.across, 180 / GH / shores.down, (shores.north - 90) / shores.down - 0.5] : [0, 0, 0]
-    const sin = Math.sin(eye.lat * RAD), cos = Math.cos(eye.lat * RAD), home = (eye.lon + 180) / 360 - Math.floor((eye.lon + 180) / 360)
+    const { right: [rx, ry, rz], up: [ux, uy, uz], front: [fx, fy, fz] } = eyeBasis(eye)
     const air0 = Math.max(6, radius * 0.05), beyond = ((radius + air0) / radius) ** 2, per = 1 / radius
     // The pattern of the brambles gets finer as one comes closer, one step after the other, and each step fades into the next.
     const steps = Math.max(0, Math.log2(near / 1.2)), dense = 2 * 2 ** Math.floor(steps), finer = steps === 0 ? 0 : coming(steps % 1, 0.25, 0.75)
@@ -391,7 +394,7 @@ export class GlobePainter {
       const pxMax = Math.min(width, Math.ceil(cx + span) + 1)
       if (pxMin > 0) base.fill(0, o, o + pxMin)
       if (pxMax < width) base.fill(0, o + pxMax, o + width)
-      const yc = y * cos, ys = y * sin
+      const yux = y * ux, yuy = y * uy, yuz = y * uz
       const dots = (py & 3) * 4
       const parity = (py + half) & 1
       const pxStart = pxMin + (((pxMin & 1) !== parity) ? 1 : 0)
@@ -405,18 +408,21 @@ export class GlobePainter {
           continue
         }
         const dither = BAYER[dots + (px & 3)]
-        const z = Math.sqrt(1 - flat), up = yc + z * sin, front = z * cos - ys
+        const z = Math.sqrt(1 - flat)
+        const wx = x * rx + yux + z * fx
+        const wy = x * ry + yuy + z * fy
+        const wz = x * rz + yuz + z * fz
 
-        // Where on the globe that is.
-        const ax = x < 0 ? -x : x, az = front < 0 ? -front : front
-        let turn = ax > az ? halfPi - angle(az / ax) : angle(ax / az)
-        if (front < 0) turn = Math.PI - turn
-        let column = ((x < 0 ? -turn : turn) * invTwoPi + home) * GW
+        // Where on the globe that is (full quaternion basis, singularity-free at both poles).
+        const ax = wx < 0 ? -wx : wx, ay = wy < 0 ? -wy : wy
+        let turn = ax + ay < 1e-12 ? 0 : ay > ax ? halfPi - angle(ax / ay) : angle(ay / ax)
+        if (wx < 0) turn = Math.PI - turn
+        let column = ((wy < 0 ? -turn : turn) * invTwoPi + 0.5) * GW
         if (column < 0) column += GW
         else if (column >= GW) column -= GW
-        const out = Math.sqrt(x * x + front * front), high = up < 0 ? -up : up
-        const tilt = high > out ? halfPi - angle(out / high) : angle(high / out)
-        const row = Math.min(maxRow, (0.5 - (up < 0 ? -tilt : tilt) * invPi) * GH)
+        const out = Math.sqrt(wx * wx + wy * wy), high = wz < 0 ? -wz : wz
+        const tilt = out + high < 1e-12 ? 0 : high > out ? halfPi - angle(out / high) : angle(high / out)
+        const row = Math.min(maxRow, (0.5 - (wz < 0 ? -tilt : tilt) * invPi) * GH)
         const n = (row | 0) * GW + (column | 0)
 
         // How high the sun stands there. Dusk is a broad band, as it is on the real one.
@@ -563,28 +569,28 @@ export class GlobePainter {
 }
 
 /** Projects a geographic point onto the unit sphere disc centered on `eye`. */
-export function seenAt(eye: At, at: At): { x: number; y: number; front: number } {
-  const t = (at.lon - eye.lon) * RAD
-  const l = Math.cos(at.lat * RAD)
-  const up = Math.sin(at.lat * RAD)
-  const out = l * Math.cos(t)
-  const s = Math.sin(eye.lat * RAD)
-  const c = Math.cos(eye.lat * RAD)
-  return { x: l * Math.sin(t), y: -(up * c - out * s), front: up * s + out * c }
+export function seenAt(eye: LookEye, at: At): { x: number; y: number; front: number } {
+  const { right, up, front } = eyeBasis(eye)
+  const [wx, wy, wz] = toward(at)
+  return {
+    x: wx * right[0] + wy * right[1] + wz * right[2],
+    y: -(wx * up[0] + wy * up[1] + wz * up[2]),
+    front: wx * front[0] + wy * front[1] + wz * front[2],
+  }
 }
 
 /** Unprojects a point `(x, y)` on the unit sphere disc back to `(lat, lon)`, or null outside. */
-export function atSpot(eye: At, x: number, y: number): At | null {
+export function atSpot(eye: LookEye, x: number, y: number): At | null {
   const flat = x * x + y * y
   if (flat >= 1) return null
   const z = Math.sqrt(1 - flat)
-  const s = Math.sin(eye.lat * RAD)
-  const c = Math.cos(eye.lat * RAD)
   const v = -y
-  const up = v * c + z * s
-  const out = z * c - v * s
+  const { right, up, front } = eyeBasis(eye)
+  const wx = x * right[0] + v * up[0] + z * front[0]
+  const wy = x * right[1] + v * up[1] + z * front[1]
+  const wz = x * right[2] + v * up[2] + z * front[2]
   return {
-    lat: Math.asin(Math.max(-1, Math.min(1, up))) / RAD,
-    lon: turned(eye.lon + Math.atan2(x, out) / RAD),
+    lat: Math.asin(Math.max(-1, Math.min(1, wz))) / RAD,
+    lon: Math.hypot(wx, wy) > 1e-9 ? turned(Math.atan2(wy, wx) / RAD) : turned(eye.lon),
   }
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { NOTHING, baseScale, closest, farthest, geoAt, isFlat, isWhole, measureViewport, nearness, nextZoomStop, outOfPicture, pinPoint, projectPoint, restingZoom, turnAlong, zoomMeter, zoomStops } from './camera'
+import { eyeQuat, quatFromAt, rollOfQuat } from '../../../domain/world/quat'
+import { NOTHING, baseScale, closest, dragGlobe, farthest, geoAt, isFlat, isWhole, measureViewport, nearness, nextZoomStop, outOfPicture, pinPoint, projectPoint, restingZoom, scaleForRefit, turnAlong, zoomMeter, zoomStops, type Camera } from './camera'
 import { LT, pageNear } from './page'
 
 describe('overland camera', () => {
@@ -110,5 +111,86 @@ describe('overland camera', () => {
     expect(restingZoom(vp, base * 1.25)).toBeNull()
     expect(restingZoom(vp, vp.fit * 1.2)).toBeNull()
     expect(restingZoom(vp, farthest(vp))).toBeNull()
+  })
+
+  it('keeps north strictly up, never sticks at either pole, and continues rotating when dragged into space', () => {
+    const radius = vp.fit * (6371 / 15)
+    // Drag straight down to the North Pole cap, push past it, then immediately reverse upward: must leave on first step with zero 180° flip.
+    const northCam: Camera = { lat: 78, lon: 0, s: vp.fit }
+    const grabY = vp.cy - radius * 0.25
+    let anchor = geoAt(vp, northCam, null, vp.cx, grabY)
+    let prevY = grabY
+    for (const nextY of [vp.cy - radius * 0.1, vp.cy + radius * 0.1, vp.cy + radius * 0.35]) {
+      anchor = dragGlobe(vp, northCam, anchor, vp.cx, nextY, vp.cx, prevY)
+      prevY = nextY
+    }
+    expect(northCam.lat).toBeCloseTo(85, 5)
+    expect(Math.abs(northCam.lon)).toBeLessThan(1)
+    expect(rollOfQuat(eyeQuat(northCam))).toBeCloseTo(0, 6)
+
+    // Reversing direction upward moves immediately away from +85° with no dead zone.
+    const reversedY = prevY - 20
+    dragGlobe(vp, northCam, anchor, vp.cx, reversedY, vp.cx, prevY)
+    expect(northCam.lat).toBeLessThan(83)
+    expect(Math.abs(northCam.lon)).toBeLessThan(1)
+
+    // Same at the South Pole: dragging horizontally spins smoothly without sticking or exploding, and dragging down leaves cleanly.
+    const southCam: Camera = { lat: -85, lon: 15, s: vp.fit }
+    const southAnchor = geoAt(vp, southCam, null, vp.cx, vp.cy + radius * 0.2)
+    const afterSpin = dragGlobe(vp, southCam, southAnchor, vp.cx + 40, vp.cy + radius * 0.2, vp.cx, vp.cy + radius * 0.2)
+    expect(southCam.lon).not.toBeCloseTo(15, 1)
+    expect(Math.abs(southCam.lon - 15)).toBeLessThan(60)
+    dragGlobe(vp, southCam, afterSpin, vp.cx + 40, vp.cy + radius * 0.2 + 25, vp.cx + 40, vp.cy + radius * 0.2)
+    expect(southCam.lat).toBeGreaterThan(-83)
+    expect(rollOfQuat(eyeQuat(southCam))).toBeCloseTo(0, 6)
+
+    // Dragging from inside the globe all the way out into space must never freeze the rotation.
+    const spaceCam: Camera = { lat: 10, lon: 0, s: vp.fit }
+    const startX = vp.cx
+    const outsideX = vp.cx + radius * 1.4
+    const anchor1 = geoAt(vp, spaceCam, null, startX, vp.cy)
+    const nextAnchor = dragGlobe(vp, spaceCam, anchor1, outsideX, vp.cy, startX, vp.cy)
+    expect(nextAnchor).toBeNull()
+    const lonAfterLeaving = spaceCam.lon
+    expect(Math.abs(lonAfterLeaving)).toBeGreaterThan(40)
+    // Continuing to drag further in space keeps spinning smoothly with north up.
+    dragGlobe(vp, spaceCam, nextAnchor, outsideX + 60, vp.cy, outsideX, vp.cy)
+    expect(spaceCam.lon).not.toBeCloseTo(lonAfterLeaving, 1)
+    expect(rollOfQuat(eyeQuat(spaceCam))).toBeCloseTo(0, 6)
+  })
+
+  it('projects and unprojects accurately when rolled upside-down or centered on a pole', () => {
+    const cams: Camera[] = [
+      { lat: 90, lon: 0, s: vp.fit * 1.5, q: quatFromAt(90, 0) },
+      { lat: -90, lon: 0, s: vp.fit * 1.5, q: quatFromAt(-90, 0) },
+      { lat: 20, lon: -40, s: vp.fit * 1.5, q: quatFromAt(20, -40, Math.PI) },
+    ]
+    const targets = [
+      { lat: 75, lon: 45 },
+      { lat: -75, lon: -120 },
+      { lat: 25, lon: -35 },
+    ]
+    for (let i = 0; i < cams.length; i += 1) {
+      const p = projectPoint(vp, cams[i], null, targets[i])
+      expect(p.front).toBeGreaterThan(0.9)
+      const back = geoAt(vp, cams[i], null, p.x, p.y)!
+      expect(back.lat).toBeCloseTo(targets[i].lat, 3)
+      expect(back.lon).toBeCloseTo(targets[i].lon, 3)
+    }
+  })
+
+  it('preserves whole-globe scale ratio across panel refits and uses hysteresis to prevent mode chatter', () => {
+    const withTitle = measureViewport(1280, 720, 1, { ...NOTHING, top: 140, bottom: 90 })
+    expect(withTitle.fit).toBeLessThan(vp.fit * 0.8)
+    // Any scale in the old [1.12 * fit, 1.246 * fit] oscillation zone stays at the exact same ratio to vp.fit.
+    for (const factor of [0.5, 0.82, 1.0, 1.15, 1.22, 1.3]) {
+      const scaled = scaleForRefit(vp.fit * factor, vp, withTitle)
+      expect(scaled / withTitle.fit).toBeCloseTo(factor, 6)
+      expect(isWhole(withTitle, scaled, true)).toBe(isWhole(vp, vp.fit * factor, true))
+    }
+    // Hysteresis keeps whole true past the 0.22 entry threshold until 0.30.
+    const edge = vp.fit * Math.exp(0.25)
+    expect(isWhole(vp, edge, false)).toBe(false)
+    expect(isWhole(vp, edge, true)).toBe(true)
   })
 })

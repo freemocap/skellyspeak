@@ -1,9 +1,10 @@
 import { KM, RAD, kmTo, turned, v3, type At } from '../../../domain/world/land'
+import { quatFromAt, setEyeQuat } from '../../../domain/world/quat'
 import { baseScale, type Camera, type Viewport } from './camera'
 import { clamp, soft } from './motion'
 
 /** Smooth parabolic flight across the globe: rises up so the destination comes into
- * sight, arcs along a great circle, and descends once the target page is painted. */
+ * sight, arcs along a great circle while staying north-up, and descends once the target page is painted. */
 
 export interface Flight {
   a: At
@@ -79,14 +80,14 @@ export function stepFlight(
   const u = soft(clamp(flight.t / flight.long, 0, 1))
   const idx = Math.min(79, Math.floor(u * 80))
   const p = flight.sums[idx] + (flight.sums[idx + 1] - flight.sums[idx]) * (u * 80 - idx)
-  const at = slerp(flight.a, flight.b, p)
-  eye.lat = clamp(at.lat, -84, 84)
-  eye.lon = turned(at.lon)
-  eye.s = Math.max(
-    Math.min(vp.fit * 0.9, flight.s0, flight.s1),
-    Math.exp(Math.log(flight.s0) + (Math.log(flight.s1) - Math.log(flight.s0)) * u - flight.dip * 4 * u * (1 - u)),
-  )
   const done = flight.t >= flight.long
-  if (done) eye.s = flight.s1
+  const at = done ? flight.b : slerp(flight.a, flight.b, p)
+  setEyeQuat(eye, quatFromAt(clamp(at.lat, -84, 84), turned(at.lon)))
+  eye.s = done
+    ? flight.s1
+    : Math.max(
+      Math.min(vp.fit * 0.9, flight.s0, flight.s1),
+      Math.exp(Math.log(flight.s0) + (Math.log(flight.s1) - Math.log(flight.s0)) * u - flight.dip * 4 * u * (1 - u)),
+    )
   return done
 }

@@ -1,5 +1,6 @@
 import { GH, GW } from '../../../domain/world/globe-grid'
 import { KINDS, KM, LINE } from '../../../domain/world/land'
+import { eyeBasis } from '../../../domain/world/quat'
 import type { CloudCover } from '../../../platform/world/clouds'
 import { noteRenderEvent, noteWebGLStatus } from '../../../platform/diagnostics/render-perf'
 import { bytesIn, letGo } from '../art/canvas'
@@ -58,9 +59,9 @@ uniform sampler2D uAux;
 uniform vec2 uSize;
 uniform vec2 uCenter;
 uniform float uRadius;
-uniform float uSinLat;
-uniform float uCosLat;
-uniform float uHome;
+uniform vec3 uRight;
+uniform vec3 uUp;
+uniform vec3 uFront;
 uniform vec3 uSun;
 uniform float uClock;
 uniform float uClouds;
@@ -222,13 +223,12 @@ void main() {
   }
 
   float z = sqrt(max(0.0, 1.0 - flat2));
-  float up = y * uCosLat + z * uSinLat;
-  float front = z * uCosLat - y * uSinLat;
+  vec3 w = x * uRight + y * uUp + z * uFront;
 
-  float turn = (abs(x) + abs(front) < 1e-6) ? 0.0 : atan(x, front);
-  float column = fract(turn * INV_TWO_PI + uHome) * GW;
-  float outLen = sqrt(x * x + front * front);
-  float tilt = atan(up, max(1e-6, outLen));
+  float lon = (abs(w.x) + abs(w.y) < 1e-6) ? 0.0 : atan(w.y, w.x);
+  float column = fract(lon * INV_TWO_PI + 0.5) * GW;
+  float outLen = length(w.xy);
+  float tilt = atan(w.z, max(1e-6, outLen));
   float row = min(GH - 1.001, (0.5 - tilt * INV_PI) * GH);
 
   float day = x * uSun.x + y * uSun.y + z * uSun.z + dither * 0.09;
@@ -702,7 +702,7 @@ export class GlobeGL {
 
     const names = [
       'uBase', 'uClear', 'uPalette', 'uWeave', 'uTongues', 'uWeather', 'uCoast', 'uAux',
-      'uSize', 'uCenter', 'uRadius', 'uSinLat', 'uCosLat', 'uHome', 'uSun', 'uClock',
+      'uSize', 'uCenter', 'uRadius', 'uRight', 'uUp', 'uFront', 'uSun', 'uClock',
       'uClouds', 'uTint', 'uBare', 'uAlone', 'uHasSky', 'uHasWeather', 'uSoftWeather',
       'uWeatherSize', 'uHasCoast', 'uCoastWin', 'uCoastSize', 'uHasOutbreak', 'uOutbreakNow',
       'uOutbreakSize', 'uTongueCount', 'uTongueMode', 'uTongueColor0', 'uTongueColor1',
@@ -935,8 +935,7 @@ export class GlobeGL {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, bytes)
     }
 
-    const rad = Math.PI / 180
-    const home = (eye.lon + 180) / 360 - Math.floor((eye.lon + 180) / 360)
+    const { right, up, front } = eyeBasis(eye)
     const sharp = radius * Math.PI * 2 / GW, near = sharp / 2
     const steps = Math.max(0, Math.log2(near / 1.2)), dense = 2 * 2 ** Math.floor(steps), finer = steps === 0 ? 0 : coming(steps % 1, 0.25, 0.75)
     const through = Math.max(0, Math.min(0.85, (near - 1) / 2.2))
@@ -945,9 +944,9 @@ export class GlobeGL {
     gl.uniform2f(u.uSize, width, height)
     gl.uniform2f(u.uCenter, cx, cy)
     gl.uniform1f(u.uRadius, radius)
-    gl.uniform1f(u.uSinLat, Math.sin(eye.lat * rad))
-    gl.uniform1f(u.uCosLat, Math.cos(eye.lat * rad))
-    gl.uniform1f(u.uHome, home)
+    gl.uniform3f(u.uRight, right[0], right[1], right[2])
+    gl.uniform3f(u.uUp, up[0], up[1], up[2])
+    gl.uniform3f(u.uFront, front[0], front[1], front[2])
     gl.uniform3f(u.uSun, sun.x, -sun.y, sun.front)
     gl.uniform1f(u.uClock, clock)
     gl.uniform1f(u.uClouds, clouds)

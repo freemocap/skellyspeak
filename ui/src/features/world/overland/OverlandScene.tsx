@@ -107,6 +107,7 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
   /** Zooming back out to the whole globe brings up the title and Saves overlay again. */
   const [globeMenu, setGlobeMenu] = useState(false)
   const wasFits = useRef(true)
+  const fromCloser = useRef(false)
   const [tip, setTip] = useState<Pointed | null>(null)
   const [atlas, setAtlas] = useState(false)
   const [layering, setLayering] = useState(false)
@@ -162,6 +163,7 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
           setFollow(now.follow)
           setFar(now.far)
           setAbove(now.above)
+          if (!now.whole) fromCloser.current = !now.marble
           setFits(now.whole)
         },
         onNews: text => latest.current.onNews?.(text),
@@ -248,7 +250,7 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
   useEffect(() => {
     if (!fits) {
       setGlobeMenu(false)
-    } else if (!wasFits.current && !selected && !atlas && !layering && !flat && !diving && !greeting) {
+    } else if (!wasFits.current && fromCloser.current && !selected && !atlas && !layering && !flat && !diving && !greeting) {
       setGlobeMenu(true)
     }
     wasFits.current = fits
@@ -332,7 +334,6 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
       onPointerDown={dismissTitle}
       onWheel={event => {
         if (event.deltaY < 0) dismissTitle()
-        else if (event.deltaY > 0 && fits && !selected && !atlas && !layering && !flat && !diving && !greeting) setGlobeMenu(true)
       }}
     >
       <canvas ref={canvas} className="overland-canvas" />
@@ -344,7 +345,7 @@ export default function OverlandScene({ globe, outlines, world, tongues, initial
     <div className="overland-panel world-frame overland-zoom">
       <button type="button" className="world-button icon" aria-label={tr('Zoom in')} title={tr('Zoom in')} onClick={() => engine.current?.zoomStep(1)}>+</button>
       <div className="overland-where" aria-hidden="true"><span className="overland-where-thumb" style={{ bottom: `calc(${meter * 100}% - 3px)` }} /></div>
-      <button type="button" className="world-button icon" aria-label={tr('Zoom out')} title={tr('Zoom out')} onClick={() => { if (fits && !selected && !atlas && !layering && !flat && !diving && !greeting) setGlobeMenu(true); else engine.current?.zoomStep(-1) }}>−</button>
+      <button type="button" className="world-button icon" aria-label={tr('Zoom out')} title={tr('Zoom out')} onClick={() => { if (fits && !showTitle && !selected && !atlas && !layering && !flat && !diving && !greeting) setGlobeMenu(true); else engine.current?.zoomStep(-1) }}>−</button>
       <button type="button" className="world-button icon" disabled={fits && showTitle} aria-label={tr('The whole globe')} title={tr('The whole globe')} onClick={() => { if (fits) setGlobeMenu(true); else engine.current?.flyGlobe() }}><Glyph name="map" /></button>
       <button type="button" className="world-button icon" aria-label={tr('Flat map')} title={tr('Flat map')} onClick={() => setFlat(true)}><Glyph name="sheet" /></button>
       <button type="button" className="world-button icon" disabled={follow} aria-label={tr('Back to Skelly')} title={tr('Back to Skelly')} onClick={() => engine.current?.flyHome()}><Glyph name="home" /></button>

@@ -1,4 +1,5 @@
 import { EARTH, KM, RAD, kmTo, turned, type At } from '../../../domain/world/land'
+import { eyeQuat } from '../../../domain/world/quat'
 import type { SkellyNetSnapshot } from '../../../state/world/board'
 import { color } from '../art/palette'
 import { missOf, type Net } from '../board/net'
@@ -141,9 +142,10 @@ export class SkellyNetPainter {
     }
 
     const animStep = still ? 0 : Math.floor(clock * 15)
+    const q = eyeQuat(eye)
     const sheetKey = joined
       ? ''
-      : `${vp.width}|${vp.height}|${vp.cx}|${vp.cy}|${eye.lat.toFixed(4)}|${eye.lon.toFixed(4)}|${eye.s.toFixed(3)}|${sheetAt?.key ?? ''}|${grid.grain}|${grid.left}|${grid.top}|${chosen ?? ''}|${onFlatMap}|${network.nodes.length}|${network.edges.length}|${animStep}`
+      : `${vp.width}|${vp.height}|${vp.cx}|${vp.cy}|${q[0].toFixed(5)}|${q[1].toFixed(5)}|${q[2].toFixed(5)}|${q[3].toFixed(5)}|${eye.s.toFixed(3)}|${sheetAt?.key ?? ''}|${grid.grain}|${grid.left}|${grid.top}|${chosen ?? ''}|${onFlatMap}|${network.nodes.length}|${network.edges.length}|${animStep}`
     const steps = coming(close, ...STEPS_COME)
     const bare = (placeId: string) => (placeOf?.(placeId)?.sign ?? 1) < 0.5
     const house = lightGrain(vp), radiusOf = (placeId: string) => Math.round(Math.max(house * 4.2, (placeOf?.(placeId)?.light ?? 0) + house) / grid.grain) + 2

@@ -14,14 +14,14 @@ import { OverlandWorld, type OverlandPlace } from './state'
 
 vi.hoisted(() => { Object.assign(window, { __TAURI_INTERNALS__: {} }) })
 /** The map itself, which only writes down what it is asked for. */
-const map = vi.hoisted(() => ({ says: null as unknown, given: null as unknown, made: null as { eye: object; hero: object; [more: string]: unknown } | null, times: 0, down: false, turnBack: vi.fn(), flyGlobe: vi.fn(), select: vi.fn(), join: vi.fn(), renew: vi.fn(), light: vi.fn(), view: vi.fn(), turnTo: vi.fn() }))
+const map = vi.hoisted(() => ({ says: null as unknown, given: null as unknown, made: null as { eye: object; hero: object; [more: string]: unknown } | null, times: 0, down: false, turnBack: vi.fn(), flyGlobe: vi.fn(), zoomStep: vi.fn(), select: vi.fn(), join: vi.fn(), renew: vi.fn(), light: vi.fn(), view: vi.fn(), turnTo: vi.fn() }))
 vi.mock('./engine', () => ({
   createOverlandEngine: (given: { callbacks: OverlandCallbacks }) => {
     map.given = given
     map.says = given.callbacks
     map.times += 1
     const nothing = () => {}
-    return map.made = { eye: { lat: 0, lon: 0, s: 1 }, hero: {}, setActive: nothing, setStill: nothing, light: map.light, view: map.view, turnTo: map.turnTo, network: nothing, keepClear: nothing, makeRoomForCard: nothing, dispose: nothing, diving: () => map.down, turnBack: map.turnBack, flyGlobe: map.flyGlobe, select: map.select, join: map.join, renew: map.renew }
+    return map.made = { eye: { lat: 0, lon: 0, s: 1 }, hero: {}, setActive: nothing, setStill: nothing, light: map.light, view: map.view, turnTo: map.turnTo, network: nothing, keepClear: nothing, makeRoomForCard: nothing, dispose: nothing, diving: () => map.down, turnBack: map.turnBack, flyGlobe: map.flyGlobe, zoomStep: map.zoomStep, select: map.select, join: map.join, renew: map.renew }
   },
 }))
 const says = () => map.says as OverlandCallbacks
@@ -29,8 +29,8 @@ const globe: Globe = { width: 1, height: 1, ground: new Uint8Array(1), relief: n
 const place: OverlandPlace = { id: 'one', name: 'Oaxaca Valley', village: true, lat: 17, lon: -96.7, icon: null, known: '', who: '', gives: '', landing: false }
 const world = new OverlandWorld([place])
 const tongues: Parameters<typeof OverlandScene>[0]['tongues'] = { favorites: [], readIn: null, standing: () => 'none' as never, instead: () => null, talkedAt: () => null, onFavorite: vi.fn(), onChat: vi.fn() }
-const looking = (whole: boolean): Looking => ({ meter: 0.5, follow: false, far: whole, above: whole, whole })
-const see = (whole: boolean) => act(() => says().onZoomChange(looking(whole)))
+const looking = (whole: boolean, marble = false): Looking => ({ meter: 0.5, follow: false, far: whole || marble, above: whole || marble, whole, marble })
+const see = (whole: boolean, marble = false) => act(() => says().onZoomChange(looking(whole, marble)))
 
 function open(active = true, spoken = tongues) {
   const scene = (shown: boolean) => <I18nProvider locale="english"><OverlandScene globe={globe} outlines={new Uint8Array()} world={world} tongues={spoken} initialHero={{ lat: 0, lon: 0 }} active={shown} onEnter={vi.fn()} /></I18nProvider>
@@ -206,4 +206,14 @@ it('shows the title, Saves, and Replay intro again when zooming back out to the 
   expect(screen.getByRole('button', { name: 'Replay intro' })).toHaveTextContent('Replay intro')
   fireEvent.click(screen.getByRole('button', { name: 'Saves' }))
   expect(onSaves).toHaveBeenCalledOnce()
+
+  // Clicking zoom out while the title is already visible continues zooming out instead of getting stuck.
+  fireEvent.click(screen.getByRole('button', { name: 'Zoom out' }))
+  expect(map.zoomStep).toHaveBeenCalledWith(-1)
+
+  // Zooming back in from marble view does not flash the title overlay back up.
+  see(false, true)
+  expect(screen.queryByRole('heading', { name: 'SkellySpeak' })).not.toBeInTheDocument()
+  see(true, false)
+  expect(screen.queryByRole('heading', { name: 'SkellySpeak' })).not.toBeInTheDocument()
 })

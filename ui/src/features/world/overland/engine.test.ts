@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { hubAt, linkOf, netOf } from '../../../../tests/fixtures/skellynet-sample'
 import { GH, GW, type Globe } from '../../../domain/world/globe-grid'
 import { kmTo, turned, type At } from '../../../domain/world/land'
+import { eyeQuat, rollOfQuat } from '../../../domain/world/quat'
 import { drained } from '../../../domain/world/work'
 import { FIRST_LAYERS } from '../../../state/world/sky'
 import { babelInks } from './babel-inks'
@@ -664,5 +665,55 @@ describe('a town that joins SkellyNet', () => {
     engine.join('nowhere')
     await seconds(2)
     expect(engine.eye).toEqual(there)
+  })
+})
+
+describe('globe spinning and whole-globe title stability', () => {
+  it('never freezes when dragged out into space, stays north-up, and never sticks at the poles', async () => {
+    await open()
+    const canvas = surface.firstElementChild!
+    // Grab near the center of the globe and drag straight out past the right edge into space.
+    point('pointerdown', { x: WIDE / 2, y: HIGH / 2 }, canvas, 'mouse')
+    point('pointermove', { x: WIDE + 40, y: HIGH / 2 }, canvas, 'mouse')
+    const afterEdge = engine.eye.lon
+    expect(Math.abs(afterEdge)).toBeGreaterThan(20)
+    // Continuing to drag in space keeps rotating rather than freezing.
+    point('pointermove', { x: WIDE + 90, y: HIGH / 2 }, canvas, 'mouse')
+    expect(engine.eye.lon).not.toBeCloseTo(afterEdge, 1)
+    expect(rollOfQuat(eyeQuat(engine.eye))).toBeCloseTo(0, 6)
+    point('pointerup', { x: WIDE + 90, y: HIGH / 2 }, canvas, 'mouse')
+
+    // Drag up to the North Pole cap, push past it, then immediately reverse upward in the same drag without sticking or flipping 180°.
+    engine.eye.lat = 80
+    engine.eye.lon = 0
+    point('pointerdown', { x: WIDE / 2, y: HIGH / 2 - 30 }, canvas, 'mouse')
+    point('pointermove', { x: WIDE / 2, y: HIGH / 2 + 40 }, canvas, 'mouse')
+    expect(engine.eye.lat).toBeCloseTo(85, 5)
+    expect(Math.abs(engine.eye.lon)).toBeLessThan(1)
+    point('pointermove', { x: WIDE / 2, y: HIGH / 2 + 20 }, canvas, 'mouse')
+    expect(engine.eye.lat).toBeLessThan(83)
+    expect(Math.abs(engine.eye.lon)).toBeLessThan(1)
+    expect(rollOfQuat(eyeQuat(engine.eye))).toBeCloseTo(0, 6)
+    point('pointerup', { x: WIDE / 2, y: HIGH / 2 + 20 }, canvas, 'mouse')
+  })
+
+  it('never oscillates whole-globe mode when keepClear shrinks the viewport for the title overlay', async () => {
+    const fullFit = measureViewport(WIDE, HIGH).fit
+    // Start zoomed slightly closer than whole-globe, then zoom smoothly into the old [1.12, 1.246] oscillation zone.
+    await open(fullFit * 1.6)
+    const transitions: boolean[] = []
+    let lastWhole: boolean | null = null
+    callbacks.onZoomChange.mockImplementation(({ whole }) => {
+      if (whole !== lastWhole) {
+        transitions.push(whole)
+        lastWhole = whole
+        // Simulate OverlandScene mounting/unmounting the title + footer panels whenever whole flips.
+        engine.keepClear(whole ? { left: 0, right: 0, top: 65, bottom: 45 } : { left: 0, right: 0, top: 0, bottom: 0 })
+      }
+    })
+    engine.zoomTo(fullFit * 1.18)
+    await seconds(2)
+    // Must flip from false -> true once and stay true without popping back and forth.
+    expect(transitions).toEqual([false, true])
   })
 })
