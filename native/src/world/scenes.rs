@@ -493,6 +493,18 @@ impl<'a> Playing<'a> {
         }
     }
 
+    /// Whether this scene belongs to an active village wish (e.g. choosing an awning color or
+    /// square decoration).
+    pub fn is_wish_scene(&self) -> bool {
+        self.wish.is_some()
+    }
+
+    /// Whether this scene belongs to an outdoor sight or wilderness traveler (whose prop is shown
+    /// beside them on screen).
+    pub fn is_outdoors(&self) -> bool {
+        self.outdoors.is_some()
+    }
+
     /// Whether the opening turn of this visit has a mechanical game goal (a village wish decision,
     /// offering priced shop/café wares, or a visiting café guest) that should keep its authored script.
     pub fn is_mechanical_opening(&self, said: &[Message]) -> bool {
@@ -524,16 +536,13 @@ impl<'a> Playing<'a> {
     }
 
     /// The line it begins with, word for word, where somebody has written it in the language that is
-    /// spoken here. At the easiest level that is what the AI would be told to say, and this is there
-    /// at once. At the next one it is for whoever `first` meets them, and only where nobody has been
-    /// talked with elsewhere: everybody else hears something that belongs to the place.
+    /// spoken here. Kept for mechanical openings (wishes, shop/café counters, café guests) and the
+    /// very first starter-village welcome; overland towns and ordinary free visits open dynamically
+    /// via the place-grounded Director at every difficulty level, including `AbsoluteZero`.
     pub fn written(&self, difficulty: &Difficulty, first: bool) -> Option<&'a str> {
         let known = self.here.met_elsewhere || self.here.flavor.is_some();
-        let suits = match difficulty {
-            Difficulty::AbsoluteZero => true,
-            Difficulty::Beginner => first && !known,
-            _ => false,
-        };
+        let suits = matches!(difficulty, Difficulty::AbsoluteZero | Difficulty::Beginner)
+            && (self.is_mechanical_opening(&[]) || (first && !known));
         self.config
             .phrasebook()
             .opener(&self.here.language, &self.here.variety, &self.scene.id)

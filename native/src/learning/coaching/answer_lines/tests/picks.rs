@@ -126,8 +126,14 @@ async fn what_a_line_does_is_what_the_decision_model_says_it_does() {
     assert_eq!(texts, ["El café está allí.", "Un café, por favor."]);
     assert!(lines.iter().all(|line| line.answers));
 
+    // When the decision model rejects every candidate (for example on an open-ended declarative
+    // partner turn), degrade gracefully to the writer's fitting lines plus clean distractors
+    // instead of failing the Pick panel.
     let (steps, lines) = written(verdict(&["something_else"; 4])).await;
-    assert_eq!((steps.len(), lines), (2, None));
+    assert_eq!(steps.len(), 2);
+    let recovered = lines.unwrap().lines;
+    assert_eq!(recovered.iter().filter(|line| line.answers).count(), 2);
+    assert_eq!(recovered.iter().filter(|line| !line.answers).count(), 2);
 }
 
 #[test]
@@ -204,10 +210,15 @@ fn a_line_nobody_can_be_sure_of_is_left_out() {
         [
             line("El café está allí.", false),
             line("Lo hizo mi madre.", false),
-            coffee
+            coffee.clone()
         ]
     );
-    assert_eq!(lines([0.3, 0.2, 0.33, 0.6]), []);
+    // If no candidate clears the Jev threshold, recover the writer's fitting lines alongside any
+    // cleanly judged distractor rather than returning an empty error.
+    assert_eq!(
+        lines([0.3, 0.2, 0.33, 0.6]),
+        [line("El café está allí.", false), chocolate, coffee]
+    );
 }
 
 #[test]

@@ -30,13 +30,17 @@ pub(super) fn require_idle(slot: &Option<Session>) -> Result<()> {
 }
 
 fn stop(state: &Application, id: &str) -> Result<()> {
-    let mut slot = state
-        .microphone_test
-        .lock()
-        .map_err(|_| fault("Microphone test state unavailable."))?;
-    if slot.as_ref().is_some_and(|session| session.id == id) {
-        slot.take();
-    }
+    let removed = {
+        let mut slot = state
+            .microphone_test
+            .lock()
+            .map_err(|_| fault("Microphone test state unavailable."))?;
+        slot.as_ref()
+            .is_some_and(|session| session.id == id)
+            .then(|| slot.take())
+            .flatten()
+    };
+    drop(removed);
     Ok(())
 }
 
@@ -82,9 +86,12 @@ pub(crate) async fn microphone_test_start(
         let expiry = state.clone();
         tauri::async_runtime::spawn(async move {
             tokio::time::sleep(std::time::Duration::from_secs(20)).await;
-            if let Err(error) = stop(&expiry, &test_id) {
-                crate::diagnostics::failures::report("microphone_test_expiry", &error);
-            }
+            let _ = tauri::async_runtime::spawn_blocking(move || {
+                if let Err(error) = stop(&expiry, &test_id) {
+                    crate::diagnostics::failures::report("microphone_test_expiry", &error);
+                }
+            })
+            .await;
         });
         Ok(started)
     })
@@ -126,7 +133,7 @@ pub(crate) fn microphone_test_samples(
     }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn microphone_test_stop(
     state: tauri::State<'_, Arc<Application>>,
     test_id: String,

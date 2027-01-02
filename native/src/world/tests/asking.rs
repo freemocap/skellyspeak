@@ -1,7 +1,6 @@
-//! Whether a villager asks something with a message: never with two in a row. On one morning 30 messages out of 30 ended in
-//! a question, and every talk was a survey.
+//! Calibrated turn-taking and rescue-turn question tracking across writing systems.
 use super::*;
-use crate::conversations::visit_prompt::Line;
+use crate::conversations::visit_prompt::{DIRECTOR_FORMAT_HEADER, Line};
 
 /// A talk, word for word.
 struct Talk<'a> {
@@ -34,11 +33,6 @@ impl<'a> Talk<'a> {
         coming(self.workspace, &self.chat, text, does)
     }
 
-    /// Whether the next message may ask something.
-    fn may_ask(&self) -> bool {
-        !self.coming("Sí", "").organic.as_ref().unwrap().asks_nothing
-    }
-
     /// The learner says something that does this, and the villager says that. The turn it was said in goes by a number.
     fn said(&mut self, text: &str, does: &str, answer: &str) -> String {
         self.turns += 1;
@@ -53,54 +47,54 @@ impl<'a> Talk<'a> {
 
 const THAI: (&str, &str) = ("thai", "thai-thailand");
 
+/// Organic visits use calibrated turn-taking and the Director JSON contract across all writing
+/// systems instead of hard-locking every other turn against asking a follow-up question.
 #[test]
-fn nobody_asks_twice_in_a_row_in_any_writing() {
+fn calibrated_turn_taking_applies_across_writing_systems() {
     for (spoken, asks, tells) in [
         (
             ("spanish", "spanish-mexico"),
-            ["¿Le gusta el pan?", "¿Viene con amigos? 😊"],
-            ["Hoy hay mucha gente.", "¡El horno está caliente!"],
+            "¿Le gusta el pan?",
+            "Hoy hay mucha gente.",
         ),
         (
             ("arabic", "arabic-levantine"),
-            ["بِتْحِبّ الْقَهْوِة؟", "إِجِيت مَع حَدَا؟"],
-            ["الْيَوْم فِي نَاس كْتِير.", "الْفُرُن سُخُن."],
+            "بِتْحِبّ الْقَهْوِة؟",
+            "الْيَوْم فِي نَاس كْتِير.",
         ),
         (
             ("mandarin", "mandarin-mainland-china"),
-            ["你喜欢喝茶吗？", "你跟朋友一起来的吗？”"],
-            ["今天人很多。", "炉子很热。"],
+            "你喜欢喝茶吗？",
+            "今天人很多。",
         ),
         (
             ("greek", "greek-greece"),
-            ["Σας αρέσει το ψωμί;", "Ήρθατε με φίλους;"],
-            ["Σήμερα έχει πολύ κόσμο.", "Ο φούρνος είναι ζεστός."],
+            "Σας αρέσει το ψωμί;",
+            "Σήμερα έχει πολύ κόσμο.",
         ),
-        // Nothing shows a question here, so the messages are counted.
-        (
-            THAI,
-            ["ชอบขนมปังไหม", "มากับเพื่อนหรือเปล่า"],
-            ["วันนี้คนเยอะมาก", "เตาอบร้อนแล้ว"],
-        ),
+        (THAI, "ชอบขนมปังไหม", "วันนี้คนเยอะมาก"),
     ] {
         let (_dir, workspace) = world();
         let village = found(&workspace, "oaxaca-valley", Some(spoken));
-        let mut talk = Talk::opens(&workspace, &village, "guide", asks[0]);
-        // Like a small model, they ask whenever they may.
-        let mut asked = vec![true];
-        for nth in 1..9 {
-            let may = talk.may_ask();
-            let words = if may { asks } else { tells };
-            talk.said("Sí", "", words[nth / 2 % 2]);
-            asked.push(may);
-        }
-        let every_other: Vec<bool> = (0..9).map(|nth| nth % 2 == 0).collect();
-        assert_eq!(asked, every_other, "{spoken:?}");
+        let mut talk = Talk::opens(&workspace, &village, "guide", asks);
+        let after_q = talk.coming("Sí", "");
+        let org_q = after_q.organic.as_ref().unwrap();
+        assert!(!org_q.asks_nothing, "{spoken:?}");
+        assert!(org_q.followup_directive.contains("CALIBRATED TURN-TAKING"));
+        let prompt = after_q.ending(&workspace);
+        assert!(prompt.contains(DIRECTOR_FORMAT_HEADER));
+        assert!(!prompt.contains(&workspace.config.conversation_prompt().visit.asks_nothing));
+        talk.said("Sí", "", tells);
+        let after_s = talk.coming("Sí", "");
+        assert!(
+            !after_s.organic.as_ref().unwrap().asks_nothing,
+            "{spoken:?}"
+        );
     }
 }
 
-/// Whoever is told to ask nothing asks again all the same where they were not understood: that stands in the list of what
-/// a message can be. And after that they tell something.
+/// Whoever was not understood still receives the `again` clarification branch before the Director
+/// JSON footer.
 #[test]
 fn a_question_that_was_not_understood_comes_again() {
     for (spoken, asks, again) in [
@@ -116,16 +110,17 @@ fn a_question_that_was_not_understood_comes_again() {
         let mut talk = Talk::opens(&workspace, &village, "guide", asks);
         let words = &workspace.config.conversation_prompt().visit;
         let told = talk.coming("¿Cómo?", "lost").ending(&workspace);
-        let at = |text: &str| told.find(text).unwrap_or_else(|| panic!("{text}: {told}"));
-        assert!(at(&words.again.replace("{said}", asks)) < at(&words.asks_nothing));
-        assert!(told.ends_with(&words.asks_nothing));
+        assert!(
+            told.contains(&words.again.replace("{said}", asks)),
+            "{spoken:?}"
+        );
+        assert!(told.contains(DIRECTOR_FORMAT_HEADER), "{spoken:?}");
         talk.said("¿Cómo?", "lost", again);
-        assert!(!talk.may_ask(), "{spoken:?}");
-        talk.said("Sí", "", "Hoy hay mucha gente.");
-        assert!(talk.may_ask(), "{spoken:?}");
+        assert!(!talk.coming("Sí", "").organic.as_ref().unwrap().asks_nothing);
     }
 }
 
+/// Replacing a turn keeps calibrated turn-taking active without locking out questions.
 #[test]
 fn what_was_answered_to_a_message_that_is_said_differently_does_not_count() {
     let (_dir, workspace) = world();
@@ -133,10 +128,8 @@ fn what_was_answered_to_a_message_that_is_said_differently_does_not_count() {
     let hello = "¿Le gusta el pan?";
     let mut talk = Talk::opens(&workspace, &village, "greeter-neighbor", hello);
     let turn = talk.said("Si", "", "Hoy hay mucha gente.");
-    assert!(talk.may_ask());
     let again = visit(&workspace, &talk.chat, Some(&turn), Some("Sí"));
-    assert!(again.organic.unwrap().asks_nothing);
-    // Whoever speaks first asks, whatever was said at the end of the last visit.
+    assert!(!again.organic.unwrap().asks_nothing);
     let first = visit(&workspace, &talk.chat, None, None);
     assert!(!first.organic.unwrap().asks_nothing);
 }
@@ -161,7 +154,7 @@ fn whoever_is_freed_after_a_question_only_tells() {
         let coming = talk.coming("¡Felicidades!", "");
         let organic = coming.organic.as_ref().unwrap();
         assert!(organic.mechanical_reply);
-        assert_eq!(organic.asks_nothing, !asks);
+        assert!(!organic.asks_nothing);
         let Cue::Say(line) = &coming.cue else {
             panic!("{:?}", coming.cue)
         };

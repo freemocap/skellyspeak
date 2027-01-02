@@ -137,41 +137,20 @@ fn where_nobody_has_written_much_each_has_their_own_of_what_there_is() {
     assert_eq!(different.len(), 3, "{own:?}");
 }
 
-/// Every line is written there, and whatever else they know is as it always was: the same for everybody, and the next thing
-/// that the atlas does not have yet.
+/// Neighbors at `AbsoluteZero` also rotate distinct local details and opening hooks rather than
+/// all repeating the same first dossier fact.
 #[test]
-fn at_absolute_zero_nobody_has_anything_of_their_own() {
+fn at_absolute_zero_neighbors_rotate_details_just_like_higher_levels() {
     let (_dir, workspace) = world();
     let tuxtla = arrive(&workspace, "city-tuxtla");
-    let book = workspace.config.dossier_for_place("city-tuxtla").unwrap();
-    let (name, known_for) = (&tuxtla.name, tuxtla.flavor["knownFor"].as_str().unwrap());
-    let known_for = format!("{name} is known for {known_for}.");
-    let detail = |visit: &Visit| {
-        assert!(visit.facts.contains(&known_for), "{:?}", visit.facts);
-        assert!(told(visit, LEAD).ends_with(&book.neighbors[0].hook));
-        told(visit, DETAIL)
-    };
     let everybody = people(&workspace, &tuxtla);
     let level = || Some(Difficulty::AbsoluteZero);
-    for npc in &everybody {
-        let chat = talk_at(&workspace, &tuxtla.id, &npc.id, level());
-        assert_eq!(detail(&beginning(&workspace, &chat)), book.facts[0].summary);
-    }
-    for (nth, npc) in everybody.iter().enumerate() {
-        let chat = talk_at(&workspace, &tuxtla.id, &npc.id, level());
-        assert_eq!(
-            detail(&beginning(&workspace, &chat)),
-            book.facts[nth].summary
-        );
-        understood(&workspace, &chat, &nth.to_string());
-        let known: Vec<&String> = book.facts[..=nth]
-            .iter()
-            .map(|fact| &fact.summary)
-            .collect();
-        assert_eq!(column(&workspace, STAMPS).iter().collect::<Vec<_>>(), known);
-        assert_eq!(
-            detail(&coming(&workspace, &chat, "Sí", "")),
-            book.facts[nth + 1].summary
-        );
-    }
+    let details: BTreeSet<String> = everybody
+        .iter()
+        .map(|npc| {
+            let chat = talk_at(&workspace, &tuxtla.id, &npc.id, level());
+            told(&beginning(&workspace, &chat), DETAIL)
+        })
+        .collect();
+    assert_eq!(details.len(), everybody.len());
 }

@@ -43,20 +43,16 @@ pub(super) fn claim(db: &Connection, session: &str, clock: Clock) -> Result<Stre
 
 /// Foreground UI signals can record activity; timer/read requests cannot.
 /// Session identity prevents a stale window writing into a replacement workspace.
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn refresh_streaks(
     state: tauri::State<'_, Arc<crate::application::Application>>,
     window: tauri::WebviewWindow,
     session_id: String,
     active: bool,
 ) -> Result<StreakSnapshot> {
-    let mut store = state.lock()?;
-    if store.session_id != session_id {
-        return Err(AppError::new(
-            ErrorCode::SessionExpired,
-            "The workspace session changed.",
-        ));
-    }
+    // Query window state before acquiring the workspace lock: on Linux/GTK
+    // these getters dispatch to the main thread, so holding a lock across
+    // them would invert lock order with the UI thread.
     let foreground = window.label() == "main"
         && window.is_visible().map_err(|error| {
             crate::diagnostics::failures::platform(
@@ -74,6 +70,13 @@ pub(crate) fn refresh_streaks(
                 AppError::new(ErrorCode::Internal, "Cannot inspect window focus."),
             )
         })?;
+    let mut store = state.lock()?;
+    if store.session_id != session_id {
+        return Err(AppError::new(
+            ErrorCode::SessionExpired,
+            "The workspace session changed.",
+        ));
+    }
     let tx = store.connection.transaction()?;
     let clock = Clock::now(&tx)?;
     if active && foreground {

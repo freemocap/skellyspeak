@@ -260,25 +260,20 @@ fn purpose(workspace: &Store, coming: &Coming) -> String {
     coming.ending(workspace)
 }
 
-/// In Riyadh the guide once began with “Do you want red, blue or green?”, for he had been told to say it in six words
-/// and kept the question. Now he is given the words, and they name what it is about.
+/// Overland arrivals at `AbsoluteZero` use the clean role status line and the place-grounded
+/// Director opening instead of railroading onto `arrive-*` micro-chore scripts ("Are you tired?").
 #[test]
 fn whoever_starts_from_zero_is_told_what_the_first_talk_in_a_town_is_about() {
     let (_dir, workspace) = world();
     let content = workspace.config.conversation_prompt();
     let entered = enter(&workspace, "city-riyadh", None, Some(false));
     let village = village_of(&entered.snapshot, &entered.village_id);
+    assert_eq!(
+        role(&village, "guide").talk.scene,
+        "{name} runs the welcome center."
+    );
     let chat = talk(&workspace, &village.id, &role(&village, "guide").id);
     let coming = beginning(&workspace, &chat);
-    let arrival = workspace
-        .config
-        .local_stories()
-        .arrivals
-        .iter()
-        .find(|arrival| arrival.title == role(&village, "guide").talk.scene)
-        .unwrap();
-    let first = &arrival.beats[0];
-    assert_eq!(coming.cue, Cue::Say(first.into()));
     let told = |level| {
         coming
             .visit
@@ -286,16 +281,13 @@ fn whoever_starts_from_zero_is_told_what_the_first_talk_in_a_town_is_about() {
             .unwrap()
     };
     let zero = told(Difficulty::AbsoluteZero);
-    let short = &content.visit.in_short;
-    assert!(zero.contains(&format!(
-        "{} {}\n> {}",
-        short.begins, short.whole, first.short
-    )));
-    assert!(!zero.contains(&first.say));
-    // Beginner+ uses the place-grounded organic opener instead of forcing the first-words `short` script.
+    assert!(zero.contains("OPENING TURN in Riyadh"));
+    assert!(zero.contains(&content.visit.talk.absolute_zero));
+    assert!(zero.contains(crate::conversations::visit_prompt::DIRECTOR_FORMAT_HEADER));
+    assert!(!zero.contains(&content.visit.in_short.whole));
     let beginner = told(Difficulty::Beginner);
-    assert!(!beginner.contains(&short.least));
-    assert!(beginner.contains("Start a genuine, lively neighborly conversation"));
+    assert!(!beginner.contains(&content.visit.in_short.least));
+    assert!(beginner.contains("OPENING TURN in Riyadh"));
 }
 
 /// In Prague she was “A clockkeeper who dusts the skeleton on the clock (runs the village's welcome center)”. Asked for her
@@ -334,12 +326,12 @@ fn whoever_runs_a_welcome_center_has_no_second_job() {
     assert_eq!(was("Makes maps (and tea)"), "Makes maps (and tea)");
 }
 
-/// What is written in the language of a place says what the AI would be told to say, and is there at once.
+/// Overland towns open dynamically via the place-grounded Director at `AbsoluteZero` instead of
+/// repeating canned phrasebook scripts ("Are you tired?"), while home-village first meetings still
+/// carry their written arrival line.
 #[test]
 fn whoever_starts_from_zero_hears_a_written_first_line_wherever_there_is_one() {
     let (_dir, workspace) = world();
-    let config = &workspace.config;
-    let mut heard = 0;
     for place in [
         "copan",
         "suchitoto",
@@ -351,21 +343,15 @@ fn whoever_starts_from_zero_hears_a_written_first_line_wherever_there_is_one() {
         let entered = enter(&workspace, place, None, Some(false));
         let village = village_of(&entered.snapshot, &entered.village_id);
         for npc in &village.npcs {
-            let mut thorns = config
-                .stories()
-                .villagers
-                .iter()
-                .flat_map(|story| &story.thorns);
-            let scene = thorns.find(|scene| scene.title == npc.talk.scene);
-            let written = scene.and_then(|scene| {
-                let book = config.phrasebook();
-                book.opener(&village.language_id, &village.variety_id, &scene.id)
-            });
-            assert_eq!(npc.talk.first_line.as_ref(), written.map(|line| &line.text));
-            heard += usize::from(written.is_some());
+            assert_eq!(
+                npc.talk.first_line, None,
+                "{place} {} should open dynamically via Director",
+                npc.template_npc_id
+            );
         }
     }
-    assert!(heard > 0);
+    let home = found_asleep(&workspace, "oaxaca-valley", None);
+    assert!(role(&home, "guide").talk.first_line.is_some());
 }
 
 #[test]
@@ -595,7 +581,7 @@ fn two_people_at_something_to_see_each_have_a_story_that_belongs_there() {
             .say
             .contains(&later.last().unwrap().say)
     );
-    assert!(purpose(&workspace, &last_turn).contains("keep a real, natural conversation going"));
+    assert!(purpose(&workspace, &last_turn).contains("FOLLOW THE LEARNER FIRST"));
 }
 
 #[test]
@@ -623,15 +609,17 @@ fn overland_villages_vary_residents_and_ground_conversations_in_place_facts() {
         );
         let guide = role(village, "guide");
         guides.insert(guide.display_name.clone());
-        // Something else is going on at every place that one comes to.
-        assert_ne!(guide.talk.scene, "{name} has never met a skeleton.");
+        // Clean role status on the card; opening angles vary across overland towns.
+        assert_eq!(guide.talk.scene, "{name} runs the welcome center.");
         let chat = talk(&workspace, &village.id, &guide.id);
+        let opening = beginning(&workspace, &chat)
+            .organic
+            .as_ref()
+            .unwrap()
+            .opening_hook
+            .replace(&village.name, "TOWN");
         exchange(&workspace, &chat, &format!("t-{place_id}"), "Hola", "");
-        assert!(
-            scenes.insert(guide.talk.scene.clone()),
-            "{place_id}: {}",
-            guide.talk.scene
-        );
+        assert!(scenes.insert(opening), "{place_id}");
         assert_eq!(
             guide.talk.first_line, None,
             "{place_id} should generate a fresh AI opening instead of a canned opener"

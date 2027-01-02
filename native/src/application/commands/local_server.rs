@@ -48,7 +48,6 @@ pub(in crate::application) async fn open_local_admin(app: tauri::AppHandle) -> R
     crate::ai::transport::workflow::require_live_network()?;
     #[cfg(all(debug_assertions, desktop))]
     {
-        use tauri_plugin_opener::OpenerExt;
         let failure = || {
             AppError::new(
                 ErrorCode::Credential,
@@ -102,12 +101,11 @@ pub(in crate::application) async fn open_local_admin(app: tauri::AppHandle) -> R
         {
             return Err(failure());
         }
-        app.opener()
-            .open_url(
-                format!("http://127.0.0.1:8765/admin/local/login#{ticket}"),
-                None::<&str>,
-            )
-            .map_err(|_| failure())?;
+        let _ = crate::ai::hosted::browser::open_url(
+            &app,
+            &format!("http://127.0.0.1:8765/admin/local/login#{ticket}"),
+        )
+        .map_err(|_| failure())?;
         Ok(())
     }
     #[cfg(not(all(debug_assertions, desktop)))]

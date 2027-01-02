@@ -331,15 +331,20 @@ pub async fn mic_push(
         _ => Err(fault("Recording is no longer active.")),
     }
 }
-#[tauri::command]
+#[tauri::command(async)]
 pub fn mic_cancel(state: tauri::State<'_, Arc<Application>>, recording_id: String) -> Result<()> {
     super::continuous::cancel_session(&state, &recording_id);
-    let mut slot = state.capture.lock().map_err(|_| {
-        crate::diagnostics::failures::poisoned(fault("Microphone state unavailable."))
-    })?;
-    if slot.as_ref().is_some_and(|r| r.id == recording_id) {
-        slot.take();
-    }
+    // Drop the audio capture stream outside the mutex and off the UI thread.
+    let removed = {
+        let mut slot = state.capture.lock().map_err(|_| {
+            crate::diagnostics::failures::poisoned(fault("Microphone state unavailable."))
+        })?;
+        slot.as_ref()
+            .is_some_and(|r| r.id == recording_id)
+            .then(|| slot.take())
+            .flatten()
+    };
+    drop(removed);
     Ok(())
 }
 #[tauri::command]

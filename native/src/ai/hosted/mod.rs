@@ -1,4 +1,6 @@
 mod audio_errors;
+#[cfg(desktop)]
+pub(crate) mod browser;
 #[cfg(test)]
 mod service_error_tests;
 use crate::model::AppError;
@@ -8,8 +10,6 @@ use crate::model::Result;
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use sha2::{Digest, Sha256};
 use std::time::Duration;
-#[cfg(desktop)]
-use tauri_plugin_opener::OpenerExt;
 use zeroize::Zeroizing;
 
 pub const ORIGIN: &str = "https://skellyspeak-api-ndkvvlbq4a-uc.a.run.app";
@@ -514,14 +514,7 @@ pub(crate) async fn sign_in(app: &tauri::AppHandle) -> Result<SignInResult> {
         &proof.challenge,
         unified,
     )?;
-    app.opener().open_url(&url, None::<&str>).map_err(|cause| {
-        crate::diagnostics::failures::platform(
-            &cause,
-            "sign_in_browser",
-            &[&url],
-            fault("Could not open your system browser."),
-        )
-    })?;
+    let browser = browser::open_url(app, &url)?;
     let receive = async {
         loop {
             let (mut stream, _) = listener.accept().await.map_err(|cause| {
@@ -601,9 +594,18 @@ pub(crate) async fn sign_in(app: &tauri::AppHandle) -> Result<SignInResult> {
         }
     };
     let code = Zeroizing::new(
-        tokio::time::timeout(Duration::from_secs(300), receive)
-            .await
-            .map_err(|_| fault("Sign-in timed out. Try again."))??,
+        tokio::time::timeout(Duration::from_secs(300), async {
+            tokio::select! {
+                result = receive => result,
+                detail = browser.failed() => Err(
+                    fault("Could not open your system browser.").with_diagnostics(
+                        serde_json::json!({"stage": "sign_in_browser", "detail": detail}),
+                    ),
+                ),
+            }
+        })
+        .await
+        .map_err(|_| fault("Sign-in timed out. Try again."))??,
     );
     exchange(&code, &proof.verifier).await
 }

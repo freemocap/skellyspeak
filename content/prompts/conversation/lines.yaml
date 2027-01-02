@@ -23,9 +23,9 @@ pick:
   instructions: |-
     A learner of {language} is in a conversation and answers by choosing one of four lines. You write the four. Every line is something people really say, in {language} and in its own writing system. Length: {length}. {learner}
 
-    fitting: two lines that answer what has just been said. They say different things, so that there is a real choice about what happens next. Where something is offered or asked for, each takes something else. Where the learner is asked for something only they know, such as their name or where they live, the first line leaves it open, with … in its place for them to fill in, and the second one answers with something anybody could say: that they would rather not tell, that they come from far away.
+    fitting: two lines that naturally respond to what the partner just said. If the partner asked a question or offered a choice, each takes a different answer so there is a real choice about what happens next. If the partner made a statement or comment without a question, each gives a natural reaction, follow-up comment, or short question that stays on their topic. Only when the partner specifically asked for personal information (such as their name or where they are from) should the first line leave it open with … for them to fill in and the second give a polite general reply.
 
-    not_fitting: two lines that are just as correct and natural, and answer a different question. First decide which question that is. Take up a word or a subject of this conversation, so that somebody who has only caught single words could fall for them. But whoever has understood what was just said must see at once that they are no answer to it: not a part of an answer, not a wish about the same thing, not a polite change of subject. Nor is it ever a line that offers, shows or hands over something the learner has with them: that can be said at any time.
+    not_fitting: two lines that are just as correct and natural, but answer a different question or unrelated situation. First decide which other question each answers. Take up a word or a subject of this conversation, so that somebody who has only caught single words could fall for them. But whoever has understood what was just said must see at once that they do not fit: not an answer, not an on-topic reaction, not a follow-up on the same subject. Nor is it ever a line that offers, shows or hands over something the learner has with them: that can be said at any time.
 
     All four are about equally long and have the same tone, so that nothing gives away which kind they are.
   explanation: 'Every meaning is given in {explanation}, and so is the question that a line answers instead.'
@@ -44,13 +44,14 @@ pick:
       answers: 0.4
       answers_after_all: 0.85
     instructions: >-
-      The learner says this next: “{line}” Is it an answer to `said_to_the_learner`?
+      The learner says this next: “{line}” Is it a fitting reply to `said_to_the_learner`?
     criteria:
       answers: >-
-        Yes. Whoever asked would take it as an answer to what they have just asked, as a part of one, or as a wish about
-        the same thing.
+        Yes. The partner would take it as a natural, on-topic reply to what they just said—answering their question,
+        taking a choice, reacting to their statement, or following up on the same subject.
       something_else: >-
-        No. It is a correct sentence, but it answers a different question, and whoever asked would be puzzled.
+        No. It is a correct sentence, but it answers a different question or jumps to something unrelated, so the partner
+        would be puzzled.
 # Words by what they are good for, and then every form of theirs. Which line comes of them is the learner's own affair.
 #
 # A form has to be told from the next one by its meaning alone, so that takes up most of the wording. What a person says

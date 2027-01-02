@@ -13,9 +13,6 @@ use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use zeroize::Zeroizing;
 
-#[cfg(desktop)]
-use tauri_plugin_opener::OpenerExt;
-
 pub(crate) struct DriveTokens {
     pub access_token: Zeroizing<String>,
     pub refresh_token: Zeroizing<String>,
@@ -109,11 +106,9 @@ pub(crate) async fn connect_google_drive(app: &tauri::AppHandle) -> Result<Drive
         &format!("http://127.0.0.1:{port}/callback"),
         &challenge,
     )?;
-    app.opener()
-        .open_url(&url, None::<&str>)
-        .map_err(|_| AppError::new(ErrorCode::Internal, "Could not open your system browser."))?;
+    let browser = crate::ai::hosted::browser::open_url(app, &url)?;
 
-    let code = tokio::time::timeout(Duration::from_secs(300), async {
+    let receive = async {
         loop {
             let (mut stream, _) = listener
                 .accept()
@@ -139,7 +134,9 @@ pub(crate) async fn connect_google_drive(app: &tauri::AppHandle) -> Result<Drive
                 .unwrap_or("");
             if !target.starts_with("/callback") {
                 let _ = stream
-                    .write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+                    .write_all(
+                        b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                    )
                     .await;
                 continue;
             }
@@ -155,6 +152,18 @@ pub(crate) async fn connect_google_drive(app: &tauri::AppHandle) -> Result<Drive
             );
             let _ = stream.write_all(reply.as_bytes()).await;
             return parsed;
+        }
+    };
+    let code = tokio::time::timeout(Duration::from_secs(300), async {
+        tokio::select! {
+            result = receive => result,
+            detail = browser.failed() => Err(
+                AppError::new(ErrorCode::Internal, "Could not open your system browser.")
+                    .with_diagnostics(serde_json::json!({
+                        "stage": "sign_in_browser",
+                        "detail": detail,
+                    })),
+            ),
         }
     })
     .await

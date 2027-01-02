@@ -122,32 +122,61 @@ fn mixed(lines: &mut [LineToPick], message: &str) {
 
 /// What is shown to pick from. A line does what it was written to do, unless the decision model says
 /// otherwise; one that nobody can be sure of is left out, and so is one the model would not judge.
+/// When the decision model rejects every candidate (for example on an open-ended declarative reply),
+/// degrade gracefully to the writer's drafted fitting lines rather than failing the Pick panel.
 pub(crate) fn judged(
     drafted: Vec<Drafted>,
     answers: &decisions::Answers,
     enough: LineEnough,
     message: &str,
 ) -> Result<LinesToPick> {
-    let judged = drafted.into_iter().enumerate().filter_map(|(nth, line)| {
-        let answer = answers.get(&Asked::question(nth))?.as_ref()?;
-        let likely = answer.of(label::ANSWERS);
-        let instead = match line.instead {
-            None if likely >= enough.answers => None,
-            Some(_) if likely >= enough.answers_after_all => None,
-            Some(instead) if likely < enough.answers => Some(instead),
-            _ => return None,
-        };
-        Some(LineToPick {
-            text: line.text,
-            romanized: line.romanized,
-            meaning: line.meaning,
-            answers: instead.is_none(),
-            instead,
+    let mut lines: Vec<_> = drafted
+        .iter()
+        .enumerate()
+        .filter_map(|(nth, line)| {
+            let answer = answers.get(&Asked::question(nth))?.as_ref()?;
+            let likely = answer.of(label::ANSWERS);
+            let instead = match &line.instead {
+                None if likely >= enough.answers => None,
+                Some(_) if likely >= enough.answers_after_all => None,
+                Some(instead) if likely < enough.answers => Some(instead.clone()),
+                _ => return None,
+            };
+            Some(LineToPick {
+                text: line.text.clone(),
+                romanized: line.romanized.clone(),
+                meaning: line.meaning.clone(),
+                answers: instead.is_none(),
+                instead,
+            })
         })
-    });
-    let mut lines: Vec<_> = judged.collect();
+        .collect();
     if !lines.iter().any(|line| line.answers) {
-        return Err(unusable("lines", "at least one line that answers"));
+        let mut fallback: Vec<_> = drafted
+            .into_iter()
+            .filter(|line| line.instead.is_none())
+            .map(|line| LineToPick {
+                text: line.text,
+                romanized: line.romanized,
+                meaning: line.meaning,
+                answers: true,
+                instead: None,
+            })
+            .collect();
+        if fallback.is_empty() {
+            return Err(unusable("lines", "at least one line that answers"));
+        }
+        // Keep any cleanly judged distractors alongside the recovered fitting lines.
+        let kept_texts: BTreeSet<String> = fallback
+            .iter()
+            .map(|line| matching_view(&line.text))
+            .collect();
+        for distractor in lines.into_iter().filter(|line| !line.answers) {
+            if !kept_texts.contains(&matching_view(&distractor.text)) {
+                fallback.push(distractor);
+            }
+        }
+        lines = fallback;
     }
     mixed(&mut lines, message);
     Ok(LinesToPick { lines })

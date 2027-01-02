@@ -5,14 +5,19 @@ fn known(workspace: &Store, chat: &OpenNpcConversationResult) -> Vec<String> {
     coming(workspace, chat, "Sí", "").facts.clone()
 }
 
-/// What is going on with them, by the id of the scene.
-fn scene(workspace: &Store, villager: &str) -> String {
+/// The card line shown for this villager.
+fn card(workspace: &Store, villager: &str) -> String {
     let village = look_around(workspace).villages.remove(0);
-    let title = &role(&village, villager).talk.scene;
+    role(&village, villager).talk.scene.clone()
+}
+
+/// What is going on with them, by the id of the scene (for mechanical scenes whose authored title is shown).
+fn scene(workspace: &Store, villager: &str) -> String {
+    let title = card(workspace, villager);
     let story = workspace.config.stories().of(villager).unwrap();
     let first = story.first.iter().chain(&story.freed);
     let mut scenes = first.chain(&story.thorns).chain(&story.later);
-    scenes.find(|one| one.title == *title).unwrap().id.clone()
+    scenes.find(|one| one.title == title).unwrap().id.clone()
 }
 
 /// A whole visit that nobody judged, at which the learner's first message does something.
@@ -55,10 +60,10 @@ fn a_story_moves_on_with_the_visits_and_with_the_thorns() {
     let (_dir, workspace) = world();
     let village = found_asleep(&workspace, "oaxaca-valley", None);
     stay(&workspace, &village, "guide", "");
-    // Somebody is stuck, and that is what the guide has in mind.
-    assert_eq!(scene(&workspace, "guide"), "guide-next");
+    // Non-mechanical guide visits show the clean role status instead of micro-chore titles.
+    assert_eq!(card(&workspace, "guide"), "{name} runs the welcome center.");
     stay(&workspace, &village, "guide", "");
-    assert_eq!(scene(&workspace, "guide"), "guide-map");
+    assert_eq!(card(&workspace, "guide"), "{name} runs the welcome center.");
     // The last patches on the square wait for whoever is stuck there.
     assert_eq!(scene(&workspace, "greeter-neighbor"), "square-stuck");
     let mateo = role(&village, "greeter-neighbor").id.clone();
@@ -70,14 +75,17 @@ fn a_story_moves_on_with_the_visits_and_with_the_thorns() {
     stay(&workspace, &village, "greeter-neighbor", "");
     assert_eq!(scene(&workspace, "greeter-neighbor"), "square-party");
     stay(&workspace, &village, "greeter-neighbor", "choose flowers");
-    assert_eq!(scene(&workspace, "greeter-neighbor"), "square-news");
+    assert_eq!(
+        card(&workspace, "greeter-neighbor"),
+        "{name} is out on the square."
+    );
     assert_eq!(scene(&workspace, "shopkeeper"), "shop-stuck");
     thorns::clear(
         &workspace.connection,
         &village.id,
         &["shop", "home", "cafe", "workshop", "garden"],
     );
-    assert_eq!(scene(&workspace, "guide"), "guide-sign");
+    assert_eq!(card(&workspace, "guide"), "{name} runs the welcome center.");
 }
 
 #[test]

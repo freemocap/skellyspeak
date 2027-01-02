@@ -5,7 +5,7 @@
 //! visit is about and where it is held is written down as it begins, and what was heard in every
 //! message. How far it got is read from the turns on record.
 use super::deeds::{self, DeedKind};
-use super::details::{Teller, word_for_word};
+use super::details::Teller;
 use super::facts::{self, Speaker};
 use super::guests::GUEST;
 use super::hearing::{Circumstances, Turn, record};
@@ -489,7 +489,7 @@ pub(crate) fn for_turn(
             contact,
             inside: playing.inside,
             chosen,
-            teller: (!word_for_word(db, conversation)?).then_some(teller),
+            teller: Some(teller),
         },
     )?;
     let village_name: String = db

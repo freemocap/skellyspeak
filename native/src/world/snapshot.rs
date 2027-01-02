@@ -98,9 +98,58 @@ fn read_buildings(db: &Connection, village: &str, here: &Here) -> Result<Vec<Vil
         .collect::<rusqlite::Result<Vec<_>>>()?)
 }
 
+/// Deterministic, salience-ranked card/header line for a villager talk.
+/// Keeps authored titles for real game mechanics (bramble rescue, village wishes, shop/café wares,
+/// visiting café guests, outdoor props, first skeleton welcome, and cross-town friend referrals)
+/// and replaces generic micro-chore titles (e.g. "{name} has a chair for you.") with live
+/// SkellyNet activity or grounded role status.
+fn card_scene(
+    db: &Connection,
+    npc_id: &str,
+    villager_id: &str,
+    playing: &Playing<'_>,
+    said: &[Message],
+) -> String {
+    if playing.rescues()
+        || playing.is_mechanical_opening(said)
+        || playing.is_wish_scene()
+        || playing.is_outdoors()
+        || matches!(
+            playing.scene.id.as_str(),
+            "guide-arrival" | "arrive-greetings"
+        )
+    {
+        return playing.scene.title.clone();
+    }
+    let has_post: bool = db
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM board_threads WHERE author_npc_id=?1 AND archived=0)",
+            [npc_id],
+            |r| r.get(0),
+        )
+        .unwrap_or(false);
+    if has_post {
+        return "{name} posted on SkellyNet.".to_owned();
+    }
+    match villager_id {
+        "guide" => "{name} runs the welcome center.",
+        "shopkeeper" => "{name} is minding the shop.",
+        "greeter-neighbor" | "greeter_neighbor" => "{name} is out on the square.",
+        "home-neighbor" | "home_neighbor" => "{name} is at home.",
+        "barista" => "{name} is at the café.",
+        "artisan" => "{name} is in the workshop.",
+        "gardener" => "{name} is tending the garden.",
+        _ => "{name} is around town.",
+    }
+    .to_owned()
+}
+
 /// One of the talks that can be had with somebody.
+#[allow(clippy::too_many_arguments)]
 fn read_talk(
     db: &Connection,
+    npc_id: &str,
+    villager_id: &str,
     telling: &Telling<'_>,
     playing: &Playing<'_>,
     visits: &[visits::Recorded],
@@ -120,10 +169,9 @@ fn read_talk(
     )?;
     let first = visits::had(visits, besides) == 0;
     let ends = current.map(Ends::from).unwrap_or_default();
-    // Whatever does not answer what was said is no help.
+    // Only show static phrasebook chips when the talk is actually on a matching authored/mechanical beat.
     let fits = |playing: &Playing<'_>, said: &[Message], ends| {
-        now.level == Difficulty::AbsoluteZero
-            || playing.keeps_to_story(said, ends, playing.written(&now.level, first).is_some())
+        playing.keeps_to_story(said, ends, playing.written(&now.level, first).is_some())
     };
     let (mut answers, asks_for_wares) = playing.answers(&said, ends);
     if !fits(playing, &said, ends) {
@@ -148,7 +196,7 @@ fn read_talk(
         None => Vec::new(),
     };
     Ok(TalkView {
-        scene: playing.scene.title.clone(),
+        scene: card_scene(db, npc_id, villager_id, playing, &said),
         inside: playing.inside,
         shows: playing.scene.shows.clone(),
         first_line: playing
@@ -306,12 +354,21 @@ fn read_spoken_languages(
         let (talk, room) = if is_guest {
             let playing = telling.next_anywhere(true)?;
             let usual = visits::length(config, GUEST, Some(&playing.scene.id));
-            let talk = read_talk(db, &telling, &playing, &visits, &held, Some(usual))?;
+            let talk = read_talk(
+                db,
+                npc_id,
+                GUEST,
+                &telling,
+                &playing,
+                &visits,
+                &held,
+                Some(usual),
+            )?;
             (talk.clone(), Some(talk))
         } else {
             let read = |playing: &Playing<'_>| {
                 let usual = free.then(|| visits::length(config, who.role, Some(&playing.scene.id)));
-                read_talk(db, &telling, playing, &visits, &held, usual)
+                read_talk(db, npc_id, who.id, &telling, playing, &visits, &held, usual)
             };
             let talk = read(&telling.next_anywhere(false)?)?;
             let room = telling

@@ -102,8 +102,22 @@ pub(crate) struct Next {
     pub said: Option<String>,
 }
 
-/// Place-grounded organic conversation instructions used for `Beginner`..`Fluent` learners
-/// instead of railroading every turn onto `stories.yaml` first-words checklists.
+/// Header identifying structured village Director JSON output in a system prompt.
+/// Consumed by `execution::graph_text_request` (to attach the strict JSON schema and disable
+/// raw JSON streaming) and `execution::prose::prepare_reply` (to extract `"reply"`).
+pub(crate) const DIRECTOR_FORMAT_HEADER: &str = "RESPONSE FORMAT (STRICT JSON):";
+
+const DIRECTOR_FORMAT_INSTRUCTIONS: &str = "RESPONSE FORMAT (STRICT JSON):\n\
+Before writing your reply, classify what the learner just did and plan your move, then write the target-language reply.\n\
+Return ONLY one valid JSON object with these 3 string keys:\n\
+{\n\
+  \"learner_intent\": \"opening | asked_how_to_say | asked_question | steered_topic | joked | refused_topic | minimal_reply | confused | shop_or_deed | goodbye\",\n\
+  \"plan\": \"1 short English sentence: how you respond directly to their thread (or offer an easy hook if minimal_reply) within the difficulty ceiling\",\n\
+  \"reply\": \"Your spoken response ONLY in the target language, following all output boundary and difficulty ceiling rules above\"\n\
+}";
+
+/// Place-grounded organic conversation instructions used across `AbsoluteZero`..`Fluent` learners
+/// instead of railroading every turn onto `stories.yaml` / `stories.more` checklists.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct OrganicVisit {
     /// Replaces the generic `stories.yaml` `scene` paragraph under `What is going on with you:`.
@@ -112,7 +126,7 @@ pub(crate) struct OrganicVisit {
     pub opening_hook: String,
     /// Thread-following conversational directive (used on Turn 1+ when `!mechanical_reply`).
     pub followup_directive: String,
-    /// Their last message asked something, so this one does not.
+    /// Retained for compatibility; calibrated turn-taking replaces the hard alternating ban.
     pub asks_nothing: bool,
     /// Keep Turn 0 on the authored scene/beat (e.g. village wish decision, shop/café wares, guest intro).
     pub mechanical_opening: bool,
@@ -184,11 +198,8 @@ impl Direction {
 
 impl Visit {
     /// Grounded situation text that replaces `stories.yaml`'s generic `scene` paragraph for
-    /// `Beginner`..`Fluent` learners on non-mechanical visits.
-    pub(super) fn organic_situation(&self, level: &Difficulty) -> Option<&str> {
-        if *level == Difficulty::AbsoluteZero {
-            return None;
-        }
+    /// all non-mechanical visits (`AbsoluteZero`..`Fluent`).
+    pub(super) fn organic_situation(&self, _level: &Difficulty) -> Option<&str> {
         let organic = self.organic.as_ref()?;
         if organic.mechanical_opening {
             return None;
@@ -222,11 +233,80 @@ impl Visit {
         parts
     }
 
-    /// What both of them can see around them.
+    /// What both of them can see around them, with a 2-slot salience budget on organic visits
+    /// (at most 1 live social/SkellyNet hook + 1 concrete local detail) to prevent tour-brochure
+    /// fact dumping while preserving compact setting and active game state.
     pub(super) fn surroundings(&self, content: &VisitPrompt) -> Option<String> {
-        let facts = self.facts.iter().map(|fact| quoted(fact));
-        (!self.facts.is_empty())
-            .then(|| format!("{}{}", content.facts.intro, facts.collect::<String>()))
+        if self.facts.is_empty() {
+            return None;
+        }
+        if self.organic.is_none() {
+            let facts = self.facts.iter().map(|fact| quoted(fact));
+            return Some(format!(
+                "{}{}",
+                content.facts.intro,
+                facts.collect::<String>()
+            ));
+        }
+        let mut core = Vec::new();
+        let mut social_candidates: Vec<(u8, &str)> = Vec::new();
+        let mut local_candidates: Vec<(u8, &str)> = Vec::new();
+
+        for fact in &self.facts {
+            let f = fact.as_str();
+            if f.starts_with("Free of brambles:")
+                || f.starts_with("Brambles still have these")
+                || f.starts_with("No brambles are left in the village")
+                || f.starts_with("Visitors often come here for ")
+                || f.starts_with("At the tables sit a few guests")
+            {
+                continue;
+            }
+            if f.starts_with("Word has gone around") {
+                social_candidates.push((0, f));
+            } else if f.contains("SkellyNet")
+                || f.contains("town board")
+                || f.contains("notice board")
+            {
+                social_candidates.push((1, f));
+            } else if f.starts_with("Skelly ") {
+                social_candidates.push((2, f));
+            } else if f.contains("the learner chose") {
+                social_candidates.push((3, f));
+            } else if f.starts_with("If travel comes up naturally") {
+                social_candidates.push((4, f));
+            } else if f.starts_with("A local detail you know firsthand:") {
+                local_candidates.push((0, f));
+            } else if f.contains(" is known for ") {
+                local_candidates.push((1, f));
+            } else if f.starts_with("People in this part of the world know these well") {
+                local_candidates.push((2, f));
+            } else {
+                core.push(f);
+            }
+        }
+        social_candidates.sort_by_key(|(rank, _)| *rank);
+        local_candidates.sort_by_key(|(rank, _)| *rank);
+        let mut hooks = Vec::new();
+        if let Some((_, social)) = social_candidates.first() {
+            hooks.push(*social);
+        }
+        if let Some((_, local)) = local_candidates.first() {
+            hooks.push(*local);
+        }
+
+        let mut sections = Vec::new();
+        if !core.is_empty() {
+            let lines: String = core.into_iter().map(quoted).collect();
+            sections.push(format!("{}{lines}", content.facts.intro));
+        }
+        if !hooks.is_empty() {
+            let lines: String = hooks.into_iter().map(quoted).collect();
+            sections.push(format!(
+                "On your mind right now (optional hooks — drop immediately if the learner steers elsewhere):{lines}"
+            ));
+        }
+        (!sections.is_empty()).then(|| sections.join("\n\n"))
     }
 
     /// How a message has to be written, in the language that is `spoken`: controlled solely by
@@ -246,23 +326,26 @@ impl Visit {
         }
         let address = self.address.as_ref();
         parts.extend(address.map(|word| fill(&visit.address, &[("address", word)])));
-        if *level == Difficulty::AbsoluteZero {
+        if *level == Difficulty::AbsoluteZero
+            && self
+                .organic
+                .as_ref()
+                .is_none_or(|org| org.mechanical_opening || org.mechanical_reply)
+        {
             parts.extend(direction.wording(visit));
         }
         difficulty::described(content, spoken, level, &joined(parts))
     }
 
-    /// What stands at the end of the villager's instructions: what this message is for, and how to write it.
-    /// Included on both openings and replies so the reply can run in parallel with background hearing.
+    /// What stands at the end of the villager's instructions: what this message is for, how to
+    /// write it, and (for organic village visits) the structured Director micro-plan contract.
     pub(crate) fn ending(
         &self,
         content: &ConversationPromptContent,
         spoken: &str,
         chosen: &Difficulty,
     ) -> Option<String> {
-        let organic = (*chosen != Difficulty::AbsoluteZero)
-            .then_some(self.organic.as_ref())
-            .flatten();
+        let organic = self.organic.as_ref();
         let (direction, purpose) = match &self.purpose {
             Purpose::First(direction) => {
                 let purpose = match organic {
@@ -280,18 +363,24 @@ impl Visit {
                     (Some(org), Cue::Say(_)) if !org.mechanical_reply => {
                         org.followup_directive.clone()
                     }
-                    // On mechanical rescue turns for Beginner+, keep the celebration + next-town
-                    // lead in `line.say` without the toddler `in_short.least` clamp.
-                    (Some(_), Cue::Say(line)) => with(
-                        &format!(
-                            "{} {}",
-                            content.visit.now.answers, content.visit.now.own_words
-                        ),
-                        &line.say,
-                    ),
+                    // Mechanical rescue celebration keeps the celebration + next-town lead.
+                    (Some(_), Cue::Say(line)) => {
+                        let beat = if *chosen == Difficulty::AbsoluteZero {
+                            &line.short
+                        } else {
+                            &line.say
+                        };
+                        with(
+                            &format!(
+                                "{} {}",
+                                content.visit.now.answers, content.visit.now.own_words
+                            ),
+                            beat,
+                        )
+                    }
                     _ => direction.purpose(&content.visit, chosen, true),
                 };
-                // A model that has read its next line says it. So whatever else there is to do stands before that.
+                // Keep active game-event branches (goodbye, shop/bag deeds, repeat) before the turn goal.
                 let answering = match direction.cue {
                     Cue::Say(_) => next.answering(&content.visit, chosen),
                     _ => String::new(),
@@ -300,12 +389,12 @@ impl Visit {
             }
         };
         let manner = self.manner(content, spoken, chosen, direction, &purpose);
-        // Whatever stands last is what a small model keeps to.
-        let last = match (&direction.cue, organic) {
-            (Cue::Say(_), Some(org)) if org.asks_nothing => content.visit.asks_nothing.clone(),
-            _ => String::new(),
+        let director = if organic.is_some() {
+            DIRECTOR_FORMAT_INSTRUCTIONS.to_owned()
+        } else {
+            String::new()
         };
-        Some(joined([purpose, manner, last]))
+        Some(joined([purpose, manner, director]))
     }
 }
 

@@ -1,10 +1,11 @@
-//! Place-grounded, varied conversational sparks for village visits at `Beginner` and above.
+//! Place-grounded, varied conversational sparks for village visits across ALL difficulty levels
+//! (`AbsoluteZero` through `Fluent`).
 //!
-//! `AbsoluteZero` visits remain on `stories.yaml` + `first-words.yaml` so zero-word learners get
-//! predictable 8-word first-day phrases paired with clickable reply chips. For every learner who
-//! can converse (`Beginner` through `Fluent`), ordinary visits and bramble rescues use real local
-//! identity (`known_for`, `areas.yaml`, `place-dossiers.yaml`), SkellyNet board gossip, and a
-//! 16-angle adult spark pool instead of repeating the same 3 fruit/bus/car checklist scripts.
+//! Ordinary visits and bramble rescues use real local identity (`known_for`, `areas.yaml`,
+//! `place-dossiers.yaml`), SkellyNet board gossip, and a 16-angle adult spark pool instead of
+//! railroading learners onto fixed `stories.yaml` / `stories.more` checklists. Linguistic
+//! difficulty is controlled strictly by the difficulty ceiling, decoupled from conversational
+//! agency.
 //!
 //! No two people of a village begin with the same angle, and nobody comes back to one before they have been through all
 //! the others.
@@ -107,8 +108,40 @@ fn angle(here: &Here, teller: Teller, facts: &[String]) -> usize {
     }
 }
 
-/// Builds the place-grounded organic visit instructions for `Beginner`..`Fluent` conversations. Whoever has `asked`
-/// something with their last message tells something with the next one.
+/// Formats a villager occupation cleanly into a role phrase (handling verb-led templates such as
+/// `"Runs the village's welcome center"` without producing `"a local Runs..."`).
+fn role_phrase(occupation: &str) -> String {
+    let trimmed = occupation.trim();
+    if trimmed.is_empty() {
+        return "a local resident".to_owned();
+    }
+    let first_word = trimmed.split_whitespace().next().unwrap_or("");
+    let verb_led = matches!(
+        first_word.to_ascii_lowercase().as_str(),
+        "runs"
+            | "keeps"
+            | "tends"
+            | "makes"
+            | "brews"
+            | "works"
+            | "lives"
+            | "looks"
+            | "sells"
+            | "watches"
+    );
+    if verb_led {
+        let mut chars = trimmed.chars();
+        let lowered = chars.next().map_or_else(String::new, |first| {
+            first.to_lowercase().collect::<String>() + chars.as_str()
+        });
+        format!("a local resident who {lowered}")
+    } else {
+        format!("a local {trimmed}")
+    }
+}
+
+/// Builds the place-grounded organic visit instructions for village conversations (`AbsoluteZero`
+/// through `Fluent`). Uses calibrated turn-taking instead of a rigid alternating question ban.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn build(
     here: &Here,
@@ -117,7 +150,7 @@ pub(super) fn build(
     stuck: bool,
     teller: Teller,
     facts: &[String],
-    asked: bool,
+    _asked: bool,
     mechanical_opening: bool,
     mechanical_reply: bool,
 ) -> OrganicVisit {
@@ -131,54 +164,46 @@ pub(super) fn build(
     } else {
         village_name
     };
-    let role_phrase = if occupation.is_empty() {
-        "a local resident".to_owned()
-    } else {
-        format!("a local {occupation}")
-    };
+    let role_phrase = role_phrase(occupation);
 
     let situation = if stuck {
         format!(
-            "You are {role_phrase} in {place_label}. Babel brambles have tangled around your spot and interrupted your day, and a traveler has just walked up to talk. Use the real local facts and any SkellyNet news below as your natural world—you are a real adult local with opinions and humor, not a quest script."
+            "You are {role_phrase} in {place_label}. Babel brambles hold you outside your place and a traveler has just walked up. Be a real adult neighbor with opinions and dry humor, not a quest script."
         )
     } else {
         format!(
-            "You are {role_phrase} in {place_label}, going about your day when a traveler walks up to chat. Use the real local facts and any SkellyNet news below as your natural world—you are a real adult local with opinions and humor, not a quest script."
+            "You are {role_phrase} in {place_label}, going about your day when a traveler walks up to chat. Be a real adult neighbor with opinions and dry humor, not a quest script."
         )
     };
 
     let stuck_note = if stuck {
-        " Mention being stuck in the brambles only briefly in passing as an annoyance interrupting your day—never ask 'can you help me?', 'do you see the street?', or 'do you see the bus?'."
+        " Mention being stuck in the brambles briefly as an everyday annoyance—never ask 'do you see the street?' or 'do you see the bus?'."
     } else {
         ""
     };
 
     let opening_hook = format!(
-        "Start a genuine, lively neighborly conversation in {place_label}. Give a brief natural greeting for this time of day, then open with this angle:\n> {spark}{stuck_note}\nGround your opener in the concrete local details or SkellyNet news in your facts above whenever they fit. Keep it punchy and end with at most one question. Never use generic textbook openers ('do you like fruit?', 'waiting for the bus', 'do you have a car?', 'bread or cheese?', or 'red or green?')."
+        "OPENING TURN in {place_label}: Give a brief natural greeting for this time of day, then open with this angle:\n> {spark}{stuck_note}\nAnchor it to one concrete detail from what is on your mind above whenever it fits, and invite an easy reply (for Pre-A1, a simple yes/no or two-choice question). Never use textbook clichés ('Are you tired?', 'Do you like fruit?', 'Do you have a car?')."
     );
 
     let stuck_progress_note = if stuck {
-        " If your facts note that bramble patches just loosened, you may weave in a brief natural aside (a few words) without hijacking the conversation."
+        " If your facts note bramble patches just loosened, you may add a brief natural aside without hijacking the thread."
     } else {
         ""
     };
 
-    let react = "After answering what the learner just said, keep a real, natural conversation going on THIS thread:\n> React genuinely to what they said—answer their question directly, laugh or banter if they joke or tease (including skeleton jokes), engage with their opinion, or immediately drop any topic they say they dislike.";
-    let followup_directive = if asked {
-        format!(
-            "{react}{stuck_progress_note} Then tell them one concrete thing of your own about {place_label}, your work, or the SkellyNet board that belongs to this thread and that a guest would want to react to or ask about: what happened, what you think of it, or what you are about to do here."
-        )
-    } else {
-        format!(
-            "{react} Add one concrete thought, candid opinion, or local detail about {place_label}, your work, or the SkellyNet board that connects directly to what was just said.{stuck_progress_note} End with at most one natural follow-up question that grows directly out of this thread. Never jump abruptly to an unrelated textbook question ('do you like fruit?', 'do you see the street?', 'do you see the bus?', 'do you have a car?', or 'red or green?')."
-        )
-    };
+    let followup_directive = format!(
+        "REPLY TURN:\n\
+         1. Stay on the learner's thread and respond directly to what they just meant—banter on jokes (including skeleton jokes), accept refusals immediately, and drop your hooks the moment they steer elsewhere.{stuck_progress_note} Never repeat a question or phrase you already used in an earlier turn.\n\
+         2. If they ask how to say something or mix in another language, stay in character in the target language and model the exact word or phrase in one short sentence.\n\
+         3. CALIBRATED TURN-TAKING: If they asked a question or actively steered the chat, answer warmly without interrogating (add a follow-up only if it genuinely extends their point). If they gave a brief passive reply ('yes', 'no', 'hello'), move the chat forward with one concrete detail from {place_label} or your hooks AND one easy question or two-choice offer."
+    );
 
     OrganicVisit {
         situation,
         opening_hook,
         followup_directive,
-        asks_nothing: asked,
+        asks_nothing: false,
         mechanical_opening,
         mechanical_reply,
     }
@@ -357,23 +382,22 @@ mod tests {
         }
     }
 
-    /// 30 messages out of 30 ended in a question, because “at most one” is read as “one”.
     #[test]
-    fn whoever_has_asked_something_tells_something_and_does_not_hear_of_questions() {
+    fn calibrated_turn_taking_replaces_hard_alternating_question_lock() {
         let here = towns().next().unwrap();
         let [asks, tells] = [false, true].map(|asked| told(&here, &known_for(&here), asked));
-        assert!(!asks.asks_nothing && tells.asks_nothing);
-        // What they do with whatever was said is the same.
-        let react = "React genuinely to what they said";
-        for visit in [&asks, &tells] {
-            assert!(visit.followup_directive.contains(react));
-            assert!(visit.followup_directive.contains(&here.region));
-        }
-        assert!(asks.followup_directive.contains("follow-up question"));
-        assert!(!tells.followup_directive.contains("follow-up question"));
-        // Nothing that could be repeated.
-        assert!(!tells.followup_directive.contains(['?', '\'', '“']));
-        // Whoever speaks first asks, whatever was said the last time.
+        assert!(!asks.asks_nothing && !tells.asks_nothing);
+        assert!(
+            asks.followup_directive
+                .contains("Stay on the learner's thread")
+        );
+        assert!(asks.followup_directive.contains("CALIBRATED TURN-TAKING"));
+        assert!(asks.followup_directive.contains(&here.region));
         assert_eq!(asks.opening_hook, tells.opening_hook);
+        assert_eq!(
+            role_phrase("Runs the village's welcome center"),
+            "a local resident who runs the village's welcome center"
+        );
+        assert_eq!(role_phrase("woodworker"), "a local woodworker");
     }
 }

@@ -5,7 +5,7 @@ use crate::{
     configuration::{ConversationPromptContent, LanguageContext, Registry},
     model::*,
 };
-pub(crate) const VERSION: &str = "conversation-51-tells-after-asking";
+pub(crate) const VERSION: &str = "conversation-52-director-salience";
 
 /// What this one message is for, beyond the conversation's standing settings.
 #[derive(Default, Clone, Copy)]
@@ -83,11 +83,15 @@ fn render(
         TimeReference::Past => parts.push(content.past.clone()),
         TimeReference::Future => parts.push(content.future.clone()),
     }
-    parts.push(match (moment.opening, moment.visit) {
-        (true, Some(_)) => content.visit.opening.clone(),
-        (true, None) => content.opening.clone(),
-        (false, _) => content.response.clone(),
-    });
+    match (moment.opening, moment.visit) {
+        (true, Some(_)) => parts.push(content.visit.opening.clone()),
+        (true, None) => parts.push(content.opening.clone()),
+        (false, Some(visit)) if visit.organic.is_some() => {
+            // Organic village replies use the structured Director JSON contract in `visit.ending`,
+            // so omit the plain-prose-only `content.response` wrapper that forbids JSON objects.
+        }
+        (false, _) => parts.push(content.response.clone()),
+    }
     // Language difficulty is the final constraint on the requested conversational move. What a
     // villager answers with depends on what the message does, and both are added once that is known.
     let (spoken, chosen) = (spoken(language), &settings.difficulty);
@@ -131,12 +135,9 @@ pub(crate) fn system(
     };
     let mut persona = std::borrow::Cow::Borrowed(persona);
     if visit.is_some() {
-        // A villager talks about what is going on, which the scene says. Whatever else is known of
-        // them would come up out of nowhere.
-        let details = persona.to_mut();
-        details.current_situation.clear();
-        details.background.clear();
-        details.interests.clear();
+        // Each visit brings its own live situation; keep the villager's actual background and
+        // local interests intact so they talk with personality instead of a blank shell.
+        persona.to_mut().current_situation.clear();
     }
     let mut prompt = render(
         content,

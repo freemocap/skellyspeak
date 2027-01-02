@@ -468,7 +468,7 @@ fn count_answer(event: &FrontendDiagnostic) {
     }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn record_frontend_diagnostic(mut event: FrontendDiagnostic) -> Result<DiagnosticReceipt> {
     sanitize_frontend(&mut event);
     count_answer(&event);

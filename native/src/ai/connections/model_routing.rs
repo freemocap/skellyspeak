@@ -18,13 +18,12 @@ pub fn reply_role(villager: bool) -> &'static str {
 }
 /// Sampling policy for structured tasks, shared by all consumers.
 pub const TASK_TEMPERATURE: f64 = 0.7;
-/// How freely a conversation partner writes. The one for chats was chosen among several; see
-/// docs/notes/conversation-prompts. A villager has something particular to say, and at absolute zero only puts a line
-/// that is there already into their language: at 1.1 “Will you help me?” came back as “Do I help you?”.
+/// How freely a conversation partner writes. Villagers at AbsoluteZero use moderate temperature
+/// (0.5) so they follow the learner's thread naturally while holding a strict Pre-A1 ceiling.
 pub fn reply_temperature(villager: bool, level: &Difficulty) -> f64 {
     match (villager, level) {
         (false, _) => 1.1,
-        (true, Difficulty::AbsoluteZero) => 0.3,
+        (true, Difficulty::AbsoluteZero) => 0.5,
         (true, _) => TASK_TEMPERATURE,
     }
 }

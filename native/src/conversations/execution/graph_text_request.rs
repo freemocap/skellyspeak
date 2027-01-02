@@ -38,12 +38,13 @@ pub fn prepare(work: &Work, wire: WireIdentity) -> Result<Prepared> {
     let mut name = "coaching";
     let mut tokens = provider::MAX_OUTPUT_TOKENS;
     let (request, schema) = if work.operation == prose::operation_contract() {
-        (
-            prose::decode(input)
-                .map_err(graph_runtime::error)?
-                .text_request(wire.attempt, wire.operation),
-            None,
-        )
+        let decoded = prose::decode(input).map_err(graph_runtime::error)?;
+        let director = prose::uses_director_json(&decoded.context).then(|| {
+            name = "village_director_reply";
+            tokens = 1024;
+            prose::director_schema()
+        });
+        (decoded.text_request(wire.attempt, wire.operation), director)
     } else if let Some(kind) = [
         crate::ai::generation::graph::Kind::Persona,
         crate::ai::generation::graph::Kind::Drill,

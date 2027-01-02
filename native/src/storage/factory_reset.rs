@@ -317,7 +317,7 @@ pub(crate) fn export_to(
 /// Every write goes through the store's lock, so holding it for the copy means no
 /// write lands halfway through; the journal file is copied with the database. A
 /// refused workspace must independently acquire the same process ownership lock.
-#[tauri::command]
+#[tauri::command(async)]
 pub fn export_workspace(
     app: AppHandle,
     state: tauri::State<'_, std::sync::Arc<Application>>,
@@ -358,7 +358,7 @@ pub fn export_workspace(
         .to_string())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn factory_reset(
     app: AppHandle,
     state: tauri::State<'_, std::sync::Arc<Application>>,

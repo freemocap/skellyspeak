@@ -185,8 +185,11 @@ async fn provide_text(
         } else {
             transport.await
         };
-        // A decision is no answer that anybody reads.
-        if stream_preview && request.decisions.is_none() {
+        // A decision is no answer that anybody reads; both streaming prose replies and structured
+        // village Director replies complete the partner answer.
+        let is_reply = invocation.identity().operation
+            == crate::conversations::execution::prose::operation_contract();
+        if (stream_preview || is_reply) && request.decisions.is_none() {
             reached(Stage::Answered);
         }
         if outcome.capture_failure.is_some() {

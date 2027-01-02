@@ -192,10 +192,10 @@ fn a_visit_is_face_to_face_and_begins_with_what_is_going_on() {
     );
     assert!(hello.ends_with(&ending));
     assert!(hello.contains(&format!("{}\n> The learner walks in", words.scene)));
-    // Whatever is known of a villager besides would come up out of nowhere.
+    // Stale open-chat current_situation is cleared, while villager interests remain restored.
+    assert!(hello.contains("Collecting roosters"));
     for stray in [
         "Something from another day",
-        "Collecting roosters",
         "not physically together",
         words.remembered.as_str(),
     ] {
@@ -475,9 +475,9 @@ fn nothing_asks_for_more_words_than_the_level_allows() {
         Cue::Undecided(line("Ask for a color.")),
     ] {
         let told = zero.ending(&visit(next(&cue, &[])));
-        // What the level says stands after what the message is for, and names the whole of it.
+        // The Pre-A1 ceiling always stands after what the message is for.
         assert!(
-            told.find("and nothing else: no reason and no story.") > told.find("Ask for a color."),
+            told.find(&words.talk.absolute_zero) > told.find("Ask for a color."),
             "{cue:?}"
         );
     }
@@ -536,7 +536,8 @@ fn villager_prompts_use_one_dimensional_difficulty_without_ask_constraints() {
 }
 
 #[test]
-fn organic_visits_free_beginner_plus_from_fruit_bus_checklists_while_preserving_absolute_zero() {
+fn organic_visits_apply_across_all_levels_including_absolute_zero_with_director_json_and_salience()
+{
     let mut given = Given::speaking("spanish", "spanish-mexico");
     let fruit_beat = Line {
         say: "Say there is a market with fruit. Ask whether the learner likes fruit.".into(),
@@ -551,55 +552,76 @@ fn organic_visits_free_beginner_plus_from_fruit_bus_checklists_while_preserving_
         mechanical_reply: false,
     };
 
-    // AbsoluteZero still uses the predictable first-words `short` script.
+    // AbsoluteZero ALSO uses the place-grounded organic opener + Director JSON instead of
+    // railroading onto `stories.yaml` `short` checklists.
     given.settings.difficulty = Difficulty::AbsoluteZero;
     let first_visit = Visit {
         organic: Some(organic.clone()),
+        facts: vec![
+            "It is evening in Campeche.".into(),
+            "Free of brambles: the welcome center (Ana).".into(),
+            "Brambles still have these, with somebody stuck there: the shop (Luis).".into(),
+            "People in this part of the world know these well: seafood; murals.".into(),
+            "Campeche is known for painted facades.".into(),
+            "A local detail you know firsthand: Sea walls ring the old center.".into(),
+            "If travel comes up naturally, you know of Mérida: white limestone streets.".into(),
+            "SkellyNet board: Luis posted about the harbor wind.".into(),
+        ],
         ..visit(first(Cue::Say(fruit_beat.clone())))
     };
     let zero_open = given.system(&first_visit);
-    assert!(zero_open.contains(&fruit_beat.short));
-    assert!(!zero_open.contains(&organic.opening_hook));
+    assert!(zero_open.contains(&organic.situation));
+    assert!(zero_open.contains(&organic.opening_hook));
+    assert!(zero_open.contains(DIRECTOR_FORMAT_HEADER));
+    assert!(!zero_open.contains(&fruit_beat.short));
+    assert!(!zero_open.contains(&fruit_beat.say));
+    // 2-slot salience budget: keeps 1 social hook (SkellyNet > travel lead) + 1 local detail
+    // (firsthand > known_for > typical) and prunes directory clutter.
+    assert!(zero_open.contains("SkellyNet board: Luis posted"));
+    assert!(zero_open.contains("Sea walls ring the old center."));
+    assert!(!zero_open.contains("Free of brambles:"));
+    assert!(!zero_open.contains("Brambles still have these"));
+    assert!(!zero_open.contains("Mérida"));
+    assert!(!zero_open.contains("Campeche is known for painted facades."));
 
-    // Beginner+ uses the place-grounded situation + opening hook, NOT the fruit checklist or `in_short.least`.
-    given.settings.difficulty = Difficulty::Intermediate;
-    let inter_open = given.system(&first_visit);
-    assert!(inter_open.contains(&organic.situation));
-    assert!(inter_open.contains(&organic.opening_hook));
-    assert!(!inter_open.contains(&fruit_beat.say));
-    assert!(!inter_open.contains(&fruit_beat.short));
+    // Follow-up turns at both AbsoluteZero and Intermediate stay on the learner's thread.
+    for level in [Difficulty::AbsoluteZero, Difficulty::Intermediate] {
+        given.settings.difficulty = level;
+        let reply_visit = Visit {
+            organic: Some(organic.clone()),
+            ..visit(next(&Cue::Say(fruit_beat.clone()), &[]))
+        };
+        let reply = given.system(&reply_visit);
+        assert!(reply.contains(&organic.followup_directive));
+        assert!(reply.contains(DIRECTOR_FORMAT_HEADER));
+        assert!(!reply.contains(&fruit_beat.say));
+        assert!(!reply.contains(&fruit_beat.short));
+    }
 
-    // Follow-up turns follow the learner's thread instead of railroading onto beat #2.
-    let reply_visit = Visit {
-        organic: Some(organic.clone()),
-        ..visit(next(&Cue::Say(fruit_beat.clone()), &[]))
-    };
-    let inter_reply = given.system(&reply_visit);
-    assert!(inter_reply.contains(&organic.followup_directive));
-    assert!(!inter_reply.contains(&fruit_beat.say));
-    assert!(!inter_reply.contains(&fruit_beat.short));
-
-    // Mechanical rescue turn keeps the celebration & next-town friend lead in `line.say`.
+    // Mechanical rescue turn keeps the celebration & next-town friend lead.
     let rescue_line = Line {
         say: "You are free! Greet my friend in Calakmul.".into(),
         short: "Free! Go to Calakmul.".into(),
     };
+    given.settings.difficulty = Difficulty::Intermediate;
     let rescue_visit = Visit {
         organic: Some(OrganicVisit {
             mechanical_reply: true,
-            ..organic
+            ..organic.clone()
         }),
         ..visit(next(&Cue::Say(rescue_line.clone()), &[]))
     };
     let inter_rescue = given.system(&rescue_visit);
     assert!(inter_rescue.contains(&rescue_line.say));
     assert!(!inter_rescue.contains(&rescue_line.short));
+
+    given.settings.difficulty = Difficulty::AbsoluteZero;
+    let zero_rescue = given.system(&rescue_visit);
+    assert!(zero_rescue.contains(&rescue_line.short));
 }
 
-/// All 30 messages that villagers sent on one morning ended in a question. A small model that may ask “at most one” asks
-/// one every time, so whoever has just asked is told to tell something, and that is the last thing they read.
 #[test]
-fn whoever_has_just_asked_is_told_last_to_ask_nothing() {
+fn organic_visits_end_with_director_json_without_hard_asks_nothing_lock() {
     let mut given = Given::speaking("spanish", "spanish-mexico");
     let quiet = given.words().asks_nothing.clone();
     let told = |given: &Given, cue: &Cue, asks_nothing, mechanical_reply| {
@@ -619,29 +641,20 @@ fn whoever_has_just_asked_is_told_last_to_ask_nothing() {
     for level in LEVELS {
         given.settings.difficulty = level.clone();
         for freed in [false, true] {
-            let [asks, tells] = [false, true].map(|quiet| told(&given, &goes_on, quiet, freed));
-            assert!(asks.ends_with(&given.manner()) && !asks.contains(&quiet));
-            // Somebody who knows almost nothing of the language is told what to say word for word.
-            if level == Difficulty::AbsoluteZero {
-                assert_eq!(asks, tells);
-            } else {
-                assert_eq!(tells, format!("{asks}\n\n{quiet}"), "{level:?}");
-            }
+            let [asks, tells] = [false, true].map(|q| told(&given, &goes_on, q, freed));
+            assert!(asks.ends_with(DIRECTOR_FORMAT_INSTRUCTIONS), "{level:?}");
+            assert!(
+                !asks.contains(&quiet) && !tells.contains(&quiet),
+                "{level:?}"
+            );
+            assert_eq!(asks, tells);
         }
-        // Where the talk does not go on, nothing would be asked anyway.
         for cue in [Cue::Goodbye, Cue::Staying] {
-            assert!(!told(&given, &cue, true, false).contains(&quiet), "{cue:?}");
+            let out = told(&given, &cue, true, false);
+            assert!(out.ends_with(DIRECTOR_FORMAT_INSTRUCTIONS), "{cue:?}");
+            assert!(!out.contains(&quiet), "{cue:?}");
         }
     }
-    // Whoever was not understood asks the same again, and that stands in the list above.
-    assert!(
-        quiet.starts_with(
-            "If the numbered line above that fits tells you to ask something, ask that."
-        )
-    );
-    assert!(given.words().again.contains("the same question"));
-    // Nothing that a small model could repeat, and the levels go with either kind of message.
-    assert!(!quiet.contains(['?', '“']));
     for level in LEVELS
         .iter()
         .filter(|level| **level != Difficulty::AbsoluteZero)

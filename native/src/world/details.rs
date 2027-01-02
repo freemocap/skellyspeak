@@ -5,7 +5,7 @@ use super::here::Here;
 use super::{atlas, guests, overland, visits};
 use crate::configuration::Registry;
 use crate::configuration::dossiers::{DossierFact, DossierNeighbor, PlaceDossier};
-use crate::model::{Difficulty, Result};
+use crate::model::Result;
 use rusqlite::{Connection, OptionalExtension};
 
 /// The number of a villager. No place has the same one twice, and it stays theirs when others move in, which the order of
@@ -13,14 +13,6 @@ use rusqlite::{Connection, OptionalExtension};
 pub(super) fn number(config: &Registry, villager: &str) -> usize {
     let mut villagers = config.village_templates().villagers.iter();
     villagers.position(|one| one.id == villager).unwrap_or(0)
-}
-
-/// Whether a talk is at absolute zero. Every line is written there, and whatever else they know is only there in case
-/// somebody asks. So nobody has anything of their own, and it stays the way it always was.
-pub(super) fn word_for_word(db: &Connection, conversation: &str) -> Result<bool> {
-    let sql = "SELECT json_extract(settings,'$.difficulty') FROM conversation_settings WHERE conversation_id=?1";
-    let level: String = db.query_row(sql, [conversation], |r| r.get(0))?;
-    Ok(serde_json::from_value::<Difficulty>(level.into())? == Difficulty::AbsoluteZero)
 }
 
 /// Whoever tells something.
@@ -72,10 +64,8 @@ impl Teller {
             )
             .optional()?;
         match told {
-            Some((villager, talk, visits)) if !word_for_word(db, &talk)? => {
-                Ok(Self::new(config, &people, &villager, visits))
-            }
-            _ => Ok(Self::default()),
+            Some((villager, _talk, visits)) => Ok(Self::new(config, &people, &villager, visits)),
+            None => Ok(Self::default()),
         }
     }
 

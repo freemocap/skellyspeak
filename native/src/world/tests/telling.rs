@@ -124,7 +124,8 @@ fn what_was_asked_once_is_not_asked_again_after_a_question_of_the_learners() {
     let mut talk = Talk::with(&workspace, &village, "greeter-neighbor");
     assert_eq!(talk.say("¿Quién eres?", "asks"), Cue::Say(told[1].clone()));
     let answers = |workspace: &Store| now(workspace, "greeter-neighbor").talk.answers;
-    assert_eq!(answers(&workspace), ["ill-help", "yes", "a-little"]);
+    // Free-flowing turns clear static story chips so dynamic answer lines take over.
+    assert!(answers(&workspace).is_empty());
     assert_eq!(talk.say("¿Qué es esto?", "asks"), Cue::Say(told[2].clone()));
     assert_eq!(talk.say("Sí", ""), Cue::Say(told[3].clone()));
 }
@@ -269,12 +270,9 @@ fn somebody_who_is_stuck_is_talked_with_until_they_are_free() {
     let keeper = now(&workspace, "shopkeeper").talk;
     assert_eq!(keeper.onward, ["yes", "later", "no"]);
     assert_eq!(keeper.answers, ["red", "blue", "green"]);
-    let asked = curious(&workspace, &talk.say("Sí", ""), None);
-    let more = &workspace.config.stories().more;
-    assert_eq!(
-        now(&workspace, "shopkeeper").talk.onward,
-        more[asked].answers
-    );
+    let _asked = curious(&workspace, &talk.say("Sí", ""), None);
+    // After the rescue celebration turn, static survey chips stay clear so dynamic answer lines fit the thread.
+    assert!(now(&workspace, "shopkeeper").talk.onward.is_empty());
     // After a goodbye nobody waits for an answer.
     talk.say("Adiós", "goodbye");
     assert!(now(&workspace, "shopkeeper").talk.onward.is_empty());
@@ -324,7 +322,7 @@ fn whoever_comes_back_to_somebody_stuck_goes_on_where_they_left_off() {
     let keeper = now(&workspace, "shopkeeper");
     assert_eq!(
         (keeper.talk.first_line, keeper.talk.answers),
-        (None, back.answers)
+        (None, vec![])
     );
     // The second beat was the last one they heard.
     assert_eq!(second.say_well("Te ayudo"), Cue::Say(told[2].clone()));
@@ -345,19 +343,21 @@ fn the_phrases_at_hand_answer_what_was_said_last() {
     let (_dir, workspace) = world();
     let village = found(&workspace, "oaxaca-valley", None);
     let answers = |villager: &str| now(&workspace, villager).talk.answers;
+    // Written starter arrival opener provides matching chips before the learner speaks.
     assert_eq!(answers("guide"), ["yes", "a-little", "no"]);
     let mut talk = Talk::with(&workspace, &village, "guide");
     talk.say("Sí", "");
-    assert_eq!(answers("guide"), ["my-name", "nice-to-meet-you"]);
+    // Once the conversation flows freely, stale static beat chips are cleared for dynamic answer lines.
+    assert!(answers("guide").is_empty());
     talk.say("No entiendo", "lost");
-    assert_eq!(answers("guide"), ["my-name", "nice-to-meet-you"]);
-    // Once it is over, they are for what the next visit begins with.
+    assert!(answers("guide").is_empty());
+    // After goodbye, the next non-mechanical visit shows the clean guide role status.
     talk.say("Adiós", "goodbye");
     assert_eq!(
         now(&workspace, "guide").talk.scene,
-        "{name} knows who is still stuck."
+        "{name} runs the welcome center."
     );
-    assert_eq!(answers("guide"), ["yes", "no", "who-is-it"]);
+    assert!(answers("guide").is_empty());
 }
 
 /// “Small” was at hand as an answer to whether one would like to walk to the square: from the second level on villagers ask

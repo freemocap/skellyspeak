@@ -57,7 +57,7 @@ to 480 calls per account per UTC day and 600 calls globally. The owner panel can
 change those defaults through effective service overrides. They do not debit the
 inference/account daily request counter.
 
-The deployment configuration defaults to a maximum of 24 registered accounts.
+The deployment configuration defaults to a maximum of 48 registered accounts.
 Saved owner-panel overrides take precedence over deployment defaults.
 
 Signed-session short-window admission has two lanes per process:
@@ -710,7 +710,7 @@ callback configuration. Local admin launch tokens do not grant hosted access.
 
 **Maximum registered accounts** controls new learner registrations, not concurrent
 sessions or the number of sign-in attempts. The Cloud Build default `_MAX_USERS`
-is 12 and supplies the runtime `MAX_USERS` environment variable. To change a live
+is 48 and supplies the runtime `MAX_USERS` environment variable. To change a live
 service with the panel deployed, edit that field and review/apply the change.
 The stored admin override takes precedence over `MAX_USERS`, including after a
 redeployment. Existing accounts can still sign in when the ceiling is reached.

@@ -107,9 +107,15 @@ fn whoever_has_nothing_more_to_show_outside_asks_in() {
             now(&workspace, "shopkeeper").talk.scene
         })
         .collect();
+    // Non-mechanical visits show the clean shopkeeper status; the wares counter keeps its title.
     assert_eq!(
         scenes,
-        ["shop-box", "shop-window", "shop-order", "shop-counter"].map(called)
+        [
+            "{name} is minding the shop.".to_owned(),
+            "{name} is minding the shop.".to_owned(),
+            "{name} is minding the shop.".to_owned(),
+            called("shop-counter"),
+        ]
     );
     let shows = now(&workspace, "shopkeeper").talk.shows;
     assert!(shows.is_empty());
@@ -150,11 +156,11 @@ fn a_talk_on_record_without_a_scene_goes_on_all_the_same() {
     assert_eq!(scene().scene, called("square-party"));
     assert!(scene().open);
     stay(&workspace, &party, "Sí");
-    assert_eq!(scene().scene, called("square-news"));
+    assert_eq!(scene().scene, "{name} is out on the square.");
     let next = talk(&workspace, &village.id, &mateo);
     stay(&workspace, &next, "Sí");
     forget();
-    assert_eq!(scene().scene, called("square-key"));
+    assert_eq!(scene().scene, "{name} is out on the square.");
     // Diego was painting his sign.
     let diego = role(&village, "barista").id.clone();
     let sign = talk(&workspace, &village.id, &diego);
