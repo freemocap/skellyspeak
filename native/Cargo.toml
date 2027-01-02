@@ -1,6 +1,6 @@
 [package]
 name = "skellyspeak"
-version = "5.12.0"
+version = "5.12.1"
 license = "AGPL-3.0-or-later"
 edition = "2024"
 default-run = "skellyspeak"
