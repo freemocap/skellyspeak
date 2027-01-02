@@ -581,7 +581,7 @@ fn two_people_at_something_to_see_each_have_a_story_that_belongs_there() {
             .say
             .contains(&later.last().unwrap().say)
     );
-    assert!(purpose(&workspace, &last_turn).contains("FOLLOW THE LEARNER FIRST"));
+    assert!(purpose(&workspace, &last_turn).contains("Stay on the learner's thread"));
 }
 
 #[test]

@@ -37,9 +37,13 @@ impl Server {
                 json!({"type": "choice", "choice": choice, "confidence": 0.9,
                     "probabilities": {"answers": sure, "something_else": 1.0 - sure}})
             };
-            Some(
-                json!({"line:0": answer(!nobody), "line:1": answer(!nobody), "line:2": answer(false), "line:3": answer(false)}),
-            )
+            if nobody {
+                Some(json!({"line:0": answer(false), "line:1": answer(false)}))
+            } else {
+                Some(
+                    json!({"line:0": answer(true), "line:1": answer(true), "line:2": answer(false), "line:3": answer(false)}),
+                )
+            }
         } else if *step == Step::ChooseWords.contract() {
             Some(json!({
                 "answers": ["Un café. | A coffee.", "Quiero chocolate. | I want chocolate."],
@@ -57,12 +61,18 @@ impl Server {
                 {"base": "tengo", "now": ["tengo | I have", "tienes | you have"]},
                 {"base": "café", "forms": ["café | coffee", "cafés | coffees"]}]}))
         } else if *step == Step::WritePicks.contract() {
-            Some(
-                json!({"fitting": [line("Un café.", "A coffee."), line("Chocolate.", "Chocolate.")],
+            let fitting = if self.silent > 0 {
+                vec![]
+            } else {
+                vec![
+                    line("Un café.", "A coffee."),
+                    line("Chocolate.", "Chocolate."),
+                ]
+            };
+            Some(json!({"fitting": fitting,
                 "not_fitting": [
                     {"answers_instead": "Where is it?", "line": "Está allí.", "meaning": "It is there."},
-                    {"answers_instead": "Who is it?", "line": "Es mi madre.", "meaning": "It is my mother."}]}),
-            )
+                    {"answers_instead": "Who is it?", "line": "Es mi madre.", "meaning": "It is my mother."}]}))
         } else {
             None
         }
